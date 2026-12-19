@@ -63,8 +63,8 @@ install OCaml, opam, Dune, or another language toolchain first.
 
 ## Build and test from source
 
-The project requires [opam](https://opam.ocaml.org/) with OCaml 4.14.4. The supported
-compiler range is the security-fixed 4.14 line (`>=4.14.4` and `<5.0`). Node 18 or newer
+The project requires [opam](https://opam.ocaml.org/) with OCaml 4.14.5. The supported
+compiler range is the security-fixed 4.14 line (`>=4.14.5` and `<5.0`). Node 18 or newer
 is required only for development-time differential tests against the frozen JavaScript
 reference.
 
