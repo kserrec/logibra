@@ -126,3 +126,26 @@ For k components and n formula nodes, each pass costs at most
 signed row spellings, 8,388,608 visits per table, and 8 million work
 units for construction, search and checking together. The first
 exceeded bound refuses the request. No partial answer is returned.
+
+## Shared classes
+
+The same [API](../lib/tfl/statements.ml) admits the level-zero signed
+unary fragment inside complete brackets. Distinct component trees
+receive separate bits. A Boolean row that meets the requested signs
+still needs one class model. Assert every true claim and the exact
+contradictory of every false claim. This preserves the vocabulary,
+even for a claim in a vacuous conditional or only in the question.
+All fixed names denote throughout the request. The conjunction has
+the signed small-model bound with particular witnesses counted
+**after** denial. Every joint interpretation selects such a row.
+Conversely its single checked class model and label bits realize all
+components, hence the compound formula by induction. Cost adds one
+signed decision per eligible row tried, subject to the same budget.
+
+The interval proof lists a signed refutation in mask order for every
+Boolean survivor. Proof occurrence numbers index its subsequence
+of class claims. Row identifiers in a model are one-based positions
+in the returned atom list. Verification reconstructs the signed
+requirements and checks every supplied model or refutation.
+For the separate-witness example above the returned rows are AB
+and AC. Merging them would make the denied common witness true.

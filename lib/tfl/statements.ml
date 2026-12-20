@@ -11,14 +11,14 @@ type table = {
   cost : int;
 }
 
-type model = { mask : int }
-type proof = { covered : int }
-type report = {
+type 'a model = { mask : int; domain : 'a }
+type 'a proof = { covered : int; excluded : (int * 'a) list }
+type ('a,'p) report = {
   profile : string;
   sources : t list;
   query : t;
   components : component list;
-  answer : (model,proof) answer;
+  answer : ('a model,'p proof) answer;
 }
 
 let ( let* ) = Result.bind
@@ -84,52 +84,83 @@ let eligible b table side mask =
   List.for_all truth table.premises &&
   match side with Base -> true | With_query -> truth table.goal | With_denial -> not (truth table.goal)
 
-let solve b table side =
-  let rec loop mask =
-    if mask = table.rows then Closed {covered=mask}
-    else if eligible b table side mask then Model {mask}
-    else loop (mask+1)
-  in loop 0
+let solve theory b table side =
+  let rec loop excluded mask =
+    if mask = table.rows then Closed {covered=mask;excluded=List.rev excluded}
+    else if not (eligible b table side mask) then loop excluded (mask+1)
+    else match theory b table mask with
+      | Model domain -> Model {mask;domain}
+      | Closed p -> pay b 8; loop ((mask,p)::excluded) (mask+1)
+  in loop [] 0
 
-let replay b table answer =
+let replay verify b table answer =
   let check side = function
-    | Model {mask} -> mask >= 0 && mask < table.rows && eligible b table side mask
-    | Closed {covered} ->
-        let rec all mask =
-          mask = covered || (not (eligible b table side mask) && all (mask+1))
-        in covered = table.rows && all 0
+    | Model {mask;domain} ->
+        mask >= 0 && mask < table.rows && eligible b table side mask &&
+        verify b table mask (Model domain)
+    | Closed {covered;excluded} ->
+        let rec all mask rest =
+          if mask = covered then rest=[]
+          else if not (eligible b table side mask) then all (mask+1) rest
+          else match rest with
+            | (i,p)::tail -> mask=i && verify b table i (Closed p) && all (mask+1) tail
+            | [] -> false
+        in covered = table.rows && all 0 excluded
   in
   match answer with
   | Inconsistent proof -> check Base (Closed proof)
   | Compared {base;positive;negative} ->
       check Base (Model base) && check With_denial positive && check With_query negative
 
-let pure ~where s =
-  let* t = Statement.parse ~where s in
-  let rec labels = function
-    | Leaf (Label _) -> true | Leaf (Claim _) -> false
-    | Not x -> labels x
-    | And (x,y) | If (x,y) | Or (x,y) -> labels x && labels y
-  in
-  if labels t.formula then Ok t
-  else Error { (Safe.resource_failure ~where "Only statement labels are admitted") with
-               kind=Outside_fragment;span=Some t.span;source_line=Some s }
-
-let with_table ?(limit=Derive.default_max_work) ~premises ~goal f =
-  let* sources,query = inputs pure premises goal in
+let with_table parse ?(limit=Derive.default_max_work) ~premises ~goal f =
+  let* sources,query = inputs parse premises goal in
   if limit <= 0 then Error (Safe.resource_failure "No statement work available")
   else Safe.guard (fun () ->
       let b = Derive.create_work_budget ~limit:(min limit Derive.default_max_work) () in
       let table = build b sources query in
       f b sources query table)
 
+let decide_with profile theory verify b sources query table =
+  let answer = decide (fun side -> Ok (solve theory b table side)) |> Result.get_ok in
+  if not (replay verify b table answer) then failwith "Statement replay failed";
+  {profile;sources;query;components=table.alphabet;answer}
+
+let verify_with profile verify report b sources query table =
+  report.profile = profile && report.sources = sources && report.query = query &&
+  report.components = table.alphabet && replay verify b table report.answer
+
+let claims table mask =
+  List.mapi (fun i -> function
+      | Label _ -> None
+      | Claim p ->
+          let c = Ground_terms.classify p in
+          Some (if bit mask i then c else Ground_terms.deny c)) table.alphabet
+  |> List.filter_map Fun.id
+
+type domain = { atoms : Atomic.atom list; rows : Atomic.model }
+let problem b table mask =
+  let facts = List.map (function
+      | Ground_terms.Unary p -> p
+      | Ground_terms.Tuple _ -> assert false) (claims table mask) in
+  let program = Result.get_ok (Signed_terms.compile b facts) in
+  facts,program,Signed_terms.vocabulary program
+
+let classes b table mask =
+  let _,program,vocabulary = problem b table mask in
+  match Signed_terms.consistency b program with
+  | Model rows -> Model {rows;atoms=vocabulary.atoms}
+  | Closed p -> Closed p
+
+let recheck b table mask evidence =
+  let facts,_,vocabulary = problem b table mask in
+  let check = Signed_replay.check b vocabulary facts None in
+  match evidence with
+  | Model {atoms;rows} -> atoms=vocabulary.atoms && check (Model rows)
+  | Closed p -> check (Closed p)
+
+let parse ~where s = Statement.parse ~where s
 let ask ?limit ~premises ~goal () =
-  with_table ?limit ~premises ~goal (fun b sources query table ->
-      let answer = decide (fun side -> Ok (solve b table side)) |> Result.get_ok in
-      if not (replay b table answer) then failwith "Statement replay failed";
-      {profile;sources;query;components=table.alphabet;answer})
+  with_table parse ?limit ~premises ~goal (decide_with profile classes recheck)
 
 let verify ?limit ~premises ~goal report =
-  with_table ?limit ~premises ~goal (fun b sources query table ->
-      report.profile = profile && report.sources = sources && report.query = query &&
-      report.components = table.alphabet && replay b table report.answer)
+  with_table parse ?limit ~premises ~goal (verify_with profile recheck report)

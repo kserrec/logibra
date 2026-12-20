@@ -28,8 +28,8 @@ let () =
       let refuse answer = check (not (get (verify ~premises ~goal {r with answer}))) "forgery" in
       (match r.answer with
        | Compared c ->
-           refuse (Compared {c with base={mask=0}});
-           refuse (Compared {c with positive=Closed {covered=1}});
+           refuse (Compared {c with base={c.base with mask=0}});
+           refuse (Compared {c with positive=Closed {covered=1;excluded=[]}});
            refuse (Compared {c with negative=c.positive})
        | _ -> failwith "inconsistent");
       check (not (get (verify ~premises ~goal:"+[p] -- changed" r))) "stale source");
@@ -44,4 +44,57 @@ let () =
       refuse (first @ List.init 130 (fun _ -> label 0));
       refuse ~limit:6 [];
       decide [] (label 0) Open);
+  ()
+
+(* A complete small-domain census per Boolean case. Recompute the
+   witness bound after denial, retaining the unused alternative too. *)
+let reference a b c =
+  let open Tfl.Ast in
+  let flip = function Plus -> Minus | Minus -> Plus | Wild -> Wild in
+  let impose positive p =
+    let signed s = {s with sign=flip s.sign} in
+    if positive then p else {subject=signed p.subject;predicate=signed p.predicate} in
+  let yes = ref false and no = ref false in
+  List.iter (fun x -> List.iter (fun y -> List.iter (fun z ->
+      if x || y then
+        let facts = [impose x (p a); impose y (p b); impose z (p c)] in
+        let report = Atomic_reference.enumerate ~fragment:Boolean ~cap:100000 facts
+                     |> Result.get_ok in
+        if report.satisfying <> 0 then (if z then yes else no) := true)
+      [true;false]) [true;false]) [true;false];
+  match !yes,!no with
+  | true,true -> Open | true,false -> Yes | false,true -> No | false,false -> Conflict
+
+let () =
+  test "conditional and disjuncts share classes, names and the domain" (fun () ->
+      decide ["-[+A+B]+[-A+C]";"+[+A+B]"] "+[+A+C]" Yes;
+      decide ["-(-[+A+B])-(-[+A+C])";"+[-A-B]";"+[-A-C]"] "+[p]" Conflict;
+      decide ["-[-A+B]+[+A+B]"] "+[+A+A]" Yes;
+      decide ["+[p]"] "+[+p+p]" Open;
+      decide ["+[-A-A]";"+[-(-A)+A]"] "+[-Ada*+Ada*]" Conflict);
+  test "separate existential witnesses versus one shared member" (fun () ->
+      let separate="+[+A+B]+[+A+C]" and together="+[+A+(+B+C)]" in
+      decide [together] separate Yes;
+      let premises=[separate] and goal=together in
+      let r = get (ask ~premises ~goal ()) in
+      match r.answer with
+      | Compared {positive=Model {domain={atoms;rows};_};_} ->
+          check (atoms=["A",false;"B",false;"C",false] &&
+                 List.sort compare rows=[[1;2];[1;3]]) "wrong countermodel"
+      | _ -> failwith "missing two-person model");
+  test "replay requires every eligible mask, its exact theory proof and checked rows" (fun () ->
+      let premises=["+[+A+B]"] and goal="+[+B+A]" in
+      let r = get (ask ~premises ~goal ()) in
+      match r.answer with
+      | Compared ({positive=Closed ({excluded=[i,p];_} as proof);base;_} as c) ->
+          let rejects answer = check (not (get (verify ~premises ~goal {r with answer}))) "forgery" in
+          List.iter (fun excluded -> rejects (Compared {c with positive=Closed {proof with excluded}}))
+            [[];[i+1,p];[i,p;i,p];[i,Tfl.Signed_terms.Impossible (99,Fails 99)]];
+          rejects (Compared {c with base={base with domain={base.domain with rows=[]}}})
+      | _ -> failwith "missing closure");
+  test "216 disjunction questions with independently enumerated signed branches" (fun () ->
+      let claims=["+A+B";"-B-A";"-A+B";"+A-A";"+a*+A";"-a*-B"] in
+      List.iter (fun a -> List.iter (fun b -> List.iter (fun c ->
+          decide ["-(-["^a^"])-(-["^b^"])"] ("+["^c^"]") (reference a b c))
+          claims) claims) claims);
   finish "statements"

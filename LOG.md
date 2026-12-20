@@ -2581,3 +2581,7 @@ through size two. Neither group had a refusal.
 ### Step 7C.3
 
 - 4 groups passed including 24 independently tabulated rows, 6 argument patterns, replay corruption, 4 refusals and recovery. No existing inference changes.
+
+### Step 7C.4
+
+- 8 groups passed. 216 disjunction questions agreed with independent enumeration across 1,296 branch checks. The two-person AB/AC model refutes the reverse. Rejected omitted, extra, shifted and corrupted refutations and empty forged rows.

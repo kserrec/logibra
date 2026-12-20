@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7C.4](#phase-7c--compound-statements),
-integrating closed unary claims under one interpretation.** Phases 1–5 shipped
+**Next is [Step 7C.5](#phase-7c--compound-statements),
+checking bracketed statements used as class terms.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -682,12 +682,9 @@ quoted labels through a separate [operation](docs/statements.md#transcription).
 **7C.3 · Decide pure statements. ✅ COMPLETE.** [Truth tables](docs/statements.md#decision-and-replay) check both polarities
 and base consistency. [Tests](LOG.md#step-7c3) exercise tampering and work caps.
 
-**7C.4** Integrate Boolean combinations of closed unary claims over the same domain.
-For the independent reference, branch on the truth of whole component claims and
-replace false claims with their exact denials. Test the resulting conjunctions with
-7A, counting particular requirements **after** denial and keeping names from every
-branch. The small-model bound applies per branch. Test a classification conditional
-and a disjunction where both alternatives conflict with a shared fact.
+**7C.4 · Combine closed unary claims. ✅ COMPLETE.** [Shared classes](docs/statements.md#shared-classes) decide truth and denial
+under one interpretation. The [reference](LOG.md#step-7c4) counts witnesses
+per signed branch and distinguishes separate witnesses from a shared one.
 
 **7C.5** Check statements used inside terms separately. The current bracket evaluator
 maps truth to the full domain and falsity to the empty set. On an empty domain these
