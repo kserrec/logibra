@@ -1,6 +1,6 @@
-# Dualithor: Project Plan
+# Term Logibra project plan
 
-## Active decision — 2026-08-08; product identity updated 2026-08-15
+## Active decision — 2026-08-08, product identity updated 2026-12-19
 
 Build a complete, usable logic programming language based on term logic (TFL), using the
 existing OCaml engine as the verified starting kernel.
@@ -10,18 +10,25 @@ Those projects are discontinued. Their code, datasets, reports, and negative res
 the repository as historical evidence, but no old phase is active and `$next` must never
 select work from an old roadmap. Git history preserves the superseded plan.
 
-The project is now named **Dualithor**, and its repository and package are named **`dualithor`**.
+Logibra uses `logibra` for its repository and opam package.
 The language is called **TFL**, its human-facing executable is **`tfl`**, and the lower-level
-JSON-lines engine executable is **`dualithor`**.
+JSON-lines engine executable is **`logibra-engine`**.
 
 Phases 1 through 5 are complete. Phase 6 is the next implementation phase.
+
+### Maintenance — 2026-12-19 project rename
+
+The package, public libraries, engine, runtime label and active documentation use
+the [new names](LOG.md#2026-12-19). The language and human command keep their
+existing names. The GitHub repository, local checkout, Claude project memory and
+personal opam installation move separately under Kyle's control.
 
 ### Maintenance phase — 2026-08-16 deterministic robustness timing checks ✅ COMPLETE → archived in PLAN-ARCHIVE.md
 
 Replaced load-sensitive wall-clock assertions in `test_safe` with the exact production
 cancellation node budget and process-CPU work limits. Production behavior is unchanged.
 
-### Maintenance phase — 2026-08-15 Dualithor identity cutover ✅ COMPLETE → archived in PLAN-ARCHIVE.md
+### Maintenance phase — 2026-08-15 earlier project identity change ✅ COMPLETE → archived in PLAN-ARCHIVE.md
 
 Renamed the public product, engine, package, process, repository, and protocol identity
 while preserving the TFL language name, `tfl` command, and logical behavior.
@@ -48,7 +55,7 @@ syntax before the runtime can use it.
 
 “Full language” means that a user can eventually:
 
-- install one Dualithor release for a supported platform and run the `tfl` command without
+- install one Logibra release for a supported platform and run the `tfl` command without
   first installing OCaml, opam, Dune, or another language toolchain;
 - write and import `.tfl` source files;
 - use an interactive read-evaluate-print loop;
@@ -234,7 +241,7 @@ and the exact meaning of every public result.
 
 ### Phase 2 — Public program runtime ✅ COMPLETE — 2026-08-09 → archived in PLAN-ARCHIVE.md
 
-The total `Tfl.Runtime` API and the `dualithor-runtime-0.1` JSON-lines commands.
+The total `Tfl.Runtime` API and the `logibra-runtime-0.1` JSON-lines commands.
 
 ### Phase 3 — `.tfl` files and the human command line ✅ COMPLETE — 2026-08-10 → archived in PLAN-ARCHIVE.md
 
@@ -735,16 +742,16 @@ advantage or conclude that no unique practical advantage was demonstrated.
 2. Finish the language reference, tutorial, command reference, embedding guide, error
    reference, semantics/extension boundary, and migration/versioning policy.
 3. Keep the opam source package for OCaml development, and publish precompiled `tfl` and
-   `dualithor` release artifacts for each supported platform. A normal end user must not
+   `logibra-engine` release artifacts for each supported platform. A normal end user must not
    need to install OCaml, opam, Dune, or another language toolchain. Verify installation,
    command discovery by bare name, uninstallation, and a first program from outside the
    source tree on a machine without those development tools.
 4. Run the full unit, conformance, property, oracle, differential, fuzz, integration,
    example, and application suites; publish exact known limitations.
 5. Tag version 1 only after the repository, package metadata, changelog, license, and
-   release artifacts all name Dualithor consistently.
+   release artifacts all name Logibra consistently.
 
-**Acceptance:** a clean machine without OCaml, opam, or Dune can install Dualithor, invoke
+**Acceptance:** a clean machine without OCaml, opam, or Dune can install Logibra, invoke
 `tfl` by name, complete the tutorial, run and test a multi-file variable-and-recursion
 program, use every stable profile, inspect its proof, and reproduce the published application
 comparisons. The source manifest has a release cutoff date; all tests pass; all incomplete

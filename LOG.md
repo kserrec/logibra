@@ -1478,3 +1478,14 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   JavaScript syntax checks passed. The focused audit verifier is now **9/9**, additionally
   pinning exact HTML item multiplicity, absence of first-pass formulas, offline-only
   behavior, and the response schema marker.
+
+## 2026-12-19
+
+- **Renamed Dualithor to Term Logibra.** The package changes from `dualithor`
+  to `logibra`, with public libraries `logibra.tfl` and `logibra.verify`.
+  Clients must replace the `dualithor` engine with `logibra-engine` and
+  `dualithor-runtime-0.1` with `logibra-runtime-0.1`. This pre-1.0 change
+  has no compatibility alias. TFL, `.tfl`, `Tfl`, the human `tfl` command,
+  its CLI and REPL schemas, and the logic remain unchanged. Package metadata
+  targets `kserrec/logibra`. The GitHub move from `kserrec/dualithor` and
+  the local workspace migration are separate manual steps.

@@ -1,4 +1,4 @@
 (library
  (name tfl)
- (public_name dualithor.tfl)
+ (public_name logibra.tfl)
  (libraries unix))

@@ -8,7 +8,7 @@
  (libraries tfl yojson))
 
 ; The REPL's optional terminal editor is private to the human command. It is
-; separate from the shared JSON serializers so the [dualithor] process boundary
+; separate from the shared JSON serializers so the [logibra-engine] process boundary
 ; does not acquire an interactive-terminal component.
 
 (library
@@ -19,7 +19,7 @@
 
 (executable
  (name tfl_cli)
- (public_name dualithor)
+ (public_name logibra-engine)
  (modules tfl_cli)
  (libraries tfl tfl_verify tfl_cli_support yojson))
 

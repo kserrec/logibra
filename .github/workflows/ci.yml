@@ -72,8 +72,8 @@ jobs:
       # package whose filter is accidentally dropped from the lock.
       - name: normal installation excludes the test and network graph
         run: |
-          before="$RUNNER_TEMP/dualithor-packages-before.txt"
-          after="$RUNNER_TEMP/dualithor-packages-after.txt"
+          before="$RUNNER_TEMP/logibra-packages-before.txt"
+          after="$RUNNER_TEMP/logibra-packages-after.txt"
           opam list --installed --short --color=never | sort > "$before"
           opam install . --deps-only --locked --yes
           opam list --installed --short --color=never | sort > "$after"
@@ -82,24 +82,24 @@ jobs:
             case "$package" in
               dune|yojson) ;;
               *)
-                echo "::error::normal Dualithor dependency leaked into the runtime: $package"
+                echo "::error::normal Term Logibra dependency leaked into the runtime: $package"
                 exit 1
                 ;;
             esac
           done < <(comm -13 "$before" "$after")
 
-      # Install the actual package and invoke its public executable from a
+      # Install the actual package and invoke both public executables from a
       # directory outside the checkout. A renamed or missing public_name can
       # no longer pass merely because _build/default/bin/tfl_command.exe exists.
-      - name: installed tfl works outside the checkout
+      - name: installed tfl and logibra-engine work outside the checkout
         run: |
           opam install . --locked --yes
-          installed_tfl="$(opam var bin)/tfl"
-          smoke_dir="$RUNNER_TEMP/dualithor-installed-smoke"
+          installed_bin="$(opam var bin)"
+          smoke_dir="$RUNNER_TEMP/logibra-installed-smoke"
           mkdir -p "$smoke_dir"
           printf '%s\n' '-Man+Animal' > "$smoke_dir/knowledge.tfl"
           cd "$smoke_dir"
-          output="$("$installed_tfl" check --json knowledge.tfl)"
+          output="$("$installed_bin/tfl" check --json knowledge.tfl)"
           case "$output" in
             *'"schema":"tfl-cli-0.1"'*'"exit_status":0'*) ;;
             *)
@@ -108,3 +108,5 @@ jobs:
               exit 1
               ;;
           esac
+          engine_output="$(printf '%s\n' '{"cmd":"compile","program":"-Man+Animal"}' | "$installed_bin/logibra-engine")"
+          jq -e '.ok == true and .operation == "compile" and .schema == "logibra-runtime-0.1"' <<< "$engine_output" > /dev/null

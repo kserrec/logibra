@@ -1,25 +1,25 @@
 # Architecture
 
-This document maps the Dualithor codebase for a developer taking ownership: the
+This document maps the Term Logibra codebase for a developer taking ownership: the
 components, how they layer, and the paths a request travels from input to
 verdict. It complements — does not repeat — the normative contracts:
 
-- [`README.md`](README.md) — what Dualithor is, how to build and run it.
+- [`README.md`](README.md) — what Logibra is, how to build and run it.
 - [`PLAN.md`](PLAN.md) — the authoritative roadmap and current phase.
 - [`docs/core-language.md`](docs/core-language.md) — the normative `core-0.1`
   language reference; [`docs/port-spec.md`](docs/port-spec.md) is its mechanics
   appendix.
 - [`docs/runtime-api.md`](docs/runtime-api.md) — the `Tfl.Runtime` API and
-  `dualithor-runtime-0.1` JSON-lines contract.
+  `logibra-runtime-0.1` JSON-lines contract.
 - [`docs/command-line.md`](docs/command-line.md) — the `.tfl` file, human `tfl`
   command, REPL, and exit-status contract.
 - [`docs/engine-surface.md`](docs/engine-surface.md) — the failure taxonomy and
   the total `Tfl.Safe` API.
 - [`SECURITY.md`](SECURITY.md) — trust boundaries and hostile-input limits.
 
-## What Dualithor is, in one paragraph
+## What Logibra is, in one paragraph
 
-Dualithor is a proof-producing logic programming language based on **Term Functor
+Logibra is a proof-producing logic programming language based on **Term Functor
 Logic (TFL)** — a term logic written in a plus/minus notation where, for
 example, `−Man+Mortal` reads "every man is mortal". A TFL *program* states
 facts, classifications, exclusions, and relations; a *query* asks what those
@@ -42,7 +42,7 @@ Two installed executables sit on top of one library:
 - **`tfl`** (`bin/tfl_command.ml`) — the human command line: `check`, `query`,
   `describe`, `render`, and an interactive `repl`, over UTF-8 `.tfl` files, with
   caret-marked source diagnostics. Add `--json` for a stable machine record.
-- **`dualithor`** (`bin/tfl_cli.ml`) — a long-lived JSON-lines process: one request
+- **`logibra-engine`** (`bin/tfl_cli.ml`) — a long-lived JSON-lines process: one request
   object per line of stdin, one reply object per line of stdout. This is the
   stable local process boundary for future embedding clients; Phase 34 defines those
   clients instead of assuming a packaging language in advance.
@@ -150,7 +150,7 @@ was ported from.
 
 ## The executables: `bin/`
 
-- **`tfl_cli.ml`** (`dualithor`) — reads one request line at a time with a byte cap
+- **`tfl_cli.ml`** (`logibra-engine`) — reads one request line at a time with a byte cap
   applied *before* JSON parsing (so an oversized line is refused without
   allocating it), dispatches the `cmd` field to a command table, and **never
   crashes or exits non-zero on bad input** — every failure is a JSON reply. An
@@ -166,7 +166,7 @@ was ported from.
   executables.
 - **`repl_input.ml`** (library `tfl_repl_support`) — the REPL's optional
   in-memory line editor with history, kept private to the human command so the
-  `dualithor` process boundary never acquires an interactive-terminal component. It
+  `logibra-engine` process boundary never acquires an interactive-terminal component. It
   falls back to a bounded plain reader on pipes and dumb terminals.
 
 ## `lib/verify/`
@@ -196,7 +196,7 @@ was ported from.
    or a `tfl-cli-0.1` JSON record, and exits with the status code for the
    verdict.
 
-### 2. `{"cmd":"query","program":"…","query":"…"}` through `dualithor`
+### 2. `{"cmd":"query","program":"…","query":"…"}` through `logibra-engine`
 
 `tfl_cli` reads the bounded request line, parses JSON, looks up `query` in its
 command table, and calls the same `Runtime.query`. The difference from flow 1 is
@@ -230,7 +230,7 @@ so the OCaml port can be checked against it:
 - **Robustness** (`test/test_safe.ml`) — the total `Safe` API under adversarial
   input and the work/size caps.
 - **Process boundaries** (`test/test_cli.ml`, `test/test_tfl_command.ml`) — the
-  `dualithor` and `tfl` executables driven as real processes.
+  `logibra-engine` and `tfl` executables driven as real processes.
 
 A changed verdict is never silent: it requires an explicit language decision,
 documentation, focused regressions, and both long gates (see CLAUDE.md's
@@ -260,9 +260,9 @@ are artifacts of the former regulatory-verification research system. They are
 retained for provenance — `LOG.md` records why — and are **not** selectable
 work. `$next` and the active roadmap live entirely in `PLAN.md`.
 
-The root `HOROS-PHASE-5-HANDS-ON.html` entry is a compatibility symlink to
-`DUALITHOR-PHASE-5-HANDS-ON.html`. It preserves existing local bookmarks and lets the
-renamed guide migrate browser-stored progress; it is not a second product name or guide.
+The root `HOROS-PHASE-5-HANDS-ON.html` symlink preserves existing bookmarks
+and browser progress for the archived Phase 5 guide. Its command examples reflect
+the original snapshot. Use the [README](README.md) for current commands.
 
 ## Where things stand
 

@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## What this is
 
-Dualithor is an OCaml implementation of a proof-producing logic programming language
+Term Logibra is an OCaml implementation of a proof-producing logic programming language
 based on term logic (TFL). The existing parser, inference engine, program operations,
 renderer, and correctness harness are the language kernel. The active job is to build the
 complete language described in `PLAN.md` without silently replacing TFL semantics with
@@ -22,12 +22,12 @@ old project look as though it never existed.
 `data/conformance/core-0.1.json` is its executable, language-neutral example corpus. An
 implementation disagreement with those artifacts is a contract defect, not an implicit
 language change. `docs/runtime-api.md` specifies the total `Tfl.Runtime` production API and
-the `dualithor-runtime-0.1` JSON-lines boundary. `docs/command-line.md` specifies UTF-8 `.tfl`
+the `logibra-runtime-0.1` JSON-lines boundary. `docs/command-line.md` specifies UTF-8 `.tfl`
 files, the human `tfl` executable, `tfl-cli-0.1`, diagnostic locations, and exit statuses.
 
-**Naming convention:** the project is Dualithor, the repository and package are `dualithor`;
-the language is TFL; the human executable is `tfl`; and the lower-level JSON-lines engine
-executable is `dualithor`. In ordinary code and documentation, call the logic
+Use **Term Logibra** on first mention in each document and **Logibra** thereafter.
+The repository and package use `logibra`. The language is TFL, the human command is
+`tfl` and the JSON-lines engine is `logibra-engine`. In ordinary code and documentation, call the logic
 “term logic” or “TFL.” Spell out the literature name only where it adds needed context,
 because “functor” otherwise means an unrelated OCaml module construct.
 
@@ -52,11 +52,11 @@ node engine/oracle.js -n 20000
 
 The local `default` opam switch uses system OCaml 4.14.1 and is a development convenience,
 not a supported release environment. Package and CI verification use the security-fixed
-OCaml 4.14.4 contract. `opam exec --` supplies the selected environment. `dune test`
+OCaml 4.14.5 contract. `opam exec --` supplies the selected environment. `dune test`
 caches results; use `--force` when a real rerun is required.
 
 That is the source-development workflow, not the version-1 user-installation contract.
-Phase 38 requires precompiled `tfl` and `dualithor` release artifacts that do not require an
+Phase 38 requires precompiled `tfl` and `logibra-engine` release artifacts that do not require an
 end user to install OCaml, opam, Dune, or another language toolchain.
 
 ## Semantic and correctness bar
@@ -81,7 +81,7 @@ end user to install OCaml, opam, Dune, or another language toolchain.
   systems, generalized frameworks, configuration, or abstractions without a current use.
 - A dependency must earn its place. Keep `yojson` for the JSON boundary and `qcheck` for
   property testing. The Cohttp/TLS graph exists only for tests and manual development of
-  the retained legacy translation client; it must not enter the normal installed Dualithor
+  the retained legacy translation client; it must not enter the normal installed Logibra
   runtime. Any new dependency needs a real use site and a one-line cost/reason record
   before it is added.
 - Tests protect concrete threats: a wrong verdict, hidden incompleteness, changed proof,

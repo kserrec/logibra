@@ -1,6 +1,6 @@
 # Security
 
-Dualithor is currently a local OCaml library, a JSON-lines command process, and the
+Term Logibra is currently a local OCaml library, a JSON-lines command process, and the
 human-facing `tfl` command. It has no network server, authentication layer,
 browser surface, or multi-user state. Its primary hostile-input boundary is
 nevertheless real: formulas, JSON, paths, and source files may come from language
@@ -70,7 +70,7 @@ or symlink to one cannot wait for a writer before refusal.
 - The supported compiler line is OCaml `>= 4.14.4` and `< 5.0`. This
   excludes the audited OCaml 4.14.1 vulnerabilities OSEC-2026-01,
   OSEC-2026-04, and OSEC-2026-05.
-- `dualithor.opam.locked` fixes the complete tested dependency graph, and CI
+- `logibra.opam.locked` fixes the complete tested dependency graph, and CI
   installs it with `opam install --locked --with-test`. Every package reachable
   only through the retained translation client or test suite keeps its
   `with-test` filter in the transitive lock.

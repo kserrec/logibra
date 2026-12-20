@@ -5,8 +5,8 @@ synopsis:
 maintainer: ["Kyle Serrecchia <kserrec@gmail.com>"]
 authors: ["Kyle Serrecchia <kserrec@gmail.com>"]
 license: "MIT"
-homepage: "https://github.com/kserrec/dualithor"
-bug-reports: "https://github.com/kserrec/dualithor/issues"
+homepage: "https://github.com/kserrec/logibra"
+bug-reports: "https://github.com/kserrec/logibra/issues"
 depends: [
   "ocaml" {>= "4.14.5" & < "5.0"}
   "dune" {>= "3.6"}
@@ -37,6 +37,6 @@ build: [
     "@doc" {with-doc}
   ]
 ]
-dev-repo: "git+https://github.com/kserrec/dualithor.git"
+dev-repo: "git+https://github.com/kserrec/logibra.git"
 # Security-fixed Mirage Crypto releases are available in the official opam index.
 # Keep the test-only minimum versions in dune-project; no source overrides needed.

@@ -84,7 +84,7 @@ let field name line =
   | v -> Yojson.Safe.to_string v
 
 (* The "kind" discriminators of an evidence array, in order. These strings are
-   the dualithor-runtime-0.1 variant tags a caller switches on; a renamed tag or a
+   the logibra-runtime-0.1 variant tags a caller switches on; a renamed tag or a
    renamed "kind" field is silent interface drift (proven survivable by the
    2026-08-10 test audit until pinned here). *)
 let evidence_kinds json =
@@ -96,11 +96,11 @@ let evidence_kinds json =
       | _ -> "<missing>")
 
 let () =
-  let help = run_help "dualithor" in
+  let help = run_help "logibra-engine" in
   check "help names the installed executable"
     (match help with
     | first_line :: _ ->
-        first_line = "dualithor — JSON over stdio, one request per line."
+        first_line = "logibra-engine — JSON over stdio, one request per line."
     | [] -> false);
 
   let requests =
@@ -159,7 +159,7 @@ let () =
     (field "english" r.(9) = "many officer sign some contract");
   check "compile returns stable statement records"
     (field "ok" r.(10) = "true"
-    && field "schema" r.(10) = "dualithor-runtime-0.1"
+    && field "schema" r.(10) = "logibra-runtime-0.1"
     &&
     let statements =
       Yojson.Safe.Util.member "statements" (Yojson.Safe.from_string r.(10))
@@ -175,6 +175,7 @@ let () =
   in
   check "a malformed program is refused as one complete unit"
     (field "ok" r.(11) = "false"
+    && field "schema" r.(11) = "logibra-runtime-0.1"
     && List.length compile_errors = 1
     && Yojson.Safe.Util.member "where" (List.hd compile_errors)
        = `String "line 2"

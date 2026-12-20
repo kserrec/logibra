@@ -1,6 +1,6 @@
-# Dualithor
+# Term Logibra
 
-Dualithor is an in-development, proof-producing logic programming language based on Term
+Logibra is an in-development, proof-producing logic programming language based on Term
 Functor Logic (TFL), implemented in OCaml.
 
 The project is being rebuilt around the language that was already hiding inside the former
@@ -55,10 +55,10 @@ the new language contract.
 
 ## Current installation status
 
-Dualithor has not published a versioned end-user release yet. The current package is a
+Logibra has not published a versioned end-user release yet. The current package is a
 source/development package installed through an opam switch, so working on this checkout
 requires opam, OCaml, and Dune. That is not the version-1 distribution contract: the release
-roadmap requires precompiled `tfl` and `dualithor` commands that do not require an end user to
+roadmap requires precompiled `tfl` and `logibra-engine` commands that do not require an end user to
 install OCaml, opam, Dune, or another language toolchain first.
 
 ## Build and test from source
@@ -68,6 +68,16 @@ compiler range is the security-fixed 4.14 line (`>=4.14.5` and `<5.0`). Node 18 
 is required only for development-time differential tests against the frozen JavaScript
 reference.
 
+If you need a dedicated switch, create it once and activate it in your shell.
+The switch name is a local label. The locked compiler is OCaml 4.14.5.
+
+```bash
+opam switch create logibra-4.14.4 ocaml-base-compiler.4.14.5
+eval "$(opam env --switch=logibra-4.14.4 --set-switch)"
+```
+
+From the repository root, build and test in the selected switch.
+
 ```bash
 opam install . --deps-only --with-test --locked
 opam exec -- dune build
@@ -75,23 +85,27 @@ opam exec -- dune test
 ```
 
 `--with-test` deliberately installs the larger offline test and retained legacy-translation
-development graph. A normal Dualithor package installation selects no Lwt, Cohttp, TLS, or
-Mirage Crypto dependency; the shipped `tfl` and `dualithor` commands have no network client.
+development graph. A normal Logibra package installation selects no Lwt, Cohttp, TLS, or
+Mirage Crypto dependency; the shipped `tfl` and `logibra-engine` commands have no network client.
 
 To install this checkout into the selected opam switch, then place that switch's command
 directory on the current shell's `PATH`:
 
 ```bash
-opam pin add dualithor . --kind=path --no-action --yes
-opam install dualithor --locked --yes
+opam pin add logibra . --kind=path --no-action --yes
+opam install logibra --locked --yes
 eval "$(opam env)"
+type -a tfl
 tfl --help
+logibra-engine --help
 ```
 
 The first two commands are the current prerelease source-install mechanism. After the
-environment activation, `tfl` and `dualithor` are the actual installed command names;
+environment activation, `tfl` and `logibra-engine` are the actual installed command names;
 `opam exec --` and `dune exec` are development-environment launchers, not parts of either
-public command name.
+public command name. Other tools also install a command called `tfl`. If multiple
+paths appear, use `"$(opam var bin)/tfl"` to select this switch's command directly.
+For clients of the previous engine, see the [runtime migration](docs/runtime-api.md#upgrading-the-engine).
 
 Save a program such as this as `knowledge.tfl`:
 
@@ -112,10 +126,10 @@ tfl repl knowledge.tfl
 
 Add `--json` to a one-shot command to request a stable `tfl-cli-0.1` machine record;
 `tfl repl --json FILE.tfl` instead emits a `tfl-repl-0.1` JSON-lines session stream. The
-separate `dualithor` executable remains the long-lived JSON-lines engine boundary. For example:
+separate `logibra-engine` executable remains the long-lived JSON-lines engine boundary. For example:
 
 ```bash
-printf '%s\n' '{"cmd":"query","program":"+-Socrates*+Man\n-Man+Mortal","query":"+-Socrates*+Mortal"}' | dualithor
+printf '%s\n' '{"cmd":"query","program":"+-Socrates*+Man\n-Man+Mortal","query":"+-Socrates*+Mortal"}' | logibra-engine
 ```
 
 ## Repository layout
@@ -125,7 +139,7 @@ printf '%s\n' '{"cmd":"query","program":"+-Socrates*+Man\n-Man+Mortal","query":"
 - `PLAN.md` — the authoritative language roadmap and acceptance checks.
 - `docs/core-language.md` — the normative `core-0.1` syntax, semantics, result, and limits
   reference; `docs/port-spec.md` is its detailed mechanics appendix.
-- `docs/runtime-api.md` — the total OCaml runtime and `dualithor-runtime-0.1` JSON contract.
+- `docs/runtime-api.md` — the total OCaml runtime and `logibra-runtime-0.1` JSON contract.
 - `docs/command-line.md` — `.tfl` file, human command, REPL, JSON/session mode,
   diagnostic-location, and exit-status contracts.
 - `data/conformance/core-0.1.json` — language-neutral normative examples checked by the
@@ -136,8 +150,8 @@ printf '%s\n' '{"cmd":"query","program":"+-Socrates*+Man\n-Man+Mortal","query":"
 - `test/` — unit, core conformance, literature, oracle, differential, and robustness
   suites.
 - `engine/` — the frozen JavaScript reference inherited from the original implementation.
-- `HOROS-PHASE-5-HANDS-ON.html` — a compatibility symlink to the renamed Dualithor guide,
-  retained so an existing local bookmark can still open the guide and migrate saved progress.
+- `HOROS-PHASE-5-HANDS-ON.html` — a bookmark for the archived Phase 5 guide.
+  Its examples use the historical command and package names. Use this README for installation.
 - `translate/`, `router/`, `bench/`, `analysis/`, and much of `data/` and `docs/` — legacy
   research artifacts. They remain for provenance but are not active product tracks.
 

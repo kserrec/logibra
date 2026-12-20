@@ -1,23 +1,33 @@
-# Dualithor public runtime API
+# Term Logibra public runtime API
 
 | Contract metadata | Value |
 |---|---|
-| Schema | `dualithor-runtime-0.1` |
+| Schema | `logibra-runtime-0.1` |
 | Introduced | 2026-08-09 |
-| Product and schema identity updated | 2026-08-15 |
+| Product and schema identity updated | 2026-12-19 |
 | Source-span fields added | 2026-08-11 |
 | OCaml module | `Tfl.Runtime` |
-| Process | `dualithor` (`bin/tfl_cli.exe` in the source tree) |
+| Process | `logibra-engine` (`bin/tfl_cli.exe` in the source tree) |
 | Human command | `tfl`, specified separately in [command-line.md](command-line.md) |
 
 This is the production boundary for executing a complete `core-0.1` TFL program. The
 lower-level `Tfl.Program` module deliberately retains partial parses for tooling and
 conformance work; callers executing untrusted program text use this runtime instead.
 
-After installation and environment activation, the process command is exactly `dualithor`.
+After installation and environment activation, the process command is exactly `logibra-engine`.
 `opam exec --` and `dune exec` are source-development launch mechanisms, not parts of that
 public command name. The current prerelease source installation uses opam; Phase 38 requires
 precompiled end-user artifacts that do not require OCaml, opam, or Dune.
+
+## Upgrading the engine
+
+As of 2026-12-19, launch `logibra-engine` and expect `logibra-runtime-0.1` in
+the `schema` field of both successful runtime records and runtime errors. Update
+the process name and the schema check together. This pre-1.0 change has no
+compatibility alias. The [rename record](../LOG.md#2026-12-19) lists both names.
+
+Request formats, the legacy `check`, `parse` and `render` replies, and protocol
+errors are unchanged. The human command keeps `tfl-cli-0.1` and `tfl-repl-0.1`.
 
 ## Complete-program compilation
 
@@ -120,7 +130,7 @@ The Phase 2 commands are:
 Successful Phase 2 responses contain:
 
 ```json
-{"ok":true,"schema":"dualithor-runtime-0.1","operation":"..."}
+{"ok":true,"schema":"logibra-runtime-0.1","operation":"..."}
 ```
 
 Compile or operation failures contain `ok:false`, the same schema, and an `errors` array.
