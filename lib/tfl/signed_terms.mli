@@ -7,6 +7,7 @@ type program
 val compile : Derive.work_budget -> Ast.prop list -> (program, int) result
 val vocabulary : program -> Atomic.vocabulary
 val validate : Ast.prop -> unit
+val validate_predicate : Ast.signed_term -> unit
 val unknown : program -> Ast.prop -> Atomic.atom option
 val profile : string
 val unsupported : string

@@ -2302,3 +2302,17 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
 - The eleven new groups and the 47 declaration, atomic reference,
   Boolean reference, signed decision and signed runtime groups passed.
   No production code changed.
+
+### Step 19.1
+
+- Added [typed parsing](docs/runtime-api.md#named-query-parsing) for
+  one named subject slot. The core scanner handles the quantity and
+  the predicate at original offsets. A shared signed term traversal
+  checks the original predicate. Resolution reads only its name tokens
+  after fragment admission, without creating a placeholder atom.
+- The [six parser groups](test/test_named_query.ml) and nine related
+  suites passed, including eight property tests. A separate seeded
+  run (191737) matched 10,000 generated signed predicates against the
+  existing parser with Ada as subject. All 10,000 variable forms were
+  refused by the ground parser. All 10,000 misplaced variables were
+  located exactly. No command accepts the syntax in this step.

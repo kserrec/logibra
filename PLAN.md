@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 19.1](#phase-19--first-end-to-end-database),
-parsing and validating the unary named query.** Step 7A.1 has
+**Next is [Step 19.2](#phase-19--first-end-to-end-database),
+checking the unary query against each named object.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -555,8 +555,11 @@ names makes no claim about every individual in every model.
 
 ### Phase 19 — First end-to-end database
 
-**19.1** Parse and validate the one-variable unary form from 18.1. Locate unknown
-names, illegal positions and misplaced variables. Preserve the ground parser.
+**19.1 · Parse unary named queries. ✅ COMPLETE.** The
+[typed parser](docs/runtime-api.md#named-query-parsing) admits one
+named subject and checks signed predicates against the compiled file.
+[Validation](LOG.md#step-191) covers illegal positions, quotation,
+unknown names, original spans and the existing ground parser.
 
 **19.2** Implement a one-variable unary query in the runtime by exhaustive substitution.
 Return per-binding support on both sides, reasons for unresolved work and a separate

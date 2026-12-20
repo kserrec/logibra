@@ -674,6 +674,14 @@ module Signed = struct
             reserve_sources b program.origins v;
             (k, v))
 
+  let prepare_find b program source =
+    let* parsed = Named_query.parse source in
+    let* _, vocabulary = prepare b program in
+    Named_query.resolve vocabulary parsed
+
+  let parse_find program source =
+    prepare_find (Derive.create_work_budget ()) program source
+
   let parse where id source =
     let* located = Safe.parse_located ~where source in
     guard_input ~where ~source ~range:located.range (fun () ->

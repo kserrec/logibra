@@ -188,6 +188,10 @@ module Signed : sig
 
   type comparison = { forward : Signed_terms.check; reverse : Signed_terms.check }
 
+  (** Validate the query-only subject slot and resolve its signed predicate
+      against the complete program, even when the catalog is empty. *)
+  val parse_find : program -> string -> (Named_query.t, Safe.failure) result
+
   val ask : ?max_work:int -> program -> string -> (question report, Safe.failure) result
   val verify_answer :
     ?max_work:int -> program -> string -> question report -> (bool, Safe.failure) result

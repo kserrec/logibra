@@ -4,7 +4,8 @@ Term Logibra · `named-unary-0.1` · Step 18.1 design
 
 This is a query operation over the [compiled catalog](runtime-api.md#named-objects).
 Its logical meaning comes entirely from [signed ground questions](signed-terms.md).
-Phase 19 implements the first form. The examples here are target syntax.
+The [typed parser](runtime-api.md#named-query-parsing) implements the
+first form. Enumeration and command support follow in Steps 19.2 and 19.3.
 
 ## One free subject
 

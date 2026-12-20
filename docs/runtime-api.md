@@ -81,6 +81,18 @@ events add `extension` with value `declarations-0.1` and a
 Absent declarations leave the existing records byte-compatible. No
 failed compilation publishes a partial table.
 
+### Named query parsing
+
+`Tfl.Runtime.Signed.parse_find program "±?who+(+Reader−Staff)"`
+validates a [query template](query-variables.md) against the entire
+compiled program. It returns a `Tfl.Named_query.t` with the original
+`source`, trimmed `span`, exact `variable` (including the question
+mark), `variable_span` and parsed signed `predicate`. The operation
+checks admissibility without enumerating objects or deciding membership.
+It can succeed with an empty catalog. An unknown predicate atom gets
+a `name_resolution` diagnostic at its first unknown token. A signed
+profile refusal in the file identifies its original premise.
+
 ### Named objects
 
 `Tfl.Runtime.named_objects program` returns the compiled list of

@@ -18,7 +18,7 @@ exception Outside
 
 (* Check the original syntax, including terms under a minus and names
    occurring only inside an empty class. *)
-let fold_atoms f acc p =
+let fold_term f =
   let rec term acc = function
     | Atom { name; singular } -> f acc (name, singular)
     | Neg t -> term acc t
@@ -30,6 +30,10 @@ let fold_atoms f acc p =
           acc parts
     | Compound _ | Rel _ | PropTerm _ -> raise Outside
   in
+  term
+
+let fold_atoms f acc p =
+  let term = fold_term f in
   if p.subject.level <> 0 || p.predicate.level <> 0 || p.predicate.sign = Wild
      || (p.subject.sign = Wild && not (Infer.is_fixed_ref p.subject.term))
   then raise Outside;
@@ -53,6 +57,10 @@ let vocabulary program = program.vocabulary
 
 let validate p =
   try fold_atoms (fun () _ -> ()) () p with Outside -> Infer.engine_error unsupported
+
+let validate_predicate s =
+  if s.level <> 0 || s.sign = Wild then Infer.engine_error unsupported;
+  try fold_term (fun () _ -> ()) () s.term with Outside -> Infer.engine_error unsupported
 
 let unknown program p =
   let note missing key =
