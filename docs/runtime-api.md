@@ -138,6 +138,39 @@ Use `Tfl.Runtime.verify_answer program source result` for [independent
 replay](database-answers.md#replaying-an-atomic-answer). It checks the
 typed OCaml evidence. There is no JSON input command for replay yet.
 
+## Signed class operations
+
+`Tfl.Runtime.Signed` explicitly selects
+[`signed-terms-0.1`](signed-terms.md). Use the same compiled program
+as for the atomic operations. Every request checks the complete program
+under the selected profile and builds a fixed vocabulary for the request.
+The same compiled value can still be used with the earlier operations.
+
+| Function in `Tfl.Runtime.Signed` | Report result | Independent check |
+|---|---|---|
+| `ask program question` | Goal occurrence, proposition, denial and checked `answer`. Apply `Tfl.Answer_policy.verdict` to that field. | `verify_answer program question report` |
+| `consistency program` | `Model` for consistency or `Closed` for a premise conflict. | `verify_consistency program report` |
+| `equivalent ~left ~right ()` | `forward` and `reverse` checks. `is_equivalent report.result` requires closure in both directions. | `verify_equivalence ~left ~right report` |
+
+Each report includes `profile`, ordered `inputs`, `vocabulary`, `result`
+and `work`. The inputs are the premises with occurrence IDs, text and
+spans. For equivalence they are the two original texts, each with its
+own span. The question occurrence has ID zero and its own input span.
+The dictionary orders keys by name then star flag. Model rows use
+one-based dictionary positions. See [the proof format](signed-terms.md#questions-equivalence-and-evidence)
+for point numbers and local case splits.
+
+Every producer checks the evidence on the original formulas within
+the same allowance before returning it. Independent replay checks
+source bindings, profile, vocabulary, the range of reported work and
+the [semantic evidence](signed-terms.md#independent-replay) without
+search. Another valid presentation is allowed. Work is a bounded
+measurement, without an authenticated execution history. A rejected
+report yields `Ok false`. Each operation takes optional `max_work` up
+to 8,000,000. A limit, unsupported input or missing name returns a
+classified failure without a logical answer. Replay gets a fresh
+allowance. It does not require the original solver session.
+
 ## Completeness
 
 Every inherited logical result carries `{ complete; reason }`. This describes

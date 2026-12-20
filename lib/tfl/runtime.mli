@@ -156,3 +156,41 @@ val check_consistency : program -> (consistency_result, Safe.failure) result
 
 val equivalent :
   left:string -> right:string -> (equivalence_result, Safe.failure) result
+
+(** Explicit signed-terms-0.1 class operations. A report contains all
+    premise occurrences, or for equivalence the two compared inputs.
+    Production checks the evidence before returning a report. Replay
+    takes its own allowance and runs no search. *)
+module Signed : sig
+  type 'a report = {
+    profile : string;
+    inputs : occurrence list;
+    vocabulary : Atomic.atom list;
+    result : 'a;
+    work : int;
+  }
+
+  type question = {
+    goal : occurrence;
+    question : proposition;
+    denial : proposition;
+    answer : Signed_terms.answer;
+  }
+
+  type comparison = { forward : Signed_terms.check; reverse : Signed_terms.check }
+
+  val ask : ?max_work:int -> program -> string -> (question report, Safe.failure) result
+  val verify_answer :
+    ?max_work:int -> program -> string -> question report -> (bool, Safe.failure) result
+  val consistency :
+    ?max_work:int -> program -> (Signed_terms.check report, Safe.failure) result
+  val verify_consistency :
+    ?max_work:int -> program -> Signed_terms.check report -> (bool, Safe.failure) result
+  val equivalent :
+    ?max_work:int -> left:string -> right:string -> unit ->
+    (comparison report, Safe.failure) result
+  val is_equivalent : comparison -> bool
+  val verify_equivalence :
+    ?max_work:int -> left:string -> right:string -> comparison report ->
+    (bool, Safe.failure) result
+end

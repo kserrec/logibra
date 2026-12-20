@@ -29,6 +29,8 @@ let compare_answer facts query =
   check (List.map (fun (name, singular) -> Tfl.Ast.Atom { name; singular }) atoms = symbols)
     "wrong vocabulary";
   let answer = S.ask b program query in
+  check (Tfl.Signed_replay.answer b (S.vocabulary program) facts query answer)
+    "failed replay";
   (match answer with
    | Inconsistent proof -> check_result atoms facts None (Closed proof)
    | Compared { base; positive; negative } ->
@@ -96,6 +98,9 @@ let () =
       let compare a b expected =
         let left = p a and right = p b in
         let v, forward, backward = S.disagreement (budget ()) left right in
+        let replay = Tfl.Signed_replay.check (budget ()) v in
+        check (replay [ left ] (Some (right, false)) forward
+               && replay [ right ] (Some (left, false)) backward) "disagreement replay";
         check_result v.atoms [ left ] (Some right) forward;
         check_result v.atoms [ right ] (Some left) backward;
         let impossible = function Closed _ -> true | Model _ -> false in

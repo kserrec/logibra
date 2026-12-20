@@ -6,6 +6,7 @@ type program
 (** The error is the zero-based position of the first ineligible premise. *)
 val compile : Derive.work_budget -> Ast.prop list -> (program, int) result
 val vocabulary : program -> Atomic.vocabulary
+val validate : Ast.prop -> unit
 val unknown : program -> Ast.prop -> Atomic.atom option
 val profile : string
 val unsupported : string
@@ -29,5 +30,8 @@ val ask : Derive.work_budget -> program -> Ast.prop -> answer
 
 (** Both tests use the union vocabulary, including all fixed references.
     The first seeks a model of left and not right, the second the converse. *)
+val prepare_disagreement :
+  Derive.work_budget -> Ast.prop -> Ast.prop -> Atomic.vocabulary * (unit -> check * check)
+
 val disagreement :
   Derive.work_budget -> Ast.prop -> Ast.prop -> Atomic.vocabulary * check * check

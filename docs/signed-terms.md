@@ -4,9 +4,10 @@ Term Logibra · `signed-terms-0.1` · Step 7A.3
 
 This profile decides consistency, ground questions and equivalence of
 two propositions under the same class interpretation. The
-[solver](../lib/tfl/signed_terms.ml) takes checked syntax. The public
-adapters and independent replay are separate steps. Existing commands
-retain their [profile selection](ordinary-tfl.md#selecting-a-profile).
+[solver](../lib/tfl/signed_terms.ml) takes checked syntax. The
+[typed operations](runtime-api.md#signed-class-operations) verify every
+result before returning it. Existing commands retain their
+[profile selection](ordinary-tfl.md#selecting-a-profile).
 
 ## What a term means
 
@@ -79,7 +80,9 @@ all possible conjunctions.
 For `ask`, apply the [checked answer policy](database-answers.md#decision-table)
 with the larger grammar. Test consistency first. Check K together with
 the denial of Q, then K together with Q. Denial flips the outer quantity
-and quality, preserving wild quantity and both original term trees.
+and quality, preserving wild quantity and both original term trees for
+evaluation. The displayed denial uses the existing canonicalizer and
+may reorder terms or flatten a positive intersection.
 Each completed test returns a model or a refutation.
 
 For equivalence, take the union of both vocabularies, with no additional
@@ -109,6 +112,39 @@ node before expansion. Exceeding the allowance withholds the result.
 The [independent tests](../test/test_signed_terms.ml) compare each side
 with the census and evaluate the original formulas on every returned
 model in the comparison grid.
+
+## Independent replay
+
+The [verifier](../lib/tfl/signed_replay.ml) takes the original syntax
+trees, dictionary and evidence. It builds no search expressions. For a
+model, validate increasing, in-range IDs, exactly one denotation per
+name and a maximum of vocabulary size + premise count + 1 rows.
+Evaluate membership at each point directly on the original terms.
+Require every premise and, for a side test, the specified truth of the
+original question. A countermodel must actually falsify the question.
+
+For a proof, rebuild the initial points and track the witness occurrences
+attached to each. A point may cite only one of its own witnesses or
+a universal requirement. A local case must select a still-undecided
+atom and give both subproofs. In a partial assignment an intersection
+is false if any signed component is false, true if every component is
+true and undecided otherwise. A leaf must demonstrate a definite failure.
+For a universal this needs definite subject membership and a definite
+predicate violation. A witness fails when either required part is
+definitely false. Check a join against every other named point exactly
+once and in order, preserving both sets of witnesses in each child.
+
+For example, from `±Ada*+(+Reader−Staff)` ask `±Ada*+Reader`.
+The dictionary is Ada*, Reader, Staff. At point 1 the name is true.
+Split on atom 2. If false, premise 1 fails. If true, assumption 0
+denying the question fails. This refutes the denial. One individual
+with row `[1,2]` satisfies the premises and the positive question. The
+proof needs no choice about Staff. The model must exclude Staff.
+
+For equivalence the input list is left then right. In each direction
+the proof's local occurrence 1 is the proposition assumed true and 0
+is the denial of the other proposition. Thus the reverse direction
+uses the right input as its premise.
 
 ## Acceptance examples
 

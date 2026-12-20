@@ -417,6 +417,30 @@ let query program source =
         support;
       })
 
+let outside_premise program index message =
+  let s = List.nth program.compiled_statements index in
+  Error
+    { Safe.kind = Outside_fragment; message; pos = None; end_pos = None;
+      where = Some (Printf.sprintf "line %d" s.line);
+      span = Some s.span; source_line = Some s.source_line }
+
+let missing_atom ~where ~source range (name, singular) =
+  let atom = Notation.print_term (Ast.Atom { name; singular }) in
+  let message = "Atom " ^ atom ^ " is absent from the compiled program" in
+  Error (Safe.locate source range
+           { Safe.kind = Name_resolution; message; where = Some where;
+             pos = None; end_pos = None; span = None; source_line = None })
+
+let reserve_sources budget origins (vocabulary : Atomic.vocabulary) =
+  List.iter
+    (fun (name, _) ->
+      Derive.consume_work budget (64 + (6 * String.length name)))
+    vocabulary.atoms;
+  List.iter
+    (fun origin ->
+      Derive.consume_work budget (256 + (6 * String.length origin.text)))
+    origins
+
 let prepare_ask ~max_work program source =
   let ( let* ) = Result.bind in
   let where = "query" in
@@ -426,21 +450,11 @@ let prepare_ask ~max_work program source =
   let* vocabulary =
     match program.atomic with
     | Ok vocabulary -> Ok vocabulary
-    | Error index ->
-        let s = List.nth program.compiled_statements index in
-        Error
-          { Safe.kind = Outside_fragment; message = Atomic.unsupported;
-            pos = None; end_pos = None; where = Some (Printf.sprintf "line %d" s.line);
-            span = Some s.span; source_line = Some s.source_line }
+    | Error index -> outside_premise program index Atomic.unsupported
   in
   let* missing = protect (fun () -> Atomic.unknown vocabulary query) in
   match missing with
-  | Some (name, singular) ->
-      let atom = Notation.print_term (Ast.Atom { name; singular }) in
-      let message = "Atom " ^ atom ^ " is absent from the compiled program" in
-      Error (Safe.locate source located.range
-               { Safe.kind = Name_resolution; message; where = Some where;
-                 pos = None; end_pos = None; span = None; source_line = None })
+  | Some key -> missing_atom ~where ~source located.range key
   | None when max_work < 1 ->
       Error (Safe.resource_failure ~where "No work available for the checked query")
   | None ->
@@ -450,14 +464,7 @@ let prepare_ask ~max_work program source =
           (* Reserve the views, dictionary and each source occurrence once.
              A proof branch only needs its point numbers. *)
           Derive.consume_work budget (2048 + (64 * String.length source));
-          List.iter
-            (fun (name, _) ->
-              Derive.consume_work budget (64 + (6 * String.length name)))
-            vocabulary.atoms;
-          List.iter
-            (fun origin ->
-              Derive.consume_work budget (256 + (6 * String.length origin.text)))
-            program.origins;
+          reserve_sources budget program.origins vocabulary;
           let goal = { id = 0; text = source; span = Source.span_of_range source located.range } in
           (budget, vocabulary, located, goal))
 
@@ -600,3 +607,131 @@ let equivalent ~left ~right =
                         completeness;
                         evidence;
                       }))))
+
+module Signed = struct
+  type 'a report = {
+    profile : string;
+    inputs : occurrence list;
+    vocabulary : Atomic.atom list;
+    result : 'a;
+    work : int;
+  }
+
+  type question = {
+    goal : occurrence;
+    question : proposition;
+    denial : proposition;
+    answer : Signed_terms.answer;
+  }
+
+  type comparison = { forward : Signed_terms.check; reverse : Signed_terms.check }
+
+  let ( let* ) = Result.bind
+  let ceiling = Derive.default_max_work
+
+  let budget where max_work =
+    if max_work < 1 then Error (Safe.resource_failure ~where "No work available")
+    else Ok (Derive.create_work_budget ~limit:(min max_work ceiling) ())
+
+  (* The producer and verifier share source preparation. Only the producer
+     invokes the search closure. Both check evidence on the source trees. *)
+  let issue (b : Derive.work_budget) inputs vocabulary search verify =
+    let result = search () in
+    if not (verify result) then failwith "Invalid signed-term evidence";
+    { profile = Signed_terms.profile; inputs; vocabulary = vocabulary.Atomic.atoms;
+      result; work = b.limit - b.remaining }
+
+  let replay report _ inputs vocabulary _search verify =
+    report.profile = Signed_terms.profile && report.inputs = inputs
+    && report.vocabulary = vocabulary.Atomic.atoms
+    && report.work > 0 && report.work <= ceiling && verify report.result
+
+  let prepare b program =
+    let* compiled =
+      Safe.guard ~where:"program" (fun () ->
+          Signed_terms.compile b program.compiled_props)
+    in
+    match compiled with
+    | Error index -> outside_premise program index Signed_terms.unsupported
+    | Ok k ->
+        let v = Signed_terms.vocabulary k in
+        Safe.guard ~where:"program" (fun () ->
+            reserve_sources b program.origins v;
+            (k, v))
+
+  let parse where id source =
+    let* located = Safe.parse_located ~where source in
+    guard_input ~where ~source ~range:located.range (fun () ->
+        Infer.validate_prop located.value;
+        Signed_terms.validate located.value;
+        let span = Source.span_of_range source located.range in
+        (located, { id; text = source; span }))
+
+  let question max_work program source finish =
+    let where = "query" in
+    let* located, goal = parse where 0 source in
+    let query = located.value in
+    let* b = budget where max_work in
+    let* k, v = prepare b program in
+    let protect run = guard_input ~where ~source ~range:located.range run in
+    let* unknown = protect (fun () -> Signed_terms.unknown k query) in
+    match unknown with
+    | Some key -> missing_atom ~where ~source located.range key
+    | None ->
+        protect (fun () ->
+            Derive.consume_work b (2048 + (64 * String.length source) + Derive.prop_work query);
+            let question = proposition_of_ast query in
+            let denial = proposition_of_ast (Infer.contradictory query) in
+            let search () = { goal; question; denial; answer = Signed_terms.ask b k query } in
+            let verify r =
+              r.goal = goal && r.question = question && r.denial = denial
+              && Signed_replay.answer b v program.compiled_props query r.answer
+            in
+            finish b program.origins v search verify)
+
+  let check_program max_work program finish =
+    let where = "consistency" in
+    let* b = budget where max_work in
+    let* k, v = prepare b program in
+    Safe.guard ~where (fun () ->
+        Derive.consume_work b 2048;
+        finish b program.origins v
+          (fun () -> Signed_terms.consistency b k)
+          (Signed_replay.check b v program.compiled_props None))
+
+  let compare_inputs max_work left right finish =
+    let where = "equivalence" in
+    let* lhs, a = parse "left" 1 left in
+    let* rhs, b = parse "right" 2 right in
+    let* work = budget where max_work in
+    Safe.guard ~where (fun () ->
+        Derive.consume_work work 2048;
+        let l = lhs.value and r = rhs.value in
+        let v, directions = Signed_terms.prepare_disagreement work l r in
+        let inputs = [ a; b ] in
+        reserve_sources work inputs v;
+        let search () =
+          let forward, reverse = directions () in
+          { forward; reverse }
+        in
+        let verify result =
+          Signed_replay.check work v [ l ] (Some (r, false)) result.forward
+          && Signed_replay.check work v [ r ] (Some (l, false)) result.reverse
+        in
+        finish work inputs v search verify)
+
+  let is_equivalent = function
+    | { forward = Closed _; reverse = Closed _ } -> true
+    | _ -> false
+
+  let ask ?(max_work = ceiling) program source = question max_work program source issue
+  let verify_answer ?(max_work = ceiling) program source report =
+    question max_work program source (replay report)
+  let consistency ?(max_work = ceiling) program = check_program max_work program issue
+  let verify_consistency ?(max_work = ceiling) program report =
+    check_program max_work program (replay report)
+  let equivalent ?(max_work = ceiling) ~left ~right () =
+    compare_inputs max_work left right issue
+  let verify_equivalence ?(max_work = ceiling) ~left ~right report =
+    compare_inputs max_work left right (replay report)
+end

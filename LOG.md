@@ -2089,3 +2089,28 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   one outer sign. Restored controls passed. The build, 38 permitted OCaml
   executables and 201 Node tests passed on OCaml 4.14.5, excluding the
   dotenv fixture. Reran the focused suite after strengthening the test.
+
+### Step 7A.3a
+
+- Added [typed signed operations](docs/runtime-api.md#signed-class-operations)
+  and [evidence replay](docs/signed-terms.md#independent-replay).
+  Each producer calls the verifier before releasing evidence and accounts
+  for the check. The verifier consumes the original terms, including a
+  required truth value for the question. Replaying does not call search.
+  Typed costs for the three Step 7A.3 examples were 3,981, 4,239 and
+  7,132 units with source preparation and replay.
+- Rechecked the Step 7A.3 generated workload with replay (seed 73911).
+  No differences or refusals across 20,000 answers, 2,000 two-way
+  comparisons and 169,870,493 independently enumerated interpretations.
+  A second workload issued and replayed 50,000 typed questions, 50,000
+  consistency checks and 50,000 equivalence reports. The question counts
+  were 7,226 yes, 7,220 no, 16,024 open and 19,530 conflict. This larger
+  run checked internal agreement only.
+- [Test audit](docs/test-audit-signed.md) caught 19 of 23 deliberate
+  faults at first and all 23 after strengthening the assertions. Fresh
+  review confirmed the four repairs. All nine signed runtime groups
+  passed three times along with the signed decisions and reference tests.
+  All 39 permitted OCaml executables and 201 Node tests passed, excluding
+  the dotenv fixture. The 322 earlier file, REPL and engine comparisons
+  retained the same bytes and statuses after sharing source charging
+  and error construction between the profile adapters.

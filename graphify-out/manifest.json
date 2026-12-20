@@ -157,15 +157,15 @@
     "semantic_hash": "410d8b4c688ecfbc6caf1d43ca4d8f99"
   },
   "lib/tfl/runtime.ml": {
-    "mtime": 1797771795.54441,
-    "seen": 1797772441.9237008,
-    "ast_hash": "cd5874b3433885834610c7a4d73b145a",
+    "mtime": 1797776068.4527714,
+    "seen": 1797776397.8013813,
+    "ast_hash": "9538e7c845bbbc267d1467969c33426e",
     "semantic_hash": ""
   },
   "lib/tfl/runtime.mli": {
-    "mtime": 1797771795.593411,
-    "seen": 1797772441.923705,
-    "ast_hash": "271c4b07f0e5a8623fa024c2575fd585",
+    "mtime": 1797776040.9619203,
+    "seen": 1797776397.8013864,
+    "ast_hash": "7b769d2e3cca27117e6541948106f901",
     "semantic_hash": ""
   },
   "lib/tfl/safe.ml": {
@@ -505,9 +505,9 @@
     "semantic_hash": "6a47d64fcc136324ca395065a707ef76"
   },
   "ARCHITECTURE.md": {
-    "mtime": 1797775651.3937297,
-    "seen": 1797775680.3673203,
-    "ast_hash": "e007c04ef7983f59373b3a9142e2823b",
+    "mtime": 1797776345.6625047,
+    "seen": 1797776397.801788,
+    "ast_hash": "c7a4e842a7acba137185744e2f245f74",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797774997.571798,
-    "seen": 1797775680.3673303,
-    "ast_hash": "4e638630dec615f339e0787ec34737f3",
+    "mtime": 1797775826.4755507,
+    "seen": 1797776397.8017979,
+    "ast_hash": "c02b2f34cd46986dbf203dca596a9cb1",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797775180.9591882,
-    "seen": 1797775680.3673403,
-    "ast_hash": "b57e639780a144c5c2f6a940ba78042b",
+    "mtime": 1797775826.4225488,
+    "seen": 1797776397.8018076,
+    "ast_hash": "fd125dbe62eb1ace849989740cd4021c",
     "semantic_hash": ""
   },
   "README.md": {
@@ -685,9 +685,9 @@
     "semantic_hash": "fc175bf174ad360d0d7a9a4c9b539575"
   },
   "docs/runtime-api.md": {
-    "mtime": 1797772282.8325505,
-    "seen": 1797772441.9242787,
-    "ast_hash": "e5481ed8abe84691289340c3a9b378dd",
+    "mtime": 1797776345.6105034,
+    "seen": 1797776397.8019557,
+    "ast_hash": "0d2e18847ee9b6ec38a9afb667de786c",
     "semantic_hash": ""
   },
   "docs/scope-and-predictions.md": {
@@ -865,27 +865,51 @@
     "semantic_hash": ""
   },
   "lib/tfl/signed_terms.ml": {
-    "mtime": 1797775566.3715177,
-    "seen": 1797775680.366925,
-    "ast_hash": "9ccc16f07144de832784c4378615e227",
+    "mtime": 1797776040.9079187,
+    "seen": 1797776397.8014073,
+    "ast_hash": "f8889c3c41cc9cf9c7c5bb73f7ab1e45",
     "semantic_hash": ""
   },
   "lib/tfl/signed_terms.mli": {
-    "mtime": 1797775284.269821,
-    "seen": 1797775680.3669302,
-    "ast_hash": "b555b0295a5a97f28ba033be2ee26f9c",
+    "mtime": 1797776040.8569171,
+    "seen": 1797776397.8014119,
+    "ast_hash": "6177bd994114dcbfa66969621572a902",
     "semantic_hash": ""
   },
   "test/test_signed_terms.ml": {
-    "mtime": 1797775753.789201,
-    "seen": 1797775802.5781999,
-    "ast_hash": "3ba1ae337f4867c28d1196fbb7004610",
+    "mtime": 1797776175.077913,
+    "seen": 1797776397.8016787,
+    "ast_hash": "d5e4fc0cfe18113102bfe656b7ef6a82",
     "semantic_hash": ""
   },
   "docs/signed-terms.md": {
-    "mtime": 1797775651.2509623,
-    "seen": 1797775680.3675084,
-    "ast_hash": "d3237628c39874737a9965cd5b51d42c",
+    "mtime": 1797776345.554502,
+    "seen": 1797776397.801971,
+    "ast_hash": "a2a3afc38c2ecb78d221901e814e07dc",
+    "semantic_hash": ""
+  },
+  "lib/tfl/signed_replay.ml": {
+    "mtime": 1797775948.9799259,
+    "seen": 1797776397.8013964,
+    "ast_hash": "1492a8177bbf9ecff95158f06a2fe475",
+    "semantic_hash": ""
+  },
+  "lib/tfl/signed_replay.mli": {
+    "mtime": 1797775948.923733,
+    "seen": 1797776397.8014016,
+    "ast_hash": "f9000c394ca8aa89fd50f639767d4770",
+    "semantic_hash": ""
+  },
+  "test/test_signed_runtime.ml": {
+    "mtime": 1797776280.3408012,
+    "seen": 1797776397.8016732,
+    "ast_hash": "4fc8f762bee1b710392c231d76a40d8f",
+    "semantic_hash": ""
+  },
+  "docs/test-audit-signed.md": {
+    "mtime": 1797776374.5265152,
+    "seen": 1797776397.8019862,
+    "ast_hash": "8a8760e52a660f460d048dffac2929bc",
     "semantic_hash": ""
   }
 }

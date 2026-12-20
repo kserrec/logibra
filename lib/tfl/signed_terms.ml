@@ -51,6 +51,9 @@ type program = {
 
 let vocabulary program = program.vocabulary
 
+let validate p =
+  try fold_atoms (fun () _ -> ()) () p with Outside -> Infer.engine_error unsupported
+
 let unknown program p =
   let note missing key =
     match missing with
@@ -251,7 +254,7 @@ let ask budget program query =
   in
   Answer_policy.decide (fun side -> Ok (consistency budget (check side))) |> Result.get_ok
 
-let disagreement budget left right =
+let prepare_disagreement budget left right =
   match dictionary budget [ left; right ] with
   | Error _ -> Infer.engine_error unsupported
   | Ok vocabulary ->
@@ -260,5 +263,13 @@ let disagreement budget left right =
         let program = require budget base 1 a in
         consistency budget (require ~denied:true budget program 0 b)
       in
-      let forward = direction left right in
-      (vocabulary, forward, direction right left)
+      let both () =
+        let forward = direction left right in
+        (forward, direction right left)
+      in
+      (vocabulary, both)
+
+let disagreement budget left right =
+  let vocabulary, both = prepare_disagreement budget left right in
+  let forward, reverse = both () in
+  (vocabulary, forward, reverse)

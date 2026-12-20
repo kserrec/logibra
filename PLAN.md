@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7A.3a](#phase-7a--signed-dyads-compound-terms-and-singulars),
-checking signed evidence and exposing typed results.** Step 7A.1 has
+**Next is [Step 7A.3b](#phase-7a--signed-dyads-compound-terms-and-singulars),
+connecting signed results to the commands.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -479,11 +479,12 @@ ground questions and disagreement in each direction using the same
 vocabulary. The [model comparisons](LOG.md#step-7a3) confirm all three
 examples at ordinary limits. The existing commands retain their dispatch.
 
-**7A.3a · Check the evidence and expose the typed operation.** Bind signed
-answers to the program and question, check the original formulas on every
-model, and replay every case of a supplied refutation independently of search.
-Carry source locations, profile, limits and classified failures through
-the runtime. Test altered proofs, answers, hidden names, exhaustion and recovery.
+**7A.3a · Check the evidence and expose the typed operation. ✅ COMPLETE.**
+[Tfl.Runtime.Signed](docs/runtime-api.md#signed-class-operations) checks
+every model and refutation against the original inputs under the shared
+limit. Replay binds profile and source occurrences, checking both sides
+of each case without invoking search. See the [audit](docs/test-audit-signed.md)
+and [verification record](LOG.md#step-7a3a).
 
 **7A.3b · Connect the signed profile to the commands.** Make signed questions
 explicit in the engine, file command and REPL. Keep unqualified dispatch
