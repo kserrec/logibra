@@ -584,3 +584,21 @@ For example, after loading `±Ada*+(Reads±Book*)`, the template
 `±?who+(Reads±Book*)` returns Ada with `yes` and Book with `open`.
 Each row can be replayed by passing its `evidence.result.goal.text`
 and its `evidence` to `Ground.verify_answer` with the same program.
+
+## Checking multiple conditions
+
+`Tfl.Runtime.Ground.join ?max_work program conditions` runs the
+[host conditions](filters.md#host-operations) with a shared allowance.
+Pass 1–1,024 conditions. The diagnostic identifies the condition,
+counting from one. Class and relation conditions use individual query
+limits. Internal column labels `?_1`, `?_2` and so on identify
+separate uses of `?_` in the evidence. They cannot be bound directly.
+Refuse a product too large to count before expanding it.
+
+The report carries the original conditions, variable order, catalog,
+checked base and the same coverage and work fields as a relation query.
+A row contains its ordered assignment, [combined verdict](filters.md#what-a-row-establishes)
+and one complete ground report per condition in input order. Each
+report can be replayed with `Ground.verify_answer`. A cutoff within an
+assignment leaves that whole assignment unchecked. A contradiction
+cannot be hidden by an empty product or a later condition.

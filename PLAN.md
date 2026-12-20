@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 21.2](#phase-21--filters-and-projection),
-checking conjunctions and identity filters over named bindings.** Phases 1–5 shipped
+**Next is [Step 21.3](#phase-21--filters-and-projection),
+grouping supported rows without losing witnesses or partial coverage.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -570,10 +570,10 @@ It records the unchecked suffix and reason on interruption.
 [Installed comparisons](LOG.md#step-193) cover conflicts, reload,
 limits and the unchecked suffix.
 
-**19.3a · Reuse comparisons in proof search.** The
+**19.3a · Reuse comparisons in proof search. ✅ COMPLETE.** The
 [replay and board comparisons](LOG.md#step-193a) preserve proof order,
 work accounting, rule selection, the one-second test and the existing
-work refusal. The full differential run passed. The long model comparison is still running.
+work refusal. Both [long checks](LOG.md#step-193a-long-comparisons) passed.
 
 **Acceptance workload.** Use the following ordinary facts. Ask which named individuals
 are Readers and which are non-Staff Readers. Use the query syntax selected in 18.1.
@@ -646,9 +646,10 @@ questions. A relation and its converse cannot be interchanged by the planner.
 defines independent checks, anonymous slots, filters, evidence,
 projection and the meaning of incomplete coverage. See [discriminator](LOG.md#step-211).
 
-**21.2** Implement conjunction and equality filters against plain enumeration. Require
-evidence for logical equality or inequality. Distinct spellings do not imply distinct
-objects. Explicitly test an alias and two names whose identity is open.
+**21.2 · Check conditions and identity filters. ✅ COMPLETE.** The
+[typed join](docs/runtime-api.md#checking-multiple-conditions)
+uses the same product as relation queries and a fresh place for each
+hidden name. [Tests](LOG.md#step-212) cover aliases and open identity.
 
 **21.3** Project supported rows over the catalog. Keep contributing proofs or an
 explicitly identified display subset. Test duplicates, a late positive, a late conflict

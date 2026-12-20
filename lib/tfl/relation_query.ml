@@ -14,7 +14,7 @@ type t = {
   variables : string list;
 }
 
-let parse k source =
+let parse ?anonymous k source =
   let open Notation in
   let where = "query" in
   let exception Invalid of Safe.failure in
@@ -46,9 +46,13 @@ let parse k source =
         while !i < n && (is_ascii_letter cps.(!i) || is_ascii_digit cps.(!i)
                          || cps.(!i) = 0x5f) do incr i done;
         let r = Source.range ~start_offset ~end_offset:!i in
-        if !i = start_offset+1 || not (is_ascii_letter cps.(start_offset+1)) then
-          fail Syntactic "Expected a variable beginning with a letter" r;
-        Variable (Program.cps_to_string (Array.sub cps start_offset (!i-start_offset))),r
+        match anonymous with
+        | Some fresh when !i = start_offset+2 && cps.(start_offset+1) = 0x5f ->
+            Variable (fresh ()), r
+        | _ ->
+            if !i = start_offset+1 || not (is_ascii_letter cps.(start_offset+1)) then
+              fail Syntactic "Expected a variable beginning with a letter" r;
+            Variable (Program.cps_to_string (Array.sub cps start_offset (!i-start_offset))),r
       in
       let participant () =
         need Tok_wild "Expected ± before a participant";

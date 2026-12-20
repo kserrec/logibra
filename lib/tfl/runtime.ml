@@ -1004,39 +1004,93 @@ module Ground = struct
     spent : int;
   }
 
-  let candidate b program template binding =
-    let* text = Safe.guard ~where:"query" (fun () -> Relation_query.ground b template binding) in
+  let check_ground (b:Derive.work_budget) program render =
+    let* text = Safe.guard ~where:"query" render in
     if String.length text > Safe.max_source_bytes then Ok None
     else
       let* evidence = ask ~max_work:b.remaining program text in
       Derive.consume_work b evidence.work;
-      Ok (Some {binding;evidence})
+      Ok (Some evidence)
+
+  let scan (b:Derive.work_budget) program k occurrences ~preparation variables inspect =
+    let catalog = program.named_objects in
+    let* total, assignment = Binding_space.product ~where:"query" catalog variables in
+    let* base = Safe.guard ~where:"program" (fun () ->
+        issue b program k occurrences (fun () -> G.consistency b k) (G.verify_consistency b k)) in
+    let base = {base with work=base.work-preparation} in
+    let* () = Safe.guard ~where:"query" (fun () ->
+        List.iter (fun (e:Object_catalog.entry) ->
+            Derive.consume_work b (512 + 6 * String.length (fst e.key)
+                                  + 128 * List.length e.later)) catalog) in
+    let finish rows coverage = Ok (base,total,List.rev rows,coverage) in
+    let rec enumerate index rows =
+      if index = total then finish rows Complete
+      else match inspect (assignment index) with
+        | Error {Safe.kind=Resource_limit;_} ->
+            b.remaining <- 0;
+            finish rows (Partial {next=index;reason=Signed.Work_limit})
+        | Error failure -> Error failure
+        | Ok None -> finish rows (Partial {next=index;reason=Signed.Ground_size})
+        | Ok (Some row) -> enumerate (index+1) (row::rows)
+    in enumerate 0 []
 
   let find ?(max_work=Signed.ceiling) program source =
     let* b = Signed.budget "query" max_work in
     let* k, occurrences = prepare b program in
     let* template = Relation_query.parse k source in
-    let catalog = program.named_objects in
-    let* base = Safe.guard ~where:"program" (fun () ->
-        issue b program k occurrences (fun () -> G.consistency b k) (G.verify_consistency b k)) in
-    let* () = Safe.guard ~where:"query" (fun () ->
-        Derive.consume_work b (1024 + 16 * String.length source);
-        List.iter (fun (e:Object_catalog.entry) ->
-            Derive.consume_work b (512 + 6 * String.length (fst e.key)
-                                  + 128 * List.length e.later)) catalog) in
-    let* total, assignment = Binding_space.product ~where:"query" catalog template.variables in
-    let finish rows coverage =
-      Ok {template;catalog;base;rows=List.rev rows;total;coverage;
-          limit=b.limit;spent=b.limit-b.remaining}
+    let preparation = 1024 + 16 * String.length source in
+    let* () = Safe.guard ~where:"query" (fun () -> Derive.consume_work b preparation) in
+    let inspect binding =
+      let* result = check_ground b program (fun () -> Relation_query.ground b template binding) in
+      Ok (Option.map (fun evidence -> {binding;evidence}) result)
     in
-    let rec enumerate index rows =
-      if index = total then finish rows Complete
-      else match candidate b program template (assignment index) with
-        | Error {kind=Resource_limit;_} ->
-            b.remaining <- 0;
-            finish rows (Partial {next=index;reason=Work_limit})
-        | Error failure -> Error failure
-        | Ok None -> finish rows (Partial {next=index;reason=Ground_size})
-        | Ok (Some row) -> enumerate (index+1) (row::rows)
-    in enumerate 0 []
+    let* base,total,rows,coverage =
+      scan b program k occurrences ~preparation template.variables inspect in
+    Ok {template;catalog=program.named_objects;base;rows;total;coverage;
+        limit=b.limit;spent=b.limit-b.remaining}
+
+  type condition = Query_plan.condition =
+    | Class of string
+    | Relation of string
+    | Equal of string * string
+    | Different of string * string
+  type combined = {
+    assignment : assignment;
+    verdict : Answer_policy.verdict;
+    checks : question report list;
+  }
+  type joined = {
+    conditions : condition list;
+    variables : string list;
+    catalog : Object_catalog.entry list;
+    base : Ground_terms.check report;
+    rows : combined list;
+    total : int;
+    coverage : coverage;
+    limit : int;
+    spent : int;
+  }
+
+  let check_conditions b program tests assignment =
+    let rec visit verdict acc = function
+      | [] -> Ok (Some {assignment;verdict;checks=List.rev acc})
+      | test::rest ->
+          let* result = check_ground b program (fun () -> Query_plan.ground b assignment test) in
+          match result with
+          | None -> Ok None
+          | Some report ->
+              let next = Answer_policy.verdict report.result.answer in
+              visit (Query_plan.combine verdict next) (report::acc) rest
+    in visit Answer_policy.Yes [] tests
+
+  let join ?(max_work=Signed.ceiling) program conditions =
+    let* b = Signed.budget "query" max_work in
+    let* k, occurrences = prepare b program in
+    let before = b.remaining in
+    let* variables, tests = Query_plan.compile b k conditions in
+    let preparation = before - b.remaining in
+    let* base,total,rows,coverage =
+      scan b program k occurrences ~preparation variables (check_conditions b program tests) in
+    Ok {conditions;variables;catalog=program.named_objects;base;rows;total;coverage;
+        limit=b.limit;spent=b.limit-b.remaining}
 end

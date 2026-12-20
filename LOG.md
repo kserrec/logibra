@@ -2519,3 +2519,30 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   is open. The [two file examples](docs/filters.md#what-a-row-establishes)
   distinguish these cases. Added the nine-assignment workload before
   implementation. No runtime change.
+
+### Step 19.3a long comparisons
+
+Both long runs on the isolated refactor are complete. The [differential
+restart](#step-7b3a) passed. All seven model groups passed 20,000
+iterations each in 1,682.3 seconds. Categorical comparisons checked
+through four individuals, 19,044 at the full bound and 956 above it.
+There were 85,731 rule steps, 1,805 relational proofs, 21,127 passive
+equivalences with 8,832 guarded off and 82,362 statement evaluations.
+Of 3,912 indirect refutations, 3,670 were exhaustive through size three
+and 242 sampled. All 3,642 two-object refutations were exhaustive
+through size two. Neither group had a refusal.
+
+### Step 21.2
+
+- Implemented the [condition list](lib/tfl/query_plan.ml) and shared
+  the plain enumerator between relation queries and joins. The four
+  earlier one- and two-variable workloads retained their work and
+  measurement sizes. The join checked nine rows at 463,506 units,
+  18,112 unshared bytes and 0.2798 CPU seconds per hundred calls.
+- [Focused tests](test/test_filters.ml) matched all 27 individual
+  ground reports, checked all 16 table pairs, separated filter and
+  compound questions, and covered empty products, independent hidden
+  slots, aliases, explicit difference and unknown identity. The
+  1,025th condition initially reported only a general query limit.
+  The diagnostic now identifies its index. Eight suites passed 69
+  groups, including the unchanged single-subject and relation tests.

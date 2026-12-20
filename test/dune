@@ -356,3 +356,8 @@
  (name test_relation_query)
  (modules test_relation_query)
  (libraries tfl test_support))
+
+(test
+ (name test_filters)
+ (modules test_filters)
+ (libraries tfl test_support))

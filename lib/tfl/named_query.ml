@@ -19,7 +19,7 @@ let failure source kind message pos end_pos =
 (* Only the prefix has new syntax. The core scanner reads the wild
    quantity and all predicate tokens at their original offsets. Even a
    question mark inside a quoted name is left to the ordinary lexer. *)
-let read source =
+let read allow_hidden source =
   let open Notation in
   let cps = decode source in
   let n = Array.length cps in
@@ -40,7 +40,8 @@ let read source =
     if start = n || cps.(start) <> 0x3F then
       expected "Expected a named subject variable" (first_token ~start cps);
     let stop = end_variable (start + 1) in
-    if stop = start + 1 || not (is_ascii_letter cps.(start + 1)) then
+    let hidden = allow_hidden && stop = start+2 && cps.(start+1) = 0x5f in
+    if not hidden && (stop = start + 1 || not (is_ascii_letter cps.(start + 1))) then
       syntax "Expected ? followed by a variable starting with a letter" start stop;
     let tail = space stop in
     if tail < n && (is_name_char cps.(tail) || List.mem cps.(tail) [0x2A;0x2032;0x2033]) then
@@ -77,11 +78,11 @@ let read source =
       Error (failure source Safe.Syntactic "Only the subject may be a variable"
                pos (end_variable (pos + 1)))
 
-let parse source =
+let parse_with allow_hidden source =
   match Safe.source_too_large ~where source with
   | Some f -> Error f
   | None ->
-      match read source with
+      match read allow_hidden source with
       | result -> result
       | exception Notation.Parse_error {message; pos; end_pos} ->
           Error (failure source Safe.Lexical message pos end_pos)
@@ -101,3 +102,6 @@ let resolve (v : Atomic.vocabulary) {template; tokens} =
   match Array.find_map missing tokens with
   | Some f -> Error f
   | None -> Ok template
+
+let parse = parse_with false
+let parse_condition = parse_with true

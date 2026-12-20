@@ -279,4 +279,27 @@ module Ground : sig
     spent : int;
   }
   val find : ?max_work:int -> program -> string -> (bindings, Safe.failure) result
+
+  type condition = Query_plan.condition =
+    | Class of string
+    | Relation of string
+    | Equal of string * string
+    | Different of string * string
+  type combined = {
+    assignment : assignment;
+    verdict : Answer_policy.verdict;
+    checks : question report list;
+  }
+  type joined = {
+    conditions : condition list;
+    variables : string list;
+    catalog : Object_catalog.entry list;
+    base : Ground_terms.check report;
+    rows : combined list;
+    total : int;
+    coverage : coverage;
+    limit : int;
+    spent : int;
+  }
+  val join : ?max_work:int -> program -> condition list -> (joined, Safe.failure) result
 end

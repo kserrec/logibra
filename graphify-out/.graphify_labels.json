@@ -20,7 +20,6 @@
   "42": "Runtime operation tests",
   "51": "Unicode source positions",
   "53": "Relational inference tests",
-  "55": "Bounded file reads",
   "65": "Verification round trips",
   "68": "Term structure properties",
   "69": "Source file interface",

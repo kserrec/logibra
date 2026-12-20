@@ -11,3 +11,5 @@ type t = private {
 type parsed
 val parse : string -> (parsed, Safe.failure) result
 val resolve : Atomic.vocabulary -> parsed -> (t, Safe.failure) result
+
+val parse_condition : string -> (parsed, Safe.failure) result
