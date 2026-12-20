@@ -407,3 +407,13 @@
  (name test_finite)
  (modules test_finite)
  (libraries tfl test_support))
+
+(test
+ (name test_resource_limits)
+ (modules test_resource_limits)
+ (libraries tfl test_support))
+
+(test
+ (name test_relation_census)
+ (modules test_relation_census)
+ (libraries tfl test_support))

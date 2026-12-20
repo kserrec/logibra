@@ -144,6 +144,15 @@ let substitute b t resolve =
 let ground b t bindings =
   substitute b t (fun v -> (List.assoc v bindings : Object_catalog.entry).key)
 
+(* A reported ground question must fit both limits when replayed on its
+   own. Compute the allowance once for all substitutions of a template. *)
+let check_expansion premises =
+  let available = List.fold_left (fun n text -> n - String.length text)
+      Safe.max_argument_bytes premises |> min Safe.max_source_bytes in
+  fun text ->
+    if String.length text > available then
+      Safe.refuse_limit ~where:"query" "Ground substitution exceeds the source or argument byte limit"
+
 (* Preserve first-variable order and charge each partial assignment
    before visiting its descendants. A repeated slot reuses its key. *)
 let map_assignments b ~charge pattern names emit =

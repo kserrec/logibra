@@ -46,13 +46,17 @@ type vocabulary = {
   bound : int;
 }
 let point_limit = 32
-let limit b = raise (Derive.Work_limit_exceeded b.Derive.limit)
+let term_limit = 4096
+let count_term b count =
+  incr count;
+  if !count > term_limit then
+    Safe.refuse_limit (Printf.sprintf "Argument exceeds the %d-term limit" term_limit);
+  Derive.consume_work b 8
+
 let vocabulary b claims =
   let atoms=ref [] and verbs=ref [] and terms=ref 0 and objects=ref 0 in
   let rec visit t =
-    incr terms;
-    if !terms>4096 then limit b;
-    Derive.consume_work b 8;
+    count_term b terms;
     match t with
     | Member ((name,_) as a) ->
         Derive.consume_work b (String.length name); atoms:=a:: !atoms
@@ -101,6 +105,8 @@ let satisfies b vocab claims m =
   match read Facts.empty m.facts with
   | None -> false
   | Some facts ->
+      (* Index only after validating the exact ordered owner list. *)
+      let owners=Atomic.Atoms.of_seq (List.to_seq m.owners) in
       let quantify every guard body =
         let rec loop j =
           pay 1;
@@ -110,7 +116,7 @@ let satisfies b vocab claims m =
       let rec holds i t =
         pay 4;
         match t with
-        | Member a when fixed a -> List.assoc a m.owners=i
+        | Member a when fixed a -> Atomic.Atoms.find a owners=i
         | Member a -> Facts.mem (Class (a,i)) facts
         | Not t -> not (holds i t)
         | All ts -> List.for_all (holds i) ts

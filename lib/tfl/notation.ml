@@ -30,6 +30,12 @@ let parse_error ?end_pos message pos =
    notation's fixed non-ASCII symbols (− ± ′ ″, sub/superscript digits) each
    occupy a single position, as in the JS reference. Reject malformed bytes
    before decoding. U+FFFD can itself be part of a valid quoted name. *)
+let checked_uchar src byte offset =
+  let d = String.get_utf_8_uchar src byte in
+  if not (Uchar.utf_decode_is_valid d) then
+    parse_error ~end_pos:offset "Source is not well-formed UTF-8" offset;
+  d
+
 let decode (src : string) : int array =
   (* Count first, then decode into the exact-sized array. The former cons-list
      implementation retained one boxed list cell per code point and then
@@ -39,9 +45,7 @@ let decode (src : string) : int array =
   let n = String.length src in
   let count = ref 0 in
   while !i < n do
-    let d = String.get_utf_8_uchar src !i in
-    if not (Uchar.utf_decode_is_valid d) then
-      parse_error ~end_pos:!count "Source is not well-formed UTF-8" !count;
+    let d = checked_uchar src !i !count in
     i := !i + Uchar.utf_decode_length d;
     incr count
   done;
@@ -88,12 +92,19 @@ let is_name_char c =
   is_ascii_letter c || is_ascii_digit c || c = 0x5F (* _ *) || c = 0x27 (* ' *)
   || is_subscript_digit c
 
-(* A printed name needs quotes unless it's a bare identifier. *)
+(* Canonical comparisons print the same atoms many times. Classify them
+   without allocating a code-point array, and still validate the suffix
+   after a character has already made quoting necessary. *)
 let is_bare_name (name : string) : bool =
-  let cps = decode name in
-  Array.length cps > 0
-  && is_name_start cps.(0)
-  && Array.for_all is_name_char cps
+  let rec scan s byte offset bare =
+    if byte = String.length s then bare
+    else
+      let d = checked_uchar s byte offset in
+      let c = Uchar.to_int (Uchar.utf_decode_uchar d) in
+      let valid = if offset = 0 then is_name_start c else is_name_char c in
+      scan s (byte + Uchar.utf_decode_length d) (offset + 1) (bare && valid)
+  in
+  scan name 0 0 (name <> "")
 
 (* ── Tokenizer ──────────────────────────────────────────────────────────── *)
 
@@ -493,7 +504,7 @@ let print_level n =
 let rec print_term = function
   | Atom { name; singular } ->
       let printed = if is_bare_name name then name else "\"" ^ name ^ "\"" in
-      printed ^ if singular then "*" else ""
+      if singular then printed ^ "*" else printed
   | Neg t -> "(−" ^ print_term t ^ ")"
   | Compound elements ->
       "(" ^ String.concat "" (List.map print_signed_term elements) ^ ")"
@@ -505,7 +516,8 @@ let rec print_term = function
   | PropTerm (Inner_term t) -> "[" ^ print_term t ^ "]"
 
 and print_signed_term st =
-  print_sign st.sign ^ print_term st.term ^ print_level st.level
+  if st.level = 0 then print_sign st.sign ^ print_term st.term
+  else print_sign st.sign ^ print_term st.term ^ print_level st.level
 
 and print_proposition p =
   print_signed_term p.subject ^ print_signed_term p.predicate

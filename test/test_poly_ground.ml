@@ -9,6 +9,10 @@ let gift="±Ada*+(Gives±Bea*±Book*)"
 let question="±?giver+(Gives±?recipient±?thing)"
 
 let () =
+  test "replay binds both tuple sources" (fun () ->
+      let r=get (ask ~premises:[gift] ~goal:gift ()) in
+      check_sources (fun ~premises ~goal -> verify ~premises ~goal r)
+        ~original:gift ~respelled:(gift^" "));
   test "ordered tuples, signed queries and aliases for each arity" (fun () ->
       for n=2 to 9 do
         let repeated count=String.concat "" (List.init count (fun _ -> "±b*")) in

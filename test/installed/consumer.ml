@@ -1,0 +1,110 @@
+(* Built from outside the checkout in the normal-install job. This project
+   has only the installed logibra.tfl library as a direct dependency. *)
+open Tfl
+module S = Runtime.Signed
+module G = Runtime.Ground
+
+let get = function Ok x -> x | Error e -> failwith e.Safe.message
+let compile text = match Runtime.compile text with
+  | Ok p -> p
+  | Error fs -> failwith (String.concat ", " (List.map (fun e -> e.Safe.message) fs))
+let expect label ok = if not ok then failwith label
+let yes label answer = expect label (Answer_policy.verdict answer = Yes)
+
+let signed () =
+  let p = compile "±Ada*+(+Reader−Staff)" and goal = "±Ada*+Reader" in
+  let r = get (S.ask p goal) in
+  yes "signed class" r.result.answer;
+  expect "signed replay" (get (S.verify_answer p goal r));
+  let proof = Signed_derivation.[Simp (Premise 1, (Infer.On_predicate, []), 1), goal] in
+  expect "derivation" (get (S.verify_derivation p goal r proof));
+  expect "signed base" (get (S.verify_consistency p (get (S.consistency p))));
+  let left = "+A+B" and right = "+B+A" in
+  let eq = get (S.equivalent ~left ~right ()) in
+  expect "equivalence" (S.is_equivalent eq.result && get (S.verify_equivalence ~left ~right eq));
+  let q = "±?who+Reader" in
+  let rows = get (S.find p q) in
+  expect "signed bindings" (rows.template = get (S.parse_find p q) &&
+    rows.coverage = Complete && List.length rows.rows = 1)
+
+let edge = "±a*+(R±b*)"
+let query = "±?x+(R±b*)"
+
+let named () =
+  let p = compile ("@object a*\n@relation R 2\n" ^ edge) in
+  expect "catalog" (List.length (Runtime.named_objects p) = 2 &&
+    List.length (Runtime.declarations p) = 2);
+  let r = get (G.ask p edge) in
+  yes "ground" r.result.answer;
+  expect "ground replay" (get (G.verify_answer p edge r));
+  expect "ground base" (get (G.verify_consistency p (get (G.consistency p))));
+  let rows = get (G.find p query) in
+  expect "ground bindings" (rows.coverage = Complete && rows.total = 2);
+  let conditions = G.[Relation query; Equal ("?x","?x")] in
+  let joined = get (G.join p conditions) in
+  let selection = get (G.select p conditions ~columns:["?x"]) in
+  expect "join and projection" (joined.coverage = Complete &&
+    List.length joined.rows = 2 && List.length selection.groups = 1)
+
+let statements () =
+  let premises = ["-[p]+[q]";"+[p]"] and goal = "+[q]" in
+  let r = get (Statements.ask ~premises ~goal ()) in
+  yes "statement" r.answer;
+  expect "statement replay" (r.query = get (Statement.parse goal) &&
+    get (Statements.verify ~premises ~goal r));
+  let goal = "+[" ^ edge ^ "]" in
+  let premises = [goal] in
+  let r = get (Binary.Statements.ask ~premises ~goal ()) in
+  yes "binary statement" r.answer;
+  expect "binary statement replay" (get (Binary.Statements.verify ~premises ~goal r))
+
+let relations () =
+  let premises = [edge] and goal = "±b*+(R₂₁±a*)" in
+  let r = get (Binary.ask ~premises ~goal ()) in
+  yes "inverse relation" r.answer;
+  expect "binary replay" (get (Binary.verify ~premises ~goal r));
+  (match (get (Binary_query.find ~premises ~query ())).result with
+   | Rows (_,[_;_]) -> ()
+   | _ -> failwith "binary bindings");
+  let premises = List.map (fun s -> Scoped.Plain s) [edge;"±b*+X";"±a*+(S±b*)"] in
+  let pattern : Scoped.shared = {binder="j"; target="+X"; body="±a*+(+(R±j')+(S±j'))"} in
+  let goal = Scoped.Shared pattern in
+  let r = get (Scoped.ask ~premises ~goal ()) in
+  yes "shared object" r.answer;
+  expect "scoped replay" (get (Scoped.verify ~premises ~goal r));
+  expect "scoped projection" (List.length (get (Scoped.project ~premises ~pattern ())).rows = 2)
+
+let tuples () =
+  let goal = "±a*+(G±b*±a*)" in
+  let t = (get (Polyadic.parse goal)).term in
+  expect "roles" (Polyadic.key t = ("G",3) && Polyadic.print t = goal &&
+    Polyadic.nested t = "±a*{1}+(±b*{2}+(±a*{3}+G))");
+  let shift = get (Polyadic.associate ~paired:1 "+X+(R+Y)") in
+  expect "association" (not (Ast.prop_eq shift.original shift.shifted));
+  let hide = [2] in
+  let projection = get (Polyadic.project ~hide goal) in
+  expect "projection" (get (Polyadic.licenses ~hide goal
+    (Notation.print_proposition projection.conclusion)));
+  let premises = [goal] in
+  let r = get (Poly_ground.ask ~premises ~goal ()) in
+  yes "tuple" r.answer;
+  expect "tuple replay" (get (Poly_ground.verify ~premises ~goal r));
+  let result = get (Poly_ground.find ~premises ~query:"±?x+(G±b*±?x)" ()) in
+  expect "tuple bindings" (List.length result.rows = 2)
+
+let finite () =
+  let goal = Scoped.Plain edge in
+  let premises = [goal] in
+  let structure : Finite_structure.t =
+    {size=2;owners=[("a",true),0; ("b",true),1];members=[];tuples=[("R",2),[0;1]]} in
+  let evaluation = get (Finite_structure.evaluate ~structure ~premises ~goal ()) in
+  expect "finite truth" (evaluation.goal_holds && evaluation.premises_hold=[true]);
+  let r = get (Finite.ask ~size:2 ~premises ~goal ()) in
+  yes "finite argument" r.answer;
+  expect "finite replay" (get (Finite.verify ~size:2 ~premises ~goal r));
+  let selection = get (Finite.find ~size:2 ~premises ~query ~select:["?x"] ()) in
+  expect "finite projection" (List.length selection.supported = 1)
+
+let () =
+  signed (); named (); statements (); relations (); tuples (); finite ();
+  print_endline "Installed Logibra library checks passed"

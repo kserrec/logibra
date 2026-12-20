@@ -13,6 +13,11 @@ let refuse goal =
   | _ -> failwith "no located scope error"
 
 let () =
+  test "replay binds the written local fields before elimination" (fun () ->
+      let r=get (ask ~premises:[ada] ~goal:ada ()) in
+      let respelled=Shared {binder="x";target="+Book";body="±Ada*+(+(Chose±x')+(Kept±x'))"} in
+      check_sources (fun ~premises ~goal -> verify ~premises ~goal r)
+        ~original:ada ~respelled);
   test "same pair implies separate choices and a passive expansion" (fun () ->
       decide [together] (Plain "+Reader+(Chose+Book)") Yes;
       decide [together] (Plain "+Reader+(Kept+Book)") Yes;

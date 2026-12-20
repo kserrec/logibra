@@ -14,7 +14,8 @@ module Demands = Map.Make(struct type t=int * term let compare=compare end)
 type state = {
   seen:bool Demands.t;
   n:int;
-  owners:(Atomic.atom * int) list;
+  owners:int Atomic.Atoms.t;
+  unassigned:Atomic.atom list option;
   facts:bool Facts.t;
   all:binder list;
   todo:task list;
@@ -26,6 +27,7 @@ type proof = Clash of conflict | Split of rule * proof list
 type step =
   | Fail of conflict | Done of model
   | Branch of rule * int * (int -> state)
+let depth_limit = 2048
 
 let body req j =
   match req.body with
@@ -36,7 +38,7 @@ let body req j =
 let add_binder s every req =
   match req.guard with
   | Member key when fixed key ->
-      {s with todo=body req (List.assoc key s.owners)::s.todo}
+      {s with todo=body req (Atomic.Atoms.find key s.owners)::s.todo}
   | _ when every=req.want ->
       {s with all=req::s.all;todo=List.init s.n (fun i -> Instance (req,i)) @ s.todo}
   | _ -> {s with witnesses=req::s.witnesses}
@@ -48,7 +50,8 @@ let start claims =
   let named,others=List.partition singleton claims in
   let todo=List.map (fun c ->
       Bind (c.every,{guard=c.subject;body=Predicate c.predicate;want=true})) (named@others) in
-  {seen=Demands.empty;n=0;owners=[];facts=Facts.empty;all=[];todo;witnesses=[]}
+  {seen=Demands.empty;n=0;owners=Atomic.Atoms.empty;unassigned=None;
+   facts=Facts.empty;all=[];todo;witnesses=[]}
 
 let step b vocab state =
   let pay = Derive.consume_work b in
@@ -59,18 +62,23 @@ let step b vocab state =
       Branch (rule,count,fun i ->
           if i<s.n then use i s
           else (
-            if i>=point_limit then limit b;
+            if i>=point_limit then
+              Safe.refuse_limit (Printf.sprintf "Binary search would exceed %d points" point_limit);
             pay (8 * List.length s.all);
             use i {s with n=i+1;todo=List.map (fun r -> Instance (r,i)) s.all @ s.todo}))
     in
-    match List.nth_opt vocab.names (List.length s.owners) with
-    | Some key -> choose (Name key) (fun i s -> {s with owners=(key,i)::s.owners})
-    | None ->
+    (* Each branch shares the remaining suffix. Once assigned, no job
+       needs to scan the vocabulary to rediscover that fact. *)
+    match Option.value s.unassigned ~default:vocab.names with
+    | key::rest -> choose (Name key) (fun i s ->
+        {s with owners=Atomic.Atoms.add key i s.owners;unassigned=Some rest})
+    | [] ->
         match s.todo,s.witnesses with
         | [],[] ->
             let facts = Facts.fold (fun f present acc -> if present then f::acc else acc)
                           s.facts [] in
-            Done {size=s.n;owners=List.rev s.owners;facts}
+            (* Both vocabulary and owner map use the structural atom order. *)
+            Done {size=s.n;owners=Atomic.Atoms.bindings s.owners;facts}
         | [],req::rest ->
             choose Witness (fun j s ->
                 {s with witnesses=rest;todo=Demand (j,req.guard,true)::body req j::s.todo})
@@ -87,7 +95,7 @@ let step b vocab state =
                       if k=0 then put (Demand (j,req.guard,false))
                       else {s with todo=Demand (j,req.guard,true)::body req j::todo})
               | Demand (i,Member a,want) when fixed a ->
-                  if (List.assoc a s.owners=i)=want then next s else Fail (Literal_clash (Class (a,i)))
+                  if (Atomic.Atoms.find a s.owners=i)=want then next s else Fail (Literal_clash (Class (a,i)))
               | Demand (i,Member a,want) -> next (put (Literal (Class (a,i),want)))
               | Demand (i,Not t,want) -> next (put (Demand (i,t,not want)))
               | Demand (i,All ts,true) ->
@@ -127,7 +135,8 @@ let step b vocab state =
 
 let solve b vocab claims =
   let rec search depth s =
-    if depth>=2048 then limit b;
+    if depth>=depth_limit then
+      Safe.refuse_limit (Printf.sprintf "Binary search reached branch depth %d" depth_limit);
     match step b vocab s with
     | Fail f -> Closed (Clash f)
     | Done m -> Model m
@@ -144,7 +153,7 @@ let verify b vocab claims = function
   | Model m -> satisfies b vocab claims m
   | Closed proof ->
       let rec check depth s p =
-        depth<2048 &&
+        depth<depth_limit &&
         match step b vocab s,p with
         | Fail f,Clash g -> f=g
         | Branch (rule,n,child),Split (given,proofs) ->

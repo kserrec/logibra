@@ -64,9 +64,7 @@ let symbols b sources =
          | Some k when k<>n -> Infer.engine_error "One relation base has two arities"
          | _ -> symbols:=Names.add v n !symbols) in
       let rec visit t =
-        incr count;
-        if !count>4096 then limit b;
-        pay b 8;
+        count_term b count;
         match t with
         | Member ((name,_) as a) ->
             pay b (String.length name);atoms:=Atomic.Atoms.add a () !atoms

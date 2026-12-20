@@ -7,6 +7,13 @@ let model : t = {size=3;owners=[("a",true),0;("b",true),1;("c",true),2];
                  members=[];tuples=[("G",3),[0;1;2]]}
 let empty : t = {size=0;owners=[];members=[];tuples=[]}
 let () =
+  test "one relation cannot have two arities, in either source order" (fun () ->
+      let binary=p "±a*+(G±b*)" in
+      List.iter (fun (premise,goal) ->
+          match evaluate ~structure:{model with tuples=[]} ~premises:[premise] ~goal () with
+          | Error {kind=Outside_fragment;_} -> ()
+          | _ -> failwith "expected an arity refusal before evaluation")
+        [binary,gift;gift,binary]);
   test "complete giving table, repeated participants and missing tuples" (fun () ->
       let premises=[gift;p "±c*+(G₃₁₂±a*±b*)";p "±a*-(G±c*±b*)";
                     p "±b*+(G±b*±c*)"] in

@@ -110,3 +110,11 @@ jobs:
           esac
           engine_output="$(printf '%s\n' '{"cmd":"compile","program":"-Man+Animal"}' | "$installed_bin/logibra-engine")"
           jq -e '.ok == true and .operation == "compile" and .schema == "logibra-runtime-0.1"' <<< "$engine_output" > /dev/null
+
+      - name: a separate OCaml project can use the installed library
+        run: |
+          consumer="$RUNNER_TEMP/logibra-installed-library"
+          mkdir -p "$consumer"
+          cp -- test/installed/dune test/installed/consumer.ml "$consumer/"
+          printf '%s\n' '(lang dune 3.6)' > "$consumer/dune-project"
+          opam exec -- dune exec --root "$consumer" ./consumer.exe

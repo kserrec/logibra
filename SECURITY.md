@@ -150,6 +150,19 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-20**. The [Phase 7 review](docs/phase-7-review.md)
+  found that a large fixed vocabulary made each binary search step
+  scan the owner list. Search now shares the remaining names across
+  branches and indexes assigned owners. Model replay checks the
+  ordered list before indexing it. The legacy comparison workload
+  also crossed its CPU threshold under load. Printing now validates
+  each name in one pass without building a code-point array. Both
+  work limits and malformed byte positions are preserved.
+  The review covered 199 installation entries, the 74 locked package
+  versions, and the read-only workflow with pinned actions. A pattern
+  scan of 175 commits with the usual exclusions matched only the
+  documented notation-printer example. This is a limited pattern scan.
+
 - **2026-12-20**. Reviewed named unary queries from template parsing
   through enumeration and terminal output. The isolated installation
   handled 432 engine calls including 399 malformed inputs, 42 terminal

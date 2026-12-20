@@ -24,9 +24,11 @@ type ('a,'p) report = {
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
 
-let inputs_with parse parse_goal premises goal =
+(* The query reserves its bytes up front but is read last. Preserve the
+   occurrence order for both string inputs and multi-field scopes. *)
+let read_inputs ~bytes ~overflow parse parse_goal premises goal =
   let rec loop i left acc = function
-    | _ when left < 0 -> Error (Safe.resource_failure "Argument exceeds the byte limit")
+    | _ when left < 0 -> Error (Safe.resource_failure overflow)
     | [] ->
         let* q = parse_goal ~where:"query" goal in
         Ok (List.rev acc,q)
@@ -34,20 +36,24 @@ let inputs_with parse parse_goal premises goal =
         Error (Safe.resource_failure "Too many premises")
     | s::ss ->
         let* p = parse ~where:("premise " ^ string_of_int i) s in
-        loop (i+1) (left - String.length s) (p::acc) ss
-  in loop 1 (Safe.max_argument_bytes - String.length goal) [] premises
+        loop (i+1) (left - bytes s) (p::acc) ss
+  in loop 1 (Safe.max_argument_bytes - bytes goal) [] premises
+
+let inputs_with parse parse_goal =
+  read_inputs ~bytes:String.length ~overflow:"Argument exceeds the byte limit" parse parse_goal
 
 let inputs parse = inputs_with parse parse
 
 let build b sources query =
   let alphabet = ref [] and bytes = ref 0 and cost = ref 0 in
-  let limit () = raise (Derive.Work_limit_exceeded b.Derive.limit) in
+  let limit fmt n = Safe.refuse_limit (Printf.sprintf fmt n) in
   let index c =
     let rec lookup i = function
       | x::_ when c=x -> i
       | _::xs -> lookup (i+1) xs
       | [] ->
-          if i >= Program.statement_atom_limit then limit ();
+          if i >= Program.statement_atom_limit then
+            limit "Statement table exceeds %d components" Program.statement_atom_limit;
           let name = match c with Label s -> s | Claim p -> Notation.print_proposition p in
           bytes := !bytes + String.length "−" + String.length name;
           alphabet := !alphabet @ [c];
@@ -75,8 +81,10 @@ let build b sources query =
   let premises = List.map compile sources in
   let goal = compile query in
   let rows = 1 lsl List.length !alphabet in
-  if !bytes > Program.max_dnf_bytes / rows ||
-     !cost > Program.max_truth_table_node_visits / rows then limit ();
+  if !bytes > Program.max_dnf_bytes / rows then
+    limit "Statement rows exceed %d bytes" Program.max_dnf_bytes;
+  if !cost > Program.max_truth_table_node_visits / rows then
+    limit "Statement table exceeds %d node visits" Program.max_truth_table_node_visits;
   {alphabet= !alphabet;premises;goal;rows;cost= !cost}
 
 let bit mask i = mask land (1 lsl i) <> 0

@@ -60,14 +60,13 @@ let find ?limit ~premises ~query () =
   let* pattern=Relation_query.parse_in ~max_arity:Polyadic.max_arity
       ~has_relation:(fun r -> G.Relations.mem r (G.relations k))
       ~has_name:(fun key -> Atomic.Atoms.mem key vocab.indices) query in
-  let remaining=List.fold_left (fun n s -> n - String.length s.text)
-      Safe.max_argument_bytes sources |> min Safe.max_source_bytes in
+  let check_size=Relation_query.check_expansion premises in
   Safe.guard (fun () ->
       let base=G.consistency b k in
       if not (G.verify_consistency b k base) then failwith "Tuple consistency failed replay";
       let names=List.filter Binary_form.fixed vocab.atoms in
       let emit bindings text =
-        if String.length text>remaining then Binary_form.limit b;
+        check_size text;
         let goal=Result.get_ok (parse ~where:"query" text) in
         {bindings;report=decide b k sources goal} in
       let rows=match base with

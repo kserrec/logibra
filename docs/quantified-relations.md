@@ -188,15 +188,20 @@ the evidence against supplied sources. Inputs are self-contained
 core proposition strings. The goal contributes its vocabulary even
 to the base check. No catalog or declarations are inferred.
 
-Models number individuals from zero and list every fixed owner and
-exactly the true unary and ordered binary facts. Refutations record
+Models number individuals from zero and list every fixed owner in
+structural key order and exactly the true unary and ordered binary
+facts. Replay requires each key once, with an in-range owner. Several
+keys may share an owner. Refutations record
 name, object, universal and complement choices in order. A clash
 cites a contradictory fact, opposed term demands or an impossible fixed assignment.
 Search and replay share the transition rules. Model checking uses
 a separate structural evaluator. The default eight million work
 units include replay. The implementation refuses above 4096 term
 occurrences or before exploring a 33rd point or a branch at depth
-2048. The latter are safety limits, never semantic bounds.
+2048. The latter are safety limits, never semantic bounds. Each of
+these refusals has kind `Resource_limit` and names the applicable
+bound. Only exhaustion of the shared work budget reports the
+inference work limit.
 
 ## Nested terms
 

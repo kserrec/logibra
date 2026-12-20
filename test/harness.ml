@@ -15,6 +15,17 @@ let test name f =
 
 let check cond msg = if not cond then failwith msg
 
+(* A different spelling can have the same meaning. Replay must still
+   bind the proof to exactly the supplied premise and goal occurrences. *)
+let check_sources verify ~original ~respelled =
+  let accepts premise goal =
+    match verify ~premises:[premise] ~goal with
+    | Ok valid -> valid
+    | Error e -> failwith e.Tfl.Safe.message in
+  check (accepts original original) "original report rejected";
+  check (not (accepts respelled original)) "stale premise accepted";
+  check (not (accepts original respelled)) "stale goal accepted"
+
 let check_eq got expected =
   if got <> expected then
     failwith (Printf.sprintf "got %S, expected %S" got expected)

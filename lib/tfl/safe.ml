@@ -63,6 +63,11 @@ let resource_failure ?where message =
     source_line = None;
   }
 
+(* Structural limits are independent of the shared inference budget. *)
+exception Resource_exhausted of string option * string
+
+let refuse_limit ?where message = raise (Resource_exhausted (where, message))
+
 let source_too_large ?where src =
   if String.length src <= max_source_bytes then None
   else
@@ -141,6 +146,9 @@ let guard ?where (f : unit -> 'a) : ('a, failure) result =
         }
   | exception Derive.Work_limit_exceeded limit ->
       Error (resource_failure ?where (Derive.work_limit_message limit))
+  | exception Resource_exhausted (location, message) ->
+      let where = match location with None -> where | Some _ -> location in
+      Error (resource_failure ?where message)
   | exception e -> Error (unexpected ?where e)
 
 (* ── Entry points ───────────────────────────────────────────────────────────

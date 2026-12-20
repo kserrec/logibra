@@ -1,0 +1,74 @@
+open Harness
+open Tfl
+
+let refused ?where message = function
+  | Error {Safe.kind=Resource_limit;message=actual;where=location;_} ->
+      check (actual=message && location=where) ("wrong resource refusal: " ^ actual)
+  | Error e -> failwith e.Safe.message
+  | Ok _ -> failwith ("expected refusal: " ^ message)
+
+let accepted = function Ok _ -> () | Error e -> failwith e.Safe.message
+
+(* Six independent class bits give each witness a disjoint restriction. *)
+let distinct i =
+  let bit j = (if i land (1 lsl j) = 0 then "-" else "+") ^ "P" ^ string_of_int j in
+  "+(" ^ String.concat "" (List.init 6 bit) ^ ")+X"
+
+let () =
+  test "term limits are shared by open, finite and substituted arguments" (fun () ->
+      let many n="-X+(" ^ String.concat "" (List.init n (fun _ -> "+P")) ^ ")" in
+      let reason="Argument exceeds the 4096-term limit" in
+      let check_one ask =
+        accepted (ask (many 4094));
+        refused reason (ask (many 4095)) in
+      check_one (fun goal -> Binary.ask ~premises:[] ~goal ());
+      check_one (fun goal -> Finite.ask ~size:0 ~premises:[] ~goal:(Scoped.Plain goal) ());
+      refused reason (Binary_query.find ~premises:["±a*+(R±a*)";many 4089]
+                        ~query:"±?x+(R±?x)" ());
+      refused (Derive.work_limit_message 100)
+        (Binary.ask ~limit:100 ~premises:[] ~goal:(many 50) ()));
+  test "point and branch bounds are independent of search work" (fun () ->
+      let run n=Binary.ask ~premises:(List.init n distinct) ~goal:"+X+X" () in
+      accepted (run 32);
+      refused "Binary search would exceed 32 points" (run 33);
+      let names=String.concat "" (List.init 2048 (Printf.sprintf "+x%d*")) in
+      refused "Binary search reached branch depth 2048"
+        (Binary.ask ~premises:[] ~goal:("-X+("^names^")") ()));
+  test "different statement preflight limits identify the exhausted resource" (fun () ->
+      let label i=Printf.sprintf "+[p%d]" i in
+      let first=List.init 16 label in
+      let ask premises=Statements.ask ~premises ~goal:(label 0) () in
+      refused "Statement table exceeds 16 components" (ask (label 16::first));
+      refused "Statement rows exceed 8388608 bytes"
+        (ask (("+[" ^ String.make 200 'x' ^ "]")::List.init 15 label));
+      refused "Statement table exceeds 8388608 node visits"
+        (ask (first @ List.init 130 (fun _ -> label 0))));
+  test "expanded ground queries identify the exhausted byte allowance" (fun () ->
+      let query="±?x+(R±?x)" and s="±long*+(R±long*)" in
+      let premises=List.init 16 (fun i ->
+          s ^ String.make (65536 - String.length s - if i=0 then String.length query else 0) ' ') in
+      let check_size result =
+        refused ~where:"query" "Ground substitution exceeds the source or argument byte limit" result in
+      check_size (Poly_ground.find ~premises ~query ());
+      check_size (Binary_query.find ~premises ~query ());
+      (* The two slots expand to 2n + 10 bytes, well below the combined
+         argument cap but at the single-source boundary. *)
+      let inputs n=["±a*+(R±a*)";"±" ^ String.make n 'b' ^ "*+X"] in
+      accepted (Poly_ground.find ~premises:(inputs 32763) ~query ());
+      accepted (Binary_query.find ~premises:(inputs 32763) ~query ());
+      check_size (Poly_ground.find ~premises:(inputs 32764) ~query ());
+      check_size (Binary_query.find ~premises:(inputs 32764) ~query ()));
+  test "large name catalogs do not multiply the cost of every search step" (fun () ->
+      let run n =
+        let names=String.concat "" (List.init n (Printf.sprintf "+z%d*")) in
+        let premises=["-Z+("^names^")";"+X+Y";"-Y-Y"] in
+        refused (Derive.work_limit_message 1_000_000)
+          (Binary.ask ~limit:1_000_000 ~premises ~goal:"+X+X" ()) in
+      (* CPU time excludes waiting for other test processes. A wide margin
+         distinguishes indexed work from repeated full scans. *)
+      let start=Sys.time () in
+      List.iter run [10;500;1800];
+      let elapsed=Sys.time () -. start in
+      check (elapsed < 2.) (Printf.sprintf "owner scans took %.3fs of CPU" elapsed);
+      accepted (Binary.ask ~premises:["±a*+X"] ~goal:"±a*+X" ()));
+  finish "resource_limits"

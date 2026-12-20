@@ -57,8 +57,28 @@ let () =
           List.iter (fun proofs ->
               reject (Compared {c with positive=Closed (Split (rule,proofs))}))
             [[];children@children];
+          reject (Compared {c with positive=Closed (Split (Witness,children))});
           reject (Compared {c with base={base with facts=[]}})
       | _ -> failwith "missing evidence");
+  test "binary replay binds the source and every owner, even in the base" (fun () ->
+      let goal="±a*+(R±a*)" in
+      let r=get (ask ~premises:[goal] ~goal ()) in
+      check_sources (fun ~premises ~goal -> verify ~premises ~goal r)
+        ~original:goal ~respelled:(goal^" ");
+      let goal="±a*+(R±b*)" in
+      let r=get (ask ~premises:[] ~goal ()) in
+      check (get (verify ~premises:[] ~goal r)) "original two-owner report rejected";
+      match r.answer with
+      | Compared ({base;_} as c) ->
+          let a=("a",true) and b=("b",true) and alien=("alien",true) in
+          let i=List.assoc a base.owners and j=List.assoc b base.owners in
+          List.iter (fun (label,owners) ->
+              let answer=Compared {c with base={base with owners}} in
+              check (not (get (verify ~premises:[] ~goal {r with answer}))) label)
+            ["missing",[a,i]; "foreign",[a,i;alien,j]; "duplicate",[a,i;b,j;b,j];
+             "extra",[a,i;alien,j;b,j]; "permuted",[b,j;a,i];
+             "negative",[a,-1;b,j]; "outside",[a,i;b,base.size]]
+      | _ -> failwith "unexpected conflict");
   test "budget recovery and source refusal" (fun () ->
       (match ask ~limit:12 ~premises:[] ~goal:"-X+(R+X)" () with
        | Error {kind=Resource_limit;_} -> () | _ -> failwith "budget");

@@ -119,16 +119,8 @@ let parse ~where written =
 
 let ( let* ) = Result.bind
 let bytes s=List.fold_left (fun n (_,text) -> n+String.length text) 0 (fields s)
-let inputs_pair parse parse_goal premises goal =
-  let rec loop i left acc = function
-    | _ when left<0 -> Error (Safe.resource_failure "Scoped argument too large")
-    | [] -> let* q=parse_goal ~where:"query" goal in Ok (List.rev acc,q)
-    | _ when i>Safe.max_argument_premises -> Error (Safe.resource_failure "Too many premises")
-    | s::ss ->
-        let* p=parse ~where:("premise " ^ string_of_int i) s in
-        loop (i+1) (left-bytes s) (p::acc) ss
-  in
-  loop 1 (Safe.max_argument_bytes-bytes goal) [] premises
+let inputs_pair parse parse_goal =
+  Statements.read_inputs ~bytes ~overflow:"Scoped argument too large" parse parse_goal
 
 let inputs_with parse = inputs_pair parse parse
 let inputs = inputs_with parse

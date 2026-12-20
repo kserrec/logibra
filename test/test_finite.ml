@@ -8,6 +8,11 @@ let decide size premises goal expected count =
   check (verdict report.answer=expected && report.count=count &&
          get (verify ~size ~premises ~goal report)) "finite answer"
 let () =
+  test "finite replay binds the exact sources even at the same rank" (fun () ->
+      let goal=p "±a*+X" in
+      let r=get (ask ~size:1 ~premises:[goal] ~goal ()) in
+      check_sources (fun ~premises ~goal -> verify ~size:1 ~premises ~goal r)
+        ~original:goal ~respelled:(p "±a*+X "));
   test "size changes entailment without closing the model to its names" (fun () ->
       let ps=[p "+A+A";p "+B+B"] in
       decide 1 ps (p "+A+B") Yes 4;

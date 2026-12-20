@@ -96,6 +96,20 @@ let corpus =
 (* ── Ported unit tests ──────────────────────────────────────────────────── *)
 
 let run_unit_tests () =
+  test "printing checks the entire name, including malformed bytes after a quoted prefix"
+    (fun () ->
+      List.iter (fun (name,expected) ->
+          check_eq (print_term (atom name)) expected)
+        ["A_2'₃","A_2'₃"; "₃X","\"₃X\""; "é","\"é\""; "x y","\"x y\"";
+         "�","\"�\""; "","\"\""];
+      List.iter (fun (prefix,offset) ->
+          List.iter (fun suffix ->
+              match print_term (atom (prefix ^ suffix)) with
+              | exception Parse_error {pos;end_pos;_} ->
+                  check (pos=offset && end_pos=offset) "malformed name position"
+              | _ -> failwith "malformed name printed")
+            ["\x80";"\xc1\x80";"\xe2\x82";"\xf4\x90\x80\x80"])
+        ["",0; "A₃",2; "é",1; "A b",3; "🙂 X",3]);
   (* Atoms and names *)
   test "single-letter terms" (fun () ->
       prop_to "−S+P" (prop (st Minus (atom "S")) (st Plus (atom "P"))));
