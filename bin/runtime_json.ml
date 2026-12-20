@@ -350,33 +350,69 @@ let signed_proof_json root =
 
 module Signed = Tfl.Runtime.Signed
 
-let signed_fields (report : _ Signed.report) fields =
-  answer_fields
-    ([ ("schema", `String "logibra-signed-0.1");
-       ("profile", `String report.profile);
-       ("work", `Int report.work);
-       ("inputs", `List (List.map occurrence_json report.inputs));
-       ("vocabulary", `List (List.map atom_json report.vocabulary)) ]
-     @ fields)
+let signed_content (report : _ Signed.report) fields =
+  [ ("schema", `String "logibra-signed-0.1");
+    ("profile", `String report.profile);
+    ("work", `Int report.work);
+    ("inputs", `List (List.map occurrence_json report.inputs));
+    ("vocabulary", `List (List.map atom_json report.vocabulary)) ]
+  @ fields
 
-let signed_ask_fields (report : Signed.question Signed.report) =
+let signed_ask_content (report : Signed.question Signed.report) =
   let q = report.result in
-  signed_fields report
+  signed_content report
     ([ ("verdict", verdict_json q.answer);
        ("goal", occurrence_json q.goal);
        ("query", proposition_json q.question);
        ("denial", proposition_json q.denial) ]
      @ sides_json signed_proof_json q.answer)
 
-let signed_consistency_fields (report : Tfl.Signed_terms.check Signed.report) =
-  signed_fields report [ ("consistency", consistency_json signed_proof_json report.result) ]
+let signed_ask_fields report = answer_fields (signed_ask_content report)
+
+let signed_consistency_content (report : Tfl.Signed_terms.check Signed.report) =
+  signed_content report [ ("consistency", consistency_json signed_proof_json report.result) ]
+
+let signed_consistency_fields report = answer_fields (signed_consistency_content report)
+
+let signed_find_fields (result : Signed.bindings) =
+  let candidate (entry : Tfl.Object_catalog.entry) =
+    `Assoc [ ("key", atom_json entry.key);
+             ("statement_id", `Int entry.first.statement_id);
+             ("span", source_span_json entry.first.span) ]
+  in
+  let row (item : Signed.binding) =
+    `Assoc [ ("candidate", candidate item.candidate);
+             ("evidence", `Assoc (signed_ask_content item.evidence)) ]
+  in
+  let status, reason, unchecked =
+    match result.coverage with
+    | Complete -> ("complete", `Null, [])
+    | Partial { reason; unchecked } ->
+        let reason = match reason with
+          | Work_limit -> "work_limit" | Ground_size -> "ground_size"
+        in
+        ("partial", `String reason, unchecked)
+  in
+  let t = result.template in
+  answer_fields
+    [ ("schema", `String "logibra-bindings-0.1");
+      ("profile", `String "named-unary-0.1");
+      ("work", `Int result.spent); ("limit", `Int result.limit);
+      ("template", `Assoc [ "source", `String t.source; "span", source_span_json t.span;
+                           "variable", `String t.variable;
+                           "variable_span", source_span_json t.variable_span ]);
+      ("base", `Assoc (signed_consistency_content result.base));
+      ("rows", `List (List.map row result.rows));
+      ("coverage", `Assoc [ "status", `String status; "reason", reason;
+                            "unchecked", `List (List.map candidate unchecked) ]) ]
 
 let signed_equivalence_fields (report : Signed.comparison Signed.report) =
   let side = check_json signed_proof_json ~model:"countermodel" ~closed:"established" in
-  signed_fields report
+  signed_content report
     [ ("equivalent", `Bool (Signed.is_equivalent report.result));
       ("forward", side report.result.forward);
       ("reverse", side report.result.reverse) ]
+  |> answer_fields
 
 let describe_fields (result : Tfl.Runtime.term_result) =
   [

@@ -1,12 +1,13 @@
 # Query variables over named objects
 
-Term Logibra · `named-unary-0.1` · Step 18.1 design
+Term Logibra · `named-unary-0.1` · Phases 18 and 19
 
 This is a query operation over the [compiled catalog](runtime-api.md#named-objects).
 Its logical meaning comes entirely from [signed ground questions](signed-terms.md).
 The [typed parser](runtime-api.md#named-query-parsing) implements the
 first form. [Runtime enumeration](runtime-api.md#named-subject-enumeration)
-implements the checks below. Command support follows in Step 19.3.
+implements the checks below. See the [offline command example](command-line.md#named-query-example)
+and [engine records](runtime-api.md#named-query-records).
 
 ## One free subject
 

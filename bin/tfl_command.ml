@@ -34,6 +34,7 @@ let usage =
   tfl query [--json] FILE.tfl PROPOSITION
   tfl ask [--json] FILE.tfl PROPOSITION
   tfl signed-ask [--json] FILE.tfl PROPOSITION
+  tfl signed-find [--json] [--max-work N] FILE.tfl QUERY
   tfl signed-consistency [--json] FILE.tfl
   tfl signed-equivalence [--json] LEFT RIGHT
   tfl describe [--json] FILE.tfl TERM
@@ -41,7 +42,7 @@ let usage =
   tfl repl [--json] FILE.tfl
   tfl [--json] --help
 
-FILE.tfl must name a regular, well-formed UTF-8 file. PROPOSITION and TERM are
+FILE.tfl must name a regular UTF-8 file. PROPOSITION, TERM and QUERY are
 single command-line arguments; quote them in the shell when they contain spaces or
 special characters.
 
@@ -62,6 +63,8 @@ let repl_help =
       Check consistency and both sides using only unary atoms in the program.
   signed-ask PROPOSITION
       Check both sides under signed unary class semantics.
+  signed-find [--max-work N] QUERY
+      Check each named object, for example signed-find ±?who+Reader.
   signed-consistency
       Check the loaded program under signed unary class semantics.
   signed-equivalence LEFT <=> RIGHT
@@ -444,6 +447,47 @@ let signed_ask_presentation loaded (report : Signed.question Signed.report) =
     ~method_name:report.profile ~work:report.work q.question q.denial q.answer
     (Runtime_json.signed_ask_fields report)
 
+let signed_find_presentation loaded (result : Signed.bindings) =
+  let open Tfl.Answer_policy in
+  let candidate (entry : Tfl.Object_catalog.entry) =
+    let name, singular = entry.key and p = entry.first.span.start_pos in
+    let text = Tfl.Notation.print_term (Tfl.Ast.Atom { name; singular }) in
+    Printf.sprintf "%s (%d:%d)" (escape_terminal_field text) p.line p.column
+  in
+  let verdict_of (row : Signed.binding) = verdict row.evidence.result.answer in
+  let row_line row =
+    Printf.sprintf "%s  %s  %s" (Tfl.Runtime.answer_verdict_name (verdict_of row))
+      (candidate row.candidate) (escape_terminal_field row.evidence.result.goal.text)
+  in
+  let base, conflict = match result.base.result with
+    | Model _ -> ("consistent", List.exists (fun row -> verdict_of row = Conflict) result.rows)
+    | Closed _ -> ("inconsistent", true)
+  in
+  let coverage, rest = match result.coverage with
+    | Complete -> ("complete coverage", [])
+    | Partial {reason; unchecked} ->
+        let reason = match reason with
+          | Work_limit -> "work limit reached"
+          | Ground_size -> "ground question exceeds the byte limit"
+        in
+        ("partial coverage (" ^ reason ^ ")", unchecked)
+  in
+  let status =
+    if conflict then Command_status.Conflict
+    else if rest <> [] then Command_status.Incomplete_search
+    else Command_status.Success
+  in
+  let completed = List.length result.rows in
+  let header =
+    Printf.sprintf "%s  %s premises, %s, %d of %d names checked"
+      (escape_terminal_field result.template.variable) base coverage completed
+      (completed + List.length rest)
+  in
+  let footer = Printf.sprintf "%d of %d work units" result.spent result.limit in
+  let remaining = List.map (fun item -> "unchecked  " ^ candidate item) rest in
+  let human = String.concat "\n" (header :: List.map row_line result.rows @ remaining @ [footer]) in
+  (status, human, file_field loaded :: Runtime_json.signed_find_fields result)
+
 let signed_consistency_presentation loaded (report : Tfl.Signed_terms.check Signed.report) =
   let open Tfl.Answer_policy in
   let outcome, evidence =
@@ -507,6 +551,7 @@ type request =
   | Query of string
   | Ask of string
   | Signed_ask of string
+  | Signed_find of int * string
   | Signed_consistency
   | Describe of string
 
@@ -514,6 +559,7 @@ let request_labels = function
   | Query _ -> ("query", "query")
   | Ask _ -> ("ask", "query")
   | Signed_ask _ -> ("signed-ask", "query")
+  | Signed_find _ -> ("signed-find", "query")
   | Signed_consistency -> ("signed-consistency", "program")
   | Describe _ -> ("describe", "term")
 
@@ -527,6 +573,9 @@ let evaluate loaded = function
   | Signed_ask source ->
       Signed.ask (Tfl.Source_file.runtime loaded) source
       |> locate_program_failure loaded |> Result.map (signed_ask_presentation loaded)
+  | Signed_find (max_work, source) ->
+      Signed.find ~max_work (Tfl.Source_file.runtime loaded) source
+      |> locate_program_failure loaded |> Result.map (signed_find_presentation loaded)
   | Signed_consistency ->
       Signed.consistency (Tfl.Source_file.runtime loaded)
       |> locate_program_failure loaded |> Result.map (signed_consistency_presentation loaded)
@@ -683,6 +732,21 @@ let split_equivalence_pair command source =
   | Many_delimiters ->
       Error (command ^ " contains more than one possible <=> delimiter")
 
+let signed_find_request limit source =
+  let ceiling = Tfl.Derive.default_max_work in
+  let work =
+    match limit with
+    | None -> Some ceiling
+    | Some digits when String.for_all (function '0' .. '9' -> true | _ -> false) digits ->
+        int_of_string_opt digits
+    | Some _ -> None
+  in
+  match work with
+  | Some n when n > 0 && n <= ceiling ->
+      if source = "" then Error "signed-find requires a query"
+      else Ok (Signed_find (n, source))
+  | _ -> Error (Printf.sprintf "--max-work requires an integer from 1 to %d" ceiling)
+
 let parse_repl_command line =
   let command, argument = command_and_argument line in
   let request constructor =
@@ -699,6 +763,13 @@ let parse_repl_command line =
   | "describe" -> request (fun source -> Describe source)
   | "consistency" -> takes_no_argument Repl_consistency
   | "signed-ask" -> request (fun source -> Signed_ask source)
+  | "signed-find" ->
+      let limit, source = match command_and_argument argument with
+        | "--max-work", rest ->
+            let n, source = command_and_argument rest in (Some n, source)
+        | _ -> (None, argument)
+      in
+      Result.map (fun req -> Repl_request req) (signed_find_request limit source)
   | "signed-consistency" -> takes_no_argument (Repl_request Signed_consistency)
   | "equivalence" | "signed-equivalence" ->
       Result.map
@@ -921,6 +992,15 @@ let main () =
   | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)
   | Ok (json, [ "signed-ask"; path; source ]) ->
       run_request ~json path (Signed_ask source)
+  | Ok (json, ("signed-find" :: args)) ->
+      let run limit path source = match signed_find_request limit source with
+        | Error message -> usage_failure ~json message
+        | Ok request -> run_request ~json path request
+      in
+      (match args with
+       | [ "--max-work"; limit; path; source ] -> run (Some limit) path source
+       | [ path; source ] -> run None path source
+       | _ -> usage_failure ~json "expected signed-find [--max-work N] FILE.tfl QUERY")
   | Ok (json, [ "signed-consistency"; path ]) ->
       run_request ~json path Signed_consistency
   | Ok (json, [ "signed-equivalence"; left; right ]) ->

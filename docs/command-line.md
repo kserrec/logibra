@@ -7,6 +7,7 @@
 | Interactive-stream schema | `tfl-repl-0.1` |
 | Checked answer schema | `logibra-answer-0.1` |
 | Signed class answer schema | `logibra-signed-0.1` |
+| Named answers | `logibra-bindings-0.1` |
 | Introduced | 2026-08-10 |
 | Source-span fields added | 2026-08-11 |
 | Language contract | `core-0.1` |
@@ -74,6 +75,7 @@ tfl check [--json] FILE.tfl
 tfl query [--json] FILE.tfl PROPOSITION
 tfl ask [--json] FILE.tfl PROPOSITION
 tfl signed-ask [--json] FILE.tfl PROPOSITION
+tfl signed-find [--json] [--max-work N] FILE.tfl QUERY
 tfl signed-consistency [--json] FILE.tfl
 tfl signed-equivalence [--json] LEFT RIGHT
 tfl describe [--json] FILE.tfl TERM
@@ -145,6 +147,49 @@ The human summary identifies the checks and the model sizes or closing
 points. With `--json` the [answer object](runtime-api.md#checked-answer-records)
 includes the models and refutations themselves.
 
+### Named query example
+
+From the checkout, use the [four-fact file](../examples/readers.tfl)
+with the current development build. No account or network is needed.
+
+```bash
+tfl signed-find examples/readers.tfl '±?who+Reader'
+tfl signed-find examples/readers.tfl '±?who+(+Reader−Staff)'
+tfl signed-find --json --max-work 20000 examples/readers.tfl '±?who+Reader'
+```
+
+The first question returns the following lines. Each location is the
+first mention of that name in the file.
+
+```text
+?who  consistent premises, complete coverage, 3 of 3 names checked
+yes  Ada* (1:2)  ±Ada*+Reader
+no  Ben* (2:2)  ±Ben*+Reader
+open  Cal* (3:2)  ±Cal*+Reader
+39320 of 8000000 work units
+```
+
+Cal is Staff. This leaves Reader membership open and rules out being
+a non-Staff Reader. The second question gives yes, no, no. The
+existential on the last line adds no candidate. With the lower limit
+the third command exits 3 after Ada, leaving Ben and Cal unchecked.
+Read the [machine evidence](runtime-api.md#named-query-records) to
+inspect the ground reports, first mentions, work and remaining keys.
+
+Use `tfl repl examples/readers.tfl` to ask again interactively. Enter
+`signed-find ±?who+Reader` without shell quotes. If a copy of the
+file gains `±Ada*−Reader`, use `reload` and repeat the question on
+that copy. The answer now reports a conflict. Removing the added fact
+and reloading restores the earlier evidence.
+
+`--max-work N` takes one decimal integer from 1 to 8,000,000. The
+default is 8,000,000. A complete enumeration exits 0 even for an
+empty catalog or no positive answers. Partial enumeration exits 3.
+A conflict takes precedence and exits 5 even when there are no rows.
+Input or resource failure before enumeration exits 2 without rows.
+See the [grammar and scope](query-variables.md) for the meaning of
+the placeholder and the distinction from existential assertions.
+
 ### Signed class commands
 
 Use [signed unary classes](signed-terms.md) when a description contains
@@ -169,7 +214,7 @@ tfl signed-equivalence '+a+a' '−(−a)+a'
   holds. See [one-world equivalence](ordinary-tfl.md#statement-semantics-must-be-explicit)
   for the different reading available through the legacy operation.
 
-The first two operations check the whole program. An embedded relation,
+The first two operations in this section check the whole program. An embedded relation,
 a proposition in term position or a nonzero level anywhere in a premise
 prevents a signed decision. An input refusal or work limit exits 2
 without an answer. Use `--json` for the complete
@@ -199,6 +244,7 @@ physical input line:
 query PROPOSITION
 ask PROPOSITION
 signed-ask PROPOSITION
+signed-find [--max-work N] QUERY
 signed-consistency
 signed-equivalence LEFT <=> RIGHT
 describe TERM
@@ -221,8 +267,9 @@ trims surrounding ASCII spaces, tabs, carriage returns, line feeds and
 form feeds before invoking the runtime. Other TFL whitespace such as
 U+3000 remains in the argument. Positions start at the trimmed argument.
 The file command and engine preserve whitespace supplied inside the argument.
-Two extra leading ASCII spaces add two columns to a diagnostic and 128
-units to the work charged for a checked answer on those interfaces.
+Two extra leading ASCII spaces add two columns to a diagnostic. On those
+interfaces they cost 128 extra work units for a checked ground answer
+and 32 for a completed `signed-find` request.
 
 Malformed operations and unknown commands are recoverable: the shell reports the failure
 and reads the next command without changing the loaded program. `quit` and end-of-input
@@ -261,12 +308,12 @@ failure record, and exits with status `2` or `4`.
 
 | Status | Name | Meaning |
 |---:|---|---|
-| `0` | `success` | The file checked, rendering succeeded, or a query received positive support. |
+| `0` | `success` | The file checked, rendering succeeded, a query received positive support or a named enumeration completed without conflict. |
 | `1` | `logical-non-entailment` | A complete query method established the contradictory or found support for neither side, or the compared propositions disagree. |
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, or proposition input failed. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
-| `5` | `conflict` | `ask` or `signed-ask` found inconsistent premises or conflicting evidence and withheld ordinary support. |
+| `5` | `conflict` | `ask`, `signed-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. |
 
 An operation can produce useful output with a nonzero status. In particular, `describe`
 can return supported answers with status `3`, and `query` can return an exact open-world
@@ -311,7 +358,7 @@ Failures set `ok` to `false` and contain an `errors` array. Each error has `clas
 only when it does not apply. `line` and `column` duplicate `span.start` for compatibility.
 The classes `lexical`, `syntactic`, `name_resolution`, `outside_fragment`,
 `incomplete_search`, `resource_limit`, and `internal` remain distinct. An atom
-outside the vocabulary in `ask` or `signed-ask` gives `name_resolution`. After input size checks,
+outside the vocabulary in `ask`, `signed-ask` or `signed-find` gives `name_resolution`. After input size checks,
 the decoder reports malformed UTF-8 in an argument or interactive formula as
 `lexical`, including inside a quoted name.
 A legacy query that finishes inside the 8,000,000-term-node inference work budget but exhausts an incomplete

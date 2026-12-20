@@ -153,6 +153,19 @@ let cmd_signed_ask =
   program_request "signed-ask" "query"
     (fun p q -> Tfl.Runtime.Signed.ask p q) signed_ask_fields
 
+let cmd_signed_find json =
+  let run max_work =
+    program_request "signed-find" "query"
+      (fun p q -> Tfl.Runtime.Signed.find ~max_work p q) signed_find_fields json
+  in
+  let limits = Yojson.Safe.Util.to_assoc json
+               |> List.filter_map (function "max_work", x -> Some x | _ -> None) in
+  let ceiling = Tfl.Derive.default_max_work in
+  match limits with
+  | [] -> run ceiling
+  | [ `Int n ] when n > 0 && n <= ceiling -> run n
+  | _ -> error (Printf.sprintf "max_work must be one integer from 1 to %d" ceiling)
+
 let cmd_signed_consistency =
   consistency_request "signed-consistency"
     (fun p -> Tfl.Runtime.Signed.consistency p) signed_consistency_fields
@@ -208,6 +221,7 @@ let commands =
     ("consistency", cmd_consistency);
     ("equivalence", cmd_equivalence);
     ("signed-ask", cmd_signed_ask);
+    ("signed-find", cmd_signed_find);
     ("signed-consistency", cmd_signed_consistency);
     ("signed-equivalence", cmd_signed_equivalence);
   ]
@@ -253,6 +267,7 @@ let usage program_name =
   {"cmd":"consistency","program":"+-Socrates*+Man\n+-Socrates*-Man"}
   {"cmd":"equivalence","left":"-Dog+Mammal","right":"-(−Mammal)+(−Dog)"}
   {"cmd":"signed-ask","program":"−X+(+Y+Z)","query":"−X+Y"}
+  {"cmd":"signed-find","program":"±Ada*+Reader","query":"±?who+Reader","max_work":20000}
   {"cmd":"signed-consistency","program":"±Ada*+(+Reader−Staff)"}
   {"cmd":"signed-equivalence","left":"+a+a","right":"−(−a)+a"}
 

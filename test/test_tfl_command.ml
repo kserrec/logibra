@@ -946,6 +946,85 @@ let () =
             "consistency";
           let quit = List.hd (List.tl (List.tl records)) in
           check_eq (string_field "reason" quit) "end-of-input"));
+  test "the offline named example, partial work, conflict and reload agree" (fun () ->
+      let open Yojson.Safe.Util in
+      let example = if Sys.file_exists "../examples/readers.tfl" then "../examples/readers.tfl"
+                    else "examples/readers.tfl" in
+      let file = open_in_bin example in
+      let source = Fun.protect ~finally:(fun () -> close_in file)
+          (fun () -> really_input_string file (in_channel_length file)) in
+      with_temp source (fun path ->
+          let dir = Filename.dirname path and query = "±?who+Reader" in
+          let run args = run_from_streams dir ("signed-find" :: args @ [path; query]) in
+          let status, human, err = run ["--max-work"; "20000"] in
+          check (status = 3 && err = "" && contains human "partial coverage"
+                 && contains human "1 of 3 names checked" && contains human "yes  Ada* (1:2)"
+                 && contains human "unchecked  Ben*" && contains human "unchecked  Cal*")
+            "partial human output";
+          let file_result args code =
+            let status, out, err = run ("--json" :: args) in
+            check (status = code && err = "" && int_field "exit_status" (json out) = code)
+              "named command status";
+            member "answer" (json out)
+          in
+          let full = file_result [] 0 and partial = file_result ["--max-work";"20000"] 3 in
+          let verdicts result =
+            member "rows" result |> to_list
+            |> List.map (fun row -> member "evidence" row |> string_field "verdict")
+          in
+          check (verdicts full = ["yes";"no";"open"] && verdicts partial = ["yes"])
+            "wrong named classifications";
+          let session = start_session dir ["repl";"--json";path] in
+          let command line = send session line; event session in
+          let ask q code =
+            let record = command ("signed-find " ^ q) in
+            check (int_field "command_exit_status" record = code &&
+                   string_field "operation" record = "signed-find") "interactive status";
+            member "answer" record
+          in
+          Fun.protect ~finally:(fun () -> ignore (stop_session session)) (fun () ->
+              ignore (event session);
+              check (ask query 0 = full && ask ("--max-work 20000 " ^ query) 3 = partial)
+                "command and REPL evidence differ";
+              check (verdicts (ask "±?who+(+Reader−Staff)" 0) = ["yes";"no";"no"])
+                "compound membership";
+              replace_file path (source ^ "±Ada*−Reader\n");
+              ignore (command "reload");
+              let conflict = file_result [] 5 in
+              check (ask query 5 = conflict && verdicts conflict = ["conflict";"conflict";"conflict"])
+                "conflict hidden after reload";
+              let cut = file_result ["--max-work";"20000"] 5 in
+              let coverage = member "coverage" cut in
+              check (ask ("--max-work 20000 " ^ query) 5 = cut &&
+                     verdicts cut = ["conflict"] && string_field "status" coverage = "partial"
+                     && List.length (member "unchecked" coverage |> to_list) = 2)
+                "a work cutoff masked a known conflict or lost the unchecked names";
+              replace_file path source;
+              ignore (command "reload");
+              check (ask query 0 = full) "removing the fact did not restore exact evidence";
+              ignore (command "quit"))));
+  test "named failures, empty catalogs and terminal output remain distinct" (fun () ->
+      with_temp "+Reader+Reader" (fun path ->
+          let dir = Filename.dirname path in
+          let run args q = run_from_streams dir ("signed-find" :: args @ [path; q]) in
+          let status, human, err = run [] "±?who+Reader" in
+          check (status = 0 && err = "" && contains human "0 of 0 names checked"
+                 && contains human "consistent premises") "empty catalog";
+          List.iter (fun text ->
+              let status, _, _ = run ["--max-work";text] "±?who+Reader" in
+              check (status = 2) "invalid command limit")
+            ["0"; "0xff"; "2_000"; "8000001"; "1.0"; "-1"; "999999999999999999999"];
+          let status, _, err = run [] "±?who+Typo" in
+          check (status = 2 && contains err "query:1:7" && contains err "name_resolution")
+            "lost spelling error";
+          replace_file path "±\"A\u{200b}B\"*+\"Read\u{2028}er\"";
+          let status, human, err = run [] "±?who+\"Read\u{2028}er\"" in
+          check (status = 0 && err = "" && not (contains human "\u{200b}")
+                 && not (contains human "\u{2028}") && contains human "yes")
+            "unsafe display in candidate or claim";
+          replace_file path "−A−A\n+A+A";
+          let status, human, _ = run [] "±?x+A" in
+          check (status = 5 && contains human "inconsistent premises") "empty catalog hid conflict"));
   test "file inspection and reload publish the same complete declaration table" (fun () ->
       let open Yojson.Safe.Util in
       with_temp "@object Ada*\n@term Reader\n@relation R 2" (fun path ->

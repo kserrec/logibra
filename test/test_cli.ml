@@ -299,7 +299,86 @@ let declarations () =
          && absent plain && member "ok" plain = `Bool true)
   | _ -> failwith "declaration protocol lost a reply"
 
+let named_bindings () =
+  let open Yojson.Safe.Util in
+  let program = "±Ada*+(+Reader−Staff)\n±Ben*−Reader\n±Cal*+Staff\n+Reader+Staff" in
+  let request cmd fields =
+    Yojson.Safe.to_string (`Assoc (("cmd", `String cmd) :: ("program", `String program) :: fields))
+  in
+  let query src = ("query", `String src) in
+  let find fields = request "signed-find" (query "±?who+Reader" :: fields) in
+  let asks = List.map (fun name -> request "signed-ask" [query ("±" ^ name ^ "*+Reader")])
+      ["Ada";"Ben";"Cal"] in
+  let invalid =
+    List.map (fun value -> find ["max_work", value])
+      [`String "20000"; `Bool true; `Float 1.5; `Int 0; `Int (-1); `Int 8000001; `Null]
+    @ [ find ["max_work", `Int 1; "max_work", `Int 20000]; request "signed-find" [] ]
+  in
+  let replies = run (invalid @ [find ["max_work", `Int 1];
+      request "signed-find" [query "±?who+Missing"]; find ["max_work", `Int 20000];
+      request "signed-consistency" []; find []] @ asks)
+    |> List.map Yojson.Safe.from_string |> Array.of_list in
+  let n = List.length invalid in
+  for i = 0 to n-1 do
+    check "bad or duplicate work limit or missing query is a protocol error"
+      (member "error" replies.(i) <> `Null && not (List.mem "answer" (keys replies.(i))))
+  done;
+  List.iteri (fun i kind ->
+      let j = replies.(n+i) in
+      check "named input failure has no coverage or answer"
+        (member "ok" j = `Bool false && not (List.mem "answer" (keys j))
+         && (member "errors" j |> index 0 |> member "class") = `String kind))
+    ["resource_limit";"name_resolution"];
+  let answer i = member "answer" replies.(n+i) in
+  let complete = answer 4 and partial = answer 2 in
+  let template = member "template" complete in
+  check "named protocol and template bind the original token"
+    (member "operation" replies.(n+4) = `String "signed-find" &&
+     member "schema" complete = `String "logibra-bindings-0.1"
+     && member "profile" complete = `String "named-unary-0.1"
+     && member "base" complete = answer 3 && member "base" partial = answer 3
+     && member "source" template = `String "±?who+Reader" && member "variable" template = `String "?who"
+     && (member "variable_span" template |> member "start" |> member "column") = `Int 2
+     && (member "variable_span" template |> member "end" |> member "column") = `Int 6
+     && (member "span" template |> member "end" |> member "column") = `Int 13);
+  let rows = member "rows" complete |> to_list in
+  let candidates = List.map (member "candidate") rows in
+  check "the three full evidence objects match three separate ground requests"
+    (List.map (member "evidence") rows = [answer 5; answer 6; answer 7]
+     && List.map (member "statement_id") candidates = [`Int 1;`Int 2;`Int 3]
+     && List.map (fun c -> member "key" c |> member "name") candidates =
+        [`String "Ada";`String "Ben";`String "Cal"]
+     && List.for_all (fun c -> (member "key" c |> member "singular") = `Bool true) candidates
+     && List.map (fun c -> member "span" c |> member "start" |> member "codepoint_offset")
+        candidates = [`Int 1; `Int 23; `Int 36]);
+  let cov c = member "coverage" c in
+  check "a work cutoff preserves the completed prefix and cites each unchecked key"
+    (member "limit" partial = `Int 20000 && member "work" partial = `Int 20000
+     && member "rows" partial = `List [List.hd rows]
+     && member "status" (cov partial) = `String "partial"
+     && member "reason" (cov partial) = `String "work_limit"
+     && member "unchecked" (cov partial) = `List (List.tl candidates)
+     && member "status" (cov complete) = `String "complete"
+     && List.assoc "reason" (to_assoc (cov complete)) = `Null
+     && member "unchecked" (cov complete) = `List []);
+  let huge = String.make 65527 'X' in
+  let special src = Yojson.Safe.to_string
+      (`Assoc ["cmd", `String "signed-find"; "program", `String src; query "±?x+Reader"]) in
+  match run [special ("@term Reader\n±" ^ huge ^ "*+T"); special "±n′+Reader"]
+        |> List.map (fun line -> Yojson.Safe.from_string line |> member "answer") with
+  | [limited; recovered] ->
+      check "a grounded byte refusal differs from exhaustion and preserves the full key"
+        (member "rows" limited = `List [] && member "status" (cov limited) = `String "partial"
+         && member "reason" (cov limited) = `String "ground_size"
+         && (member "unchecked" (cov limited) |> index 0 |> member "key" |> member "name")
+            = `String huge && to_int (member "work" limited) < to_int (member "limit" limited));
+      check "a primed candidate stays unstarred on the following request"
+        ((member "rows" recovered |> index 0 |> member "candidate" |> member "key")
+         = `Assoc ["name", `String "n'"; "singular", `Bool false])
+  | _ -> failwith "missing large binding reply or recovery"
+
 let () =
+  named_bindings ();
   declarations ();
   signed_commands ();
   (match

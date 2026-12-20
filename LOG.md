@@ -2344,3 +2344,31 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   884,000 generated cases. The 604-string corpus gave 2,374 checks
   with zero disagreements after the documented exemptions. Generated
   cases replayed five scope differences and confirmed two joint proofs.
+
+### Step 19.3
+
+- Added `signed-find` to both executables and the REPL with a
+  [runnable file](examples/readers.tfl). Eighteen installed cases
+  agreed across the three paths. Reader used 39,320 units and
+  6,476 engine reply bytes. Non-Staff Reader used 42,291 and 6,781.
+  At 20,000 the Reader reply used 3,483 bytes and left Ben and Cal
+  unchecked. Tested conflict, restoration and reload. The earlier
+  198 command, 16 REPL and 108 engine comparisons matched byte for byte.
+- The [security review](SECURITY.md#audit-history) covered malformed
+  requests, terminal output and larger catalogs. The [test audit](docs/test-audit-bindings.md)
+  added checks for missing work charges, name identity, refusal reasons
+  and a known conflict during partial enumeration.
+- The first wider run hit a one-second CPU assertion in the legacy
+  `Safe.check` property. Seed 58657982 passed twice and failed once
+  over three isolated replays of the same test. The original generated
+  argument was `−(s+N')−[Qo_RY4']` with goal `+"bvd-qta"−A5_`.
+  The instrumented run measured 1.0067 seconds. Five direct runs took
+  0.8195–0.9153 seconds. All six reached the same 8,000,000-node
+  refusal. Of 813 allocation samples, 590 included substitution
+  (DON) and 142 included compound introduction (Add). Both rebuild
+  canonical term keys for repeated comparisons across pairs of lines.
+  Step 19.3a keeps the original assertion and deterministic budget.
+- A separate forced run passed all 43 permitted OCaml executables
+  and 201 frozen JavaScript tests. Excluded the dotenv fixture suite.
+  The final four focused suites passed three more times after review.
+  Passing a different random seed leaves the timing issue open.

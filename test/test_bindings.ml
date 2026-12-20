@@ -139,6 +139,33 @@ let check_bindings case =
   check (result.spent > !spent && result.spent <= limit) "unaccounted grounding work"
 
 let limits () =
+  test "template, catalog and per-candidate grounding all consume the shared allowance" (fun () ->
+      let long_name = String.make 800 'P' in
+      let facts = List.init 4 (fun i -> Printf.sprintf "±a%d*+Reader" i) in
+      let k = compile (String.concat "\n" (("@term " ^ long_name) :: facts)) |> Result.get_ok in
+      let short = "±?x+Reader" and long = "±?x+" ^ long_name in
+      let delta = String.length long - String.length short in
+      let padded = short ^ String.make delta ' ' in
+      let complete q =
+        let r = Signed.find k q |> Result.get_ok in
+        check (r.coverage = Complete && List.length r.rows = 4) "incomplete cost control";
+        r
+      in
+      let compact = complete short and spaces = complete padded and wide = complete long in
+      check (compact.rows = spaces.rows && spaces.spent = compact.spent + 16 * delta)
+        "unpaid query source";
+      (* Equal-size inputs and the same catalog. Subtract the verified
+         ground reports to isolate the cost of constructing each claim. *)
+      let overhead (r : Signed.bindings) =
+        List.fold_left (fun acc (row : Signed.binding) -> acc - row.evidence.work)
+          (r.spent - r.base.work) r.rows
+      in
+      check (overhead wide >= overhead spaces + 4 * delta) "unpaid ground strings";
+      (* Room for the short template and base but too little to reserve
+         the four candidate records, even if no row would be finished. *)
+      match Signed.find ~max_work:(compact.base.work + 1800) k short with
+      | Error {kind = Resource_limit; _} -> ()
+      | _ -> failwith "publishing an unchecked catalog without reserving its cost");
   test "every interrupted prefix retains complete evidence and identifies the rest" (fun () ->
       let k = compile library |> Result.get_ok in
       let find n = Signed.find ~max_work:n k reader in

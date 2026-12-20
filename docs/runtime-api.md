@@ -8,6 +8,7 @@
 | Source-span fields added | 2026-08-11 |
 | Checked answer added | 2026-12-20 · `logibra-answer-0.1` |
 | Signed class records added | 2026-12-20 · `logibra-signed-0.1` |
+| Named query records added | 2026-12-20 · `logibra-bindings-0.1` |
 | OCaml module | `Tfl.Runtime` |
 | Process | `logibra-engine` (`bin/tfl_cli.exe` in the source tree) |
 | Human command | `tfl`, specified separately in [command-line.md](command-line.md) |
@@ -178,19 +179,20 @@ nesting, proposition-count, proof-search, and equivalence-work limits still appl
 Non-atomic saturation has an 8,000,000-term-node work budget; one argument shares it across
 direct, indirect, and contradictory-side proof attempts. Atomic search
 shares 8,000,000 work units across both directions, including implication
-propagation, case splits and singleton assignments. Exhaustion returns
-`resource_limit` attributed to the operation, with no logical result, and does not invalidate
-or mutate the compiled program.
+propagation, case splits and singleton assignments. A ground operation that exhausts its allowance returns `resource_limit`
+without a verdict. A named query can preserve completed rows when
+a later check stops. Neither case mutates the compiled program.
 
 ## Operations and records
 
-The API exposes the inherited operations and the checked ground question.
+The API includes the following operations.
 
 | Operation | OCaml function | Result |
 |---|---|---|
 | Compile | `compile source` | abstract program plus stable statement views |
 | Ground proposition query | `query program source` | `yes`, `no`, or `unknown`; method, completeness, and support |
 | Checked ground question | `ask program source` | `yes`, `no`, `open` or `conflict`, with evidence for every completed check |
+| Named subject query | `Signed.find program source` | base report, checked rows, catalog coverage and work |
 | Term description | `describe program source` | bounded list filtered by unary implication, with a derivation for each answer |
 | Consistency | `check_consistency program` | `consistent`, `inconsistent`, or `undetermined`; method, completeness, and evidence |
 | Equivalence | `equivalent ~left ~right` | Boolean result, method, completeness, and truth-table or available rewrite evidence |
@@ -404,7 +406,7 @@ typed request fields remain protocol errors rather than runtime records.
 
 The public diagnostic vocabulary keeps `lexical`, `syntactic`, `name_resolution`,
 `outside_fragment`, `incomplete_search`, `resource_limit`, and `internal` distinct.
-`name_resolution` identifies an unknown atom in `ask` or `signed-ask`,
+`name_resolution` identifies an unknown atom in `ask`, `signed-ask` or `signed-find`,
 a declaration error or a mismatched relation arity. A legacy query that completes its
 work budget but reaches an incomplete logical bound reports that abstention through the
 result's `completeness` record. Exceeding the inference work budget is instead a
@@ -500,3 +502,35 @@ For the Ada question the positive check contains
 If Ada is outside Reader, premise 1 fails. Otherwise the denial fails.
 See [point numbering and directional assumptions](signed-terms.md#questions-equivalence-and-evidence)
 and [independent replay](signed-terms.md#independent-replay).
+
+## Named query records
+
+```json
+{"cmd":"signed-find","program":"±Ada*+(+Reader−Staff)\n±Ben*−Reader\n±Cal*+Staff\n+Reader+Staff","query":"±?who+Reader","max_work":20000}
+```
+
+The optional `max_work` must appear at most once and be a JSON
+integer between 1 and 8,000,000 inclusive. Omitting it selects the
+ceiling. A malformed field is a protocol error. A rejected program,
+template or preflight check returns the usual runtime diagnostics
+without an answer.
+
+A successful `signed-find` response contains the following `answer`
+object. The file command and REPL share it.
+
+| Field | Meaning |
+|---|---|
+| `schema`, `profile` | `logibra-bindings-0.1` and `named-unary-0.1` |
+| `work`, `limit` | Total request work charged and effective allowance |
+| `template` | Original `source`, trimmed `span`, exact `variable` and `variable_span` |
+| `base` | The [signed consistency answer](#signed-answer-records), including when there are no names |
+| `rows` | In order, a `candidate` and its full `evidence`, identical to the signed answer for the ground claim |
+| `coverage` | `status` is `complete` or `partial`. The `reason` is null on completion, otherwise `work_limit` or `ground_size`. The `unchecked` array contains all remaining candidates in order. |
+
+Each candidate contains a `key` with `name` and `singular`, plus the
+first mention's `statement_id` and `span`. The query example returns
+Ada's row with verdict `yes`, then Ben and Cal in `unchecked`. Removing
+the limit completes the other two rows with verdicts `no` and `open`.
+Use `evidence.goal.text` for the exact ground question. A response
+may be larger than a pipe buffer. Read it fully before sending another
+request.

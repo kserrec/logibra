@@ -150,6 +150,16 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-20**. Reviewed named unary queries from template parsing
+  through enumeration and terminal output. The isolated installation
+  handled 432 engine calls including 399 malformed inputs, 42 terminal
+  cases and a 65,535-byte template. With 100 names the ordinary budget
+  completed 13 and reported the other 87 as unchecked. With 1,024
+  names the initial check refused the request. Repeated calls recovered.
+  Checked 129 install entries. The manifests, lock, CI and ignore rules
+  match the earlier review. The 133-commit scan repeated the documented
+  notation-printer match. No new security finding was confirmed.
+
 - **2026-12-20**. Reviewed [declarations](docs/declarations.md)
   through the compiler, engine, commands, reload and evidence. The
   isolated installation handled 650 streamed requests and 21 terminal

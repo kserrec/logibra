@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 19.3](#phase-19--first-end-to-end-database),
-exposing the named query through the engine, command and REPL.** Step 7A.1 has
+**Next is [Step 19.3a](#phase-19--first-end-to-end-database),
+reducing repeated term comparisons in legacy proof search.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -567,9 +567,16 @@ returns the base consistency report and each completed ground report.
 It records the unchecked suffix and reason on interruption.
 [All 18.2 cases matched](LOG.md#step-192).
 
-**19.3** Expose that operation in JSON, the command and the REPL, with one offline,
-documented example. Reload after a fact changes and repeat the query. Force a limit
-mid-enumeration and show what remains unchecked. Keep results stable across interfaces.
+**19.3 · Run the first database. ✅ COMPLETE.** The
+[offline example](docs/command-line.md#named-query-example) uses the
+[same query](docs/query-variables.md) in the command, REPL and engine.
+[Installed comparisons](LOG.md#step-193) cover conflicts, reload,
+limits and the unchecked suffix.
+
+**19.3a** Eliminate repeated key construction across pairs of lines in
+legacy saturation. Preserve proof order, work accounting, rule selection,
+the one-second test and the existing work refusal. Compare against the
+original seed and both long reference checks.
 
 **Acceptance workload.** Use the following ordinary facts. Ask which named individuals
 are Readers and which are non-Staff Readers. Use the query syntax selected in 18.1.
