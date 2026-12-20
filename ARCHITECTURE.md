@@ -125,6 +125,10 @@ Numbers in parentheses refer to the original port steps.
   admission and rechecks each P/Z model on the original formulas.
   **`answer_policy.ml`** orders the consistency and polarity checks,
   retains their evidence and classifies the result.
+- **`atomic_replay.ml`** checks supplied refutations with implication
+  reachability and checks model rows against the source formulas.
+  [Replay](docs/database-answers.md#replaying-an-atomic-answer) uses
+  the compiled occurrence list and its own budget.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

@@ -34,6 +34,9 @@ support an unrelated conclusion. On the level-zero unary subset, use
 [`tfl ask`](docs/database-answers.md) to check consistency first.
 It returns a conflict on inconsistent premises and keeps both sides'
 evidence for a consistent program. Every atom must occur in the program.
+Machine output includes the source statements used as premises.
+OCaml callers can [check the evidence](docs/database-answers.md#replaying-an-atomic-answer)
+against a fresh compilation.
 The [roadmap](PLAN.md) then prioritizes a
 usable logic database with evidence for each answer. The former regulatory-verification
 product and proposed human study remain retired.

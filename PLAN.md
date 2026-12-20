@@ -6,12 +6,14 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 6.9](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-independent checking of atomic evidence.** Phases 1–5 shipped
+**Next is [Step 7A.1](#phase-7a--signed-dyads-compound-terms-and-singulars),
+mapping signed and compound notation to its sources.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
-quantity levels. Language changes and examples marked as targets remain pending.
+quantity levels. Steps 6.6–6.9 established the language boundary, checked
+atomic answers and replay. Language changes and examples marked as targets
+remain pending.
 
 The [project rename](LOG.md#2026-12-19) is complete.
 
@@ -428,14 +430,16 @@ and retain the existing transport schemas. The interface audit found
 and closed a malformed UTF-8 collision before name lookup.
 See [workload, recovery and review](LOG.md#step-68a).
 
-**6.9 · Check one answer independently.** Carry stable source occurrence IDs and spans
-from compilation to the first atomic evidence. Recheck one positive entailment and one
-countermodel without asking the live search whether it agrees. Reject a changed premise,
-goal, name assignment or branch. A list of literals, a successful solver exit or the
-optional cancellation decoration alone is insufficient. Extend checking alongside each
-new inference form. Phase 29 stabilizes the public format.
+**6.9 · Check one answer independently. ✅ COMPLETE.**
+[Atomic replay](docs/database-answers.md#replaying-an-atomic-answer)
+checks models and refutations against the original compilation and
+question without running search. It binds the statement IDs, texts
+and spans, validates name assignments and checks every required case
+of a split. See the [tests and verification record](LOG.md#step-69).
+Extend checking alongside each new inference form. Phase 29 stabilizes
+the public format.
 
-**Acceptance.** The two reproduced failures are resolved, every advertised atomic
+**Acceptance. ✅ COMPLETE.** The two reproduced failures are resolved, every advertised atomic
 decision is justified, the level fallback preserves its limits, and a conflict cannot
 authorize an unrelated database answer. No new answer generator precedes this gate.
 

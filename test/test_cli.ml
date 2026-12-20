@@ -529,6 +529,31 @@ let () =
      && get "refutation" (field "positive" yes) = Some (`Assoc [ ("closed", `Int 1) ])
      && get "model" (field "positive" yes) = None
      && model yes "negative" "not-entailed" "[[1,2,3]]");
+  let occurrence json id text line column offset last =
+    let open Yojson.Safe.Util in
+    let span = member "span" json in
+    let at key c i =
+      let point = member key span in
+      member "line" point = `Int line && member "column" point = `Int c
+      && member "codepoint_offset" point = `Int i
+    in
+    member "id" json = `Int id && member "text" json = `String text
+    && at "start" column offset && at "end" (column + last - offset) last
+  in
+  check "evidence refers to ordered source occurrences, including duplicates"
+    (match run
+       [ {|{"cmd":"ask","program":"-- 𐐀\n  −A+B -- omit\n\n−A+B\n±a*+A","query":"  ±a*+B "}|} ]
+     with
+     | [ line ] -> (
+         let answer = field "answer" line in
+         match (get "goal" answer, get "premises" answer) with
+         | Some goal, Some (`List [ a; b; c ]) ->
+             occurrence goal 0 "  ±a*+B " 1 3 2 7
+             && occurrence a 1 "−A+B" 2 3 7 11
+             && occurrence b 2 "−A+B" 4 1 21 25
+             && occurrence c 3 "±a*+A" 5 1 26 31
+         | _ -> false)
+     | _ -> false);
 
   (* Valid JSON is not necessarily a request object. Yojson's member helper
      raises on these shapes, so the object check must happen before lookup. *)

@@ -108,7 +108,88 @@ the negative test append the question. A local impossibility is a
 one-node tree naming the closed point. A split names a point and gives
 a reason for every possible join. Do not confuse these point numbers
 with atom numbers. The checked procedure skips the optional cancellation
-search. Step 6.9 covers independent replay of the first evidence.
+search.
+
+## Replaying an atomic answer
+
+`Tfl.Runtime.verify_answer program source result` takes the compiled program,
+the question text and a typed result. The caller can supply a fresh compilation
+of the original program. No solver session or previous search state is required.
+An accepted result has `Ok true`. A bad certificate returns `Ok false`.
+An ineligible input or exhausted replay gives a classified failure. None
+of these return values is a new verdict about the question.
+
+The evidence contains the following source occurrences.
+
+- `premises` lists all assumptions in source order. IDs start at 1. Each
+  occurrence records its exact trimmed statement text and half-open span
+  in the program. Indentation affects the span. Trailing comments are
+  omitted. Two identical lines have separate IDs and separate spans.
+  Recompiling the same input gives the same IDs. They are local to a
+  compilation and may move after edits.
+- `goal` has ID 0. Its text is the question supplied to the runtime.
+  Its span covers the parsed formula in that separate text. The positive
+  test assumes the denial derived from this goal. The negative test
+  assumes the goal itself. Both inherit every premise. There are no
+  variable substitutions in this operation.
+
+The checker compares those occurrences, the dictionary, the question
+and the denial with the supplied inputs. It reconstructs the denial by
+flipping both signs, preserving wild quantity. It uses the compiler's
+canonical notation to number points. It checks a model by evaluating
+the original signed terms and counting the individual assigned to each
+name. The model checker is shared with production. The proof checker
+does not call the search, assignment solver or cancellation display.
+
+For example, `−A+B` and `±a*+A` establish `±a*+B`. Denying that
+conclusion excludes the individual named a* from B. At the first point
+the requirements include A and the implication from A to B. Excluding B
+closes that point. The base model and the model with the question
+asserted both have a single individual in A, B and a*. Reversing the
+inclusion leaves that model intact but invalidates the proof.
+
+### Why a branch closes
+
+For each universal add its implication and its contrapositive to a
+graph of signed atoms. A path means that membership at its start forces
+membership at its end, with a negative literal denoting nonmembership.
+If both signs of an atom imply each other, no individual can satisfy
+the graph. The converse is the two-literal clause criterion in
+[Petr Gregor, *Propositional and Predicate Logic III*, slides 3–4](https://ktiml.mff.cuni.cz/~gregor/logics2022/VPL03.pdf#page=3).
+The checker tests this by propagating each sign in turn. Reaching a
+literal and its opposite from one sign implies a path to that sign's
+opposite by contraposition. A graph that permits no individual still
+allows an empty model until an individual is required.
+
+For a consistent graph, propagate all requirements of a particular point.
+If propagation reaches both signs of an atom, the point is impossible.
+Otherwise the reached literals can all be true. Set their opposites
+false. Every consequence of a true literal is already true, and the
+contrapositive of every implication to a false literal has already forced
+its source false. The remaining graph inherits a satisfying assignment
+from the original consistent graph.
+
+The [checker](../lib/tfl/atomic_replay.ml) uses that test to reconstruct
+forced names and merge points sharing them. It then follows the supplied
+tree. A leaf must name a live impossible point. A split must name a
+possible point that becomes impossible when it denies all names it
+does not carry. Check each other owner once, in order, merging the
+two sets of requirements in that case. A missing, extra or misdirected
+case invalidates the split. Every branch removes one point. This checks
+the [exhaustiveness argument](core-language.md#81-atomic-categorical-pz-decision)
+without generating a choice tree.
+
+Replay tests validity. It accepts another model satisfying the same
+obligations within the size limit, even if the producer chose a smaller
+one. Each supplied model may have at most one row per vocabulary entry
+plus one per premise plus one for the question. This permits all generated
+models, which need at most one individual per fixed name and one per
+witness requirement. An oversized presentation is rejected even if the
+extra individuals would be harmless. The checker verifies that the
+reported search cost is within the public range without reconstructing
+the original execution time or cost. It does not authenticate who
+produced the evidence. Saved-record loading and a stable cross-profile
+format remain [Phase 29](../PLAN.md#phase-29--stable-proofs-and-provenance).
 
 ## Cost and limits
 
@@ -121,6 +202,13 @@ premises and question in that model. Checking n individuals, a atoms
 and p premises reserves n × (a + p + 1) units plus a units for singleton
 counts. An invalid model is an internal error. The bound measures work
 units. It supplies neither an elapsed-time deadline nor an exact byte count.
+
+Replay has its own 8,000,000-unit ceiling, reducible with `max_work`.
+It charges source comparison, row validation, graph construction, edge
+visits, point merges and traversal of the supplied branches. It can
+refuse a large check even if the original search finished. The input
+question and the compiled statement text are included in machine
+evidence. Treat those records with the same care as the source.
 
 ## Acceptance workload
 

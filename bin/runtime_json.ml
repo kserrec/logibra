@@ -256,6 +256,10 @@ let query_fields (result : Tfl.Runtime.query_result) =
 
 let ask_fields (result : Tfl.Runtime.ask_result) =
   let open Tfl.Answer_policy in
+  let occurrence (origin : Tfl.Runtime.occurrence) =
+    `Assoc [ ("id", `Int origin.id); ("text", `String origin.text);
+             ("span", source_span_json origin.span) ]
+  in
   let atom (name, singular) =
     `Assoc [ ("name", `String name); ("singular", `Bool singular) ]
   in
@@ -286,6 +290,8 @@ let ask_fields (result : Tfl.Runtime.ask_result) =
         ("method", `String (Tfl.Runtime.method_name PZ));
         ("work", `Int result.work);
         ("verdict", `String (Tfl.Runtime.answer_verdict_name (verdict result.answer)));
+        ("premises", `List (List.map occurrence result.premises));
+        ("goal", occurrence result.goal);
         ("vocabulary", `List (List.map atom result.vocabulary));
         ("query", proposition_json result.question);
         ("denial", proposition_json result.denial);

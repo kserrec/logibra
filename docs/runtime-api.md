@@ -133,6 +133,11 @@ Callers can only lower this limit. A nonpositive budget or exhausted
 work returns `resource_limit` with no partial answer. A new request
 gets its own budget even on the same compiled value.
 
+The record also includes the ordered premise occurrences and goal.
+Use `Tfl.Runtime.verify_answer program source result` for [independent
+replay](database-answers.md#replaying-an-atomic-answer). It checks the
+typed OCaml evidence. There is no JSON input command for replay yet.
+
 ## Completeness
 
 Every inherited logical result carries `{ complete; reason }`. This describes
@@ -254,6 +259,7 @@ Failure responses use the ordinary diagnostic shape and omit `answer`.
 | `schema`, `profile`, `method` | `logibra-answer-0.1`, `atomic-0.1`, `PZ` |
 | `work` | Integer work units charged to the request |
 | `verdict` | `yes`, `no`, `open` or `conflict` |
+| `premises`, `goal` | Ordered array of statement occurrences and a separate question occurrence. Each contains `id`, `text`, and `span`. Zero identifies the goal. Premise IDs start at one. |
 | `vocabulary` | Ordered array of atom keys, each with the string `name` and boolean `singular` |
 | `query`, `denial` | Proposition views for Q and its exact contradictory |
 | `consistency` | `consistent` with a model or `inconsistent` with a refutation |

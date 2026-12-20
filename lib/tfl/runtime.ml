@@ -9,9 +9,12 @@ type statement = {
   proposition : proposition;
 }
 
+type occurrence = { id : int; text : string; span : Source.span }
+
 type program = {
   compiled_props : Ast.prop list;
   compiled_statements : statement list;
+  origins : occurrence list;
   atomic : (Atomic.vocabulary, int) result;
 }
 
@@ -92,6 +95,8 @@ type query_result = {
 }
 
 type ask_result = {
+  premises : occurrence list;
+  goal : occurrence;
   vocabulary : Atomic.atom list;
   question : proposition;
   denial : proposition;
@@ -302,7 +307,12 @@ let program_of_entries entries =
   let compiled_props =
     List.map (fun (entry : Program.program_entry) -> entry.prop) entries
   in
-  { compiled_props; compiled_statements; atomic = Atomic.vocabulary compiled_props }
+  let origins =
+    List.mapi
+      (fun i (s : statement) -> { id = i + 1; text = s.source; span = s.span })
+      compiled_statements
+  in
+  { compiled_props; compiled_statements; origins; atomic = Atomic.vocabulary compiled_props }
 
 let compile_inner source =
   match Safe.parse_program source with
@@ -407,7 +417,7 @@ let query program source =
         support;
       })
 
-let ask ?(max_work = Derive.default_max_work) program source =
+let prepare_ask ~max_work program source =
   let ( let* ) = Result.bind in
   let where = "query" in
   let* located = Safe.parse_located ~where source in
@@ -436,31 +446,59 @@ let ask ?(max_work = Derive.default_max_work) program source =
   | None ->
       let limit = min max_work Derive.default_max_work in
       let budget = Derive.create_work_budget ~limit () in
-      let* denial =
-        protect (fun () ->
-            (* Reserve the answer envelope, both proposition views and one
-               copy of the vocabulary, allowing for JSON escapes. *)
-            Derive.consume_work budget (2048 + (64 * String.length source));
-            List.iter
-              (fun (name, _) ->
-                Derive.consume_work budget (64 + (6 * String.length name)))
-              vocabulary.atoms;
-            let denial = Infer.contradictory query in
-            if Atomic.unknown vocabulary denial <> None then
-              failwith "Atomic denial introduced an atom";
-            denial)
-      in
-      let* answer =
-        Answer_policy.decide (fun obligation ->
-            protect (fun () ->
-                Atomic.check budget vocabulary program.compiled_props query denial
-                  obligation))
-      in
       protect (fun () ->
-          { vocabulary = vocabulary.atoms;
-            question = proposition_of_ast query;
-            denial = proposition_of_ast denial;
-            answer; work = limit - budget.remaining })
+          (* Reserve the views, dictionary and each source occurrence once.
+             A proof branch only needs its point numbers. *)
+          Derive.consume_work budget (2048 + (64 * String.length source));
+          List.iter
+            (fun (name, _) ->
+              Derive.consume_work budget (64 + (6 * String.length name)))
+            vocabulary.atoms;
+          List.iter
+            (fun origin ->
+              Derive.consume_work budget (256 + (6 * String.length origin.text)))
+            program.origins;
+          let goal = { id = 0; text = source; span = Source.span_of_range source located.range } in
+          (budget, vocabulary, located, goal))
+
+let ask ?(max_work = Derive.default_max_work) program source =
+  let ( let* ) = Result.bind in
+  let* budget, vocabulary, located, goal = prepare_ask ~max_work program source in
+  let query = located.value in
+  let protect run = guard_input ~where:"query" ~source ~range:located.range run in
+  let* denial =
+    protect (fun () ->
+        let denial = Infer.contradictory query in
+        if Atomic.unknown vocabulary denial <> None then
+          failwith "Atomic denial introduced an atom";
+        denial)
+  in
+  let* answer =
+    Answer_policy.decide (fun obligation ->
+        protect (fun () ->
+            Atomic.check budget vocabulary program.compiled_props query denial obligation))
+  in
+  protect (fun () ->
+      { premises = program.origins; goal; vocabulary = vocabulary.atoms;
+        question = proposition_of_ast query; denial = proposition_of_ast denial;
+        answer; work = budget.limit - budget.remaining })
+
+let verify_answer ?(max_work = Derive.default_max_work) program source result =
+  let ( let* ) = Result.bind in
+  let* budget, vocabulary, located, goal = prepare_ask ~max_work program source in
+  guard_input ~where:"query" ~source ~range:located.range (fun () ->
+      let query = located.value in
+      let flip (s : Ast.signed_term) = { s with sign = Infer.flip_sign s.sign } in
+      let denial =
+        Infer.canon_prop
+          { subject = flip query.subject; predicate = flip query.predicate }
+      in
+      result.premises = program.origins && result.goal = goal
+      && result.vocabulary = vocabulary.atoms
+      && result.question = proposition_of_ast query
+      && result.denial = proposition_of_ast denial
+      && result.work > 0 && result.work <= Derive.default_max_work
+      && Atomic_replay.verify budget vocabulary program.compiled_props query denial result.answer)
 
 let term_answer_of_internal (answer : Program.term_answer) : term_answer =
   {

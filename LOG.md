@@ -1950,3 +1950,49 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   the full bound and 956 exceeded the additional cap. Checked 3,670
   indirect proofs exhaustively through size three and 242 by sampling.
   All 3,642 two-object proofs were exhaustive through size two.
+
+### Step 6.9
+
+- Added ordered occurrence IDs, text and spans to the typed and JSON
+  checked answers. [Replay](docs/database-answers.md#replaying-an-atomic-answer)
+  binds them to the compiled premises and the separate question.
+  `Tfl.Runtime.verify_answer` accepts sufficient evidence without
+  repeating search. Refutations use implication reachability. The
+  verifier shares the compiler, canonical notation and direct model
+  evaluator. Its work allowance is separate from inference. It checks
+  the range of reported work without claiming to verify the original
+  expense. Loading saved proofs remains a Phase 29 task.
+- Checked the 14 installed command requests from Step 6.8a at an isolated
+  prefix. The first eight decisions now occupy 795–1,592 bytes apiece,
+  including statement text. The simple positive and joint proofs used
+  3,725 and 8,319 work units. A separate 41-line example needed 381,892
+  units to answer and 19,336 to replay. With 50,000 units only the replay
+  succeeds. The 110-tautology request still refuses late and recovers.
+- The permanent checks replay all 3,888 answers in the signed grid.
+  Offered a leaf in 1,280 clause and witness combinations, comparing
+  acceptance to enumeration. Rejected 51 alterations to a joint proof.
+  Separately offered all six witness orders to 256 programs with three
+  witnesses and two names, varying signs, stars, primes and coverage.
+  Enumeration checked 3,892,224 interpretations. All six orders worked
+  on the 48 inconsistent programs and none worked on any of the 208
+  consistent ones (288 accepted of 1,536 offered).
+- Two runs at seed 680912 replayed the same 20,000 generated cases in
+  333.7 and 253.2 seconds, including exact enumeration of 193,366,726
+  interpretations per run with no reference refusals. Both agreed on
+  4,212 yes, 4,197 no, 6,060 open and 5,531 conflict. The larger
+  50,000-case sample checked replay only.
+- The [focused test audit](docs/test-audit-atomic.md) and independent
+  review isolated missed failures in work accounting, row bounds, name
+  denotation and repeated IDs. All 29 deliberate faults failed their
+  tests on the final pass. All 29 restored controls passed. No product
+  behavior changed during the audit.
+- On OCaml 4.14.5, the build, 36 permitted OCaml test executables and
+  201 JavaScript checks passed three times in total. The dotenv fixture
+  was excluded. The 884,000-input comparison with seed `138229653` passed
+  all 18 groups and the 604-string corpus. It confirmed ten generated joint
+  proofs and one generated witness scope difference.
+- All seven 20,000-iteration suites passed in 2,063.0 seconds. All
+  categorical inputs agreed through size four, 19,044 also at the full
+  bound and 956 over the additional cap. Of 3,912 indirect proofs, 3,670
+  were exhaustive through size three and 242 sampled. The 3,642 two-object
+  proofs were exhaustive through size two. Neither proof suite refused.

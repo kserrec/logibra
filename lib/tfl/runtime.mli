@@ -88,7 +88,13 @@ type query_result = {
   support : query_support option;
 }
 
+(** IDs start at one in statement order. Zero is the question, whose
+    span is relative to its own input. Identical lines have distinct IDs. *)
+type occurrence = { id : int; text : string; span : Source.span }
+
 type ask_result = {
+  premises : occurrence list;
+  goal : occurrence;
   vocabulary : Atomic.atom list;
   question : proposition;
   denial : proposition;
@@ -138,6 +144,12 @@ val answer_verdict_name : Answer_policy.verdict -> string
     one-based vocabulary positions true of a single individual. The caller
     can lower the shared work limit. Failure carries no partial answer. *)
 val ask : ?max_work:int -> program -> string -> (ask_result, Safe.failure) result
+
+(** Replay evidence against the supplied program and question without
+    running inference search. [Ok false] rejects the supplied evidence.
+    Budget exhaustion and unsupported inputs are classified failures. *)
+val verify_answer :
+  ?max_work:int -> program -> string -> ask_result -> (bool, Safe.failure) result
 
 val describe : program -> string -> (term_result, Safe.failure) result
 val check_consistency : program -> (consistency_result, Safe.failure) result

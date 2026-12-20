@@ -52,6 +52,7 @@ let compare_models sources question =
   let program = compile (String.concat "\n" sources) in
   let premises = List.map p sources and query = p question in
   let r = ask program question in
+  check (R.verify_answer program question r = Ok true) "evidence replay failed";
   let vocabulary = List.concat_map Ref.symbols premises |> List.sort_uniq compare in
   let atoms = List.map (fun (name, singular) -> Tfl.Ast.Atom { name; singular }) r.vocabulary in
   check (atoms = vocabulary) "wrong compiled vocabulary";
@@ -194,6 +195,22 @@ let () =
         |> String.concat "\n" |> compile
       in
       ignore (refused Resource_limit (R.ask ~max_work:max_int big "±a0*+A")));
+  test "reserve work for the original premise and question text"
+    (fun () ->
+      let q = "−A+B" and max_work = 50_000 in
+      let padded = "−A" ^ String.make 60_000 ' ' ^ "+B" in
+      let k = compile q in
+      let compact = accepted (R.ask ~max_work k q) in
+      check (accepted (R.verify_answer ~max_work k q compact)) "compact replay";
+      List.iter
+        (fun (program, question) ->
+          ignore (refused Resource_limit (R.ask ~max_work program question));
+          let full = ask program question in
+          check (full.answer = compact.answer && full.work > max_work)
+            "source length should affect cost only";
+          ignore (refused Resource_limit (R.verify_answer ~max_work program question full));
+          check (accepted (R.verify_answer program question full)) "padded replay")
+        [ (compile padded, q); (k, padded) ]);
   test "legacy query still permits fresh names and classical explosion" (fun () ->
       List.iter
         (fun (src, q) ->

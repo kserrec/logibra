@@ -44,6 +44,11 @@
  (libraries tfl test_support))
 
 (test
+ (name test_replay)
+ (modules test_replay)
+ (libraries tfl test_support))
+
+(test
  (name test_joint)
  (modules test_joint)
  (libraries tfl test_support))
