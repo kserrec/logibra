@@ -97,3 +97,13 @@ existential self-test to philosophers. A self-shaving philosopher
 and no barbers refute the reverse. With no barbers the universal
 holds vacuously. Two distinct barbers can each shave only themselves
 without sharing a person they both shave.
+
+## Distributed subject
+
+`Each {binder="s"; guard="+Student+Cheats"; effect=Test "±s'+Found"}`
+is equivalent to `−(+Student+Cheats)+Found`. Evaluate the guard at
+each point and require the consequent at that very point whenever
+it matches. This neither imports a student nor selects a fixed one.
+A test of a different free prime, or an attempt to move this use
+inside an object position, is refused. In another Plain source s′
+is still an independent legacy constant.

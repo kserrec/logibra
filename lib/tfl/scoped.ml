@@ -4,7 +4,12 @@ open Ast
 open Binary_form
 let profile = "scoped-0.1"
 type shared = { binder:string; target:string; body:string }
-type t = Plain of string | Shared of shared | Self of {binder:string;body:string}
+type effect = Test of string
+type t =
+  | Plain of string
+  | Shared of shared
+  | Self of {binder:string;body:string}
+  | Each of {binder:string;guard:string;effect:effect}
 type source = { written:t; spans:(string * Source.span) list; claim:claim }
 type report = {
   profile:string; premises:source list; goal:source;
@@ -51,6 +56,8 @@ let shared name (every,target) (p:Ast.prop) =
 
 let fields = function
   | Plain text -> ["body",text]
+  | Each {binder;guard;effect=Test body} ->
+      ["binder",binder;"guard",guard;"body",body]
   | Self s -> ["binder",s.binder;"body",s.body]
   | Shared s -> ["binder",s.binder;"target",s.target;"body",s.body]
 
@@ -71,6 +78,17 @@ let parse ~where written =
   try
     let claim=match written with
       | Plain s -> dyad s compile
+      | Each {binder=key;guard;effect=Test body} ->
+          let name=binder key in
+          let antecedent=field "guard" guard Notation.parse_proposition_located_tokens (fun p ->
+              if p.subject.sign<>Plus then outside "Expected a particular subject description";
+              ignore (closed p.subject.term);ignore (closed p.predicate.term);
+              compile p) in
+          let predicate=dyad body (fun p ->
+              local name p.subject;
+              ignore (closed p.predicate.term);
+              (compile p).predicate) in
+          {every=true;subject=All [antecedent.subject;antecedent.predicate];predicate}
       | Self {binder=key;body} ->
           let name=binder key in
           dyad body (fun p ->

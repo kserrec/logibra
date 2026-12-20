@@ -2636,3 +2636,7 @@ through size two. Neither group had a refusal.
 ### Step 7E.3
 
 - 6 scoped and 16 binary groups passed. Distinguished shaving oneself from a second barber, shaving one fixed individual and a vacuous universal. Legacy suffix parsing unchanged.
+
+### Step 7E.4
+
+- 8 scoped groups passed. Checked both paraphrase directions, renaming, no existential import, application at Ada, incomplete antecedents, leaked occurrences and capture.

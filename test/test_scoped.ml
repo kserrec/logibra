@@ -60,4 +60,17 @@ let () =
       decide [self "-Barber";Plain "±a*+Barber"] (Plain "-Barber+(Shaves±a*)") Open;
       decide [self "+Barber"] (Plain "+Barber+(Shaves+Barber)") Yes;
       refuse (Self {binder="s";body="+Barber+(Shaves±x')"}));
+  let students binder body=Each {binder;guard="+Student+Cheats";effect=Test body} in
+  test "a distributed conditional is exactly its unary paraphrase" (fun () ->
+      let rule=students "s" "±s'+Found" and paraphrase=Plain "-(+Student+Cheats)+Found" in
+      decide [rule] paraphrase Yes;decide [paraphrase] rule Yes;
+      decide [rule] (students "t" "±t'+Found") Yes;
+      decide [rule;Plain "-Student-Student"] (Plain "+Student+Found") No;
+      decide [rule;Plain "±Ada*+(+Student+Cheats)"] (Plain "±Ada*+Found") Yes;
+      decide [rule;Plain "±Ada*+Student"] (Plain "±Ada*+Found") Open);
+  test "renaming cannot capture a fixed prime or cross scopes" (fun () ->
+      refuse (students "t" "±s'+Found");
+      refuse (students "s" "±s'+(Knows±s')");
+      refuse (Each {binder="s";guard="+s'+Cheats";effect=Test "±s'+Found"});
+      decide [students "s" "±s'+Found"] (Plain "±s'+Found") Open);
   finish "scoped"

@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7E.4](#phase-7e--proterms-as-part-of-the-language),
-implementing distributed references.** Phases 1–5 shipped
+**Next is [Step 7E.5](#phase-7e--proterms-as-part-of-the-language),
+checking the combined reader argument.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -742,9 +742,9 @@ local key and checks all verbs at the same pair, including under denial.
 current participant. [Checks](LOG.md#step-7e3) include p. 156, the false
 converse and empty barbers.
 
-**7E.4** Admit distributed proterms whose referents vary under a quantifier. Check a
-conditional about any student who cheats and its unary paraphrase. Test renaming and
-attempted capture. No fixed witness may escape from under a universal.
+**7E.4 · Bind a distributed subject. ✅ COMPLETE.** [Each](docs/scoped-proterms.md#distributed-subject) tests the consequent
+at every matching point. [Checks](LOG.md#step-7e4) cover capture and the
+equivalent unary paraphrase.
 
 **7E.5** Combine 7E.2 and 7E.4 in the running reader example. Check the resulting
 formula against 7D.2, including the negated goal. Try two readers with different
