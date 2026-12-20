@@ -4,8 +4,8 @@
 
    ── Unknown is NOT Invalid ──────────────────────────────────────────────
    [Valid] and [Contradicted] carry established support; [Invalid] is exact and
-   is returned only by the complete level-0 atomic-categorical P/Z method.
-   [Unknown] is different in kind: either bounded derivation found neither a
+   is returned only when P/Z establishes a countermodel.
+   [Unknown] means P/Z left singleton choices open, bounded derivation found neither a
    proof nor a refutation, or the sound-but-incomplete numerical conditions did
    not establish the conclusion. The argument may still be valid. Anything
    routing on this record must treat [Unknown] as "abstain or escalate", never

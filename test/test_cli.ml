@@ -96,6 +96,29 @@ let evidence_kinds json =
       | _ -> "<missing>")
 
 let () =
+  (match
+     run
+       [
+         {|{"cmd":"check","premises":["−(−a*)+b*","+X+Y","+X−Y"],"conclusion":"−(−X)+X"}|};
+         {|{"cmd":"query","program":"−(−a*)+b*\n+X+Y\n+X−Y","query":"−(−X)+X"}|};
+         {|{"cmd":"consistency","program":"−(−a*)+b*\n+X+Y\n+X−Y\n+(−X)+(−X)"}|};
+       ]
+   with
+  | [ argument; query; consistency ] ->
+      check "an unresolved argument is not invalid"
+        (field "verdict" argument = "unknown" && field "method" argument = "PZ");
+      let unresolved line =
+        let info = field "completeness" line in
+        field "method" line = "PZ" && field "complete" info = "false"
+        && field "reason" info = "singleton-choices"
+      in
+      check "singleton choices in query response"
+        (field "verdict" query = "unknown" && unresolved query
+        && field "support" query = "<absent>");
+      check "singleton choices in consistency response"
+        (field "status" consistency = "undetermined" && unresolved consistency
+        && field "evidence" consistency = "[]")
+  | _ -> failwith "lost a singleton coverage reply");
   let help = run_help "logibra-engine" in
   check "help names the installed executable"
     (match help with

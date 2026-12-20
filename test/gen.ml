@@ -147,8 +147,8 @@ let token_string_gen : string G.t =
   let* parts = list_size (return n) (oneof_list token_pool) in
   return (String.concat "" parts)
 
-(* Atomic-categorical arguments: sides are atoms under 0–2 negations, the
-   fragment the P/Z closure decides completely. *)
+(* Atomic-categorical arguments for P/Z, including complements of fixed
+   references that can require a joint singleton assignment. *)
 let atomic_argument_gen : (prop list * prop) G.t =
   let open G in
   let general =

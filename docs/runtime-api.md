@@ -86,7 +86,8 @@ procedure, not confidence in a successful proof.
 
 | Method | Complete? | Incomplete reason when applicable |
 |---|---:|---|
-| Atomic categorical P/Z query or consistency | yes | — |
+| P/Z with every attempted direction decided | yes | — |
+| P/Z with unresolved singleton assignments | no | `singleton-choices` |
 | Numerical sufficient-condition query | no | `numerical-rule-set` |
 | Non-atomic ground search | no | `bounded-search` |
 | Term description | no | `bounded-term-saturation` |
@@ -95,7 +96,9 @@ procedure, not confidence in a successful proof.
 | Eligible propositional truth table | yes | — |
 | Immediate-rule equivalence | no | `bounded-rewrite` |
 
-Consequently, an atomic `unknown` is a complete open-world result: neither side follows.
+An atomic `unknown` establishes that neither side follows only if `complete` is true.
+With `singleton-choices`, the procedure could not assign names independently.
+An incomplete `no` retains the proof of the contradictory.
 A non-atomic or numerical `unknown` remains procedural incompleteness. Consistency uses
 `undetermined`, rather than a bare `true`, when an incomplete search found no contradiction.
 

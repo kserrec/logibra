@@ -902,6 +902,25 @@ let () =
       check
         (int_field "exit_status" (json stdout) = 2)
         "machine failure stays on stdout");
+  test "unresolved singleton coverage exits as incomplete" (fun () ->
+      with_temp "−(−a*)+b*\n+X+Y\n+X−Y\n" (fun path ->
+          let directory = Filename.dirname path and file = Filename.basename path in
+          let status, output = run_from directory [ "query"; file; "−(−X)+X" ] in
+          check (status = 3 && contains output "singleton-choices") "human exit";
+          let status, output =
+            run_from directory [ "query"; "--json"; file; "−(−X)+X" ]
+          in
+          let response = json output in
+          let completeness = Yojson.Safe.Util.member "completeness" response in
+          check
+            (status = 3 && int_field "exit_status" response = 3
+            && string_field "status" response = "incomplete-search"
+            && string_field "verdict" response = "unknown"
+            && string_field "method" response = "PZ"
+            && not (bool_field "complete" completeness)
+            && string_field "reason" completeness = "singleton-choices"
+            && Yojson.Safe.Util.member "support" response = `Null)
+            "machine exit"));
   test "query exits distinguish support, non-entailment, and incompleteness"
     (fun () ->
       with_temp "±Socrates*+Man\n−Man+Mortal\n" (fun atomic_path ->

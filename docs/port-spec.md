@@ -350,11 +350,10 @@ argument.
 ## 11. The categorical decision (P/Z via closure)
 
 Scope: the **atomic-categorical fragment** — every side of every proposition is an atom
-under zero or more negations (`isAtomicProp` via `coreLit` on the canonical term). On this
-fragment the decision is COMPLETE (fuzz-verified against the finite-model oracle).
-
-`checkInconsistent props` (throws EngineError outside the fragment) returns null when
-consistent, else a certificate `{point, clash, cancellation}`.
+under zero or more negations (`isAtomicProp` via `coreLit` on the canonical term).
+For level-zero inputs `Decide.check_closure` returns `Clash`, `Separate` or
+`Coupled`. The certificate-only `check_inconsistent` projects the first case.
+Absence of a certificate alone says nothing about consistency.
 
 Literals: `coreLit` reduces a term to `{name, singular, pol}` (pol = even number of
 negations). The closure retains that structured triple as identity, so punctuation in a
@@ -376,9 +375,13 @@ literal's polarity.
   positive fixed-reference literal gains it explicitly; points sharing a positive
   fixed-reference literal merge (that named individual is one individual). Repeat to
   fixpoint.
-- Inconsistent iff some point is unsatisfiable. The certificate reports that point's
+- An unsatisfiable point gives `Clash`. The certificate reports that point's
   literals and, when present, a direct `clash` pair (a literal and its negation both in the
   point).
+- Otherwise try every point with the negations of all its unowned names added
+  **simultaneously**. If all succeed, return `Separate`. One individual per point
+  realizes the entire set by [the construction in §8.1](core-language.md#81-atomic-categorical-pz-decision).
+  Any failure gives `Coupled`. The remaining points may have to coincide.
 
 No existential import anywhere: general terms may be empty; with no particular and no name
 there is no individual at all, so universals alone never clash.
@@ -405,15 +408,15 @@ verdict : 'valid' | 'invalid' | 'contradicted' | 'unknown'
 method  : 'PZ' | 'derivation' | 'indirect' | 'numerical'
 ```
 
-- `PZ` verdicts (`valid`/`invalid`) are **complete** for atomic-categorical arguments —
-  `invalid` genuinely means the conclusion does not follow.
+- `PZ` returns `valid` for a clash, `invalid` for a countermodel and
+  `unknown` for unresolved joint choices.
 - Outside that fragment the engine reports what proof search establishes within fuel:
   `valid` (direct derivation, else indirect proof), `contradicted` (the conclusion's
   contradictory is derivable — direct, else indirect), else **`unknown`**.
 - Under the numerical method, satisfying all three conditions gives `valid`; failure gives
   `unknown` because the procedure is sound but incomplete and never establishes
   invalidity.
-- **`unknown` ≠ `invalid`.** It means bounded derivation found neither side, or the
+- **`unknown` ≠ `invalid`.** Singleton choices remain open, bounded derivation found neither side, or the
   numerical sufficient conditions did not establish the conclusion. It must never be
   collapsed into falsehood.
 
@@ -425,9 +428,10 @@ Order of decision (opts `{maxLines, slack}` thread into the searches):
    method `numerical`, with the full `decision` record attached. A nested level therefore
    reaches the numerical fragment check and is refused when the whole argument is not
    atomic categorical; it is never erased by canonicalization first.
-2. Premises + contradictory(conclusion) all atomic-categorical → counterclaim test:
-   inconsistent → `{verdict:'valid', method:'PZ', certificate}`; consistent →
-   `{verdict:'invalid', method:'PZ'}`.
+2. For an atomic-categorical counterclaim (premises plus the contradictory of
+   the conclusion), `Clash` gives `{verdict:'valid', method:'PZ', certificate}`,
+   `Separate` gives `{verdict:'invalid', method:'PZ'}` and `Coupled` gives
+   `{verdict:'unknown', method:'PZ'}`.
 3. `derive` → `{valid, derivation, proof}`.
 4. `indirectProof` → `{valid, indirect, proof}`.
 5. `derive` of the contradictory → `{contradicted, derivation, proof}`.
@@ -508,14 +512,16 @@ descending, then printed form ascending. Returns `[{prop, text}]`.
 `{verdict:'no', support}`. If the method was `PZ` or `numerical` and did not establish the
 query, additionally try `checkArgument(program, contradictory(query))`: valid → `no`.
 Else `{verdict:'unknown'}`. (Relational `unknown` already tried the contradictory inside
-`checkArgument`.)
+`checkArgument`.) The runtime keeps an unresolved P/Z attempt visible as
+`singleton-choices`, including when the second direction succeeds.
 
 ### `checkProgramConsistency program opts`
 
 - Any nonzero level → `{consistent: true, complete: false, numerical: true}` (numerical
   inconsistency is undefined in the source paper; report undecided).
-- Atomic-categorical → closure decides: consistent → `{consistent: true, complete: true}`;
-  else `{consistent: false, complete: true, certificate, proof}` (proof from `refuteSet`,
+- Atomic-categorical → `Separate` gives `{consistent: true, complete: true}`,
+  `Coupled` gives `{consistent: true, complete: false}` and
+  `Clash` gives `{consistent: false, complete: true, certificate, proof}` (proof from `refuteSet`,
   null if the fueled search doesn't find one).
 - Otherwise → `refuteSet`: found → `{consistent: false, complete: false, proof}`; else
   `{consistent: true, complete: false}` ("no contradiction found within fuel").

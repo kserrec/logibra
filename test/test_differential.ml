@@ -163,6 +163,35 @@ let normalize_numerical (j : Yojson.Safe.t) =
       | _ -> j)
   | _ -> j
 
+(* The frozen engine treats a failed local clash search as a model.
+   Only project the exact PZ abstention on a coupled counterclaim. Any
+   attached proof, wrong method, or changed decision elsewhere must fail. *)
+let coupled_arguments = ref 0
+let coupled_programs = ref 0
+
+let argument_record ?max_lines premises conclusion =
+  let result = Tfl.Decide.check_argument ?max_lines premises conclusion in
+  let actual = Result_json.result_to_json result in
+  if result.meth = PZ && result.verdict = Unknown
+     && result.certificate = None && result.proof = None && result.decision = None
+     && Tfl.Decide.check_closure (premises @ [ Tfl.Infer.contradictory conclusion ])
+        = Coupled
+  then (
+    incr coupled_arguments;
+    Result_json.result_to_json { result with verdict = Invalid })
+  else normalize_numerical actual
+
+let consistency_record program =
+  let result = Tfl.Program.check_program_consistency ~max_lines:60 program in
+  if result.consistent && not result.complete && not result.numerical
+     && result.certificate = None && result.c_proof = None
+     && Tfl.Decide.is_atomic_categorical program
+     && Tfl.Decide.check_closure program = Coupled
+  then (
+    incr coupled_programs;
+    Result_json.consistency_to_json { result with complete = true })
+  else Result_json.consistency_to_json result
+
 (* ── Deliberate renderer deviations ───────────────────────────────────────── *)
 
 (* The JS reference has no authority over English rendering (PLAN, standing
@@ -520,9 +549,7 @@ let diff_args =
       let pj = `List (List.map Ast_json.prop_to_json premises) in
       let cj = Ast_json.prop_to_json conclusion in
       expect_json "checkArgument" [ pj; cj ]
-        (normalize_numerical
-           (Result_json.result_to_json
-              (Tfl.Decide.check_argument premises conclusion)))
+        (argument_record premises conclusion)
       ||> fun () ->
       expect_json "checkInconsistent"
         [ `List (List.map Ast_json.prop_to_json (premises @ [ conclusion ])) ]
@@ -608,9 +635,7 @@ let diff_rel_args =
           Ast_json.prop_to_json conclusion;
           `Assoc [ ("maxLines", `Int 60) ];
         ]
-        (normalize_numerical
-           (Result_json.result_to_json
-              (Tfl.Decide.check_argument ~max_lines:60 premises conclusion))))
+        (argument_record ~max_lines:60 premises conclusion))
 
 (* Documented deviation (LOG 2026-08-01): the OCaml comment stripper is
    quote-aware and the frozen reference's is not, so a source with `--` inside
@@ -685,8 +710,7 @@ let diff_consistency =
           `List (List.map Ast_json.prop_to_json program);
           `Assoc [ ("maxLines", `Int 60) ];
         ]
-        (Result_json.consistency_to_json
-           (Tfl.Program.check_program_consistency ~max_lines:60 program)))
+        (consistency_record program))
 
 let diff_equivalence =
   gate "differential: equivalents + decideEquivalence agree"
@@ -711,9 +735,7 @@ let diff_numerical =
           `List (List.map Ast_json.prop_to_json premises);
           Ast_json.prop_to_json conclusion;
         ]
-        (normalize_numerical
-           (Result_json.result_to_json
-              (Tfl.Decide.check_argument premises conclusion))))
+        (argument_record premises conclusion))
 
 let diff_render =
   gate "differential: readProp/readTerm strings agree byte-for-byte"
@@ -849,10 +871,7 @@ let compare_check_argument tally (premises, conclusion) : string option =
   else
     let ocaml =
       try
-        Ok
-          (normalize_numerical
-             (Result_json.result_to_json
-                (Tfl.Decide.check_argument ~max_lines:60 premises conclusion)))
+        Ok (argument_record ~max_lines:60 premises conclusion)
       with Tfl.Infer.Engine_error m -> Error m
     in
     match (ocaml, Shim_client.call shim "checkArgument" args) with
@@ -1061,8 +1080,44 @@ let witness_boundary () =
     prerr_endline "unexpected witness scope comparison";
     false)
 
+(* Two named singletons cover the domain. The two incompatible X points
+   exhaust it, so the goal follows. Dropping the cover permits a third
+   individual outside X. Check both the raw results and the comparison
+   helpers used by the generated runs. The relational generator alone
+   cannot produce the complemented subject that forces this choice. *)
+let singleton_boundary () =
+  let goal = parse_proposition "−(−X)+X" in
+  let compare sources ~covered =
+    let premises = List.map parse_proposition sources in
+    let program = premises @ [ Tfl.Infer.contradictory goal ] in
+    let result = Tfl.Decide.check_argument premises goal in
+    let consistency = Tfl.Program.check_program_consistency program in
+    let props ps = `List (List.map Ast_json.prop_to_json ps) in
+    let check fn args expected = expect_json fn args expected = None in
+    let counter = Semantics.counter_model ~max_n:3 ~cap:1_000 premises goal in
+    (match counter with None -> covered | Some m -> not covered && m.n = 3)
+    && result.meth = PZ && result.verdict = (if covered then Unknown else Invalid)
+    && consistency.consistent && consistency.complete <> covered
+    && check "checkArgument" [ props premises; Ast_json.prop_to_json goal ]
+         (argument_record premises goal)
+    && check "checkProgramConsistency" [ props program ]
+         (consistency_record program)
+  in
+  let split = [ "+X+Y"; "+X−Y" ] in
+  let ok =
+    compare ("−(−a*)+b*" :: split) ~covered:true
+    && !coupled_arguments = 1 && !coupled_programs = 1
+    && compare split ~covered:false
+    && !coupled_arguments = 1 && !coupled_programs = 1
+  in
+  coupled_arguments := 0;
+  coupled_programs := 0;
+  if ok then print_endline "singleton coverage: 2 divergences, 2 matching controls"
+  else prerr_endline "unexpected singleton coverage comparison";
+  ok
+
 let () =
-  let control_ok = negative_control () && witness_boundary () in
+  let control_ok = negative_control () && witness_boundary () && singleton_boundary () in
   let display_control_ok = display_control_boundary () in
   let corpus_ok = corpus_gate () in
   let qcheck_failures =
@@ -1092,6 +1147,8 @@ let () =
   if Lazy.is_val scope_replay then Shim_client.stop (Lazy.force scope_replay);
   Printf.printf "generated witness scope differences replayed: %d\n"
     !scope_differences;
+  Printf.printf "generated singleton abstentions: %d arguments, %d programs\n"
+    !coupled_arguments !coupled_programs;
   (* Coverage the guarded paths actually reached — a gate that never fires
      proves nothing, so the counts go in the report. *)
   Printf.printf

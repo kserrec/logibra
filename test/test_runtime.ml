@@ -123,6 +123,97 @@ let () =
           check result.completeness.complete "complete open-world result";
           check (result.support = None) "unknown has no fabricated support"
       | Error failure -> failwith failure.message);
+  test "singleton coverage cannot certify a countermodel or consistency"
+    (fun () ->
+      let check_case premises goal denial =
+        let source = String.concat "\n" premises in
+        (match Tfl.Safe.check ~premises ~conclusion:goal with
+        | Error e -> failwith e.message
+        | Ok r ->
+            check
+              (r.meth = PZ && r.verdict = Unknown && r.certificate = None
+              && r.proof = None && r.decision = None)
+              ("unsupported categorical verdict for " ^ source));
+        let incomplete = { complete = false; reason = Some Singleton_choices } in
+        (match query (compile_ok source) goal with
+        | Error e -> failwith e.message
+        | Ok r ->
+            check
+              (r.verdict = Unknown && r.method_ = PZ && r.support = None
+              && r.completeness = incomplete)
+              ("overstated query for " ^ source));
+        match check_consistency (compile_ok (source ^ "\n" ^ denial)) with
+        | Error e -> failwith e.message
+        | Ok r ->
+            check
+              (r.status = Undetermined && r.method_ = PZ && r.evidence = []
+              && r.completeness = incomplete)
+              ("overstated consistency for " ^ source)
+      in
+      let x = "+X+Y" and y = "+X−Y" and cover = "−(−a*)+b*" in
+      List.iter
+        (fun ps -> check_case ps "−(−X)+X" "+(−X)+(−X)")
+        [
+          [ cover; x; y ]; [ cover; y; x ]; [ x; cover; y ];
+          [ x; y; cover ]; [ y; cover; x ]; [ y; x; cover ];
+          [ "−(−a')+b'"; x; y ];
+          [ "−(−a*)+b'"; x; y ];
+          [ "−(−a*)+M"; "−M+b*"; x; y ];
+        ];
+      check_case [ "+D−F"; "−(−u*)+v*"; "+D+F" ] "−(−D)+D" "+(−D)+(−D)");
+  test "either query direction can leave singleton choices open" (fun () ->
+      let ask source goal =
+        match query (compile_ok source) goal with
+        | Error e -> failwith e.message
+        | Ok r ->
+            check
+              (r.method_ = PZ && not r.completeness.complete
+              && r.completeness.reason = Some Singleton_choices)
+              goal;
+            r
+      in
+      let cover = "−(−a*)+b*" in
+      List.iter
+        (fun goal ->
+          let r = ask cover goal in
+          check (r.verdict = Unknown && r.support = None) goal)
+        [ "+P+P"; "−P−P" ];
+      let r = ask (cover ^ "\n+P+P") "−P−P" in
+      check (r.verdict = No) "keep actual contrary support";
+      match r.support with
+      | Some { proposition; evidence = [ Closure_certificate _ ] } ->
+          check_eq proposition.canonical "+P+P"
+      | _ -> failwith "lost the supported contradictory");
+  test "singleton choices cannot replace a numerical search reason" (fun () ->
+      let program = compile_ok "−(−a*)+b*" in
+      match query program "+P^2+P" with
+      | Error e -> failwith e.message
+      | Ok r ->
+          check (r.verdict = Unknown && r.support = None) "numerical abstention";
+          check
+            (r.method_ = Numerical && not r.completeness.complete
+            && r.completeness.reason = Some Numerical_rule_set)
+            "keep the reason for the reported method");
+  test "aliases can force a clash, removing coverage permits a third person"
+    (fun () ->
+      let split = [ "±a*+b*"; "+X+Y"; "+X−Y" ] in
+      let run ps verdict status =
+        let source = String.concat "\n" ps in
+        (match Tfl.Safe.check ~premises:ps ~conclusion:"−(−X)+X" with
+        | Error e -> failwith e.message
+        | Ok r ->
+            check (r.verdict = verdict && r.meth = PZ) source;
+            check (Option.is_some r.certificate = (status = Inconsistent)) source);
+        match check_consistency (compile_ok (source ^ "\n+(−X)+(−X)")) with
+        | Error e -> failwith e.message
+        | Ok r ->
+            check (r.status = status && r.method_ = PZ && r.completeness.complete)
+              source
+      in
+      run ("−(−a*)+b*" :: split) Valid Inconsistent;
+      run split Invalid Consistent;
+      (* These two names must be distinct, but neither has to be X. *)
+      run [ "±a*+P"; "±b*−P" ] Invalid Consistent);
   test "non-atomic unknown retains bounded-search incompleteness" (fun () ->
       let program = compile_ok "+Boy+(Lov+Girl)\n−Boy−(Lov+Coward)" in
       match query program "+Girl+Coward" with

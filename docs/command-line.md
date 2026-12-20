@@ -103,10 +103,10 @@ inconsistent but well-formed program is not thereby a compile failure.
   method establishes logical non-entailment.
 - an incomplete `no` still carries sound support for the contradictory, but it does not
   establish that positive support is absent. It therefore uses incomplete-search status.
-- a complete `unknown` means neither side follows under the complete atomic-categorical
-  procedure. This is open-world non-entailment, not falsity.
-- an incomplete `unknown` means the current numerical or bounded search did not decide and
-  uses the distinct incomplete-search exit status.
+- a complete `unknown` means neither side follows. This is open-world non-entailment.
+- an incomplete `unknown` uses exit status 3. This includes a P/Z result with
+  reason `singleton-choices` when the assignments of individuals to names
+  could not be decided separately.
 
 Human output names the method and its completeness. Structured output retains the full
 runtime query record, including formal and English forms, evidence, and the explicit

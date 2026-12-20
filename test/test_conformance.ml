@@ -81,9 +81,8 @@ let method_name = function
   | Indirect -> "indirect"
   | Numerical -> "numerical"
 
-let method_is_complete = function
-  | Tfl.Decide.PZ -> true
-  | Derivation | Indirect | Numerical -> false
+let decision_is_complete (result : Tfl.Decide.result) =
+  result.meth = PZ && result.verdict <> Unknown
 
 let proof_rule_names (proof : Tfl.Derive.proof) =
   List.map (fun (line : Tfl.Derive.line) -> line.rule) proof.lines
@@ -169,7 +168,7 @@ let check_argument operation expected =
   let r = Tfl.Decide.check_argument premises conclusion in
   check_eq (verdict_name r) (json_string "result" expected);
   check_eq (method_name r.meth) (json_string "method" expected);
-  let complete = method_is_complete r.meth in
+  let complete = decision_is_complete r in
   check
     (complete = json_bool "complete" expected)
     "argument completeness changed";
@@ -203,15 +202,15 @@ let query_verdict_name = function
 
 let is_ground_query_complete program query (answer : Tfl.Program.prop_query) =
   match answer.support with
-  | Some r -> method_is_complete r.meth
+  | Some r -> not answer.coupled && decision_is_complete r
   | None ->
       let positive = Tfl.Decide.check_argument program query in
-      if not (method_is_complete positive.meth) then false
+      if not (decision_is_complete positive) then false
       else
         let negative =
           Tfl.Decide.check_argument program (Tfl.Infer.contradictory query)
         in
-        method_is_complete negative.meth
+        decision_is_complete negative
 
 let check_ground_query operation expected =
   let program =
@@ -262,9 +261,9 @@ let consistency_result_name (r : Tfl.Program.consistency) =
   else if r.numerical then "numerical-undecided"
   else "no-contradiction-found"
 
-let consistency_method_name (r : Tfl.Program.consistency) =
-  if r.complete then "PZ"
-  else if r.numerical then "numerical"
+let consistency_method_name program (r : Tfl.Program.consistency) =
+  if r.numerical then "numerical"
+  else if Tfl.Decide.is_atomic_categorical program then "PZ"
   else "refutation-search"
 
 let check_consistency operation expected =
@@ -273,7 +272,7 @@ let check_consistency operation expected =
   in
   let r = Tfl.Program.check_program_consistency program in
   check_eq (consistency_result_name r) (json_string "result" expected);
-  check_eq (consistency_method_name r) (json_string "method" expected);
+  check_eq (consistency_method_name program r) (json_string "method" expected);
   check
     (r.complete = json_bool "complete" expected)
     "consistency completeness changed";

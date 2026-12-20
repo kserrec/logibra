@@ -23,6 +23,7 @@ type operation_method =
   | Rewrite
 
 type incompleteness =
+  | Singleton_choices
   | Bounded_search
   | Numerical_rule_set
   | Bounded_term_saturation

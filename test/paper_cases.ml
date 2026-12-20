@@ -17,8 +17,8 @@
    case's sourcing; it is never a reason to edit the expectation.
 
    Two verdict conventions, both from port-spec §12:
-   - Inside the atomic-categorical fragment the P/Z decision is *complete*, so
-     an invalid argument must come back exactly `invalid`.
+   - The atomic examples here require definitive P/Z decisions. An invalid
+     argument in this set must come back exactly `invalid`.
    - Outside it the derivation search is incomplete, so an argument the books
      call invalid may come back `unknown` (unknown ≠ invalid). What must never
      happen is a `valid`. Those cases use [expect_not_valid]. *)

@@ -1,7 +1,6 @@
 (* The categorical decision (PLAN 1.5) and the TFL⁺ numerical decision
    (PLAN 1.8), ported from engine/tfl.js: the P/Z inconsistency closure for
-   the atomic-categorical fragment (complete there — fuzz-verified in the
-   reference against its finite-model oracle), the classic cancellation
+   the atomic-categorical fragment, the classic cancellation
    display, numericalDecision with the term-matched condition (iii), and the
    argument checker (port-spec §§11–12). *)
 
@@ -215,7 +214,9 @@ let rec sat (implications : (lit * lit) list) (units : lit list) : bool =
         sat implications (from_ :: units')
         || sat implications (neg_lit from_ :: units')
 
-let check_inconsistent (props : prop list) : certificate option =
+type closure = Clash of certificate | Separate | Coupled
+
+let check_closure (props : prop list) : closure =
   List.iter Infer.validate_prop props;
   if not (is_atomic_categorical props) then
     Infer.engine_error
@@ -323,18 +324,38 @@ let check_inconsistent (props : prop list) : certificate option =
         else first_unsat rest
   in
   match first_unsat !points with
-  | None -> None
+  | None ->
+      (* One individual per remaining point is a model if every point
+         can deny every name it does not already carry. The merge loop
+         gives each name exactly one owner. Failure leaves joint choices
+         open, since a witness might have to share a named individual. *)
+      let separate point =
+        let absent =
+          List.filter_map
+            (fun name -> if pt_mem point name then None else Some (neg_lit name))
+            singulars.lits
+        in
+        absent = [] || sat implications (absent @ point.lits)
+      in
+      if List.for_all separate !points then Separate else Coupled
   | Some point ->
       let clash =
         List.find_opt (fun k -> pt_mem point (neg_lit k)) point.lits
         |> Option.map (fun k -> (lit_key k, lit_key (neg_lit k)))
       in
-      Some
+      Clash
         {
           point = List.map lit_key point.lits;
           clash;
           cancellation = find_cancellation canon;
         }
+
+(* Certificate-only compatibility API. None means no clash was proved.
+   Callers deciding consistency must use check_closure. *)
+let check_inconsistent props =
+  match check_closure props with
+  | Clash certificate -> Some certificate
+  | Separate | Coupled -> None
 
 (* ── The numerical decision (TFL⁺, PLAN 1.8) ────────────────────────────── *)
 
@@ -489,8 +510,8 @@ let check_argument ?max_lines ?(max_work = Derive.default_max_work) ?slack
   else
     let counterclaim = premises @ [ Infer.contradictory conclusion ] in
     if is_atomic_categorical counterclaim then
-      match check_inconsistent counterclaim with
-      | Some certificate ->
+      match check_closure counterclaim with
+      | Clash certificate ->
           {
             verdict = Valid;
             meth = PZ;
@@ -498,9 +519,9 @@ let check_argument ?max_lines ?(max_work = Derive.default_max_work) ?slack
             proof = None;
             decision = None;
           }
-      | None ->
+      | (Separate | Coupled) as closure ->
           {
-            verdict = Invalid;
+            verdict = (if closure = Separate then Invalid else Unknown);
             meth = PZ;
             certificate = None;
             proof = None;

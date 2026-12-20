@@ -106,7 +106,9 @@ was ported from.
   term-node visits (`consume_work` / `Work_limit_exceeded`) so a wide-compound
   input cannot make candidate construction run unbounded between lines.
 - **`decide.ml`** — the argument checker. For the atomic-categorical fragment it
-  runs the **P/Z inconsistency closure** (complete there); for leveled inputs it
+  runs the **P/Z inconsistency closure** and checks whether points can be
+  realized independently. Unresolved singleton choices cause abstention.
+  For leveled inputs it
   runs the numerical decision (`TFL⁺`, which can certify validity but not
   general invalidity); otherwise it runs direct and indirect derivation. One
   shared work budget spans the four searches for a single argument.
@@ -173,8 +175,8 @@ was ported from.
   strings, returning one total result record and JSON in both directions. It is
   the surface the `check` command and the legacy translation pipeline use. It
   preserves the **`Unknown` ≠ `Invalid`** contract: `Invalid` is exact and comes
-  only from the complete level-0 P/Z method; `Unknown` means bounded search
-  found neither side.
+  only from a level-0 P/Z countermodel. `Unknown` covers unresolved singleton
+  choices, incomplete proof search and numerical abstention.
 
 ## Key flows
 

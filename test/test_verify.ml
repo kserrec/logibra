@@ -42,6 +42,8 @@ let case name premises conclusion verdict meth =
 let () =
   case "barbara/PZ" [ "-A+B"; "-B+C" ] "-A+C" "valid" (Some "PZ");
   case "invalid/PZ" [ "-A+B" ] "+A-B" "invalid" (Some "PZ");
+  case "unresolved singleton assignment/PZ"
+    [ "−(−a*)+b*"; "+X+Y"; "+X−Y" ] "−(−X)+X" "unknown" (Some "PZ");
   case "relational valid/derivation"
     [ "+S+(Lov+Girl)"; "-Girl+Human" ]
     "+S+(Lov+Human)" "valid" (Some "derivation");

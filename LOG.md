@@ -1562,3 +1562,55 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   fixed-subject converse in the mechanics appendix and identified the
   zero-allowance replay case. The final review confirmed the scope walk
   and integer size cutoff. The replay now checks that cutoff explicitly.
+
+## 2026-12-20
+
+### Step 6.2
+
+- Replayed the three requests in [finding B](PLAN.md#findings-at-the-review-commit)
+  against the built engine. The old closure proved each witness possible in
+  isolation and overlooked that three incompatible witnesses had to share two
+  singleton names. It returned `invalid`, complete `unknown`, and complete
+  `consistent`.
+- The [revised closure](lib/tfl/decide.ml) checks a construction with one
+  individual per remaining point. Every point has to admit the simultaneous
+  absence of all names it does not own. The [argument for this
+  test](docs/core-language.md#81-atomic-categorical-pz-decision) covers empty
+  domains and coincident names. When this construction fails and no clash was
+  proved, the decision stays open until Step 6.4.
+- B now returns `unknown`, incomplete `unknown`, and `undetermined` with no
+  evidence. The query and consistency records report `singleton-choices`.
+  Both human and JSON queries exit with status 3. Checked both directions,
+  aliases, transitive coverage, primes, renaming, permutations, two distinct
+  unconstrained names, and the third-person countermodel without coverage.
+- OCaml 4.14.5 build, all 31 permitted Dune test executables and 201 Node
+  unit tests passed. Only `test_env` was excluded because it creates and
+  reads a dotenv fixture. The 26 conformance and 62 literature cases passed.
+- `test/test_differential.exe -mass` (seed `17572645`) passed all 18 groups,
+  884,000 generated inputs. Among them 642 arguments abstained where the
+  frozen engine reported invalid. The comparison accepts only a P/Z abstention
+  with no evidence and a coupled counterclaim. No generated consistency
+  record differed or witness-scope replay was needed. The 604-string corpus
+  gave 2,374 checks with no disagreement.
+- Independent review found the random consistency generator cannot produce
+  complemented subjects that force a choice of names. Both fixed comparisons
+  now use the same helpers as the generated ones. The covered case must
+  register one argument and one consistency difference, while the control
+  without coverage must register neither. The rerun passed all 18 groups
+  (seed `535105367`). Added a complete consistency control for two names
+  forced to differ and reran all 20 runtime checks.
+- A second reviewer found a numerical query with a coupled secondary P/Z
+  attempt. On `−(−a*)+b*`, query `+P^2+P` now keeps the
+  `numerical-rule-set` reason. Its level-zero counterpart still reports
+  `singleton-choices`. This metadata correction passed 21 runtime, 43 CLI,
+  27 command and 26 conformance checks and independent review. The first
+  extra suite run received SIGTERM. The unchanged rerun passed all 31
+  permitted Dune executables and all 201 Node tests. The numerical
+  fallback itself remains in Step 6.5.
+- `test/test_oracle.exe -n 20000` passed all seven suites in 2,725.3 seconds.
+  Of 20,000 categorical arguments 5,111 were valid, one was undecided with
+  a countermodel through size four, and the others were invalid. The
+  original indirect suite checked 3,912 refutations, 3,670 exhaustively
+  through size three and 242 by sampling. The mixed-quantity suite checked
+  3,642 refutations exhaustively through size two. Neither suite refused
+  a case. These bounded results do not prove general completeness.

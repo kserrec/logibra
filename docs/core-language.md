@@ -73,7 +73,7 @@ At level 0, the subject sign is quantity and the predicate sign is quality:
 | O | `+S−P` | some S is not P |
 
 General universal propositions have no existential import. `−S+P` is true when there are
-no S things, and universal propositions alone cannot make a categorical set inconsistent.
+no S things. Without denoting names, universals alone admit the empty domain.
 Particular propositions assert a witness.
 
 `±` is a wild quantity, not a third predicate quality. It is accepted only on a fixed
@@ -332,14 +332,29 @@ a classified `resource_limit`, not an `unknown` or a logical verdict.
 ### 8.1 Atomic-categorical P/Z decision
 
 A proposition is atomic categorical when each side reduces to one atom under zero or more
-term negations. On a level-0 atomic-categorical argument, the P/Z closure is a complete
-decision procedure under this reference's no-existential-import semantics.
+term negations. On a level-0 atomic-categorical argument, P/Z checks the premises
+together with the contradictory of the conclusion.
 
 Universals contribute an implication and its contrapositive. Particulars contribute
 witness points. Every fixed reference contributes a denoting point. Implication
 satisfiability uses propagation plus case splits; points forced to share a positive fixed
-reference merge. The premises entail the conclusion exactly when adding the conclusion's
-contradictory makes a point unsatisfiable.
+reference merge. A clash proves entailment. To establish non-entailment, the
+procedure must exhibit compatible choices for **all** points.
+
+Temporarily, the procedure tries a separate individual for every remaining point.
+At each point it denies all names that the point does not carry, together. If every
+check succeeds, each name denotes exactly once because it seeded a point and
+all points carrying it merged. The satisfying unary assignments define the
+predicates on these individuals. They preserve every implication and meet every
+existential requirement. The empty list of points gives the empty model.
+With no names or one name this test always succeeds after a clash-free fixpoint.
+In the one-name case, an individual unable to deny that name would already
+have been forced to carry it and merged.
+
+If that construction fails, the current procedure returns `unknown`. For example,
+`−(−a*)+b*` allows at most two individuals. The witnesses for `+X+Y` and `+X−Y`
+exhaust that domain, so `−(−X)+X` follows. Deciding that case requires a joint
+choice of names. Removing the first premise permits a third individual outside X.
 
 A valid P/Z result may include a closure certificate. Its optional algebraic cancellation
 is display decoration only. Cancellation search has a shared 500,000-node budget, tries at
@@ -389,21 +404,21 @@ The argument checker returns one of these verdicts:
 
 | Result | Exact contract |
 |---|---|
-| `valid` | The conclusion follows by complete P/Z closure, a sound numerical sufficient condition, a direct proof, or an indirect refutation. It does not promise that the premises are independently consistent. |
-| `invalid` | Only the complete level-0 atomic-categorical P/Z procedure returns this. It means there is a model of the premises in which the conclusion is false. |
+| `valid` | The conclusion follows by a P/Z clash, a sound numerical sufficient condition, a direct proof, or an indirect refutation. It does not promise that the premises are independently consistent. |
+| `invalid` | P/Z established a model of the premises in which the conclusion is false. |
 | `contradicted` | After failing to prove the requested conclusion in the incomplete non-atomic search, the checker proved its contradictory. It does not assert that both sides were checked exhaustively. |
-| `unknown` | The bounded non-atomic search found neither side, or a numerical sufficient condition failed. It never means false or invalid. |
+| `unknown` | The P/Z assignment is unresolved, bounded non-atomic search found neither side, or a numerical sufficient condition failed. It never means false or invalid. |
 
 An error is outside this verdict set.
 
 “Complete” describes a procedure's authority to turn failure to find support into a
 negative conclusion. It does not describe proof length or whether a successful proof is
-trustworthy. P/Z argument decision is complete. Numerical and non-atomic derivation
+trustworthy. P/Z is complete when it finds a clash or establishes a model. Numerical and non-atomic derivation
 decision are incomplete even when they return a sound positive proof.
 
 The low-level `Decide.result` does not expose a `complete` field. The production
 `Tfl.Runtime` record exposes both the method and explicit `{ complete; reason }` metadata;
-callers of lower-level trusted modules must still use the method distinction above.
+callers of lower-level trusted modules must inspect both method and verdict.
 
 ## 10. Program operations
 
@@ -415,10 +430,10 @@ A ground program query returns:
 - `no` when its contradictory is supported;
 - `unknown` when neither side is established.
 
-For an atomic-categorical program, the operation checks both sides with complete P/Z
-decision. Its `unknown` is therefore a complete open-world answer: neither proposition
-follows. For a non-atomic or numerical program, `unknown` can instead be procedural
-incompleteness. `Tfl.Runtime` carries this distinction directly in its completeness record.
+An atomic `unknown` is complete only when both directions have countermodels.
+If either P/Z attempt leaves singleton choices open, the reason is
+`singleton-choices`. A supported contradictory still gives `no` with evidence,
+but that answer is incomplete if the positive attempt was unresolved.
 
 ### 10.2 Term-description query
 
@@ -434,7 +449,8 @@ must not be advertised as complete beyond what its bounded rule set establishes.
 
 The consistency record has `consistent`, `complete`, and `numerical` fields:
 
-- atomic categorical: `complete=true`; `consistent` is an exact result;
+- atomic categorical gives an exact result for a clash or model. Unresolved
+  singleton choices give `consistent=true, complete=false` and no evidence;
 - non-atomic: a found refutation gives `consistent=false, complete=false`; no refutation
   gives `consistent=true, complete=false`, which means only “no contradiction found”;
 - any nonzero level: `consistent=true, complete=false, numerical=true`, meaning numerical

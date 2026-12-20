@@ -277,18 +277,26 @@ let query_term ?max_lines ?slack (program : prop list) (term : term) :
 (* ── ? proposition query: the three-way verdict ─────────────────────────── *)
 
 type query_verdict = Q_yes | Q_no | Q_unknown
-type prop_query = { q_verdict : query_verdict; support : Decide.result option }
+type prop_query = {
+  q_verdict : query_verdict;
+  support : Decide.result option;
+  coupled : bool;
+}
 
 let query_prop ?max_lines ?max_work ?slack (program : prop list) (query : prop)
     : prop_query =
   List.iter Infer.validate_prop program;
   Infer.validate_prop query;
   let yes = Decide.check_argument ?max_lines ?max_work ?slack program query in
+  let unresolved (r : Decide.result) = r.meth = PZ && r.verdict = Unknown in
+  let answer ?(coupled = false) q_verdict support =
+    { q_verdict; support; coupled }
+  in
   match yes.verdict with
-  | Valid -> { q_verdict = Q_yes; support = Some yes }
-  | Contradicted -> { q_verdict = Q_no; support = Some yes }
+  | Valid -> answer Q_yes (Some yes)
+  | Contradicted -> answer Q_no (Some yes)
   | _ ->
-      (* P/Z invalidity and numerical abstention have not yet tried the
+      (* P/Z and numerical abstention have not yet tried the
          contradictory. Non-atomic derivation already does so inside
          [check_argument], returning [Contradicted] when it succeeds. *)
       if yes.meth = PZ || yes.meth = Numerical then
@@ -296,9 +304,10 @@ let query_prop ?max_lines ?max_work ?slack (program : prop list) (query : prop)
           Decide.check_argument ?max_lines ?max_work ?slack program
             (Infer.contradictory query)
         in
-        if no.verdict = Valid then { q_verdict = Q_no; support = Some no }
-        else { q_verdict = Q_unknown; support = None }
-      else { q_verdict = Q_unknown; support = None }
+        let coupled = unresolved yes || unresolved no in
+        if no.verdict = Valid then answer ~coupled Q_no (Some no)
+        else answer ~coupled Q_unknown None
+      else answer Q_unknown None
 
 (* ── Program consistency ────────────────────────────────────────────────── *)
 
@@ -328,16 +337,16 @@ let check_program_consistency ?max_lines ?slack (program : prop list) :
       List.map (fun prop -> { Derive.e_prop = prop; e_rule = "fact" }) program
     in
     if Decide.is_atomic_categorical program then
-      match Decide.check_inconsistent program with
-      | None ->
+      match Decide.check_closure program with
+      | (Separate | Coupled) as closure ->
           {
             consistent = true;
-            complete = true;
+            complete = (closure = Separate);
             numerical = false;
             certificate = None;
             c_proof = None;
           }
-      | Some cert ->
+      | Clash cert ->
           let proof = Derive.refute_set ?max_lines ?slack entries in
           {
             consistent = false;

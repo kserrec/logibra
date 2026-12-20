@@ -6,11 +6,12 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next inference work is [Step 6.2](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-the categorical singleton coverage error.** Phases 1–5 shipped as development features.
-Step 6.1 repaired the relational witness error in A. Finding B still blocks reliance on
-the affected categorical verdicts. Language changes and examples marked as targets
-remain pending.
+**Next inference work is [Step 6.3](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+an exhaustive reference for level-zero unary arguments.** Phases 1–5 shipped
+as development features. Step 6.1 repaired the relational witness error in A.
+Step 6.2 stops the categorical overclaim in B. Cases requiring a joint choice
+of singleton names remain open until Step 6.4. Language changes and examples
+marked as targets remain pending.
 
 The [project rename](LOG.md#2026-12-19) is complete.
 
@@ -43,7 +44,7 @@ A semantic counterexample takes precedence over agreement.
 
 | Delivered | Keep | Boundary exposed by review |
 |---|---|---|
-| 1 · [Core contract](docs/core-language.md) and [mechanics](docs/port-spec.md) | A versioned grammar, canonical forms, executable examples and explicit limits | §§8–10 overstate categorical completeness and indirect soundness on the cases below. |
+| 1 · [Core contract](docs/core-language.md) and [mechanics](docs/port-spec.md) | A versioned grammar, canonical forms, executable examples and explicit limits | At review, §§8–10 overstated categorical completeness and indirect soundness on the cases below. |
 | 2 · [Runtime](lib/tfl/runtime.mli) and [JSON lines](docs/runtime-api.md) | Whole-program validation, abstract compiled values, evidence and reasons for incomplete search | `Yes / No / Unknown` carries at most one support. Proof line numbers and parents do not identify original source occurrences. |
 | 3 · [Files and CLI](docs/command-line.md) | Bounded UTF-8 loading, installed command, human and machine outputs with distinct exit statuses | A successful file check establishes compilation. It does not establish consistency or eligibility for every operation. |
 | 4 · [REPL](test/test_tfl_command.ml) | Failed reload preserves the prior program. Session tests exercise both interfaces. | Reload is a good reference for later incremental evaluation. There is no need to optimize it yet. |
@@ -87,7 +88,7 @@ different B's.
 After Step 6.1 the two requests above return `resource_limit` and `undetermined`
 respectively. The first exhausts the default search budget. Neither supplies a proof.
 
-**B. The atomic closure misses a consequence of singleton coverage.**
+**B. The atomic closure missed a consequence of singleton coverage.**
 
 ```json
 {"cmd":"check","premises":["−(−a*)+b*","+X+Y","+X−Y"],"conclusion":"−(−X)+X"}
@@ -101,9 +102,13 @@ non-Y must be different. They exhaust the domain, so everything is X. The answer
 be `valid`, `yes` and `inconsistent`. This requires no assumption that different names
 denote different people. Independent enumeration gave four labelled two-element models
 and none of any other possible size, all satisfying the conclusion.
-[Decide.check_inconsistent](lib/tfl/decide.ml) merges points forced to carry a specific
-name. Each point can individually choose a or b. The procedure misses the need for a
-single assignment satisfying **all** those choices together.
+The original [closure](lib/tfl/decide.ml) merged points forced to carry a specific
+name. Each point could individually choose a or b. The procedure missed the need for
+a single assignment satisfying **all** those choices together.
+
+After Step 6.2 these requests give `unknown`, incomplete `unknown` and
+`undetermined`. The latter two report `singleton-choices`. None claims a
+proof or a model. Step 6.4 will decide these cases.
 
 Both original errors also occur in the frozen JavaScript implementation.
 Its [separate model evaluator](engine/oracle.js) gives the one-element countermodel in A
@@ -352,18 +357,15 @@ different B's and all 135,900 satisfying input models through size two across se
 fixtures. Each admitted an extension preserving all original denotations. See the
 [verification record](LOG.md#step-61) for the mixed-quantity generator and comparisons.
 
-**6.2 · Contain the categorical overclaim in B.** Pin the three public failures and
-variants with primed constants, renamed and permuted premises, aliases, and a third
-possible individual after removing the covering premise. Characterize when checking
-points independently suffices. Until global choices are handled, withhold exact negative
-and consistency claims outside the justified subset. Prove the scope of any fast path
-or take the conservative route. Check both `Safe` and `Runtime`, including method,
-evidence and exit status. Document the temporary boundary. Preserve ordinary Barbara
-and the existing identity-chain examples. Exercise every caller of the closure,
-especially [Program.check_program_consistency](lib/tfl/program.ml). A failed search
-for a clash outside the proved subset must propagate as unresolved. In the
-[categorical suite](test/test_oracle.ml) distinguish an abstention from an invalid
-argument. Keep full agreement mandatory inside the advertised exact subset.
+**6.2 · Contain the categorical overclaim in B. ✅ COMPLETE.**
+The [closure](lib/tfl/decide.ml) distinguishes a proved clash, a model using
+separate individuals, and unresolved choices of singleton names. The last
+case gives an abstention on the argument and incomplete results for queries
+and consistency. See the [construction](docs/core-language.md#81-atomic-categorical-pz-decision)
+and [verification record](LOG.md#step-62). Coverage includes both support
+directions, aliases, primed and renamed constants, permutations, a third
+possible individual, and controls preserving Barbara and identity chains.
+The oracle counts abstentions separately and requires agreement on decisions.
 
 **6.3 · Establish an exact reference for the atomic fragment.** For level-zero unary
 literals, prove the small-model bound for premises with the denied goal included.

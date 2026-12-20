@@ -62,32 +62,38 @@ let proof_lines (proof : Tfl.Derive.proof) =
     proof.lines
 
 (* ── 1. Categorical exactness ───────────────────────────────────────────────
-   checkArgument's P/Z verdict must *equal* semantic entailment on random
-   categorical arguments, proterms included — this is the fragment where the
-   engine claims a complete decision method. *)
+   Require equality on every decided case. Until the joint assignment
+   search lands, an abstention is allowed only on coupled points. Keep its
+   semantic outcome visible instead of counting it as an invalid argument. *)
 
 let fuzz_categorical n =
-  let bad = ref 0 and valids = ref 0 in
+  let bad = ref 0 and valids = ref 0 and open_valid = ref 0
+  and open_invalid = ref 0 in
   let ran =
     repeat n (fun () ->
         let premises, conclusion = gen1 Gen.sem_categorical_argument in
-        let engine_valid =
-          (Tfl.Decide.check_argument premises conclusion).verdict
-          = Tfl.Decide.Valid
-        in
-        (* Each particular needs at most one witness, so n = 4 comfortably
-           covers 1–3 premises plus the denied conclusion. *)
+        let result = Tfl.Decide.check_argument premises conclusion in
         let semantic =
           Semantics.entails ~max_n:4 ~cap:400_000 premises conclusion
         in
-        if engine_valid then incr valids;
-        if engine_valid <> semantic then
-          fail bad ~limit:5
-            (Printf.sprintf "  MISMATCH engine=%b semantic=%b" engine_valid
-               semantic
-            :: premise_lines premises conclusion))
+        let counterclaim = Tfl.Infer.contradictory conclusion :: premises in
+        match result.meth, result.verdict, semantic with
+        | PZ, Valid, true -> incr valids
+        | PZ, Invalid, false -> ()
+        | PZ, Unknown, _
+          when result.certificate = None && result.proof = None
+               && List.length (Semantics.vocab_of counterclaim).singular >= 2
+               && Tfl.Decide.check_closure counterclaim = Coupled ->
+            incr (if semantic then open_valid else open_invalid)
+        | _ ->
+            fail bad ~limit:5
+              (Printf.sprintf "  MISMATCH engine=%s semantic=%b"
+                 (Harness.verdict_name result) semantic
+              :: premise_lines premises conclusion))
   in
-  (!bad, Printf.sprintf "%d/%d valid" !valids ran)
+  ( !bad,
+    Printf.sprintf "%d/%d valid, %d abstentions (%d entailed, %d refuted through size 4)"
+      !valids ran (!open_valid + !open_invalid) !open_valid !open_invalid )
 
 (* ── 2. Rule-step soundness ─────────────────────────────────────────────────
    Every single rewrite the engine's rules produce must be semantically

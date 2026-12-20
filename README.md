@@ -24,7 +24,10 @@ code-point spans; human diagnostics show the offending source and caret range, w
 retains the same structured span and failure class.
 
 Phase 6 addresses [known inference errors](PLAN.md#findings-at-the-review-commit)
-and defines the first semantic contract. The [roadmap](PLAN.md) then prioritizes a
+and defines the first semantic contract. When several witnesses must choose
+among the same named individuals, the categorical checker can now report
+[`singleton-choices`](docs/runtime-api.md) and leave the result open.
+The [roadmap](PLAN.md) then prioritizes a
 usable logic database with evidence for each answer. The former regulatory-verification
 product and proposed human study remain retired.
 
