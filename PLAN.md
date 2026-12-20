@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 21.1](#phase-21--filters-and-projection),
-specifying conjunction, identity filters and projection.** Phases 1–5 shipped
+**Next is [Step 21.2](#phase-21--filters-and-projection),
+checking conjunctions and identity filters over named bindings.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -642,10 +642,9 @@ questions. A relation and its converse cannot be interchanged by the planner.
 
 ### Phase 21 — Filters and projection
 
-**21.1** Distinguish a conjunction of independently supported query conditions from
-asking whether a single compound TFL statement follows. Specify the support table,
-equality and inequality filters on bound symbols, scope of anonymous positions and
-what remains unknown when only some rows are checked.
+**21.1 · Specify joins and projections. ✅ COMPLETE.** The [support table](docs/filters.md)
+defines independent checks, anonymous slots, filters, evidence,
+projection and the meaning of incomplete coverage. See [discriminator](LOG.md#step-211).
 
 **21.2** Implement conjunction and equality filters against plain enumeration. Require
 evidence for logical equality or inequality. Distinct spellings do not imply distinct

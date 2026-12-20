@@ -2510,3 +2510,12 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   completed 25 rows at 526,413 units. A repeated variable completed
   five at 115,738. A hundred calls took 0.2362 and 0.0503 CPU seconds.
   Unshared in-process measurements were 17,875 and 3,977 bytes.
+
+### Step 21.1
+
+- Enumerated every nonempty subset of the four joint truth assignments
+  of two claims. Seven of 15 leave both components open. In two of
+  these the conjunction is false throughout. In the other five it
+  is open. The [two file examples](docs/filters.md#what-a-row-establishes)
+  distinguish these cases. Added the nine-assignment workload before
+  implementation. No runtime change.
