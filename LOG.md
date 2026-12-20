@@ -2267,3 +2267,21 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
 - The six declaration-free [database questions](PLAN.md#phase-19--first-end-to-end-database)
   returned the exact Step 17.1 bytes including evidence and work
   counts. Reader gave yes, no, open. Non-Staff Reader gave yes, no, no.
+
+### Step 18.1
+
+- Defined [named unary queries](docs/query-variables.md). The first
+  form binds only the subject. Ground checks retain explicit negatives,
+  open cases and conflicts. Coverage counts completed candidates and
+  leaves the unfinished suffix visible. This step changes no executable.
+- In the installed Step 17.3 build, program lines with `±?who+Reader`,
+  `+-?x+(+Reader-Staff)`, `±?_+Reader` and `+Subject+?X` all failed
+  lexically at the question mark. The quoted `"?who"*` was a regular
+  name. An unquoted variable also failed in a ground signed question.
+- The [independent evaluator](test/atomic_reference.ml) examined
+  18,244 interpretations through size four, of which 342 satisfied
+  the four facts. Cal was a Reader in 204 and outside Reader in 138.
+  All five models of the alias example supported both names. With
+  domain coverage by a or b and a required Reader, each name had
+  two counterexamples among seven satisfying interpretations.
+  No sampling or cap refusal occurred.

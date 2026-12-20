@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 18.1](#phase-18--query-variables),
-defining the query-only syntax and grounding rules.** Step 7A.1 has
+**Next is [Step 18.2](#phase-18--query-variables),
+building the binding expectations from individual checked questions.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -537,10 +537,12 @@ individual from an individual known not to satisfy a query.
 
 ### Phase 18 — Query variables
 
-**18.1** Fix query-only syntax, typed positions, capture-free grounding, repeated and
-anonymous variables, projection, deterministic order, duplicates, aliases and partial
-results. Use substitution of the same symbol for repeated variables. Keep logical
-identity and textual equality distinct. Reject variables in ordinary facts.
+**18.1 · Specify query variables. ✅ COMPLETE.** The
+[query contract](docs/query-variables.md) fixes the one-variable
+subject syntax, ordered substitution, evidence, partial results and
+the later rules for repeated slots, anonymous participants and
+projection. Ordinary facts retain their existing grammar.
+See [the independent counts](LOG.md#step-181).
 
 **18.2** Build an executable table of expected bindings from individual ground checks
 before the evaluator accepts the syntax. Include an anonymous existential witness,
