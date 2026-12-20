@@ -20,13 +20,20 @@ let key ~model ~system ~user =
 
 let path k = Filename.concat dir (k ^ ".txt")
 
-let find ~model ~system ~user : string option =
-  match open_in_bin (path (key ~model ~system ~user)) with
+(* An oversized old reply must not turn into a paid cache miss. *)
+let read path =
+  match open_in_bin path with
   | exception Sys_error _ -> None
   | ic ->
       Fun.protect
         ~finally:(fun () -> close_in_noerr ic)
-        (fun () -> Some (really_input_string ic (in_channel_length ic)))
+        (fun () ->
+          let length = LargeFile.in_channel_length ic in
+          if length > Int64.of_int Llm_client.max_response_bytes then
+            raise (Llm_client.Llm_error "cached response exceeds the byte limit");
+          Some (really_input_string ic (Int64.to_int length)))
+
+let find ~model ~system ~user = read (path (key ~model ~system ~user))
 
 let mkdir_quietly d =
   if not (Sys.file_exists d) then try Sys.mkdir d 0o755 with Sys_error _ -> ()

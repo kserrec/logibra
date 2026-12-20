@@ -14,6 +14,8 @@
    Reads the TSV the fidelity run wrote. Spends real money on a cache miss;
    run by hand from the repo root. *)
 
+let display = Terminal_field.escape_terminal_field
+
 let results = "data/results/fidelity-openai_gpt-5.6-terra.tsv"
 let judge_model = "anthropic/claude-sonnet-5"
 let batch = 12
@@ -35,22 +37,12 @@ let load () =
   Fun.protect
     ~finally:(fun () -> close_in_noerr ic)
     (fun () ->
+      let read = Translate.Fidelity_tsv.reader (input_line ic) in
       let rec go acc =
         match input_line ic with
-        | l -> (
-            match String.split_on_char '\t' l with
-            | [ split; id; grade; nl; _gold; got ] when split <> "split" ->
-                go ({ id; split; grade; nl; got } :: acc)
-            (* A silently empty run would print a 0/0 false-positive rate and
-               read as a pass, so an unrecognised header is fatal. *)
-            | [ _; _; _; _; _; _ ] -> go acc
-            | _ ->
-                failwith
-                  (Printf.sprintf
-                     "%s: expected 6 tab-separated columns (split id grade nl \
-                      gold got), got %d — re-run bench/run_fidelity.exe"
-                     results
-                     (List.length (String.split_on_char '\t' l))))
+        | line ->
+            let split, id, grade, nl, got = read line in
+            go ({ id; split; grade; nl; got } :: acc)
         | exception End_of_file -> List.rev acc
       in
       go [])
@@ -88,14 +80,15 @@ let () =
       Printf.printf "  batch %d%!" (i + 1);
       let pairs = List.map (fun (r, p) -> (r.nl, p)) group in
       match
-        Lwt_main.run (Translate.Backcheck.check ~model:judge_model pairs)
+        Lwt_main.run
+          (Translate.Backcheck.check ~require_complete:true ~model:judge_model pairs)
       with
       | Ok js ->
           print_newline ();
           judged := !judged @ List.map2 (fun (r, _) j -> (r, j)) group js
-      | Error why -> Printf.printf "  judge reply rejected: %s\n%!" why
+      | Error why -> Printf.printf "  judge reply rejected: %s\n%!" (display why)
       | exception Translate.Llm_client.Llm_error msg ->
-          Printf.printf "  call failed: %s\n%!" msg)
+          Printf.printf "  call failed: %s\n%!" (display msg))
     (chunks batch rows);
 
   let flagged (j : Translate.Backcheck.judgement) =
@@ -110,21 +103,23 @@ let () =
           \     source:  %s\n\
           \     reading: %s\n\
           \     note:    %s\n"
-          r.id
+          (display r.id)
           (if flagged j then "FLAGGED" else "MISSED")
           (if flagged j then "✓" else "✗")
-          j.Translate.Backcheck.nl j.Translate.Backcheck.rendering
-          j.Translate.Backcheck.note)
+          (display j.Translate.Backcheck.nl) (display j.Translate.Backcheck.rendering)
+          (display j.Translate.Backcheck.note))
     !judged;
 
   (* Everything the fidelity run graded correct is a chance to over-flag. *)
   let correct = List.filter (fun (r, _) -> r.grade <> "wrong") !judged in
   let fp = List.filter (fun (_, j) -> flagged j) correct in
-  let bad = List.filter (fun (r, _) -> List.mem r.id known_bad) !judged in
-  let caught = List.filter (fun (_, j) -> flagged j) bad in
+  let caught =
+    Translate.Backcheck.caught_ids ~expected:known_bad
+      (List.map (fun (r, j) -> (r.id, r.grade, flagged j)) !judged)
+  in
   Printf.printf "\n=== summary\n";
   Printf.printf "  known-bad caught     %d/%d\n" (List.length caught)
-    (List.length bad);
+    (List.length known_bad);
   Printf.printf
     "  false positives      %d/%d = %.0f%% of correct translations\n"
     (List.length fp) (List.length correct)
@@ -135,14 +130,14 @@ let () =
     print_endline "\n  over-flagged (these are faithful translations):";
     List.iter
       (fun (r, j) ->
-        Printf.printf "    %-5s %-5s %-44s -> %-40s %s\n" r.id r.split
-          (String.sub j.Translate.Backcheck.nl 0
-             (min 42 (String.length j.Translate.Backcheck.nl)))
-          j.Translate.Backcheck.rendering j.Translate.Backcheck.note)
+        Printf.printf "    %-5s %-5s %-44s -> %-40s %s\n" (display r.id) (display r.split)
+          (display (String.sub j.Translate.Backcheck.nl 0
+             (min 42 (String.length j.Translate.Backcheck.nl))))
+          (display j.Translate.Backcheck.rendering) (display j.Translate.Backcheck.note))
       fp);
   print_endline ("\n  " ^ Translate.Llm_client.spend_report ());
-  let ok = List.length caught = List.length bad && bad <> [] in
+  let ok = caught = known_bad && List.length !judged = List.length rows in
   print_endline
-    (if ok then "\n4.4 acceptance: PASSED — both known errors flagged unaided"
-     else "\n4.4 acceptance: FAILED — a known error was missed");
+    (if ok then "\n4.4 acceptance: PASSED — both named wrong translations flagged unaided"
+     else "\n4.4 acceptance: FAILED — missed error or incomplete judgements");
   if not ok then exit 1

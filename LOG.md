@@ -1614,3 +1614,33 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   through size three and 242 by sampling. The mixed-quantity suite checked
   3,642 refutations exhaustively through size two. Neither suite refused
   a case. These bounded results do not prove general completeness.
+
+### Security audit after Step 6.2
+
+- Reviewed the guarded OCaml operations, file and terminal boundaries,
+  CI and install manifest, dependency lock, history and the offline research
+  tools. See [the security record](SECURITY.md#audit-history) for scope.
+  Both opam manifests passed lint. The lock and CI use OCaml 4.14.5.
+  Corrected the previous compiler and source-pin descriptions. No package
+  versions or installed dependencies changed.
+- An offline probe showed that HTTP 401, 429 and 502 messages echoed a
+  sample newline, tab and escape byte. Three malformed or error envelopes
+  also included the sample text. None of the six messages echoed it after
+  the change. No credentials, live requests, paid runs or historical
+  measurements were used.
+- The optional translation client now retains up to 1 MiB of response
+  body per attempt. Overflow is fatal even when draining fails. An old
+  oversized cached reply fails before allocating its contents or initiating
+  a replacement call. This protects development tools outside the normal
+  install. The human command's existing field escaping moved into a
+  shared private module.
+- Review caught loss of valid TFL during report escaping. The new `got-v2`
+  header distinguishes reversible fields from legacy literal fields. The
+  round trip covers controls, Unicode and literal backslashes. Missing
+  verdicts can still flag a translation for review. The acceptance run now
+  requires a full batch, both known IDs graded wrong, and explicit flags
+  for each. A correct translation flagged by the judge is a false positive.
+- Built the changes in isolation and ran all 31 permitted Dune test
+  executables (excluding only the dotenv fixture) plus 201 Node tests.
+  The final grading guard passed 17 back-check, 72 client and 12
+  translation checks. All were offline.

@@ -156,7 +156,7 @@
 (test
  (name test_llm_client)
  (modules test_llm_client)
- (libraries translate lwt lwt.unix str))
+ (libraries translate terminal_field cohttp-lwt lwt lwt.unix str))
 
 ; The translation contract (4.1): the validator against good and bad payloads.
 

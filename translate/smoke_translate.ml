@@ -19,6 +19,8 @@ let sentences =
     "The report was filed before the deadline.";
   ]
 
+let display = Terminal_field.escape_terminal_field
+
 let show_outcome (o : Translate.Translator.outcome) =
   match o with
   | Translated { tfl; prop; confidence } ->
@@ -35,10 +37,12 @@ let show_outcome (o : Translate.Translator.outcome) =
 let report (r : Translate.Translator.run) =
   List.iter
     (fun (i : Translate.Translator.item) ->
-      Printf.printf "  %-52s %s\n" i.nl (show_outcome i.outcome))
+      Printf.printf "  %-52s %s\n" (display i.nl) (display (show_outcome i.outcome)))
     r.items;
   if r.extra <> [] then
-    List.iter (fun nl -> Printf.printf "  EXTRA (never sent): %s\n" nl) r.extra;
+    List.iter
+      (fun nl -> Printf.printf "  EXTRA (never sent): %s\n" (display nl))
+      r.extra;
   let s = Translate.Translator.stats r.items in
   Printf.printf
     "  → %d translated, %d unparseable, %d declined, %d absent (of %d)%s\n%!"
@@ -64,10 +68,10 @@ let () =
             report r;
             true
         | Error why ->
-            Printf.printf "  PAYLOAD REJECTED: %s\n%!" why;
+            Printf.printf "  PAYLOAD REJECTED: %s\n%!" (display why);
             false
         | exception Translate.Llm_client.Llm_error msg ->
-            Printf.printf "  CALL FAILED: %s\n%!" msg;
+            Printf.printf "  CALL FAILED: %s\n%!" (display msg);
             false)
       Translate.Config.models
   in

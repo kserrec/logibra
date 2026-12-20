@@ -103,4 +103,29 @@ let () =
         (Backcheck.outcome_of j <> Backcheck.Agrees)
         "partial must not read as agreement")
 
+let () =
+  test "acceptance needs each named error exactly once" (fun () ->
+      let expected = [ "c02"; "c06" ] in
+      let caught = Backcheck.caught_ids ~expected in
+      let a = ("c02", "wrong", true) and b = ("c06", "wrong", true) in
+      check (caught [ b; a ] = expected) "both errors flagged";
+      check (caught [ a ] = [ "c02" ]) "lost batch";
+      check (caught [ a; a ] = []) "duplicate ID";
+      check (caught [ a; ("c06", "exact", true) ] = [ "c02" ]) "false positive";
+      check (caught [ a; b; ("c06", "equivalent", true) ] = [ "c02" ])
+        "conflicting grades";
+      check (caught [ a; ("c06", "wrong", false) ] = [ "c02" ]) "unflagged error";
+      check (caught [ a; ("other", "wrong", true) ] <> expected) "wrong ID");
+  test "missing judgements can trigger review but cannot prove acceptance"
+    (fun () ->
+      let missing = {|{"judgements":[{"n":1,"score":0}]}|} in
+      ignore (ok_reply 2 missing);
+      let strict = Backcheck.parse_reply ~require_complete:true 2 in
+      check (Result.is_error (strict missing)) "missing verdict";
+      check (Result.is_error (strict {|{"judgements":[{"n":1,"score":1},{"n":1,"score":0}]}|}))
+        "duplicate judgement masked a missing one";
+      check (Result.is_ok (strict {|{"judgements":[{"n":2,"score":1},{"n":1,"score":0}]}|}))
+        "out of order");
+  rejects "non-object judge reply" 2 "[]"
+
 let () = finish "back-check"

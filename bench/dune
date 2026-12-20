@@ -10,7 +10,7 @@
 (executable
  (name run_fidelity)
  (modules run_fidelity)
- (libraries bench tfl tfl_verify translate yojson lwt lwt.unix))
+ (libraries bench tfl tfl_verify translate terminal_field yojson lwt lwt.unix))
 
 ; The 4.6 real-text sample. Default output follows the 2026-08-11 correction;
 ; --legacy reproduces the frozen 2026-08-02 sample. Deterministic, no network.

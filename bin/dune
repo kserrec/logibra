@@ -1,3 +1,8 @@
+; Private field escaping for the human command and offline research tools.
+(library
+ (name terminal_field)
+ (modules terminal_field))
+
 ; The Phase 2 JSON-over-stdio boundary and Phase 3 human command share stable
 ; runtime-record encoders but remain separate executable interfaces.
 
@@ -27,4 +32,4 @@
  (name tfl_command)
  (public_name tfl)
  (modules tfl_command)
- (libraries tfl tfl_cli_support tfl_repl_support yojson))
+ (libraries tfl tfl_cli_support tfl_repl_support terminal_field yojson))

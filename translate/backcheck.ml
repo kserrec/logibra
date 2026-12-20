@@ -106,12 +106,12 @@ let user (pairs : (string * string) list) : string =
    otherwise read as "no disagreement found", which is the wrong default for a
    safety check. *)
 
-let parse_reply (n : int) (raw : string) :
+let parse_reply ?(require_complete = false) (n : int) (raw : string) :
     ((int * int * string) list, string) result =
   let open Yojson.Safe.Util in
   match Yojson.Safe.from_string (Schema.strip_fence raw) with
   | exception _ -> Error "judge reply is not JSON"
-  | j -> (
+  | (`Assoc _ as j) -> (
       match member "judgements" j with
       | `List items -> (
           try
@@ -129,11 +129,30 @@ let parse_reply (n : int) (raw : string) :
                   (idx, score, note))
                 items
             in
+            (* A missing verdict can flag an item for manual review, but
+               cannot count as an observed success in the acceptance run. *)
+            if require_complete then (
+              let ids = List.map (fun (id, _, _) -> id) parsed in
+              if List.length ids <> n
+                 || List.length (List.sort_uniq Int.compare ids) <> n then
+                failwith "expected one judgement per item");
             Ok parsed
           with
           | Type_error (m, _) -> Error m
           | Failure m -> Error m)
       | _ -> Error "judge reply has no \"judgements\" array")
+
+  | _ -> Error "judge reply is not an object"
+
+(* The acceptance claim concerns these IDs regardless of which batches
+   returned. Count a single explicit flag only for a wrong translation. *)
+let caught_ids ~expected results =
+  List.filter
+    (fun id ->
+      match List.filter (fun (item, _, _) -> item = id) results with
+      | [ (_, "wrong", true) ] -> true
+      | _ -> false)
+    expected
 
 (* ── The call ─────────────────────────────────────────────────────────────
    A pair the judge never scored comes back as [Disagrees] with a note saying
@@ -142,7 +161,8 @@ let parse_reply (n : int) (raw : string) :
 
 let max_tokens = 4000
 
-let check ~(model : string) (pairs : (string * Tfl.Ast.prop) list) :
+let check ?(require_complete = false) ~(model : string)
+    (pairs : (string * Tfl.Ast.prop) list) :
     (judgement list, string) result Lwt.t =
   let rendered = List.map (fun (nl, p) -> (nl, render p)) pairs in
   let user = user rendered in
@@ -156,7 +176,7 @@ let check ~(model : string) (pairs : (string * Tfl.Ast.prop) list) :
         Cache.store ~model ~system ~user r.content;
         (r.content, false)
   in
-  match parse_reply (List.length rendered) raw with
+  match parse_reply ~require_complete (List.length rendered) raw with
   | Error why -> Lwt.return (Error why)
   | Ok scored ->
       let find i = List.find_opt (fun (idx, _, _) -> idx = i) scored in

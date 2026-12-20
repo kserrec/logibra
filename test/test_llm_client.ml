@@ -169,6 +169,132 @@ let () =
       check "a zero cost is counted, not filed as unpriced" (r.cost = Some 0.)
   | exception _ -> check "a zero cost is counted" false
 
+(* Provider text is data even when it looks like a diagnostic. *)
+let () =
+  let private_text = "probe\nnext\tfield\027" in
+  let diagnostic message =
+    not (String.exists (fun ch -> Char.code ch < 32) message)
+    && (try
+          ignore (Str.search_forward (Str.regexp_string "probe") message 0);
+          false
+        with Not_found -> true)
+  in
+  List.iter
+    (fun code ->
+      check "HTTP status and length only"
+        (match C.disposition_of ~code ~raw:private_text with
+        | Retry msg | Fatal msg ->
+            msg = Printf.sprintf "HTTP %d (%d bytes)" code (String.length private_text)
+        | Body _ -> false))
+    [ 401; 429; 502 ];
+  List.iter
+    (fun raw ->
+      check "parse diagnostics omit body contents"
+        (match C.parse_response raw with
+        | exception (C.Retryable msg | C.Llm_error msg) -> diagnostic msg
+        | _ -> false))
+    [ private_text; {|{"error":"probe"}|}; {|{"choices":[], "id":"probe"}|} ];
+  let n, result = attempts_of (fun _ -> Lwt.fail (Failure private_text)) in
+  check "transport exceptions omit details"
+    (n = 3 &&
+     match result with
+     | Error (C.Llm_error msg) -> diagnostic msg
+     | _ -> false);
+  let n, result = attempts_of (fun _ -> Lwt.fail Lwt.Canceled) in
+  check "canceled request is never retried" (n = 1 && result = Error Lwt.Canceled);
+  let display = Terminal_field.escape_terminal_field in
+  check "terminal and TSV controls are visible"
+    (display private_text = "probe\\x0Anext\\x09field\\x1B");
+  check "bidi, malformed bytes and normal TFL"
+    (display "±a*−P\u{202E}\255" = "±a*−P\\u{202E}\\xFF")
+
+let () =
+  let limit = C.max_response_bytes in
+  let full = String.make limit 'x' in
+  let read code chunks =
+    C.read_response ~timeout_s:1. (fun () ->
+        Lwt.return (code, Cohttp_lwt.Body.of_string_list chunks))
+  in
+  check "exactly 1 MiB in multiple chunks is accepted"
+    (limit = 1_048_576
+    && Lwt_main.run (read 200 [ "x"; String.sub full 1 (limit - 1) ]) = full);
+  let refused f =
+    let n, result = attempts_of f in
+    n = 1 &&
+    match result with
+    | Error (C.Llm_error msg) -> msg = "response exceeds 1048576 bytes"
+    | _ -> false
+  in
+  List.iter
+    (fun (code, chunks) ->
+      check "oversized bodies stop before parsing or retrying"
+        (refused (fun _ -> read code chunks)))
+    [ (200, [ full ^ "x" ]); (429, [ full; "x" ]); (503, [ "x"; full; full ]) ];
+  let drain end_of_stream =
+    let count = ref 0 in
+    let stream =
+      Lwt_stream.from (fun () ->
+          incr count;
+          match !count with
+          | 1 -> Lwt.return_some full
+          | 2 -> Lwt.return_some "x"
+          | 3 -> Lwt.return_some "discard"
+          | _ -> end_of_stream ())
+    in
+    let post () = Lwt.return (200, Cohttp_lwt.Body.of_stream stream) in
+    refused (fun _ -> C.read_response ~timeout_s:0.05 post) && !count = 4
+  in
+  check "overflow discards remaining chunks" (drain (fun () -> Lwt.return_none));
+  check "overflow then failed drain is fatal" (drain (fun () -> Lwt.fail Exit));
+  check "overflow then stalled drain is fatal" (drain (fun () -> fst (Lwt.task ())))
+
+let () =
+  check "empty successful HTTP response names status and length"
+    (C.disposition_of ~code:204 ~raw:"  " = Retry "empty body on HTTP 204 (2 bytes)");
+  let module Report = Translate.Fidelity_tsv in
+  let round_trip got =
+    let line =
+      Report.line ~split:"dev" ~id:"1" ~grade:"exact" ~nl:"one" ~gold:"-" ~got
+    in
+    check "report is one printable six-column record"
+      (List.length (String.split_on_char '\t' line) = 6
+      && List.for_all
+           (fun f -> Terminal_field.escape_terminal_field f = f)
+           (String.split_on_char '\t' line));
+    let _, _, _, _, recovered = Report.reader Report.header line in
+    check "report reads the original bytes" (recovered = got);
+    recovered
+  in
+  List.iter
+    (fun formula ->
+      let recovered = round_trip formula in
+      check "valid formula still parses after back-check input"
+        (Result.is_ok (Tfl.Safe.parse recovered)))
+    [ "\r+A+B"; "+A\t+B"; "\u{2028}−M+P"; "+\"a\u{200B}\\x09\"+P" ];
+  ignore (round_trip "\"quoted\"\ntext\027\255");
+  let _, _, _, _, got =
+    Report.reader "split\tid\tgrade\tnl\tgold\tgot"
+      "dev\t1\texact\tone\t-\t\"raw\\n\""
+  in
+  check "old reports never interpret escapes" (got = "\"raw\\n\"")
+
+let () =
+  let path, oc = Filename.open_temp_file "logibra-cache-" ".txt" in
+  Fun.protect
+    ~finally:(fun () -> close_out_noerr oc; Sys.remove path)
+    (fun () ->
+      let full = String.make C.max_response_bytes 'x' in
+      output_string oc full;
+      flush oc;
+      check "cached reply at the limit" (Translate.Cache.read path = Some full);
+      List.iter
+        (fun suffix ->
+          output_string oc suffix;
+          flush oc;
+          check "oversized cache hit cannot trigger another paid request"
+            (raises_fatal (fun () -> Translate.Cache.read path)))
+        [ "x"; full ])
+
 (* ── The cost ceiling ────────────────────────────────────────────────────── *)
 
 let () =

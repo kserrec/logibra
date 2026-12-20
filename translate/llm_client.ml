@@ -66,9 +66,6 @@ let api_key () =
            "OPENROUTER_API_KEY not set (export it or put it in .env at the \
             repo root)")
 
-let truncate_msg s =
-  if String.length s <= 300 then s else String.sub s 0 300 ^ "…"
-
 let log_usage ~model ~id ~prompt_tokens ~completion_tokens ~cost =
   let line =
     `Assoc
@@ -100,10 +97,56 @@ let disposition_of ~code ~raw =
        run — the parse failure landed outside the retry loop, the batch was
        abandoned, and the reported percentages still looked healthy because a
        missing sentence is invisible to a rate computed over attempts. *)
-    if String.trim raw = "" then Retry "empty body on HTTP 200" else Body raw
+    if String.trim raw = "" then
+      Retry (Printf.sprintf "empty body on HTTP %d (%d bytes)" code (String.length raw))
+    else Body raw
   else
-    let msg = Printf.sprintf "HTTP %d: %s" code (truncate_msg raw) in
+    let msg = Printf.sprintf "HTTP %d (%d bytes)" code (String.length raw) in
     if code = 429 || code >= 500 then Retry msg else Fatal msg
+
+let with_timeout timeout_s thunk =
+  Lwt.pick
+    [
+      thunk ();
+      (let* () = Lwt_unix.sleep timeout_s in
+       Lwt.fail (Retryable (Printf.sprintf "timeout after %.0fs" timeout_s)));
+    ]
+
+(* The two translation tools request at most 4,000 tokens. Even an error
+   response can be arbitrarily larger. Keep at most 1 MiB of body bytes,
+   independent of Content-Length. Cohttp needs the stream consumed to release
+   the connection. Discard overflow within the original attempt deadline.
+   A broken drain or timeout after overflow must not buy another paid call. *)
+let max_response_bytes = 1_048_576
+
+let read_response ~timeout_s post =
+  let oversized = ref false in
+  let too_large () =
+    Lwt.fail
+      (Llm_error (Printf.sprintf "response exceeds %d bytes" max_response_bytes))
+  in
+  let attempt () =
+    let* code, body = post () in
+    let bytes = Buffer.create 4096 in
+    let append chunk =
+      if not !oversized then
+        if String.length chunk > max_response_bytes - Buffer.length bytes then
+          oversized := true
+        else Buffer.add_string bytes chunk
+    in
+    let* () = Lwt_stream.iter append (Cohttp_lwt.Body.to_stream body) in
+    if !oversized then too_large ()
+    else
+      match disposition_of ~code ~raw:(Buffer.contents bytes) with
+      | Body b -> Lwt.return b
+      | Retry msg -> Lwt.fail (Retryable msg)
+      | Fatal msg -> Lwt.fail (Llm_error msg)
+  in
+  Lwt.catch
+    (fun () -> with_timeout timeout_s attempt)
+    (function
+      | Lwt.Canceled -> Lwt.fail Lwt.Canceled
+      | exn -> if !oversized then too_large () else Lwt.fail exn)
 
 let call_once ~key ~model ~system ~user ~max_tokens () =
   let body =
@@ -133,20 +176,7 @@ let call_once ~key ~model ~system ~user ~max_tokens () =
       ~body:(Cohttp_lwt.Body.of_string body)
       endpoint
   in
-  let* raw = Cohttp_lwt.Body.to_string body_stream in
-  let code = Cohttp.Code.code_of_status (Cohttp.Response.status resp) in
-  match disposition_of ~code ~raw with
-  | Body b -> Lwt.return b
-  | Retry msg -> Lwt.fail (Retryable msg)
-  | Fatal msg -> Lwt.fail (Llm_error msg)
-
-let with_timeout timeout_s thunk =
-  Lwt.pick
-    [
-      thunk ();
-      (let* () = Lwt_unix.sleep timeout_s in
-       Lwt.fail (Retryable (Printf.sprintf "timeout after %.0fs" timeout_s)));
-    ]
+  Lwt.return (Cohttp.Code.code_of_status (Cohttp.Response.status resp), body_stream)
 
 (* A body we cannot read is a **transient** condition, not a permanent one: the
    provider answered 200 and handed us nothing usable, which is exactly what a
@@ -160,15 +190,11 @@ let with_timeout timeout_s thunk =
    kind: that is the provider telling us something definite, so it still fails
    fast rather than burning three attempts on a bad model slug.
 
-   Every message now carries the body's byte count and its first 300 bytes. The
-   run that exposed this printed an empty payload and left nothing to diagnose
-   from, which is its own defect. *)
+   Diagnostics keep the failure category and byte count. Provider text may
+   echo private input or contain terminal controls. *)
 let parse_response raw =
   let open Yojson.Safe.Util in
-  let detail why =
-    Printf.sprintf "%s (%d bytes): %S" why (String.length raw)
-      (truncate_msg raw)
-  in
+  let detail why = Printf.sprintf "%s (%d bytes)" why (String.length raw) in
   let bad why = raise (Retryable (detail why)) in
   let fatal why = raise (Llm_error (detail why)) in
   let json =
@@ -182,7 +208,7 @@ let parse_response raw =
   (* OpenRouter can answer 200 with an {"error": …} payload. *)
   (match member "error" json with
   | `Null -> ()
-  | e -> fatal ("provider error " ^ Yojson.Safe.to_string e));
+  | _ -> fatal "provider error");
   try
     let content =
       json |> member "choices" |> index 0 |> member "message"
@@ -230,7 +256,8 @@ let rec with_retries ?(attempt = 1) ?(delay = 1.0) ~max_attempts f =
       match exn with
       | Retryable msg -> retry msg
       | (Llm_error _ | Cost_ceiling _) as e -> Lwt.fail e
-      | exn -> retry (Printexc.to_string exn))
+      | Lwt.Canceled -> Lwt.fail Lwt.Canceled
+      | exn -> retry (Printexc.exn_slot_name exn))
 
 let complete ?(timeout_s = 120.) ~model ~system ~user ~max_tokens () =
   match ceiling_stop ~spent:!spent_usd with
@@ -242,7 +269,7 @@ let complete ?(timeout_s = 120.) ~model ~system ~user ~max_tokens () =
       let* r, id =
         with_retries ~max_attempts:3 (fun () ->
             let* raw =
-              with_timeout timeout_s
+              read_response ~timeout_s
                 (call_once ~key ~model ~system ~user ~max_tokens)
             in
             match parse_response raw with

@@ -1,9 +1,10 @@
 (library
  (name translate)
- (modules env config llm_client schema prompts cache translator backcheck)
+ (modules env config llm_client schema prompts cache translator backcheck fidelity_tsv)
  (libraries
   tfl
   tfl_verify
+  terminal_field
   yojson
   lwt
   lwt.unix
@@ -24,9 +25,9 @@
 (executable
  (name smoke_translate)
  (modules smoke_translate)
- (libraries translate tfl))
+ (libraries translate tfl terminal_field))
 
 (executable
  (name smoke_backcheck)
  (modules smoke_backcheck)
- (libraries translate tfl))
+ (libraries translate tfl terminal_field))

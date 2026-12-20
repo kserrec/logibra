@@ -53,6 +53,23 @@ flags, then verifies the opened descriptor is still regular before reading. The
 second check closes the type-check/open race for nonregular replacements; a FIFO
 or symlink to one cannot wait for a writer before refusal.
 
+The optional translation client retains at most 1,048,576 body bytes per
+attempt, including error responses. It discards overflow within the attempt
+timeout and refuses to retry once overflow is known. This bounds the body
+assembled by the application. It does not cap HTTP headers, transport
+buffers or all memory used by JSON parsing. HTTP and provider-envelope errors
+identify the status or category and size without copying the body. The
+development commands escape control characters in model output displayed
+in a terminal or written into a tab-separated field. The new report
+header ends in `got-v2`. Back-checking decodes quoted fields before parsing
+formulas and still reads legacy reports as literal text. Validation of the
+model payload can quote rejected values. Cached successful replies still
+contain the model text. A cache hit over the same size limit fails before
+loading the text, without requesting a paid replacement. The historical
+back-check requires one explicit judgment per eligible report row.
+Both named translations must be graded wrong and flagged for the check
+to pass. This check cannot detect unrelated rows omitted from the report.
+
 ## Secrets and repository data
 
 - `OPENROUTER_API_KEY` belongs only in a local, owner-protected dotenv file.
@@ -67,9 +84,8 @@ or symlink to one cannot wait for a writer before refusal.
 
 ## Build and dependency integrity
 
-- The supported compiler line is OCaml `>= 4.14.4` and `< 5.0`. This
-  excludes the audited OCaml 4.14.1 vulnerabilities OSEC-2026-01,
-  OSEC-2026-04, and OSEC-2026-05.
+- The supported compiler line is OCaml `>= 4.14.5` and `< 5.0`. The lock
+  and CI both select 4.14.5.
 - `logibra.opam.locked` fixes the complete tested dependency graph, and CI
   installs it with `opam install --locked --with-test`. Every package reachable
   only through the retained translation client or test suite keeps its
@@ -80,17 +96,12 @@ or symlink to one cannot wait for a writer before refusal.
   the historical translation client. Phase 38's future precompiled end-user artifacts
   require a separate release-artifact dependency and provenance audit; this source-package
   claim must not be presented as that unreleased audit.
-- Mirage Crypto 2.3.0 fixes OSEC-2026-14 and OSEC-2026-15. Until that release
-  reaches the official opam index, the four interdependent Mirage Crypto
-  packages used by the development-only network graph are source-pinned to the
-  peeled upstream v2.3.0 commit
-  `00ed1238df988c6c109c753cedb87388d352a60c`. The test-only version floors remain
-  in `dune-project`; the temporary source pins can be removed after indexing.
+- The four development-only Mirage Crypto packages have a 2.4.0 floor
+  and are locked at 2.4.1 from the opam index. No source pin is needed.
 - GitHub Actions are pinned to full immutable commit hashes, and the workflow
   token has only `contents: read`.
-- The generated opam metadata passes `opam lint`. The locked graph and the
-  repository build were both verified in an isolated OCaml 4.14.4 switch with
-  Mirage Crypto 2.3.0.
+- Both opam manifests pass `opam lint`. See the audit history for the
+  version and scope of the latest advisory check.
 
 The lockfile is a reviewed snapshot, not an instruction to ignore future
 advisories. Updating a dependency requires regenerating the lockfile and
@@ -118,6 +129,21 @@ rerunning the dependency audit and full test gates.
   portable filesystem deadline that OCaml 4.14 cannot enforce safely here.
 
 ## Audit history
+
+- **2026-12-19**. Compared the lock with 42 entries in the
+  [OCaml Security Advisory Database](https://github.com/ocaml/security-advisories).
+  No locked version matched an affected package range. The source install
+  manifest contains the two commands and the TFL and verification libraries.
+  Reviewed CI permissions, action pins, input limits and the development
+  client. A pattern scan over 107 commits found no matches for private-key
+  headers, common access-token formats or long literal secret assignments
+  outside excluded files. This check cannot rule out all credentials.
+  The earlier terminal protections covered the installed command. The
+  development client still buffered entire replies and passed provider
+  text into error messages and reports. Added the byte limit and protected
+  output fields, tested offline with split responses, unsuccessful drains,
+  malformed data, and terminal controls. Step 6.4 owns the separate work
+  limit on atomic search.
 
 - **2026-08-15:** completed the Dualithor identity cutover. The executable changes rename
   package, library, process, and runtime-schema identifiers; they do not change a parser,

@@ -169,14 +169,16 @@ let pct a b =
   if b = 0 then "n/a"
   else Printf.sprintf "%.0f%%" (100. *. float_of_int a /. float_of_int b)
 
+let display = Terminal_field.escape_terminal_field
+
+let log_row log split id grade nl gold got =
+  output_string log (Translate.Fidelity_tsv.line ~split ~id ~grade ~nl ~gold ~got);
+  output_char log '\n'
+
 let record tally ~split (log : out_channel) id nl (accepted : Tfl.Ast.prop list)
     (o : Translate.Translator.outcome) =
   let gold_src =
     match accepted with g :: _ -> Tfl.Notation.print_proposition g | [] -> "-"
-  in
-  let line grade detail =
-    Printf.fprintf log "%s\t%s\t%s\t%s\t%s\t%s\n" split id grade nl gold_src
-      detail
   in
   let grade, detail =
     match o with
@@ -200,7 +202,7 @@ let record tally ~split (log : out_channel) id nl (accepted : Tfl.Ast.prop list)
         tally.missing <- tally.missing + 1;
         ("absent", "-")
   in
-  line grade detail
+  log_row log split id grade nl gold_src detail
 
 let outcome_of (r : Translate.Translator.run) nl =
   List.find_opt (fun (i : Translate.Translator.item) -> i.nl = nl) r.items
@@ -210,10 +212,10 @@ let call model sentences =
   match Lwt_main.run (Translate.Translator.translate ~model sentences) with
   | Ok r -> Some r
   | Error why ->
-      Printf.printf "    payload rejected: %s\n%!" why;
+      Printf.printf "    payload rejected: %s\n%!" (display why);
       None
   | exception Translate.Llm_client.Llm_error msg ->
-      Printf.printf "    call failed: %s\n%!" msg;
+      Printf.printf "    call failed: %s\n%!" (display msg);
       None
 
 let run_model model (sentences, declines, arguments) =
@@ -227,7 +229,7 @@ let run_model model (sentences, declines, arguments) =
          ^ ".tsv"))
   in
   Fun.protect ~finally:(fun () -> close_out_noerr log) @@ fun () ->
-  Printf.fprintf log "split\tid\tgrade\tnl\tgold\tgot\n";
+  Printf.fprintf log "%s\n" Translate.Fidelity_tsv.header;
   let dev = empty_tally () and ev = empty_tally () in
   let tally_of = function "dev" -> dev | _ -> ev in
   List.iter
@@ -285,8 +287,7 @@ let run_model model (sentences, declines, arguments) =
               | `D d -> (
                   let tally = tally_of d.d_split in
                   let line grade detail =
-                    Printf.fprintf log "%s\t%s\t%s\t%s\t-\t%s\n" d.d_split
-                      d.d_id grade d.d_nl detail
+                    log_row log d.d_split d.d_id grade d.d_nl "-" detail
                   in
                   match outcome_of r d.d_nl with
                   | Some (Declined { reason }) ->
@@ -347,15 +348,13 @@ let run_model model (sentences, declines, arguments) =
             if v = a.a_verdict then
               tally.arg_verdict_right <- tally.arg_verdict_right + 1;
             Printf.printf "  → engine says %s, gold %s\n%!" v a.a_verdict;
-            Printf.fprintf log "%s\t%s\tverdict-%s\t(whole argument)\t%s\t%s\n"
-              a.a_split a.a_id
-              (if v = a.a_verdict then "match" else "MISMATCH")
-              a.a_verdict v)
+            log_row log a.a_split a.a_id
+              (if v = a.a_verdict then "verdict-match" else "verdict-MISMATCH")
+              "(whole argument)" a.a_verdict v)
           else (
             print_newline ();
-            Printf.fprintf log
-              "%s\t%s\tverdict-unavailable\t(whole argument)\t%s\t-\n" a.a_split
-              a.a_id a.a_verdict))
+            log_row log a.a_split a.a_id "verdict-unavailable"
+              "(whole argument)" a.a_verdict "-"))
     arguments;
 
   let report label t =
