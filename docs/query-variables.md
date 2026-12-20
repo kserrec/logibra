@@ -150,6 +150,11 @@ Their extra syntax remains unavailable in the first form.
 
 ## Acceptance examples
 
+The [executable table](../test/test_bindings.ml) records 11 cases
+and 19 individual ground questions. Each question has an independently
+checked verdict and a replayable signed report. The partial case
+specifies the expected stopping point before a runtime limit is chosen.
+
 Use the [four-fact program](../PLAN.md#phase-19--first-end-to-end-database).
 In catalog order the independent interpretation count gives these rows.
 There are 342 satisfying assignments among 18,244 through four people.

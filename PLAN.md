@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 18.2](#phase-18--query-variables),
-building the binding expectations from individual checked questions.** Step 7A.1 has
+**Next is [Step 19.1](#phase-19--first-end-to-end-database),
+parsing and validating the unary named query.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -544,9 +544,11 @@ the later rules for repeated slots, anonymous participants and
 projection. Ordinary facts retain their existing grammar.
 See [the independent counts](LOG.md#step-181).
 
-**18.2** Build an executable table of expected bindings from individual ground checks
-before the evaluator accepts the syntax. Include an anonymous existential witness,
-two aliases, no candidates, a conflict and a partially explored catalog.
+**18.2 · Establish ground expectations. ✅ COMPLETE.** The
+[executable table](test/test_bindings.ml) has eleven cases, including
+an existential without a name, two aliases, empty catalogs, conflicts
+and a completed prefix with two unchecked names.
+[Independent counts and replay](LOG.md#step-182) precede query parsing.
 
 **Acceptance.** A binding names its ground claim and evidence. Complete enumeration of
 names makes no claim about every individual in every model.

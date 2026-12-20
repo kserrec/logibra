@@ -2285,3 +2285,20 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   domain coverage by a or b and a required Reader, each name had
   two counterexamples among seven satisfying interpretations.
   No sampling or cap refusal occurred.
+
+### Step 18.2
+
+- Added the [executable table](test/test_bindings.ml) before implementing
+  variable syntax. Eleven cases specify 19 completed rows, their exact
+  compact claims and verdicts, plus an interrupted suffix of Ben and Cal.
+  The empty catalog cases include both a required anonymous witness and
+  conflicting premises. No unnamed witness becomes a candidate.
+- Checked the consistency and evidence of each base program, including
+  the empty catalogs. For each completed row the independent Boolean
+  interpreter partitioned the same interpretations by satisfaction of
+  the ground claim. The separate signed question returned the expected
+  verdict and replayed. No sampling or cap refusal. The partial case
+  specifies an expectation only. Step 19.2 must actually stop there.
+- The eleven new groups and the 47 declaration, atomic reference,
+  Boolean reference, signed decision and signed runtime groups passed.
+  No production code changed.
