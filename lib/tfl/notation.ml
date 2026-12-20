@@ -28,8 +28,8 @@ let parse_error ?end_pos message pos =
 
 (* The source is UTF-8; the tokenizer works over its code points so that the
    notation's fixed non-ASCII symbols (− ± ′ ″, sub/superscript digits) each
-   occupy a single position, as in the JS reference. Malformed bytes decode to
-   U+FFFD and fall through to "Unexpected character". *)
+   occupy a single position, as in the JS reference. Reject malformed bytes
+   before decoding. U+FFFD can itself be part of a valid quoted name. *)
 let decode (src : string) : int array =
   (* Count first, then decode into the exact-sized array. The former cons-list
      implementation retained one boxed list cell per code point and then
@@ -40,6 +40,8 @@ let decode (src : string) : int array =
   let count = ref 0 in
   while !i < n do
     let d = String.get_utf_8_uchar src !i in
+    if not (Uchar.utf_decode_is_valid d) then
+      parse_error ~end_pos:!count "Source is not well-formed UTF-8" !count;
     i := !i + Uchar.utf_decode_length d;
     incr count
   done;

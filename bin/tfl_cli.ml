@@ -127,6 +127,11 @@ let cmd_query json =
           Tfl.Runtime.query program query
           |> runtime_response "query" query_fields))
 
+let cmd_ask json =
+  with_string_fields "program" "query" json (fun source query ->
+      with_compiled_program source (fun program ->
+          Tfl.Runtime.ask program query |> runtime_response "ask" ask_fields))
+
 let cmd_describe json =
   with_string_fields "program" "term" json (fun source term ->
       with_compiled_program source (fun program ->
@@ -185,6 +190,7 @@ let commands =
     ("render", cmd_render);
     ("compile", cmd_compile);
     ("query", cmd_query);
+    ("ask", cmd_ask);
     ("describe", cmd_describe);
     ("consistency", cmd_consistency);
     ("equivalence", cmd_equivalence);
@@ -226,6 +232,7 @@ let usage program_name =
   {"cmd":"parse","tfl":"-Man+Mortal"}
   {"cmd":"render","tfl":"+Officer^1+(Sign+Contract)"}
   {"cmd":"query","program":"+-Socrates*+Man\n-Man+Mortal","query":"+-Socrates*+Mortal"}
+  {"cmd":"ask","program":"+-Socrates*+Man\n-Man+Mortal","query":"+-Socrates*+Mortal"}
   {"cmd":"describe","program":"+-Socrates*+Man\n-Man+Mortal","term":"Socrates*"}
   {"cmd":"consistency","program":"+-Socrates*+Man\n+-Socrates*-Man"}
   {"cmd":"equivalence","left":"-Dog+Mammal","right":"-(−Mammal)+(−Dog)"}
@@ -235,7 +242,7 @@ Runtime compile or operation failures carry "ok":false, schema
 "|}
   ^ runtime_schema
   ^ {|", and an "errors" array; each error has a class (lexical |
-syntactic | outside_fragment | resource_limit | internal), which is the
+syntactic | name_resolution | outside_fragment | resource_limit | internal), which is the
 fragment-membership signal. The older check, parse, and render commands retain
 their original response shapes.
 

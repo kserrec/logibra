@@ -15,7 +15,7 @@ comparisons.
 **Current status.** Phases 1 through 5 shipped as development features. The inherited core has a
 [normative language reference](docs/core-language.md), a 26-case executable conformance
 corpus, and a [total public runtime](docs/runtime-api.md) that compiles whole programs and
-exposes the inherited operations through OCaml and JSON-lines interfaces. The installable
+exposes the operations through OCaml and JSON-lines interfaces. The installable
 [`tfl` command](docs/command-line.md) now checks UTF-8 `.tfl` files, runs ground and term
 queries, renders propositions, and keeps one compiled file available in an interactive
 shell with query, description, consistency, equivalence, and safe reload operations. Tokens,
@@ -31,7 +31,7 @@ when several witnesses must choose among the same named individuals.
 It reports a resource error if the search exceeds its work limit.
 The legacy ground query stops at the first proof. A contradiction can
 support an unrelated conclusion. On the level-zero unary subset, use
-[`Tfl.Runtime.ask`](docs/database-answers.md) to check consistency first.
+[`tfl ask`](docs/database-answers.md) to check consistency first.
 It returns a conflict on inconsistent premises and keeps both sides'
 evidence for a consistent program. Every atom must occur in the program.
 The [roadmap](PLAN.md) then prioritizes a
@@ -131,18 +131,22 @@ The human command works from any directory after installation:
 
 ```bash
 tfl check knowledge.tfl
+tfl ask knowledge.tfl '±Socrates*+Mortal'
 tfl query knowledge.tfl '±Socrates*+Mortal'
 tfl describe knowledge.tfl 'Socrates*'
 tfl render '−Man+Mortal'
 tfl repl knowledge.tfl
 ```
 
-Add `--json` to a one-shot command to request a stable `tfl-cli-0.1` machine record;
+`ask` exits 0 for yes, 1 for no or open, and 5 for conflict. See
+[input failures and other statuses](docs/command-line.md#exit-statuses).
+Add `--json` to a one-shot command to request a stable `tfl-cli-0.1` machine record.
 `tfl repl --json FILE.tfl` instead emits a `tfl-repl-0.1` JSON-lines session stream. The
 separate `logibra-engine` executable remains the long-lived JSON-lines engine boundary. For example:
 
 ```bash
 printf '%s\n' '{"cmd":"query","program":"+-Socrates*+Man\n-Man+Mortal","query":"+-Socrates*+Mortal"}' | logibra-engine
+printf '%s\n' '{"cmd":"ask","program":"+-Socrates*+Man\n-Man+Mortal","query":"+-Socrates*+Mortal"}' | logibra-engine
 ```
 
 ## Repository layout

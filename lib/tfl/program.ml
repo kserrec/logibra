@@ -101,8 +101,9 @@ let line_code raw = fst (line_code_with_start raw)
    one-based Unicode code-point column in the original physical line. Kept as
    a compatibility projection of the Phase 5 span carried by program entries. *)
 let source_column raw pos =
-  let _, start = line_code_with_start raw in
-  start + max 0 pos + 1
+  match line_code_with_start raw with
+  | _, start -> start + max 0 pos + 1
+  | exception Notation.Parse_error _ -> max 0 pos + 1
 
 (* Line-oriented; per-line ParseErrors are collected, not thrown. Note:
    parse_program does not validate — fragment validation happens in the
@@ -114,12 +115,11 @@ let parse_program (src : string) : parsed_program =
   List.iteri
     (fun i raw ->
       let line = i + 1 in
-      let code, code_start = line_code_with_start raw in
-      let source_span range =
+      let source_span column_offset range =
         Source.span_on_line ~line ~line_offset:!line_offset
-          ~column_offset:code_start range
+          ~column_offset range
       in
-      let record_error err_kind message pos end_pos =
+      let record_error column_offset err_kind message pos end_pos =
         let range = Source.range ~start_offset:pos ~end_offset:end_pos in
         errors :=
           {
@@ -128,15 +128,21 @@ let parse_program (src : string) : parsed_program =
             err_message = message;
             err_pos = pos;
             err_end_pos = end_pos;
-            err_span = source_span range;
+            err_span = source_span column_offset range;
             err_source_line = raw;
           }
           :: !errors
       in
-      (if code <> "" then
+      (* Decoding precedes trimming and comment removal. Its positions
+         are relative to the raw physical line, including indentation. *)
+      (match line_code_with_start raw with
+      | exception Notation.Parse_error { message; pos; end_pos } ->
+          record_error 0 Program_lexical message pos end_pos
+      | "", _ -> ()
+      | code, code_start -> (
          match Notation.tokenize code with
          | exception Notation.Parse_error { message; pos; end_pos } ->
-             record_error Program_lexical message pos end_pos
+             record_error code_start Program_lexical message pos end_pos
          | tokens -> (
              match Notation.parse_proposition_located_tokens tokens with
              | located ->
@@ -146,11 +152,11 @@ let parse_program (src : string) : parsed_program =
                      text = code;
                      source_line = raw;
                      line;
-                     span = source_span located.range;
+                     span = source_span code_start located.range;
                    }
                    :: !propositions
              | exception Notation.Parse_error { message; pos; end_pos } ->
-                 record_error Program_syntactic message pos end_pos));
+                 record_error code_start Program_syntactic message pos end_pos)));
       line_offset := !line_offset + Source.codepoint_length raw + 1)
     (String.split_on_char '\n' src);
   { propositions = List.rev !propositions; errors = List.rev !errors }

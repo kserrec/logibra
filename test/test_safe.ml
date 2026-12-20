@@ -168,6 +168,20 @@ let unit_checks () =
   test "an unreadable character is lexical" (fun () ->
       check (kind_of "+A+\xff\xfe" = "lexical") "invalid UTF-8 is lexical";
       check (kind_of "+É+P" = "lexical") "a non-ASCII bare name is lexical");
+  test "byte errors cannot become replacement characters inside quoted names"
+    (fun () ->
+      List.iter
+        (fun bad ->
+          let term = "\"" ^ bad ^ "\"*" in
+          check (kind_of ("+A+" ^ term) = "lexical") "malformed predicate";
+          (match Tfl.Safe.parse_term term with
+           | Error { kind = Lexical; pos = Some 1; end_pos = Some 1; _ } -> ()
+           | _ -> failwith "missing or displaced term error");
+          match Tfl.Safe.check ~premises:[ "+A+" ^ term ] ~conclusion:"+A+\"�\"*" with
+          | Error { kind = Lexical; where = Some "premise 1"; _ } -> ()
+          | _ -> failwith "argument accepted a malformed premise")
+        [ "\xff"; "\x80"; "\xc0\x80"; "\xed\xa0\x80"; "\xf0\x90\x80" ];
+      check (kind_of "+A+\"�\"*" = "ok") "a real replacement character is valid");
   test "legal tokens that do not form a proposition are syntactic" (fun () ->
       check (kind_of "+A" = "syntactic") "a proposition needs two signed terms";
       check (kind_of "+A+(B" = "syntactic") "an unclosed group is syntactic";

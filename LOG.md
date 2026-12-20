@@ -1907,3 +1907,46 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   and 956 over the additional cap. Of 3,912 indirect proofs, 3,670 were
   exhaustive through size three and 242 sampled. All 3,642 two-object
   proofs were exhaustive through size two. Neither proof suite refused a case.
+
+### Step 6.8a
+
+- Connected `ask` to [logibra-engine](docs/runtime-api.md#checked-answer-records),
+  [tfl and its REPL](docs/command-line.md#ask). Each renders the runtime
+  answer. Legacy `query` and the three outer schemas keep their contracts.
+  A checked conflict gets status 5, distinct from positive support,
+  logical non-entailment and input errors.
+- Installed to an isolated Dune prefix and ran from outside the checkout.
+  Compared engine, command and REPL records across 14 requests. All eight
+  decisions and four refusals in the [workload](docs/database-answers.md#acceptance-workload)
+  matched. The eight checked objects were 435–1,021 bytes before adding
+  provenance. With 110 tautologies and one stated fact, the model of
+  K and a positive proof fit but checking the opposite claim exhausted
+  the remaining work. No verdict escaped. A different question on that
+  same REPL program and the original positive engine request succeeded.
+- [Security review](SECURITY.md#audit-history) found malformed UTF-8 could
+  match a valid quoted name in memory. The previous file guard and response
+  escaping did not protect argument decoding. Four regression groups
+  failed before the repair. The shared notation decoder now rejects invalid
+  sequences before trimming, and the program parser collects the line
+  errors. Retested the original three collisions and a valid U+FFFD through
+  the installed commands. All 14 well-formed engine responses matched
+  their pre-repair bytes. No inference rules or valid syntax changed.
+- Passed 68 process checks, 31 command tests, eight runtime groups for
+  checked answers, 15 safe-contract tests and 102,000 generated inputs.
+  Independent review exposed weak tests for absent fields versus explicit
+  nulls. Six isolated mutations covering both skipped checks, extra null
+  answer and proof fields, text in place of a boolean, and a budget reset
+  were all caught. Original file hashes and passing controls were restored.
+  Clarified REPL whitespace and guard ordering after confirming both
+  differences with installed commands.
+- Final offline review confirmed the corrections. OCaml 4.14.5 build,
+  35 permitted Dune executables and 201 Node tests passed. Excluded the
+  dotenv fixture. Rechecked both command suites after tightening the
+  assertions. The full comparison (seed `336882058`) passed all 18 groups
+  on 884,000 generated inputs plus the 604-string corpus, confirming 12
+  generated joint proofs and three generated scope differences.
+- The 20,000-iteration model run passed all seven suites in 1,828.4 seconds.
+  Of 20,000 categorical checks through size four, 19,044 also completed
+  the full bound and 956 exceeded the additional cap. Checked 3,670
+  indirect proofs exhaustively through size three and 242 by sampling.
+  All 3,642 two-object proofs were exhaustive through size two.

@@ -369,12 +369,13 @@ let count_char text wanted =
     0 text
 
 let () =
-  test "the five public outcome classes have stable exit statuses" (fun () ->
+  test "public outcome classes have stable exit statuses" (fun () ->
       check (Command_status.exit_code Success = 0) "success";
       check (Command_status.exit_code Non_entailment = 1) "non-entailment";
       check (Command_status.exit_code Input_failure = 2) "input failure";
       check (Command_status.exit_code Incomplete_search = 3) "incomplete";
       check (Command_status.exit_code Internal_failure = 4) "internal";
+      check (Command_status.exit_code Conflict = 5) "checked conflict";
       let unexpected =
         match Command_status.protect (fun () -> failwith "probe") with
         | Error failure -> failure
@@ -386,6 +387,121 @@ let () =
       check
         (contains unexpected.message "probe")
         "the unexpected exception remains diagnosable");
+  test "checked file and REPL replies carry exactly the runtime evidence"
+    (fun () ->
+      List.iter
+        (fun (source, question, verdict, code) ->
+          with_temp source (fun path ->
+              let dir = Filename.dirname path in
+              let program = result_or_fail "compile" (Tfl.Runtime.compile source) in
+              let expected =
+                Tfl.Runtime.ask program question |> result_or_fail "ask"
+                |> Runtime_json.ask_fields
+              in
+              let status, text, err =
+                run_from_streams dir [ "ask"; path; question ]
+              in
+              check (status = code && err = "" && String.starts_with ~prefix:verdict text)
+                "human checked answer";
+              check (contains text "atomic-0.1" && contains text ("Query " ^ question) &&
+                     contains text (if code = 5 then "Both sides skipped" else "Contradictory "))
+                "missing check summary";
+              let status, output, err =
+                run_from_streams dir [ "--json"; "ask"; path; question ]
+              in
+              let record = json output in
+              check (status = code && int_field "exit_status" record = code && err = "")
+                "checked file exit";
+              check_eq (string_field "schema" record) "tfl-cli-0.1";
+              check_eq (string_field "operation" record) "ask";
+              check (bool_field "ok" record) "logical result must be a success record";
+              check_json_fields "checked file" record expected;
+              let status, output, err =
+                run_from_input_streams dir [ "repl"; path; "--json" ]
+                  ("ask +Missing+Missing\nask " ^ question ^ "\nquit\n")
+              in
+              check (status = 0 && err = "") "checked REPL exit";
+              match json_records output with
+              | [ _; refused; answer; _ ] ->
+                  check (int_field "command_exit_status" refused = 2 &&
+                         not (List.mem_assoc "answer" (Yojson.Safe.Util.to_assoc refused)))
+                    "unknown atom produced a result";
+                  check_eq (string_field "schema" answer) "tfl-repl-0.1";
+                  check_eq (string_field "operation" answer) "ask";
+                  check_eq (string_field "command_status" answer) (string_field "status" record);
+                  check (int_field "command_exit_status" answer = code) "command status";
+                  check_json_fields "checked REPL" answer expected
+              | _ -> failwith "lost checked REPL reply"))
+        [ ("−A+B\n±a*+A", "±a*+B", "yes", 0);
+          ("−A−B\n±a*+A", "±a*+B", "no", 1);
+          ("−A+B\n±a*+B", "±a*+A", "open", 1);
+          ("±a*+A\n±a*−A\n−Z+Z", "+Z+Z", "conflict", 5);
+          ("−(−a*)+b*\n+X+Y\n+X−Y", "−(−X)+X", "yes", 0) ]);
+  test "a proof before exhaustion never leaks a verdict and the next ask works"
+    (fun () ->
+      (* For 110 predicates the base model and a local refutation fit.
+         The second model fits alone but exceeds the remaining work. *)
+      let source =
+        "+X0+X0" :: List.init 110 (fun i -> Printf.sprintf "−X%d+X%d" i i)
+        |> String.concat "\n"
+      in
+      with_temp source (fun path ->
+          let dir = Filename.dirname path in
+          let status, output, err =
+            run_from_input_streams dir [ "repl"; path; "--json" ]
+              "ask +X0+X0\nask −X0+X0\nquit\n"
+          in
+          check (status = 0 && err = "") "session died";
+          match json_records output with
+          | [ _; refused; recovery; _ ] ->
+              let open Yojson.Safe.Util in
+              let failure = member "errors" refused |> index 0 in
+              check_eq (string_field "class" failure) "resource_limit";
+              check (int_field "command_exit_status" refused = 2 &&
+                     not (List.mem_assoc "answer" (to_assoc refused)))
+                "partial answer returned";
+              check_eq (string_field "verdict" (member "answer" recovery)) "yes"
+          | _ -> failwith "missing recovery reply"));
+  test "malformed argument and REPL bytes cannot match valid quoted atoms"
+    (fun () ->
+      with_temp "+A+\"�\"" (fun path ->
+          let dir = Filename.dirname path in
+          let q = "+A+\"\xff\"" in
+          let status, stdout, stderr = run_from_streams dir [ "ask"; path; q ] in
+          check (status = 2 && stdout = "" && contains stderr "lexical" &&
+                 contains stderr "\\xFF") "argument must fail visibly";
+          let status, out, err =
+            run_from_input_streams dir [ "--json"; "repl"; path ]
+              ("ask " ^ q ^ "\nask +A+\"�\"\nquit\n")
+          in
+          check (status = 0 && err = "") "bad argument ended session";
+          match json_records out with
+          | [ _; refusal; valid; _ ] ->
+              check (int_field "command_exit_status" refusal = 2) "accepted bad bytes";
+              check (int_field "command_exit_status" valid = 0) "valid atom lost"
+          | _ -> failwith "missing REPL record"));
+  test "checked diagnostics distinguish incompatible files from unknown query atoms"
+    (fun () ->
+      let probe program question kind in_file =
+        with_temp program (fun path ->
+            let dir = Filename.dirname path in
+            let status, text, err =
+              run_from_streams dir [ "ask"; path; question; "--json" ]
+            in
+            let record = json text in
+            let failure = Yojson.Safe.Util.(member "errors" record |> index 0) in
+            check (status = 2 && err = "" && not (bool_field "ok" record))
+              "checked input error";
+            check_eq (string_field "class" failure) kind;
+            check_eq (string_field "source" failure) (if in_file then path else "query");
+            check (int_field "line" failure = (if in_file then 3 else 1)
+                   && int_field "column" failure = 3) "wrong span";
+            let status, text, err = run_from_streams dir [ "ask"; path; question ] in
+            check (status = 2 && text = "" && contains err kind && contains err "^")
+              "missing human diagnostic")
+      in
+      probe "−A+B\n\n  +C¹+D" "−A+B" "outside_fragment" true;
+      probe "−A+B" "  ±n*+A" "name_resolution" false);
   test "an installed-style tfl command checks a file outside the repository"
     (fun () ->
       with_temp "　±Socrates*+Man\n−Man+Mortal\n" (fun path ->

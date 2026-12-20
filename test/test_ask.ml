@@ -81,6 +81,25 @@ let compare_models sources question =
   r
 
 let () =
+  test "malformed names never match a compiled atom or survive a comment"
+    (fun () ->
+      let q = "+A+\"�\"" in
+      let program = compile q in
+      let bad = "+A+\"\xff\"" in
+      ignore (refused Lexical (R.ask program bad));
+      ignore (refused Lexical (R.query program bad));
+      check (verdict (ask program q).answer = Yes) "valid U+FFFD was lost";
+      match R.compile ("−A+B\n  +\"𐐀\xff\"+P\n-- \xfe\n+B") with
+      | Error [ first; second; third ] ->
+          let span = Option.get first.span in
+          check (first.kind = Lexical && first.where = Some "line 2"
+                 && span.start_pos = span.end_pos && span.start_pos.column = 6
+                 && span.start_pos.codepoint_offset = 10)
+            "bad location after a non-BMP character";
+          check (second.kind = Lexical && second.where = Some "line 3"
+                 && third.kind = Syntactic && third.where = Some "line 4")
+            "lost errors on later lines"
+      | _ -> failwith "compiled malformed source or lost a diagnostic");
   test "versioned workload, models and proof branches" (fun () ->
       check_eq R.answer_schema "logibra-answer-0.1";
       check_eq R.answer_profile "atomic-0.1";

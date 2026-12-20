@@ -6,6 +6,7 @@
 | Introduced | 2026-08-09 |
 | Product and schema identity updated | 2026-12-19 |
 | Source-span fields added | 2026-08-11 |
+| Checked answer added | 2026-12-20 · `logibra-answer-0.1` |
 | OCaml module | `Tfl.Runtime` |
 | Process | `logibra-engine` (`bin/tfl_cli.exe` in the source tree) |
 | Human command | `tfl`, specified separately in [command-line.md](command-line.md) |
@@ -34,7 +35,13 @@ errors are unchanged. The human command keeps `tfl-cli-0.1` and `tfl-repl-0.1`.
 `Tfl.Runtime.compile` accepts one UTF-8, line-oriented program and returns an abstract
 compiled value only when every nonblank, non-comment line parses and passes the standing
 core-fragment validation. It never returns a value containing only the valid subset of a
-malformed source. Independent bad lines are returned together as `Tfl.Safe.failure` records
+malformed source. In-memory byte, line-count and nesting guards run before
+per-line error collection. A guard can therefore report excessive nesting
+on a later line before decoding diagnostics for an earlier line. The file
+loader validates UTF-8 before compilation. After parsing, more than 1,024
+successfully parsed statements gives a single `resource_limit`, even
+when other lines have errors. Within all these bounds, independent
+bad lines are returned together as `Tfl.Safe.failure` records
 and retain their `line N` attribution, original physical source line, and half-open source
 span. Parser-local `position`/`end_position` values remain zero-based Unicode code-point
 offsets into the individual input for compatibility. The structured span is authoritative
@@ -165,9 +172,12 @@ programs and runtime failures; a refusal cannot terminate the process or consume
 request. Blank lines are ignored and receive no response.
 
 Responses are always well-formed UTF-8. Yojson can accept a malformed byte inside a JSON
-string, so the process represents each such byte in response display strings as the four
-ASCII characters `\\xNN`, with uppercase hexadecimal digits, rather than replaying invalid
-UTF-8 through a diagnostic's raw `source_line`.
+string. Within the input limits the decoder reports malformed UTF-8 as
+a lexical error even inside quotes or comments. An oversized question
+receives `resource_limit` before decoding.
+The process represents each such byte in response display strings as the four
+ASCII characters `\\xNN`, with uppercase hexadecimal digits. An actual U+FFFD in
+a quoted name is still valid.
 
 Long-lived bidirectional callers must use request/reply lockstep: write one request, flush
 it, and read its response before sending the next request. Writing an entire batch before
@@ -225,3 +235,34 @@ result per command while keeping the session alive after handled failures. Both 
 surfaces reuse the serializers above so proof, completeness, and evidence records cannot
 drift from this process boundary. The command grammar and session contract are specified
 in [command-line.md](command-line.md).
+
+### Checked answer records
+
+```json
+{"cmd":"ask","program":"−A+B\n±a*+A","query":"±a*+B"}
+```
+
+The reply uses the same `logibra-runtime-0.1` envelope with `operation`
+equal to `ask`. The `answer` object has its own schema. File and REPL
+machine output carry the identical object for the same program and
+byte-identical question passed to the runtime. The REPL trims command
+whitespace around the question before calculating work and positions.
+Failure responses use the ordinary diagnostic shape and omit `answer`.
+
+| Field inside `answer` | Meaning |
+|---|---|
+| `schema`, `profile`, `method` | `logibra-answer-0.1`, `atomic-0.1`, `PZ` |
+| `work` | Integer work units charged to the request |
+| `verdict` | `yes`, `no`, `open` or `conflict` |
+| `vocabulary` | Ordered array of atom keys, each with the string `name` and boolean `singular` |
+| `query`, `denial` | Proposition views for Q and its exact contradictory |
+| `consistency` | `consistent` with a model or `inconsistent` with a refutation |
+| `positive`, `negative` | Support for Q and for its denial respectively. A check is `established` with a refutation or `not-entailed` with a model. Both fields are null on premise conflict. |
+
+Every completed check has `status`, `complete:true` and exactly one of
+`model` or `refutation`. The latter uses the same point tree as singleton
+evidence. For the request above the positive check has
+`"refutation":{"closed":1}`. The negative check has `"model":[[1,2,3]]`.
+The individual belongs to A and B and denotes a*. See
+[model rows and proof points](database-answers.md#reading-the-evidence).
+A premise conflict still has `ok:true`. Always inspect the verdict.

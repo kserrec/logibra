@@ -254,6 +254,47 @@ let query_fields (result : Tfl.Runtime.query_result) =
     ("support", query_support_json result.support);
   ]
 
+let ask_fields (result : Tfl.Runtime.ask_result) =
+  let open Tfl.Answer_policy in
+  let atom (name, singular) =
+    `Assoc [ ("name", `String name); ("singular", `Bool singular) ]
+  in
+  let row ids = `List (List.map (fun id -> `Int id) ids) in
+  let check status evidence =
+    let field =
+      match evidence with
+      | Model rows -> ("model", `List (List.map row rows))
+      | Closed tree -> ("refutation", singleton_json tree)
+    in
+    `Assoc [ ("status", `String status); ("complete", `Bool true); field ]
+  in
+  let side evidence =
+    match evidence with
+    | Model _ -> check "not-entailed" evidence
+    | Closed _ -> check "established" evidence
+  in
+  let consistency, positive, negative =
+    match result.answer with
+    | Inconsistent proof -> (check "inconsistent" (Closed proof), `Null, `Null)
+    | Compared { base; positive; negative } ->
+        (check "consistent" (Model base), side positive, side negative)
+  in
+  let answer =
+    `Assoc
+      [ ("schema", `String Tfl.Runtime.answer_schema);
+        ("profile", `String Tfl.Runtime.answer_profile);
+        ("method", `String (Tfl.Runtime.method_name PZ));
+        ("work", `Int result.work);
+        ("verdict", `String (Tfl.Runtime.answer_verdict_name (verdict result.answer)));
+        ("vocabulary", `List (List.map atom result.vocabulary));
+        ("query", proposition_json result.question);
+        ("denial", proposition_json result.denial);
+        ("consistency", consistency);
+        ("positive", positive);
+        ("negative", negative) ]
+  in
+  [ ("answer", answer) ]
+
 let describe_fields (result : Tfl.Runtime.term_result) =
   [
     ("term", term_json result.term);

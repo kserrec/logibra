@@ -42,6 +42,9 @@ result instead of raising, and distinguishes `lexical`, `syntactic`,
 The CLI reads incrementally rather than calling `input_line`, so its request
 limit applies before JSON parsing or whole-line allocation.
 
+The TFL decoder rejects malformed UTF-8 at the first invalid byte of each
+line or expression it decodes. This check precedes stripping comments and parsing
+quoted names. Well-formed U+FFFD remains a distinct, legal quoted character.
 Quoted names reject C0 and C1 controls, including terminal escape characters,
 and Unicode bidirectional formatting controls. Independently, the human `tfl`
 boundary visibly escapes controls, malformed bytes, bidi marks, and zero-width
@@ -125,6 +128,11 @@ rerunning the dependency audit and full test gates.
   exercises this refusal on both query and consistency, then confirms
   that an ordinary query still works. The budget counts logical work,
   so it does not promise a fixed time or number of output bytes.
+- Checked `ask` shares the same limit across the base check and both
+  directions. It also reserves work for evidence and evaluation of
+  returned models. A caller may lower the limit. There is no partial
+  verdict on exhaustion, even after a proof. The checked operation
+  omits the optional cancellation search.
 - Rewrite equivalence is intentionally incomplete. Exceeding a truth-table
   resource budget can therefore turn a complete comparison into a documented
   rewrite result, never into a false claim of completeness.
@@ -134,6 +142,22 @@ rerunning the dependency audit and full test gates.
   portable filesystem deadline that OCaml 4.14 cannot enforce safely here.
 
 ## Audit history
+
+- **2026-12-20**. Reviewed the new `ask` operation from compilation
+  through file, interactive and JSON-lines output. The existing file
+  validation and diagnostic escaping left a gap for formula arguments
+  and in-memory programs. The decoder silently turned distinct malformed
+  sequences into the same quoted atom, including a match against a real
+  U+FFFD. That could return a positive decision for the wrong input.
+  The decoder now rejects the bytes before tokenization. Tests exercise
+  arguments, quoted names, comments, program locations, session recovery
+  and the valid U+FFFD control. An isolated installation passed 279
+  engine requests including 266 invalid-encoding checks and five separate
+  terminal-escaping examples. Reviewed the 89 installation entries,
+  source caps, work limits and CI permissions. Both manifests passed lint.
+  The lock and workflow match the preceding review. A repeat of the
+  previous pattern scan across 117 commits found no matches outside
+  excluded files. This is a local source-package review.
 
 - **2026-12-19**. Compared the lock with 42 entries in the
   [OCaml Security Advisory Database](https://github.com/ocaml/security-advisories).

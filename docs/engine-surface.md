@@ -30,7 +30,7 @@ Three requirements follow:
 |---|---|---|
 | `Lexical` | the input contains a character or token the notation has no reading for | not TFL text at all — the model emitted prose, FOL, or garbage |
 | `Syntactic` | the tokens are legal but do not form a proposition | the model was aiming at TFL and missed — a candidate for one repair attempt |
-| `Name_resolution` | parsed source names a declaration the compiler cannot resolve | a compiler error, distinct from malformed notation; dormant until declarations arrive in Phase 17 |
+| `Name_resolution` | a checked question uses an atom absent from the compiled program | report the unknown atom and leave the vocabulary intact |
 | `Outside_fragment` | the input parses to a well-formed AST that the inference layer refuses | genuinely TFL, but not something this engine decides — escalate, never guess |
 | `Incomplete_search` | an accepted operation stops without an exhaustive result | preserve the partial result and its reason; never call it false or invalid |
 | `Resource_limit` | source that reached a public boundary exceeds a byte, count, or work budget | reduce or split the input; retrying it unchanged cannot help |
@@ -67,6 +67,7 @@ offsets.
 | message | raised when |
 |---|---|
 | `Unexpected character '<c>'` | no token starts with that character |
+| `Source is not well-formed UTF-8` | the first invalid byte in a formula or physical program line, including quoted names and comments. The span has zero width. |
 | `Unexpected character '<c>' (quote the term to use non-ASCII names)` | same, for a non-ASCII character — the §16.4 narrowing, with the advisory that makes it actionable |
 | `Unexpected unsafe character U+NNNN` | a terminal or bidirectional control appears outside a quoted term; the control is not replayed in the diagnostic |
 | `Term names must start with a letter` | a digit in name position |

@@ -5,6 +5,7 @@
 | Human executable | `tfl` |
 | Machine-output schema | `tfl-cli-0.1` |
 | Interactive-stream schema | `tfl-repl-0.1` |
+| Checked answer schema | `logibra-answer-0.1` |
 | Introduced | 2026-08-10 |
 | Source-span fields added | 2026-08-11 |
 | Language contract | `core-0.1` |
@@ -48,10 +49,11 @@ offset is presented as a character column or an ambiguous generic offset. Statem
 retain both the original physical `source_line` and the existing trimmed,
 comment-stripped `source`; file-backed statement records also retain `source_path`.
 
-The loader rejects malformed UTF-8 before compilation and reports the first malformed byte
-at the line and code-point column where decoding fails. Compilation remains all-or-nothing:
-every independently malformed line is reported, and no executable program is returned
-from only the valid subset.
+After the file size check, the loader rejects malformed UTF-8 before
+compilation and reports the first malformed byte at the line and code-point
+column where decoding fails. Within the [compiler limits](runtime-api.md#complete-program-compilation),
+independent errors are reported together. No executable program is
+returned from only the valid subset.
 
 Human compile and query-input diagnostics print the path or input label, location, class,
 and message, followed by the offending physical source line and a caret range. The carets
@@ -68,6 +70,7 @@ text intended for a terminal.
 ```text
 tfl check [--json] FILE.tfl
 tfl query [--json] FILE.tfl PROPOSITION
+tfl ask [--json] FILE.tfl PROPOSITION
 tfl describe [--json] FILE.tfl TERM
 tfl render [--json] PROPOSITION
 tfl repl [--json] FILE.tfl
@@ -115,6 +118,26 @@ For example, querying `+S²+P` against `−S−P` returns numerical
 `unknown` with status 3. Dropping the quantity changes the question.
 For `+S+P` the same file gives complete `no` with status 1.
 
+### `ask`
+
+Use `ask` for a [checked ground question](database-answers.md) about a
+level-zero unary program. Every atom in the question must already occur
+in that program. On a file containing `±Ada*+Reader` and `−Reader+Person`,
+the following checks that Ada is a person.
+
+```bash
+tfl ask knowledge.tfl '±Ada*+Person'
+```
+
+`yes` exits 0. `no` establishes the contradictory and `open` has a model
+for each side. Both exit 1. Add `±Ada*−Reader` and the operation reports
+`conflict` with exit 5. No ordinary claim is authorized. This is a
+completed operation with `ok:true`. An unsupported program, a fresh atom
+or an exhausted work budget gives a diagnostic, exit 2 and no answer.
+The human summary identifies the checks and the model sizes or closing
+points. With `--json` the [answer object](runtime-api.md#checked-answer-records)
+includes the models and refutations themselves.
+
 ### `describe`
 
 `describe` asks what follows about one term. Every displayed answer has a derivation, but
@@ -137,6 +160,7 @@ physical input line:
 
 ```text
 query PROPOSITION
+ask PROPOSITION
 describe TERM
 consistency
 equivalence LEFT <=> RIGHT
@@ -145,11 +169,19 @@ help
 quit
 ```
 
-`query`, `describe`, `consistency`, and `equivalence` call the corresponding
+`query`, `ask`, `describe`, `consistency`, and `equivalence` call the corresponding
 `Tfl.Runtime` operation directly. `<=>` is REPL command syntax, not TFL syntax; it separates
 the two complete propositions supplied to `equivalence`. `reload` reads the original path
 again and replaces the session program only after the entire new file loads and compiles.
 A failed reload reports every diagnostic and retains the last valid compiled program.
+
+The REPL separates a command from its argument at a space or tab. It
+trims surrounding ASCII spaces, tabs, carriage returns, line feeds and
+form feeds before invoking the runtime. Other TFL whitespace such as
+U+3000 remains in the argument. Positions start at the trimmed argument.
+The file command and engine preserve whitespace supplied inside the argument.
+Two extra leading ASCII spaces add two columns to a diagnostic and 128
+units to the work charged for a checked answer on those interfaces.
 
 Malformed operations and unknown commands are recoverable: the shell reports the failure
 and reads the next command without changing the loaded program. `quit` and end-of-input
@@ -193,6 +225,7 @@ failure record, and exits with status `2` or `4`.
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, or proposition input failed. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
+| `5` | `conflict` | `ask` found inconsistent premises or conflicting evidence and withheld ordinary support. |
 
 An operation can produce useful output with a nonzero status. In particular, `describe`
 can return supported answers with status `3`, and `query` can return an exact open-world
@@ -236,9 +269,11 @@ Failures set `ok` to `false` and contain an `errors` array. Each error has `clas
 `message`, `source`, `line`, `column`, `span`, and `source_line`; a field is JSON `null`
 only when it does not apply. `line` and `column` duplicate `span.start` for compatibility.
 The classes `lexical`, `syntactic`, `name_resolution`, `outside_fragment`,
-`incomplete_search`, `resource_limit`, and `internal` remain distinct. No current source
-emits `name_resolution` because declarations do not exist until Phase 17. A query that
-finishes inside the 8,000,000-term-node inference work budget but exhausts an incomplete
+`incomplete_search`, `resource_limit`, and `internal` remain distinct. An atom
+outside the vocabulary in `ask` gives `name_resolution`. After input size checks,
+the decoder reports malformed UTF-8 in an argument or interactive formula as
+`lexical`, including inside a quoted name.
+A legacy query that finishes inside the 8,000,000-term-node inference work budget but exhausts an incomplete
 logical bound reports `incomplete-search` and retains the precise reason in
 `completeness`. Work-budget exhaustion instead reports `resource_limit`; neither case is
 mislabeled as syntax or logical non-entailment, and an interactive session remains usable

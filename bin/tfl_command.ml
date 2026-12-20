@@ -32,6 +32,7 @@ let usage =
   {|Usage:
   tfl check [--json] FILE.tfl
   tfl query [--json] FILE.tfl PROPOSITION
+  tfl ask [--json] FILE.tfl PROPOSITION
   tfl describe [--json] FILE.tfl TERM
   tfl render [--json] PROPOSITION
   tfl repl [--json] FILE.tfl
@@ -47,12 +48,15 @@ Exit statuses:
   2  input, file, usage, or compile failure
   3  incomplete search
   4  internal failure
+  5  conflict in a checked answer
 |}
 
 let repl_help =
   {|Interactive commands:
   query PROPOSITION
       Ask whether a ground proposition follows from the loaded program.
+  ask PROPOSITION
+      Check consistency and both sides using only unary atoms in the program.
   describe TERM
       List the supported descriptions of a term.
   consistency
@@ -364,6 +368,59 @@ let run_query ~json path source =
   let status, human, fields = query_presentation loaded result in
   emit_result ~json "query" status human fields
 
+let ask_loaded loaded source =
+  match Tfl.Runtime.ask (Tfl.Source_file.runtime loaded) source with
+  | Error ({ where = Some label; _ } as failure)
+    when String.starts_with ~prefix:"line " label ->
+      Error { failure with where = Some (Tfl.Source_file.path loaded) }
+  | result -> result
+
+let ask_presentation loaded (result : Tfl.Runtime.ask_result) =
+  let open Tfl.Answer_policy in
+  let model rows =
+    Printf.sprintf "model with %d %s" (List.length rows)
+      (match rows with [ _ ] -> "individual" | _ -> "individuals")
+  and refutation = function
+    | Tfl.Runtime.Closed id -> Printf.sprintf "refutation at point %d" id
+    | Tfl.Runtime.Split (id, cases) ->
+        Printf.sprintf "refutation at point %d across %d cases" id (List.length cases)
+  in
+  let side = function
+    | Model rows -> "does not follow (" ^ model rows ^ ")"
+    | Closed tree -> "established (" ^ refutation tree ^ ")"
+  in
+  let status, outcome =
+    match verdict result.answer with
+    | Yes -> (Command_status.Success, "yes — the query follows")
+    | No -> (Command_status.Non_entailment, "no — the contradictory follows")
+    | Open -> (Command_status.Non_entailment, "open — neither side follows")
+    | Conflict -> (Command_status.Conflict, "conflict — ordinary answer withheld")
+  in
+  let question = escape_terminal_field result.question.tfl in
+  let denial = escape_terminal_field result.denial.tfl in
+  let checks =
+    match result.answer with
+    | Inconsistent proof ->
+        Printf.sprintf "Inconsistent premises (%s). Both sides skipped.\nQuery %s"
+          (refutation proof) question
+    | Compared { base; positive; negative } ->
+        Printf.sprintf "Consistent premises (%s)\nQuery %s — %s\nContradictory %s — %s"
+          (model base) question (side positive) denial (side negative)
+  in
+  let human =
+    Printf.sprintf "%s\n%s\nP/Z · %s · %d work units"
+      outcome checks Tfl.Runtime.answer_profile result.work
+  in
+  (status, human, file_field loaded :: Runtime_json.ask_fields result)
+
+let run_ask ~json path source =
+  let loaded = load_or_fail ~json "ask" path in
+  let result =
+    ask_loaded loaded source |> safe_or_fail ~json ~operation:"ask" ~input_label:"query"
+  in
+  let status, human, fields = ask_presentation loaded result in
+  emit_result ~json "ask" status human fields
+
 let describe_human (result : Tfl.Runtime.term_result) =
   let answers =
     match result.answers with
@@ -425,6 +482,7 @@ let run_render ~json source =
 
 type repl_command =
   | Repl_query of string
+  | Repl_ask of string
   | Repl_describe of string
   | Repl_consistency
   | Repl_equivalence of string * string
@@ -554,6 +612,7 @@ let parse_repl_command line =
   match command with
   | "" -> Ok Repl_empty
   | "query" -> needs_argument (fun source -> Repl_query source)
+  | "ask" -> needs_argument (fun source -> Repl_ask source)
   | "describe" -> needs_argument (fun source -> Repl_describe source)
   | "consistency" -> takes_no_argument Repl_consistency
   | "equivalence" ->
@@ -740,6 +799,11 @@ let run_repl ~json path =
         | Ok (Repl_query source) ->
             run_repl_query ~json loaded source;
             loop loaded
+        | Ok (Repl_ask source) ->
+            ask_loaded loaded source
+            |> emit_repl_operation ~json ~operation:"ask" ~input_label:"query"
+                 ~presentation:(ask_presentation loaded);
+            loop loaded
         | Ok (Repl_describe source) ->
             run_repl_describe ~json loaded source;
             loop loaded
@@ -794,6 +858,8 @@ let main () =
   | Ok (json, [ "check"; path ]) -> run_check ~json path
   | Ok (json, [ "query"; path; proposition ]) ->
       run_query ~json path proposition
+  | Ok (json, [ "ask"; path; proposition ]) ->
+      run_ask ~json path proposition
   | Ok (json, [ "describe"; path; term ]) -> run_describe ~json path term
   | Ok (json, [ "render"; proposition ]) -> run_render ~json proposition
   | Ok (json, [ "repl"; path ]) -> run_repl ~json path

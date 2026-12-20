@@ -191,7 +191,12 @@ not the full Numerical Term Logic promised by later roadmap phases.
 
 ## 4. Programs and comments
 
-A program is UTF-8 text interpreted one line at a time. After whitespace is trimmed, each
+A program is UTF-8 text interpreted one line at a time. Reject malformed bytes
+in every formula and program line, including quotes and comments. A decoding
+diagnostic is a zero-width lexical error at the first malformed byte of
+that input or line. The [runtime guards](runtime-api.md#complete-program-compilation)
+can refuse a whole program before its per-line diagnostics are collected.
+A genuine U+FFFD can occur in a quoted name. After whitespace is trimmed, each
 nonblank line contains one proposition. Two adjacent ASCII or typographic minus signs
 outside a name begin a comment through the end of that line. `--` inside a quoted name is
 name content, not a comment.

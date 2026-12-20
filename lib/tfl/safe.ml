@@ -275,12 +275,14 @@ let parse_program (src : string) : (Program.parsed_program, failure) result =
               source_line = Some raw;
             }
         else
-          let code, code_start = Program.line_code_with_start raw in
-          match Notation.tokenize code with
-          (* a tokenizer refusal is that line's own recorded error — the
-             program parser reports it in [errors] *)
-          | exception _ -> None
-          | tokens ->
+          match
+            let code, code_start = Program.line_code_with_start raw in
+            (Notation.tokenize code, code_start)
+          with
+          (* The program parser records decoding and tokenization errors
+             on the original line. No recursive parse follows such an error. *)
+          | exception Notation.Parse_error _ -> None
+          | tokens, code_start ->
               Option.map
                 (fun range ->
                   {

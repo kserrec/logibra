@@ -8,7 +8,9 @@ Ground means the question has no slots for the database to fill. For example,
 `+Reader+Poet` is ground even though it names no particular reader. The
 [decision table](../lib/tfl/answer_policy.ml) runs in
 [Tfl.Runtime.ask](runtime-api.md#checked-ground-questions).
-Step 6.8a adds the commands. The [legacy query](runtime-api.md)
+The [file command and REPL](command-line.md#ask) and
+[JSON-lines engine](runtime-api.md#checked-answer-records) share that result.
+The [legacy query](runtime-api.md)
 keeps its first-proof behavior.
 
 ## One vocabulary

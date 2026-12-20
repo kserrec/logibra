@@ -42,7 +42,7 @@ proof output.
 
 Two installed executables sit on top of one library:
 
-- **`tfl`** (`bin/tfl_command.ml`) — the human command line: `check`, `query`,
+- **`tfl`** (`bin/tfl_command.ml`) — the human command line with `check`, `query`, `ask`,
   `describe`, `render`, and an interactive `repl`, over UTF-8 `.tfl` files, with
   caret-marked source diagnostics. Add `--json` for a stable machine record.
 - **`logibra-engine`** (`bin/tfl_cli.ml`) — a long-lived JSON-lines process: one request
@@ -62,9 +62,8 @@ do not need to install OCaml, opam, or Dune.
 
 ## The kernel: `lib/tfl/` module by module
 
-The 13 modules form a strict dependency stack. Listed bottom-up; each depends
-only on modules above it in this list. The parenthetical is the PLAN step it
-was ported from.
+The modules are grouped by responsibility, starting with the data types.
+Numbers in parentheses refer to the original port steps.
 
 **Data and positions (leaves, no engine dependencies)**
 

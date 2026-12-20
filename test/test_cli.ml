@@ -138,7 +138,14 @@ let () =
              cases
       in
       check "the query and its denial close both named branches"
-        (proof = tree c && replay [] 1 proof)
+        (proof = tree c && replay [] 1 proof);
+      let checked =
+        run [ {|{"cmd":"ask","program":"−(−a*)+b*\n+X+Y\n+X−Y","query":"−(−X)+X"}|} ]
+        |> List.hd |> Yojson.Safe.from_string |> member "answer"
+      in
+      check "checked positive support retains the same complete split tree"
+        (member "verdict" checked = `String "yes" &&
+         member "refutation" (member "positive" checked) = proof)
   | _ -> failwith "lost a singleton coverage reply");
   let help = run_help "logibra-engine" in
   check "help names the installed executable"
@@ -307,6 +314,25 @@ let () =
     (field "ok" r.(17) = "false"
     && field "class" r.(17) = "lexical"
     && field "source_line" r.(17) = "+S+\\xC3(");
+  let ask program query =
+    Yojson.Safe.to_string
+      (`Assoc [ ("cmd", `String "ask"); ("program", `String program); ("query", `String query) ])
+  in
+  let valid = "+A+\"�\"" and invalid = "+A+\"\xff\"" in
+  (match run [ ask valid invalid; ask invalid valid; ask invalid "+A+\"\xfe\"";
+               ask valid valid ] with
+   | [ bad_query; bad_program; both; recovered ] ->
+       List.iter
+         (fun line ->
+           let open Yojson.Safe.Util in
+           let json = Yojson.Safe.from_string line in
+           check "invalid bytes cannot select another quoted name"
+             (member "ok" json = `Bool false && not (List.mem_assoc "answer" (to_assoc json)) &&
+              member "class" (index 0 (member "errors" json)) = `String "lexical"))
+         [ bad_query; bad_program; both ];
+       check "literal U+FFFD still denotes the intended atom"
+         (field "verdict" (field "answer" recovered) = "yes")
+   | _ -> failwith "malformed input lost a reply");
 
   (* A truth table near the public atom limit is much larger than an OS pipe.
      Reading it before sending the following request proves the documented
@@ -442,6 +468,67 @@ let () =
     && field "status" replies.(1) = "<absent>");
   check "a normal query after singleton exhaustion still works"
     (field "verdict" replies.(2) = "yes");
+
+  let checked =
+    run
+      [ {|{"cmd":"ask","program":"−A+B","query":"+A+Z"}|};
+        {|{"cmd":"ask","program":"−A+B\n+C¹+D","query":"−A+B"}|};
+        Printf.sprintf {|{"cmd":"ask","program":"%s","query":"−(−X)+X"}|} program;
+        {|{"cmd":"ask","program":"−A+B","query":"+A+B"}|};
+        {|{"cmd":"ask","program":"±a*+A\n±a*−A\n−Z+Z","query":"+Z+Z"}|};
+        {|{"cmd":"ask","program":"−A+B\n±a*+A","query":"±a*+B"}|} ]
+    |> Array.of_list
+  in
+  check "one checked reply per request" (Array.length checked = 6);
+  (* The generic [field] helper conflates null and absent, and turns
+     booleans into text. These distinctions are part of the answer schema. *)
+  let get key line =
+    List.assoc_opt key (Yojson.Safe.Util.to_assoc (Yojson.Safe.from_string line))
+  in
+  List.iteri
+    (fun i kind ->
+      check ("checked refusal: " ^ kind)
+        (refusal_class checked.(i) = `String kind
+         && field "schema" checked.(i) = "logibra-runtime-0.1"
+         && get "ok" checked.(i) = Some (`Bool false)
+         && get "answer" checked.(i) = None))
+    [ "name_resolution"; "outside_fragment"; "resource_limit" ];
+  let answer i = field "answer" checked.(i) in
+  let open_result = answer 3 and conflict = answer 4 and yes = answer 5 in
+  check "checked result version is independent of the engine"
+    (field "schema" checked.(3) = "logibra-runtime-0.1"
+     && field "operation" checked.(3) = "ask"
+     && field "schema" open_result = "logibra-answer-0.1"
+     && field "profile" open_result = "atomic-0.1"
+     && field "method" open_result = "PZ"
+     && match get "work" open_result with Some (`Int n) -> n > 0 | _ -> false);
+  let model result key status rows =
+    let evidence = field key result in
+    get "model" evidence = Some (Yojson.Safe.from_string rows)
+    && get "complete" evidence = Some (`Bool true)
+    && field "status" evidence = status && get "refutation" evidence = None
+  in
+  check "open carries two models in the right order"
+    (field "verdict" open_result = "open"
+     && model open_result "consistency" "consistent" "[]"
+     && model open_result "positive" "not-entailed" "[]"
+     && model open_result "negative" "not-entailed" "[[1,2]]");
+  check "a conflict withholds both sides, even on an unrelated question"
+    (field "verdict" conflict = "conflict"
+     && field "status" (field "consistency" conflict) = "inconsistent"
+     && get "refutation" (field "consistency" conflict) = Some (`Assoc [ ("closed", `Int 1) ])
+     && get "model" (field "consistency" conflict) = None
+     && get "positive" conflict = Some `Null && get "negative" conflict = Some `Null);
+  check "recovery retains atom keys, denial, proof and model"
+    (field "verdict" yes = "yes" && field "tfl" (field "query" yes) = "±a*+B"
+     && field "tfl" (field "denial" yes) = "−B−a*"
+     && get "vocabulary" yes = Some (Yojson.Safe.from_string
+        {|[{"name":"A","singular":false},{"name":"B","singular":false},{"name":"a","singular":true}]|})
+     && field "status" (field "positive" yes) = "established"
+     && get "complete" (field "positive" yes) = Some (`Bool true)
+     && get "refutation" (field "positive" yes) = Some (`Assoc [ ("closed", `Int 1) ])
+     && get "model" (field "positive" yes) = None
+     && model yes "negative" "not-entailed" "[[1,2,3]]");
 
   (* Valid JSON is not necessarily a request object. Yojson's member helper
      raises on these shapes, so the object check must happen before lookup. *)
