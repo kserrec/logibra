@@ -1200,9 +1200,34 @@ let quantity_boundary () =
   else prerr_endline "unexpected numerical query comparison";
   ok
 
+(* The generated lookup terms are atoms. Brackets can hide a quantity
+   whose omission would return exactly the ordinary term's answer. *)
+let description_boundary () =
+  let source = "−[+C+P]+A" in
+  let fact = parse_proposition source in
+  let ordinary = parse_term "[+C+P]" and quantified = parse_term "[+C²+P]" in
+  let ask = Tfl.Program.query_term [ fact ] in
+  let expected = Result_json.query_answers_to_json [ (fact, source) ] in
+  let agrees term =
+    expect_json "queryTerm"
+      [ `List [ Ast_json.prop_to_json fact ]; Ast_json.term_to_json term ]
+      expected = None
+  in
+  let refused =
+    match ask quantified with
+    | exception Tfl.Infer.Engine_error "term description requires a level-zero term" -> true
+    | _ -> false
+  in
+  let ok = refused && ask ordinary = [ (fact, source) ]
+           && agrees ordinary && agrees quantified in
+  if ok then print_endline "description: 1 quantified refusal, 1 ordinary agreement"
+  else prerr_endline "unexpected description level comparison";
+  ok
+
 let () =
   let control_ok =
-    negative_control () && witness_boundary () && singleton_boundary () && quantity_boundary ()
+    negative_control () && witness_boundary () && singleton_boundary ()
+    && quantity_boundary () && description_boundary ()
   in
   let display_control_ok = display_control_boundary () in
   let corpus_ok = corpus_gate () in

@@ -349,6 +349,31 @@ let () =
                 (List.for_all (fun line -> line.tfl <> "") answer.support.lines)
                 "proof lines carry canonical TFL")
             result.answers);
+  test "description must not match a level-erased fact" (fun () ->
+      let program = compile_ok "−[+C+P]+A" in
+      let request = "  [+C²+P] " in
+      (match describe program request with
+      | Error e ->
+          check
+            (e.kind = Tfl.Safe.Outside_fragment && e.where = Some "term"
+             && e.source_line = Some request)
+            "quantified term diagnostic";
+          (match e.span with
+          | Some s ->
+              check (s.start_pos.column = 3 && s.end_pos.column = 10)
+                "underline the original term in Unicode columns"
+          | None -> failwith "missing term span")
+      | Ok _ -> failwith "matched a different term");
+      match describe program "[+C+P]" with
+      | Ok { answers = [ a ]; completeness = { complete = false;
+               reason = Some Bounded_term_saturation }; _ } ->
+          check_eq a.proposition.tfl "−[+C+P]+A";
+          (match a.support.lines with
+          | [ line ] ->
+              check (line.rule = "fact" && line.tfl = a.proposition.tfl)
+                "proof must support the requested term"
+          | _ -> failwith "expected one fact")
+      | _ -> failwith "level-zero description did not recover");
   test "a malformed term is a total, attributed failure" (fun () ->
       let program = compile_ok "−Man+Animal" in
       match describe program "Man(" with

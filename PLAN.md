@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 6.6a](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-checking levels on the requested term in `describe`.** Phases 1–5 shipped
+**Next is [Step 6.7](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+the database answer policy.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -403,14 +403,11 @@ operations and the [shared-book check](docs/ordinary-tfl.md#reader-acceptance-ch
 Full chapter access was unavailable during this pass. Add verified rows
 for later systems at their own first step. See the [record](LOG.md#step-66).
 
-**6.6a · Check quantity levels on the term passed to describe.**
-The 6.6 comparison reproduced an error on `−[+C+P]+A` queried with
-`[+C²+P]`. The level-zero fact was returned about a different term.
-Before any canonical lookup, enforce the existing level-zero contract on
-the requested term as well as the program. Cover levels inside brackets
-and larger terms, an ordinary answer with evidence and recovery after
-refusal. Count the disagreement with the frozen engine. Keep the syntax,
-the numerical procedure and the level-zero description rules intact.
+**6.6a · Check quantity levels on the term passed to describe. ✅ COMPLETE.**
+The [description operation](docs/core-language.md#102-term-description-query)
+checks both inputs before lookup. It now refuses `[+C²+P]` with a
+located fragment error. An ordinary request on the same program still
+returns `−[+C+P]+A` and its proof. See the [record](LOG.md#step-66a).
 
 **6.7 · Decide the database answer policy before enumerating bindings.** Specify and
 test a table for support of Q and its exact contradictory, per-side completeness,

@@ -225,11 +225,12 @@ Parsing and inference validation are separate:
 
 - `lexical`: the tokenizer cannot assign a token, including a forbidden unquoted
   non-ASCII name;
-- `syntactic`: valid tokens do not form the required proposition, or nesting exceeds 64;
+- `syntactic` applies when valid tokens fail to form the requested term or
+  proposition, or when nesting exceeds 64.
 - `name_resolution`: parsed source refers to a declaration or name that the compiler cannot
   resolve;
-- `outside_fragment`: a proposition parses but the requested inference procedure does not
-  support its shape;
+- `outside_fragment` applies when a term or proposition parses but the
+  operation cannot handle that input or combination of inputs.
 - `incomplete_search`: an accepted operation stopped without a complete logical result;
 - `resource_limit`: otherwise valid-shaped input exceeds a public size or work budget;
 - `internal`: an unexpected implementation defect reached the total boundary.
@@ -253,8 +254,8 @@ Current validation restrictions are exact:
 - a wild subject must be fixed;
 - the numerical procedure additionally requires atomic categorical sides and forbids wild
   subjects;
-- term description and equivalence require level zero throughout. See
-  [the description input gap](#102-term-description-query).
+- term description and equivalence require level zero throughout,
+  including inside the [requested term](#102-term-description-query).
 
 ## 6. Printing and canonical identity
 
@@ -533,11 +534,11 @@ The runtime attaches an extracted derivation to every answer and marks
 the list incomplete with reason `bounded-term-saturation`. It makes no
 claim to enumerate all possible bindings.
 
-**Known input gap at Step 6.6.** The program must have level zero. A level
-inside the requested term can still disappear during lookup. For instance,
-on `−[+C+P]+A` a request for `[+C²+P]` incorrectly returns the level-zero
-fact. That answer does not concern the requested term. Step 6.6a will
-enforce the same restriction on both inputs.
+Both the program and the requested term must have level zero. Step 6.6a
+corrected lookup inside brackets. On `−[+C+P]+A` the request `[+C²+P]`
+formerly returned the level-zero fact. It now gives `outside_fragment`
+before computing any lookup key. The request `[+C+P]` still returns
+the fact with its proof.
 
 ### 10.3 Consistency
 

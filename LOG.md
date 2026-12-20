@@ -1793,3 +1793,30 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
 - The description check also exposed a level being lost inside a requested
   term. Recorded Step 6.6a before changing any inference code. This pass
   changed documentation and one source comment only.
+
+### Step 6.6a
+
+- Before the repair, describing `[+C²+P]` on `−[+C+P]+A` returned
+  the level-zero fact. Validation allowed a quantified proposition
+  inside brackets and canonical lookup then lost the level. The program
+  now checks the full requested term before constructing its key.
+  No parser, ordinary description rule or numerical procedure changed.
+- Three tests failed before the guard. The focused rerun passed 15
+  numerical, 24 runtime, 52 process, 26 program, 27 human command and
+  26 conformance checks. Cases include a complement, a compound, a
+  relation and nested brackets. A one-unit budget distinguishes early
+  refusal from searching. The reported span counts Unicode code points.
+  The following request returns the original fact and its proof. A file
+  probe gave status 2 for the unsupported term and 3 for the supported
+  but non-exhaustive description. Review clarified the error inventory.
+- OCaml 4.14.5 build, 33 permitted Dune executables and 201 Node tests
+  passed. The dotenv fixture was excluded. The 884,000-input comparison
+  (seed `476878885`) passed all 18 groups. It also checks one fixed
+  difference with the frozen engine and one ordinary agreement for
+  description, four generated joint proofs and five scope differences.
+- The 20,000-iteration oracle passed all seven suites in 2,085.7 seconds.
+  All categorical cases agreed through size four. The additional full-bound
+  check reached 19,044 and refused 956. Of 3,912 indirect proofs, 3,670
+  were checked exhaustively and 242 by sampling. All 3,642 two-object
+  proofs were checked exhaustively through size two. Neither suite
+  refused a case. The model oracle itself does not interpret levels.

@@ -512,7 +512,9 @@ ParseErrors are collected, not thrown, so one bad line doesn't sink the rest. **
 
 ### `queryTerm program term opts` — "what is T?"
 
-Throws EngineError if the program carries any nonzero level. Saturates on rules
+Throws EngineError if the program or the requested term carries any
+nonzero level. Check the term recursively before computing its key.
+The frozen JavaScript lookup can lose levels inside brackets. Saturates on rules
 {IN, Contrap, Simp, DON} only (never Add or Pass), maxLines 300 default, sizeCap =
 max(program propNodes, nodeCount term) + slack (default 6), seeded with program facts +
 It lines. Collects lines "about" the term: skip `It`-rule lines; find an orientation whose

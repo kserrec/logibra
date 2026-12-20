@@ -96,6 +96,18 @@ let () =
       let c = Tfl.Program.check_program_consistency [ p "+V^2+C" ] in
       check c.numerical "consistency defers");
 
+  test "description refuses levels inside the lookup term before saturation"
+    (fun () ->
+      let program = [ p "−[+C+P]+A" ] in
+      List.iter
+        (fun source ->
+          let term = parse_term source in
+          match Tfl.Program.query_term_detailed ~max_work:1 program term with
+          | exception Tfl.Infer.Engine_error _ -> ()
+          | _ -> failwith ("accepted a quantified term " ^ source))
+        [ "[+C^2+P]"; "(−[+C²+P])"; "(+A+[+C^1+P])";
+          "(R+[+C^3+P])"; "[+[+C^2+P]+A]" ]);
+
   test "numericalDecision is exposed and reports the conditions directly"
     (fun () ->
       let d = numerical_decision [ p "+C^3-H"; p "-C+E" ] (p "+E-H") in

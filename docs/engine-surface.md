@@ -109,7 +109,8 @@ second is a guard on a specific decision procedure.
 | `quantity level must be 0 (some/every), 1 (many), 2 (most) or 3 (few)` | a level outside 0–3 |
 | `a nonzero quantity level marks an intermediate quantifier and needs a particular (+) subject` | a level on a universal |
 
-**Procedure guards** (the input is a legal proposition; the *procedure* does not apply):
+**Procedure guards** reject a parsed term, proposition or combination of
+inputs outside the requested procedure.
 
 | message | raised by |
 |---|---|
@@ -117,13 +118,15 @@ second is a guard on a specific decision procedure.
 | `a wild ± subject has no quantity-level reading; use + (particular) or − (universal)` | the numerical decision |
 | `numerical sides must be atomic` | the numerical decision's side coefficients |
 | `the inconsistency check requires a level-zero atomic-categorical set` | `Decide.check_closure` |
-| `"what is …?" saturation is a level-0 query; ask a numerical syllogism as an argument (premises ⊢ conclusion) instead` | `Program.query_term` |
+| `“what is …?” saturation is a level-0 query; ask a numerical syllogism as an argument (premises ⊢ conclusion) instead` | `Program.query_term_detailed`, levels in the program |
+| `term description requires a level-zero term` | `Program.query_term_detailed`, level inside the lookup term |
 | `the immediate rules (obversion, contraposition) are defined at level 0; a numerical quantifier has no equivalence neighbourhood here` | `Program.equivalents` |
 | `equivalence is decided at level 0; numerical quantifiers are compared only through the decision method` | `Program.decide_equivalence` |
 
-The second group is easy to miss because fragment-shaped test generators never reach it —
-the 1.12 arbitrary-shapes gate found it by feeding `checkArgument` a levelled subject with a
-compound predicate. Both engines raise it identically.
+The 1.12 comparison found that both engines reject a `checkArgument`
+input with a level on the subject and a compound predicate. Their
+description behavior differs. On `−[+C+P]+A` the frozen engine returns
+the level-zero fact for `[+C²+P]`. The OCaml runtime refuses this lookup.
 
 ### `Resource_limit` — public boundary budgets
 

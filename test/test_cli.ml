@@ -270,6 +270,26 @@ let () =
         && List.assoc_opt "support" (Yojson.Safe.Util.to_assoc (Yojson.Safe.from_string line))
            = Some `Null)
   | _ -> failwith "expected one quantified query response");
+  (match run [
+     {|{"cmd":"describe","program":"−[+C+P]+A","term":"[+C^2+P]"}|};
+     {|{"cmd":"describe","program":"−[+C+P]+A","term":"[+C+P]"}|};
+   ] with
+  | [ refused; accepted ] ->
+      let open Yojson.Safe.Util in
+      let error = Yojson.Safe.from_string refused in
+      check "describe refuses a quantified term without a substitute answer"
+        (member "ok" error = `Bool false
+        && not (List.mem_assoc "answers" (to_assoc error))
+        && match to_list (member "errors" error) with
+           | [ e ] -> member "class" e = `String "outside_fragment"
+                      && member "where" e = `String "term"
+           | _ -> false);
+      let answers = Yojson.Safe.from_string accepted |> member "answers" |> to_list in
+      check "the following ordinary description returns the original fact"
+        (match answers with
+        | [ answer ] -> member "tfl" (member "proposition" answer) = `String "−[+C+P]+A"
+        | _ -> false)
+  | _ -> failwith "lost a description reply");
   check "malformed UTF-8 source cannot corrupt a JSON response"
     (field "ok" r.(17) = "false"
     && field "class" r.(17) = "lexical"

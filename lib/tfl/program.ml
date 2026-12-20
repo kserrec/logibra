@@ -177,6 +177,10 @@ let query_term_detailed ?max_lines ?max_work ?(slack = 6) (program : prop list)
       "“what is …?” saturation is a level-0 query; ask a numerical syllogism \
        as an argument (premises ⊢ conclusion) instead";
   Infer.validate_term term;
+  (* A bracket can contain a valid quantified proposition. The lookup
+     key would erase that level and match a different term. *)
+  if Decide.term_has_level term then
+    Infer.engine_error "term description requires a level-zero term";
   let key = Infer.term_key term in
   let size_cap = Derive.size_cap ~slack ~base:(Infer.node_count term) program in
   (* One shared work budget spans the main saturation and every pairwise
