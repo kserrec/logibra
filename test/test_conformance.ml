@@ -202,7 +202,7 @@ let query_verdict_name = function
 
 let is_ground_query_complete program query (answer : Tfl.Program.prop_query) =
   match answer.support with
-  | Some r -> not answer.coupled && decision_is_complete r
+  | Some r -> decision_is_complete r
   | None ->
       let positive = Tfl.Decide.check_argument program query in
       if not (decision_is_complete positive) then false

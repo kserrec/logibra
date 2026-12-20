@@ -159,188 +159,233 @@ let find_cancellation (canon_props : prop list) : cancellation option =
 
 (* ── The inconsistency closure ──────────────────────────────────────────── *)
 
+(* Each ID denotes one point after the forced merges, numbered from one.
+   Joining a witness to an owner drops the former ID and retains the latter.
+   A closed leaf names a point whose units alone contradict the implications. *)
+type singleton_refutation =
+  | Closed of int
+  | Split of int * (int * singleton_refutation) list
+
 type certificate = {
   point : string list;
   clash : (string * string) option;
   cancellation : cancellation option;
+  branches : singleton_refutation option;
 }
 
-(* An individual with known literals; insertion order is preserved because
-   the certificate reports the point as the JS Set would iterate it. *)
+(* An individual with known literals. Preserve insertion order for local
+   certificates, which the differential harness compares literally. *)
 type pt = { mutable lits : lit list }
 
-let pt_mem pt k = List.mem k pt.lits
-let pt_add pt k = if not (pt_mem pt k) then pt.lits <- pt.lits @ [ k ]
+let pt_mem budget pt k =
+  List.exists
+    (fun l ->
+      Derive.consume_work budget 1;
+      k = l)
+    pt.lits
 
-(* Is [units] satisfiable under [implications]? Unit propagation plus genuine
-   case splits — completeness needs the splits: closure alone misses forced
-   literals like B in {B→¬B, ¬B→¬A, ¬A→B}. Boolean result only, so propagation
-   order is free. *)
-let rec sat (implications : (lit * lit) list) (units : lit list) : bool =
-  let assign : (string * bool, bool) Hashtbl.t = Hashtbl.create 16 in
-  let stack = ref units in
-  let ok = ref true in
-  while !ok && !stack <> [] do
-    match !stack with
-    | [] -> ()
-    | k :: rest -> (
-        stack := rest;
-        let v = atom_key k and pol = k.pol in
-        match Hashtbl.find_opt assign v with
-        | Some p -> if p <> pol then ok := false
-        | None ->
-            Hashtbl.add assign v pol;
-            List.iter
-              (fun (from_, to_) ->
-                if from_ = k then stack := to_ :: !stack;
-                if to_ = neg_lit k then stack := neg_lit from_ :: !stack)
-              implications)
-  done;
-  if not !ok then false
-  else
-    match
-      List.find_opt
-        (fun (from_, _) -> not (Hashtbl.mem assign (atom_key from_)))
-        implications
-    with
-    | None -> true
-    | Some (from_, _) ->
-        let units' =
-          Hashtbl.fold
-            (fun (name, singular) pol acc ->
-              { l_name = name; l_singular = singular; pol } :: acc)
-            assign []
-        in
-        sat implications (from_ :: units')
-        || sat implications (neg_lit from_ :: units')
+let pt_add budget pt k =
+  if not (pt_mem budget pt k) then pt.lits <- pt.lits @ [ k ]
 
-type closure = Clash of certificate | Separate | Coupled
+let positive_name k =
+  k.pol && (k.l_singular || Infer.is_proterm_name k.l_name)
 
-let check_closure (props : prop list) : closure =
+(* Unit propagation and complete case splits for one individual. For
+   example, B is forced by {¬B→¬A, ¬A→B} without any initial units.
+   Both orientations are in the implication list. At a satisfying leaf,
+   any unmentioned predicate can be interpreted as false. *)
+let assignment budget implications =
+  let width = List.length implications in
+  let rec solve units =
+    Derive.consume_work budget 1;
+    let assigned = Hashtbl.create ~random:false 16 in
+    let pending = ref units and ok = ref true in
+    while !ok && !pending <> [] do
+      Derive.consume_work budget 1;
+      match !pending with
+      | [] -> assert false
+      | k :: rest -> (
+          pending := rest;
+          match Hashtbl.find_opt assigned (atom_key k) with
+          | Some pol -> if pol <> k.pol then ok := false
+          | None ->
+              Hashtbl.add assigned (atom_key k) k.pol;
+              Derive.consume_work budget width;
+              List.iter
+                (fun (from_, to_) ->
+                  if from_ = k then pending := to_ :: !pending)
+                implications)
+    done;
+    if not !ok then None
+    else (
+      Derive.consume_work budget (width + Hashtbl.length assigned);
+      let known =
+        Hashtbl.fold
+          (fun (l_name, l_singular) pol acc -> { l_name; l_singular; pol } :: acc)
+          assigned []
+      in
+      match List.find_opt
+              (fun (k, _) -> not (Hashtbl.mem assigned (atom_key k)))
+              implications with
+      | None -> Some known
+      | Some (k, _) -> (
+          match solve (k :: known) with
+          | Some _ as model -> model
+          | None -> solve (neg_lit k :: known)))
+  in
+  solve
+
+type closure = Clash of certificate | Model of lit list list
+
+(* Every positive name belongs to exactly one current point. A point
+   that cannot deny all other names must coincide with some other owner.
+   Try each such owner, including when the point itself owns a name.
+   Joining strictly reduces the number of points. Never mutate siblings. *)
+let joint_assignment budget solve names points =
+  (* Reserve space for a split or a closed case before expanding it.
+     With at most 1,025 propositions and two names per proposition,
+     point IDs occupy at most four digits on the guarded interfaces.
+     Each node and each enclosing owner field fits in 64 JSON bytes. *)
+  let branch_cost = 64 in
+  let rec search points =
+    Derive.consume_work budget branch_cost;
+    let rec separate model = function
+      | [] -> Ok (List.rev model)
+      | (id, point) :: rest -> (
+          let absent =
+            List.filter_map
+              (fun name ->
+                if pt_mem budget point name then None else Some (neg_lit name))
+              names
+          in
+          match solve (absent @ point.lits) with
+          | Some values -> separate (values :: model) rest
+          | None ->
+              if absent = [] || Option.is_none (solve point.lits) then
+                Error (Closed id)
+              else try_owners id point [] points)
+    and try_owners id point failed = function
+      | [] ->
+          assert (failed <> []);
+          Error (Split (id, List.rev failed))
+      | (owner, target) :: rest ->
+          Derive.consume_work budget (1 + List.length target.lits);
+          if owner = id || not (List.exists positive_name target.lits) then
+            try_owners id point failed rest
+          else (
+            Derive.consume_work budget
+              (branch_cost + List.length points + List.length point.lits);
+            let joined = { lits = point.lits @ target.lits } in
+            if Option.is_none (solve joined.lits) then
+              try_owners id point ((owner, Closed owner) :: failed) rest
+            else
+              let next =
+                List.filter_map
+                  (fun (i, p) ->
+                    if i = id then None
+                    else Some (i, if i = owner then joined else p))
+                  points
+              in
+              match search next with
+              | Ok _ as model -> model
+              | Error reason -> try_owners id point ((owner, reason) :: failed) rest)
+    in
+    separate [] points
+  in
+  search (List.mapi (fun i point -> (i + 1, point)) points)
+
+let check_closure ?(max_work = Derive.default_max_work) ?work_budget
+    (props : prop list) : closure =
+  let budget =
+    match work_budget with
+    | Some budget -> budget
+    | None -> Derive.create_work_budget ~limit:max_work ()
+  in
+  let add = pt_add budget and mem = pt_mem budget in
   List.iter Infer.validate_prop props;
-  if not (is_atomic_categorical props) then
+  if not (is_atomic_categorical props)
+     || List.exists (fun p -> p.subject.level <> 0) props
+  then
     Infer.engine_error
-      "the inconsistency check requires an atomic-categorical set";
+      "the inconsistency check requires a level-zero atomic-categorical set";
+  List.iter (fun p -> Derive.consume_work budget (Derive.prop_work p)) props;
   let canon = List.map Infer.canon_prop props in
 
-  let implications =
-    ref []
-    (* (from, to) over literal keys, in push order *)
+  (* The order of both points and literals is observable in a certificate.
+     Collect in reverse, then put all name points after the particulars. *)
+  let collect () =
+    let implications = ref [] and witnesses = ref [] and names = { lits = [] } in
+    let literal t =
+      match core_lit t with
+      | Some l -> l
+      | None -> assert false (* atomic by the check above *)
+    in
+    let remember l =
+      let name = { l with pol = true } in
+      if positive_name name then add names name
+    in
+    List.iter
+      (fun p ->
+        let s = literal p.subject.term and q = literal p.predicate.term in
+        let q = if p.predicate.sign = Minus then neg_lit q else q in
+        if p.subject.sign <> Plus then
+          implications := (neg_lit q, neg_lit s) :: (s, q) :: !implications;
+        if p.subject.sign <> Minus then (
+          let witness = { lits = [] } in
+          add witness s;
+          add witness q;
+          witnesses := witness :: !witnesses);
+        remember s;
+        remember q)
+      canon;
+    let owners = List.map (fun name -> { lits = [ name ] }) names.lits in
+    (List.rev !implications, List.rev_append !witnesses owners, names.lits)
   in
-  let points =
-    ref []
-    (* in push order *)
-  in
-  let singulars =
-    { lits = [] }
-    (* insertion-ordered set of literal keys *)
-  in
-  List.iter
-    (fun p ->
-      let s =
-        match core_lit (Infer.canon_term p.subject.term) with
-        | Some l -> l
-        | None -> assert false (* atomic by the check above *)
-      in
-      let q =
-        match core_lit (Infer.canon_term p.predicate.term) with
-        | Some l ->
-            if p.predicate.sign = Minus then { l with pol = not l.pol } else l
-        | None -> assert false
-      in
-      let s_k = s and q_k = q in
-      let wild = p.subject.sign = Wild in
-      if p.subject.sign = Minus || wild then
-        implications :=
-          !implications @ [ (s_k, q_k); (neg_lit q_k, neg_lit s_k) ];
-      if p.subject.sign = Plus || wild then (
-        let point = { lits = [] } in
-        pt_add point s_k;
-        pt_add point q_k;
-        points := !points @ [ point ]);
-      List.iter
-        (fun (occ : Infer.occurrence) ->
-          match occ.occ_term with
-          | Atom { name; singular } when Infer.is_fixed_ref occ.occ_term ->
-              pt_add singulars
-                { l_name = name; l_singular = singular; pol = true }
-          | _ -> ())
-        (Infer.occurrences p))
-    canon;
-  List.iter
-    (fun key -> points := !points @ [ { lits = [ key ] } ])
-    singulars.lits;
-  let implications = !implications in
+  let implications, points, names = collect () in
+  let solve = assignment budget implications in
+  let impossible units = Option.is_none (solve units) in
 
-  (* Fixpoint: a point forced (2-SAT backbone) to carry a positive
-     fixed-reference literal gains it explicitly; points sharing one merge
-     (that named individual is one individual). *)
-  let is_fixed_key k =
-    k.pol && (k.l_singular || Infer.is_proterm_name k.l_name)
+  (* Merge only the first sharing pair on each pass. Newly combined
+     requirements can force another name before the next pair is chosen. *)
+  let merge_first points =
+    let rec find_pair i = function
+      | [] -> None
+      | point :: rest ->
+          let rec partner j = function
+            | [] -> find_pair (i + 1) rest
+            | other :: tail ->
+                Derive.consume_work budget (1 + List.length point.lits);
+                if List.exists (fun k -> positive_name k && mem other k) point.lits
+                then (
+                  List.iter (add point) other.lits;
+                  Some (List.filteri (fun index _ -> index <> j) points))
+                else partner (j + 1) tail
+          in
+          partner (i + 1) rest
+    in
+    find_pair 0 points
   in
-  let merge_pass () =
-    let arr = Array.of_list !points in
-    let n = Array.length arr in
-    let merged = ref false in
-    (try
-       for i = 0 to n - 1 do
-         for j = i + 1 to n - 1 do
-           if
-             List.exists
-               (fun k -> is_fixed_key k && pt_mem arr.(j) k)
-               arr.(i).lits
-           then (
-             List.iter (pt_add arr.(i)) arr.(j).lits;
-             points := List.filteri (fun idx _ -> idx <> j) !points;
-             merged := true;
-             raise Exit)
-         done
-       done
-     with Exit -> ());
-    !merged
-  in
-  let changed = ref true in
-  while !changed do
-    changed := false;
+  let rec force_names points =
+    let changed = ref false in
     List.iter
       (fun point ->
         List.iter
-          (fun l ->
-            if
-              (not (pt_mem point l))
-              && not (sat implications (point.lits @ [ neg_lit l ]))
+          (fun name ->
+            if not (mem point name) && impossible (neg_lit name :: point.lits)
             then (
-              pt_add point l;
+              add point name;
               changed := true))
-          singulars.lits)
-      !points;
-    if merge_pass () then changed := true
-  done;
-
-  let rec first_unsat = function
-    | [] -> None
-    | point :: rest ->
-        if not (sat implications point.lits) then Some point
-        else first_unsat rest
+          names)
+      points;
+    match merge_first points with
+    | Some merged -> force_names merged
+    | None -> if !changed then force_names points else points
   in
-  match first_unsat !points with
-  | None ->
-      (* One individual per remaining point is a model if every point
-         can deny every name it does not already carry. The merge loop
-         gives each name exactly one owner. Failure leaves joint choices
-         open, since a witness might have to share a named individual. *)
-      let separate point =
-        let absent =
-          List.filter_map
-            (fun name -> if pt_mem point name then None else Some (neg_lit name))
-            singulars.lits
-        in
-        absent = [] || sat implications (absent @ point.lits)
-      in
-      if List.for_all separate !points then Separate else Coupled
+  let points = force_names points in
+  match List.find_opt (fun point -> impossible point.lits) points with
   | Some point ->
       let clash =
-        List.find_opt (fun k -> pt_mem point (neg_lit k)) point.lits
+        List.find_opt (fun k -> mem point (neg_lit k)) point.lits
         |> Option.map (fun k -> (lit_key k, lit_key (neg_lit k)))
       in
       Clash
@@ -348,14 +393,19 @@ let check_closure (props : prop list) : closure =
           point = List.map lit_key point.lits;
           clash;
           cancellation = find_cancellation canon;
+          branches = None;
         }
+  | None -> (
+      match joint_assignment budget solve names points with
+      | Ok model -> Model model
+      | Error branches ->
+          Clash
+            { point = []; clash = None; cancellation = None; branches = Some branches })
 
-(* Certificate-only compatibility API. None means no clash was proved.
-   Callers deciding consistency must use check_closure. *)
-let check_inconsistent props =
-  match check_closure props with
+let check_inconsistent ?max_work props =
+  match check_closure ?max_work props with
   | Clash certificate -> Some certificate
-  | Separate | Coupled -> None
+  | Model _ -> None
 
 (* ── The numerical decision (TFL⁺, PLAN 1.8) ────────────────────────────── *)
 
@@ -471,7 +521,7 @@ type result = {
   decision : numerical_decision option;
 }
 
-let check_argument ?max_lines ?(max_work = Derive.default_max_work) ?slack
+let check_argument ?max_lines ?(max_work = Derive.default_max_work) ?work_budget ?slack
     (premises : prop list) (conclusion : prop) : result =
   List.iter Infer.validate_prop premises;
   Infer.validate_prop conclusion;
@@ -510,7 +560,7 @@ let check_argument ?max_lines ?(max_work = Derive.default_max_work) ?slack
   else
     let counterclaim = premises @ [ Infer.contradictory conclusion ] in
     if is_atomic_categorical counterclaim then
-      match check_closure counterclaim with
+      match check_closure ~max_work ?work_budget counterclaim with
       | Clash certificate ->
           {
             verdict = Valid;
@@ -519,16 +569,20 @@ let check_argument ?max_lines ?(max_work = Derive.default_max_work) ?slack
             proof = None;
             decision = None;
           }
-      | (Separate | Coupled) as closure ->
+      | Model _ ->
           {
-            verdict = (if closure = Separate then Invalid else Unknown);
+            verdict = Invalid;
             meth = PZ;
             certificate = None;
             proof = None;
             decision = None;
           }
     else
-      let work_budget = Derive.create_work_budget ~limit:max_work () in
+      let work_budget =
+        match work_budget with
+        | Some budget -> budget
+        | None -> Derive.create_work_budget ~limit:max_work ()
+      in
       let proof =
         Derive.derive ?max_lines ~work_budget ?slack premises conclusion
       in

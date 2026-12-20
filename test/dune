@@ -34,6 +34,11 @@
  (libraries tfl test_support))
 
 (test
+ (name test_joint)
+ (modules test_joint)
+ (libraries tfl test_support))
+
+(test
  (name test_relational)
  (modules test_relational)
  (libraries tfl test_support qcheck-core qcheck-core.runner))

@@ -65,9 +65,14 @@ type numerical_decision = {
   particular_conclusions : int;
 }
 
+type singleton_refutation =
+  | Closed of int
+  | Split of int * (int * singleton_refutation) list
+
 type evidence =
   | Proof of proof
   | Closure_certificate of certificate
+  | Singleton_refutation of singleton_refutation
   | Numerical_decision of numerical_decision
   | Rewrite_path of string list
   | Truth_table of { atoms : string list; rows : string list }

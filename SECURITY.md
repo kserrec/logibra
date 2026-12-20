@@ -116,10 +116,15 @@ rerunning the dependency audit and full test gates.
 - `find_cancellation` has a 500,000-node budget and may spend roughly 0.15
   seconds before omitting optional certificate decoration. The logical verdict
   is established before this search.
-- The atomic consistency procedure contains a theoretical exponential split
-  search. Repeated scaling probes through 30 disjoint universals and a
-  25-link implication chain remained flat at the cancellation budget. Revisit
-  this if a concrete slower input is found.
+- Atomic implication and singleton search can branch exponentially. The
+  default 8,000,000-unit work budget includes forced-name checks, point
+  comparisons, implication traversal and joint choices. A search node
+  and each attempted join reserve 64 units each for possible proof output.
+  Both support directions share the limit. A local consistency proof uses
+  what remains after closure. Exhaustion yields `resource_limit`. A stream test
+  exercises this refusal on both query and consistency, then confirms
+  that an ordinary query still works. The budget counts logical work,
+  so it does not promise a fixed time or number of output bytes.
 - Rewrite equivalence is intentionally incomplete. Exceeding a truth-table
   resource budget can therefore turn a complete comparison into a documented
   rewrite result, never into a false claim of completeness.

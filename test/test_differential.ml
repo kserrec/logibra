@@ -23,9 +23,10 @@ let mass = ref false
 
 let () =
   Arg.parse
-    [ ("-mass", Arg.Set mass, " run the PLAN 1.12 handover counts") ]
+    [ ("-mass", Arg.Set mass, " run the PLAN 1.12 handover counts");
+      ("-seed", Arg.Int QCheck_base_runner.set_seed, " replay a QCheck seed") ]
     (fun a -> raise (Arg.Bad ("unexpected argument " ^ a)))
-    "test_differential [-mass]"
+    "test_differential [-mass] [-seed N]"
 
 let count standing handover = if !mass then handover else standing
 let shim = Shim_client.start ~shim_path:(Shim_client.default_path ())
@@ -163,34 +164,76 @@ let normalize_numerical (j : Yojson.Safe.t) =
       | _ -> j)
   | _ -> j
 
-(* The frozen engine treats a failed local clash search as a model.
-   Only project the exact PZ abstention on a coupled counterclaim. Any
-   attached proof, wrong method, or changed decision elsewhere must fail. *)
-let coupled_arguments = ref 0
-let coupled_programs = ref 0
+(* The frozen engine knows only local clashes. Keep full agreement unless
+   the new proof really branches AND independent exhaustive evaluation
+   refutes the set. Refuse to normalize on sampling, cutoff or overflow. *)
+let joint_differences = ref 0
+
+let joint ?goal premises (c : Tfl.Decide.certificate) =
+  match c.branches with
+  | None -> false
+  | Some (Split (_, _ :: _)) when c.point = [] && c.clash = None
+                                  && c.cancellation = None -> (
+      match Atomic_reference.enumerate ?goal ~check_coverage:true ~cap:1_000_000 premises with
+      | Ok { satisfying = 0; _ } -> true
+      | Ok _ -> failwith "countermodel to a singleton proof"
+      | Error Cap_exceeded -> failwith "singleton proof exceeds enumeration cap"
+      | Error Overflow -> failwith "overflow in singleton proof check"
+      | Error Unmodeled -> failwith "unmodeled singleton proof")
+  | Some _ -> failwith "malformed singleton proof"
+
+let joint_argument ?goal premises (r : Tfl.Decide.result) =
+  r.meth = PZ && r.verdict = Valid && r.proof = None && r.decision = None
+  && Option.fold ~none:false ~some:(joint ?goal premises) r.certificate
+
+let difference value =
+  incr joint_differences;
+  value
 
 let argument_record ?max_lines premises conclusion =
   let result = Tfl.Decide.check_argument ?max_lines premises conclusion in
-  let actual = Result_json.result_to_json result in
-  if result.meth = PZ && result.verdict = Unknown
-     && result.certificate = None && result.proof = None && result.decision = None
-     && Tfl.Decide.check_closure (premises @ [ Tfl.Infer.contradictory conclusion ])
-        = Coupled
-  then (
-    incr coupled_arguments;
-    Result_json.result_to_json { result with verdict = Invalid })
-  else normalize_numerical actual
+  if joint_argument ~goal:conclusion premises result then
+    difference
+      (Result_json.result_to_json { result with verdict = Invalid; certificate = None })
+  else normalize_numerical (Result_json.result_to_json result)
+
+let inconsistency_record program =
+  match Tfl.Decide.check_inconsistent program with
+  | Some c when joint program c -> difference `Null
+  | Some c -> Result_json.certificate_to_json c
+  | None -> `Null
 
 let consistency_record program =
   let result = Tfl.Program.check_program_consistency ~max_lines:60 program in
-  if result.consistent && not result.complete && not result.numerical
-     && result.certificate = None && result.c_proof = None
-     && Tfl.Decide.is_atomic_categorical program
-     && Tfl.Decide.check_closure program = Coupled
-  then (
-    incr coupled_programs;
-    Result_json.consistency_to_json { result with complete = true })
+  if not result.consistent && result.complete && not result.numerical
+     && result.c_proof = None
+     && Option.fold ~none:false ~some:(joint program) result.certificate
+  then
+    difference
+      (Result_json.consistency_to_json
+         { result with consistent = true; certificate = None })
   else Result_json.consistency_to_json result
+
+let query_record program query =
+  let result = Tfl.Program.query_prop program query in
+  (* For a negative answer, verify that the original query cannot hold.
+     Do not trust the engine's computation of the contradictory here. *)
+  let refuted = joint_argument (query :: program) in
+  let open Tfl.Program in
+  let unknown = { q_verdict = Q_unknown; support = None } in
+  let original =
+    match result.q_verdict, result.support with
+    | Q_yes, Some r when joint_argument ~goal:query program r ->
+        (* The old checker would have tried the other direction. Preserve
+           any local proof of the contradictory in its original record. *)
+        let no = Tfl.Decide.check_argument program (Tfl.Infer.contradictory query) in
+        if no.verdict = Valid && not (refuted no) then
+          difference { q_verdict = Q_no; support = Some no }
+        else difference unknown
+    | Q_no, Some r when refuted r -> difference unknown
+    | _ -> result
+  in
+  Result_json.prop_query_to_json original
 
 (* ── Deliberate renderer deviations ───────────────────────────────────────── *)
 
@@ -553,9 +596,7 @@ let diff_args =
       ||> fun () ->
       expect_json "checkInconsistent"
         [ `List (List.map Ast_json.prop_to_json (premises @ [ conclusion ])) ]
-        (match Tfl.Decide.check_inconsistent (premises @ [ conclusion ]) with
-        | Some c -> Result_json.certificate_to_json c
-        | None -> `Null))
+        (inconsistency_record (premises @ [ conclusion ])))
 
 (* Whole-proof agreement for derive — line-for-line, testing that the OCaml
    saturation reproduces the JS iteration order exactly. maxLines 60 keeps
@@ -698,7 +739,7 @@ let diff_query_prop =
           `List (List.map Ast_json.prop_to_json program);
           Ast_json.prop_to_json query;
         ]
-        (Result_json.prop_query_to_json (Tfl.Program.query_prop program query)))
+        (query_record program query))
 
 let diff_consistency =
   gate "differential: checkProgramConsistency agrees (atomic + relational)"
@@ -1087,32 +1128,40 @@ let witness_boundary () =
    cannot produce the complemented subject that forces this choice. *)
 let singleton_boundary () =
   let goal = parse_proposition "−(−X)+X" in
+  let denied = Tfl.Infer.contradictory goal in
   let compare sources ~covered =
     let premises = List.map parse_proposition sources in
-    let program = premises @ [ Tfl.Infer.contradictory goal ] in
+    let program = premises @ [ denied ] in
     let result = Tfl.Decide.check_argument premises goal in
     let consistency = Tfl.Program.check_program_consistency program in
     let props ps = `List (List.map Ast_json.prop_to_json ps) in
     let check fn args expected = expect_json fn args expected = None in
-    let counter = Semantics.counter_model ~max_n:3 ~cap:1_000 premises goal in
-    (match counter with None -> covered | Some m -> not covered && m.n = 3)
-    && result.meth = PZ && result.verdict = (if covered then Unknown else Invalid)
-    && consistency.consistent && consistency.complete <> covered
+    let query q =
+      check "queryProp" [ props premises; Ast_json.prop_to_json q ]
+        (query_record premises q)
+    in
+    let counter = Atomic_reference.enumerate ~goal ~cap:40_000 premises in
+    (match counter with
+    | Ok { first = None; _ } -> covered
+    | Ok { first = Some m; _ } -> not covered && m.size = 3
+    | Error _ -> false)
+    && result.meth = PZ && result.verdict = (if covered then Valid else Invalid)
+    && consistency.consistent <> covered && consistency.complete
     && check "checkArgument" [ props premises; Ast_json.prop_to_json goal ]
          (argument_record premises goal)
-    && check "checkProgramConsistency" [ props program ]
-         (consistency_record program)
+    && check "checkInconsistent" [ props program ] (inconsistency_record program)
+    && check "checkProgramConsistency" [ props program ] (consistency_record program)
+    && query goal && query denied
   in
   let split = [ "+X+Y"; "+X−Y" ] in
   let ok =
     compare ("−(−a*)+b*" :: split) ~covered:true
-    && !coupled_arguments = 1 && !coupled_programs = 1
+    && !joint_differences = 5
     && compare split ~covered:false
-    && !coupled_arguments = 1 && !coupled_programs = 1
+    && !joint_differences = 5
   in
-  coupled_arguments := 0;
-  coupled_programs := 0;
-  if ok then print_endline "singleton coverage: 2 divergences, 2 matching controls"
+  joint_differences := 0;
+  if ok then print_endline "singleton coverage: 5 divergences, 5 matching controls"
   else prerr_endline "unexpected singleton coverage comparison";
   ok
 
@@ -1147,8 +1196,7 @@ let () =
   if Lazy.is_val scope_replay then Shim_client.stop (Lazy.force scope_replay);
   Printf.printf "generated witness scope differences replayed: %d\n"
     !scope_differences;
-  Printf.printf "generated singleton abstentions: %d arguments, %d programs\n"
-    !coupled_arguments !coupled_programs;
+  Printf.printf "generated joint singleton proofs confirmed: %d\n" !joint_differences;
   (* Coverage the guarded paths actually reached — a gate that never fires
      proves nothing, so the counts go in the report. *)
   Printf.printf

@@ -1667,3 +1667,60 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   passed its nine anchors and four comparison groups. All 27 decision
   tests, 21 runtime tests and 26 conformance cases passed. OCaml 4.14.5
   build passed. The production inference gates were unchanged.
+
+### Step 6.4
+
+- [Atomic closure](lib/tfl/decide.ml) now returns satisfying assignments
+  or a refutation. A witness that must share a name is joined in turn to
+  each possible owner. Each join removes a point. A full tree of closed
+  cases gives [joint evidence](docs/runtime-api.md#operations-and-records).
+  The three requests in B now give `valid`, complete `yes` and complete
+  `inconsistent`. Asking the opposing question gives complete `no`.
+- The default 8,000,000 work units include implication checks and branching.
+  Both directions of a query share the budget. So do closure and any
+  follow-up proof of a local inconsistency. The optional cancellation
+  display retains its own limit. Fourteen auxiliary witnesses followed by
+  three incompatible ones under two-name coverage gave `resource_limit`.
+  The same process answered the next request normally.
+- The [joint tests](test/test_joint.ml) checked all 64 ordered triples of
+  signed X/Y witnesses under two-name coverage, also in reverse premise
+  order. Forty triples fit and 24 closed. The tests evaluated returned
+  assignments against the original facts and independently replayed B's
+  refutation. A separate offline comparison used 68 interpretations up to
+  renaming individuals under a fixed two-name cover, with two additional
+  names and two predicates. All 4,000 generated arguments agreed (1,256
+  valid, 2,744 invalid), including a second pass with reversed premises.
+- Review found that the new P/Z proof could also authorize a numerical
+  `no` after losing the goal's level. The query now rejects support from
+  a different method. Preventing the unwarranted attempt itself is Step 6.5.
+  Review also caught a fresh budget for a second proof and a missing rule
+  for reconstructing point numbers. Both are addressed above and in the
+  [procedure](docs/port-spec.md#11-the-categorical-decision-pz-via-closure).
+- Refactored point collection and forced merges in the decision module.
+  The inferred OCaml interface and 1,215 serialized query and consistency
+  responses compared byte for byte before and after that refactor. Focused
+  decision, joint, program, CLI, conformance and runtime checks passed.
+- The first two differential runs exceeded the independent reference's
+  million-model cap. The reduced cases needed 6,650,692 and 1,030,980
+  interpretations at the original bound, with zero counterexamples in
+  full offline enumerations. The comparison now tests all predicate
+  assignments at an unnamed point first. Only when every one is impossible
+  can it use the name count as the bound. The same cap pays for that test.
+  For a negative answer it evaluates the program together with the original
+  question, without using the engine's negation rule.
+- Replaying both seeds (`280067573`, `101057671`) passed all 18 groups
+  of `test/test_differential.exe -mass` with 884,000 generated inputs
+  per run. The replays independently confirmed 3 and 10 generated joint
+  refutations and rechecked 6 and 2 witness-scope differences. Each
+  also checked five fixed singleton divergences, five controls and the
+  604-string corpus with 2,374 comparisons and zero disagreements.
+- OCaml 4.14.5 build, 33 Dune test executables and all 201 Node unit tests
+  passed. Only `test_env` was excluded because it reads dotenv fixtures.
+  No changes to the frozen JavaScript reference.
+- Both `test/test_oracle.exe -n 20000` runs passed all seven suites
+  (2,868.1 and 2,756.0 seconds). All 20,000 categorical results agreed
+  through size four, 5,111 valid. The additional full-bound census covered
+  19,044 cases and refused 956 over cap. Of 3,912 indirect proofs, 3,670
+  were checked exhaustively through size three and 242 by sampling.
+  The two-object suite checked all 3,642 proofs through size two. Neither
+  indirect suite refused a case.

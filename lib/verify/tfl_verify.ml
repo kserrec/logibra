@@ -5,7 +5,7 @@
    ── Unknown is NOT Invalid ──────────────────────────────────────────────
    [Valid] and [Contradicted] carry established support; [Invalid] is exact and
    is returned only when P/Z establishes a countermodel.
-   [Unknown] means P/Z left singleton choices open, bounded derivation found neither a
+   [Unknown] means bounded derivation found neither a
    proof nor a refutation, or the sound-but-incomplete numerical conditions did
    not establish the conclusion. The argument may still be valid. Anything
    routing on this record must treat [Unknown] as "abstain or escalate", never

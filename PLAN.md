@@ -6,12 +6,12 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next inference work is [Step 6.4](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-deciding coupled singleton assignments.** Phases 1–5 shipped
+**Next inference work is [Step 6.5](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+preserving quantity levels when checking a query.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
-Step 6.2 stops the categorical overclaim in B. Cases requiring a joint choice
-of singleton names remain open until Step 6.4. Language changes and examples
-marked as targets remain pending.
+Steps 6.2–6.4 established a decision for B and the general case of coupled
+singleton assignments. Language changes and examples marked as targets
+remain pending.
 
 The [project rename](LOG.md#2026-12-19) is complete.
 
@@ -106,9 +106,10 @@ The original [closure](lib/tfl/decide.ml) merged points forced to carry a specif
 name. Each point could individually choose a or b. The procedure missed the need for
 a single assignment satisfying **all** those choices together.
 
-After Step 6.2 these requests give `unknown`, incomplete `unknown` and
-`undetermined`. The latter two report `singleton-choices`. None claims a
-proof or a model. Step 6.4 will decide these cases.
+Step 6.2 temporarily withheld a decision on these three requests. Step 6.4
+gives `valid`, complete `yes` and complete `inconsistent`. The refutation
+accounts for every way to fit three incompatible witnesses into at most
+two individuals. Without the covering premise a three-person model works.
 
 Both original errors also occur in the frozen JavaScript implementation.
 Its [separate model evaluator](engine/oracle.js) gives the one-element countermodel in A
@@ -132,11 +133,12 @@ Random categorical cases do not guarantee the coverage pattern in B.
   program can compile yet fail at query time. This is a consequence of whole-argument
   dispatch in [Decide.check_argument](lib/tfl/decide.ml). Dropping inconvenient premises
   could miss a contradiction or a bridge between terms.
-- **Levels.** On `−S−P`, querying `+S^2+P` returns `no`, method `PZ`, complete.
-  [Infer.contradictory](lib/tfl/infer.ml) rebuilds at level zero. The fallback checks
-  `−P−S` and [Runtime.query_method](lib/tfl/runtime.ml) reports the supporting method.
-  This does not establish a complete numerical procedure. Even when a stronger fact
-  suffices to refute a query, it need not be the query's exact contradictory.
+- **Levels.** On `−S−P`, querying `+S^2+P` originally returned `no`, method
+  `PZ`, complete. [Infer.contradictory](lib/tfl/infer.ml) rebuilds at level
+  zero. The fallback checked `−P−S` and the runtime reported the supporting
+  method. Step 6.4 discards a result from a different method. Step 6.5 must
+  prevent the level-erasing attempt itself, including when numerical
+  premises keep both attempts on the same method.
 - **Equivalence.** For `+a+a` and `−(−a)+a` the current `equivalence` operation
   returns complete `true` by truth table. Argument checking from the first to the
   second returns `invalid`. [Program.statement_model](lib/tfl/program.ml) reads
@@ -376,12 +378,14 @@ oversized and unsupported inputs without sampling. The [checks](test/test_atomic
 distinguish empty and nonempty policies. A is outside the fragment and B
 has no countermodel. See the [verification record](LOG.md#step-63).
 
-**6.4 · Decide the coupled cases.** Implement the simplest exact search for jointly
-compatible witness assignments, reusing the existing implication checks where justified.
-Return checkable assignments or a reason all branches close. Budget the search itself,
-separately from optional cancellation display. Validate the whole class against 6.3,
-including order invariance, correct B answers and a budget refusal followed by a usable
-request. Restore completeness labels only for the covered inputs.
+**6.4 · Decide the coupled cases. ✅ COMPLETE.**
+The [closure](lib/tfl/decide.ml) returns a model or accounts for every
+possible assignment with a local clash or a tree of closed branches.
+The level-zero atomic procedure is complete within the shared work
+limit. Exhaustion refuses the request. The [joint tests](test/test_joint.ml)
+compare models with 6.3, permute premises and replay B. See the
+[verification record](LOG.md#step-64) for the two long comparisons,
+the refactor and recovery after refusal.
 
 **6.5 · Close the quantity fallback gap.** Trace a level on the goal, premises and nested
 terms through both support attempts. Pin the `−S−P` example above and a level-zero goal

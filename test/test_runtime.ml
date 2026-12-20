@@ -123,7 +123,7 @@ let () =
           check result.completeness.complete "complete open-world result";
           check (result.support = None) "unknown has no fabricated support"
       | Error failure -> failwith failure.message);
-  test "singleton coverage cannot certify a countermodel or consistency"
+  test "singleton coverage proves entailment in every order"
     (fun () ->
       let check_case premises goal denial =
         let source = String.concat "\n" premises in
@@ -131,24 +131,35 @@ let () =
         | Error e -> failwith e.message
         | Ok r ->
             check
-              (r.meth = PZ && r.verdict = Unknown && r.certificate = None
-              && r.proof = None && r.decision = None)
-              ("unsupported categorical verdict for " ^ source));
-        let incomplete = { complete = false; reason = Some Singleton_choices } in
-        (match query (compile_ok source) goal with
-        | Error e -> failwith e.message
-        | Ok r ->
-            check
-              (r.verdict = Unknown && r.method_ = PZ && r.support = None
-              && r.completeness = incomplete)
-              ("overstated query for " ^ source));
+              (r.meth = PZ && r.verdict = Valid && r.proof = None
+              && r.decision = None
+              && match r.certificate with
+                 | Some { branches = Some (Split (_, [ _; _ ])); _ } -> true
+                 | _ -> false)
+              ("lost the branching certificate for " ^ source));
+        let supported expected result =
+          match result with
+          | Error (e : Tfl.Safe.failure) -> failwith e.message
+          | Ok (r : query_result) ->
+              check
+                (r.verdict = expected && r.method_ = PZ && r.completeness.complete
+                && match r.support with
+                   | Some { evidence = [ Singleton_refutation (Split (_, [ _; _ ])) ]; _ } -> true
+                   | _ -> false)
+                ("wrong query direction for " ^ source)
+        in
+        let program = compile_ok source in
+        supported Yes (query program goal);
+        supported No (query program denial);
         match check_consistency (compile_ok (source ^ "\n" ^ denial)) with
         | Error e -> failwith e.message
         | Ok r ->
             check
-              (r.status = Undetermined && r.method_ = PZ && r.evidence = []
-              && r.completeness = incomplete)
-              ("overstated consistency for " ^ source)
+              (r.status = Inconsistent && r.method_ = PZ && r.completeness.complete
+              && match r.evidence with
+                 | [ Singleton_refutation (Split (_, [ _; _ ])) ] -> true
+                 | _ -> false)
+              ("missing inconsistency proof for " ^ source)
       in
       let x = "+X+Y" and y = "+X−Y" and cover = "−(−a*)+b*" in
       List.iter
@@ -161,14 +172,14 @@ let () =
           [ "−(−a*)+M"; "−M+b*"; x; y ];
         ];
       check_case [ "+D−F"; "−(−u*)+v*"; "+D+F" ] "−(−D)+D" "+(−D)+(−D)");
-  test "either query direction can leave singleton choices open" (fun () ->
+  test "coupled model assignments decide both query directions" (fun () ->
       let ask source goal =
         match query (compile_ok source) goal with
         | Error e -> failwith e.message
         | Ok r ->
             check
-              (r.method_ = PZ && not r.completeness.complete
-              && r.completeness.reason = Some Singleton_choices)
+              (r.method_ = PZ && r.completeness.complete
+              && r.completeness.reason = None)
               goal;
             r
       in
@@ -185,15 +196,18 @@ let () =
           check_eq proposition.canonical "+P+P"
       | _ -> failwith "lost the supported contradictory");
   test "singleton choices cannot replace a numerical search reason" (fun () ->
-      let program = compile_ok "−(−a*)+b*" in
-      match query program "+P^2+P" with
-      | Error e -> failwith e.message
-      | Ok r ->
-          check (r.verdict = Unknown && r.support = None) "numerical abstention";
-          check
-            (r.method_ = Numerical && not r.completeness.complete
-            && r.completeness.reason = Some Numerical_rule_set)
-            "keep the reason for the reported method");
+      let ask program goal =
+        match query (compile_ok program) goal with
+        | Error e -> failwith e.message
+        | Ok r ->
+            check (r.verdict = Unknown && r.support = None) "numerical abstention";
+            check
+              (r.method_ = Numerical && not r.completeness.complete
+              && r.completeness.reason = Some Numerical_rule_set)
+              "keep the reason for the reported method"
+      in
+      ask "−(−a*)+b*" "+P^2+P";
+      ask "−(−a*)+b*\n+X+Y\n+X−Y" "+Z^2−X");
   test "aliases can force a clash, removing coverage permits a third person"
     (fun () ->
       let split = [ "±a*+b*"; "+X+Y"; "+X−Y" ] in

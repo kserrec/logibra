@@ -277,37 +277,28 @@ let query_term ?max_lines ?slack (program : prop list) (term : term) :
 (* ── ? proposition query: the three-way verdict ─────────────────────────── *)
 
 type query_verdict = Q_yes | Q_no | Q_unknown
-type prop_query = {
-  q_verdict : query_verdict;
-  support : Decide.result option;
-  coupled : bool;
-}
+type prop_query = { q_verdict : query_verdict; support : Decide.result option }
 
 let query_prop ?max_lines ?max_work ?slack (program : prop list) (query : prop)
     : prop_query =
   List.iter Infer.validate_prop program;
   Infer.validate_prop query;
-  let yes = Decide.check_argument ?max_lines ?max_work ?slack program query in
-  let unresolved (r : Decide.result) = r.meth = PZ && r.verdict = Unknown in
-  let answer ?(coupled = false) q_verdict support =
-    { q_verdict; support; coupled }
-  in
+  let work_budget = Derive.create_work_budget ?limit:max_work () in
+  let check = Decide.check_argument ?max_lines ~work_budget ?slack program in
+  let yes = check query in
   match yes.verdict with
-  | Valid -> answer Q_yes (Some yes)
-  | Contradicted -> answer Q_no (Some yes)
+  | Valid -> { q_verdict = Q_yes; support = Some yes }
+  | Contradicted -> { q_verdict = Q_no; support = Some yes }
   | _ ->
-      (* P/Z and numerical abstention have not yet tried the
-         contradictory. Non-atomic derivation already does so inside
-         [check_argument], returning [Contradicted] when it succeeds. *)
+      (* Non-atomic derivation already tries the contradictory. *)
       if yes.meth = PZ || yes.meth = Numerical then
-        let no =
-          Decide.check_argument ?max_lines ?max_work ?slack program
-            (Infer.contradictory query)
-        in
-        let coupled = unresolved yes || unresolved no in
-        if no.verdict = Valid then answer ~coupled Q_no (Some no)
-        else answer ~coupled Q_unknown None
-      else answer Q_unknown None
+        let no = check (Infer.contradictory query) in
+        (* A categorical proof cannot decide a question that was routed
+           to the numerical procedure. *)
+        if no.verdict = Valid && no.meth = yes.meth then
+          { q_verdict = Q_no; support = Some no }
+        else { q_verdict = Q_unknown; support = None }
+      else { q_verdict = Q_unknown; support = None }
 
 (* ── Program consistency ────────────────────────────────────────────────── *)
 
@@ -319,7 +310,7 @@ type consistency = {
   c_proof : Derive.proof option;
 }
 
-let check_program_consistency ?max_lines ?slack (program : prop list) :
+let check_program_consistency ?max_lines ?max_work ?slack (program : prop list) :
     consistency =
   List.iter Infer.validate_prop program;
   if any_level program then
@@ -336,27 +327,34 @@ let check_program_consistency ?max_lines ?slack (program : prop list) :
     let entries =
       List.map (fun prop -> { Derive.e_prop = prop; e_rule = "fact" }) program
     in
+    let work_budget = Derive.create_work_budget ?limit:max_work () in
     if Decide.is_atomic_categorical program then
-      match Decide.check_closure program with
-      | (Separate | Coupled) as closure ->
+      match Decide.check_closure ~work_budget program with
+      | Model _ ->
           {
             consistent = true;
-            complete = (closure = Separate);
+            complete = true;
             numerical = false;
             certificate = None;
             c_proof = None;
           }
       | Clash cert ->
-          let proof = Derive.refute_set ?max_lines ?slack entries in
+          let c_proof =
+            match cert.branches with
+            | Some _ -> None
+            | None ->
+                let proof = Derive.refute_set ?max_lines ~work_budget ?slack entries in
+                if proof.found then Some proof else None
+          in
           {
             consistent = false;
             complete = true;
             numerical = false;
             certificate = Some cert;
-            c_proof = (if proof.found then Some proof else None);
+            c_proof;
           }
     else
-      let proof = Derive.refute_set ?max_lines ?slack entries in
+      let proof = Derive.refute_set ?max_lines ~work_budget ?slack entries in
       if proof.found then
         {
           consistent = false;

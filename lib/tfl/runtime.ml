@@ -67,9 +67,14 @@ type numerical_decision = {
   particular_conclusions : int;
 }
 
+type singleton_refutation = Decide.singleton_refutation =
+  | Closed of int
+  | Split of int * (int * singleton_refutation) list
+
 type evidence =
   | Proof of proof
   | Closure_certificate of certificate
+  | Singleton_refutation of singleton_refutation
   | Numerical_decision of numerical_decision
   | Rewrite_path of string list
   | Truth_table of { atoms : string list; rows : string list }
@@ -208,11 +213,13 @@ let optional_evidence convert = function
   | None -> []
   | Some value -> [ convert value ]
 
+let closure_evidence (c : Decide.certificate) =
+  match c.branches with
+  | Some tree -> Singleton_refutation tree
+  | None -> Closure_certificate (certificate_of_internal c)
+
 let evidence_of_decision (result : Decide.result) : evidence list =
-  optional_evidence
-    (fun certificate ->
-      Closure_certificate (certificate_of_internal certificate))
-    result.certificate
+  optional_evidence closure_evidence result.certificate
   @ optional_evidence
       (fun proof -> Proof (proof_of_internal proof))
       result.proof
@@ -341,8 +348,7 @@ let query_method compiled_props proposition (result : Program.prop_query) =
       then PZ
       else Derivation
 
-let query_completeness ~coupled = function
-  | PZ when coupled -> incomplete Singleton_choices
+let query_completeness = function
   | PZ -> complete
   | Numerical -> incomplete Numerical_rule_set
   | Derivation | Indirect -> incomplete Bounded_search
@@ -380,7 +386,7 @@ let query program source =
         query = proposition_of_ast proposition;
         verdict;
         method_;
-        completeness = query_completeness ~coupled:result.coupled method_;
+        completeness = query_completeness method_;
         support;
       })
 
@@ -408,18 +414,14 @@ let consistency_status_of_internal (result : Program.consistency) =
   else if result.complete then Consistent
   else Undetermined
 
-let consistency_profile props (result : Program.consistency) =
+let consistency_profile (result : Program.consistency) =
   if result.numerical then
     (Numerical, incomplete Numerical_consistency_unavailable)
   else if result.complete then (PZ, complete)
-  else if Decide.is_atomic_categorical props then (PZ, incomplete Singleton_choices)
   else (Refutation_search, incomplete Bounded_refutation)
 
 let consistency_evidence (result : Program.consistency) =
-  optional_evidence
-    (fun certificate ->
-      Closure_certificate (certificate_of_internal certificate))
-    result.certificate
+  optional_evidence closure_evidence result.certificate
   @ optional_evidence
       (fun proof -> Proof (proof_of_internal proof))
       result.c_proof
@@ -427,7 +429,7 @@ let consistency_evidence (result : Program.consistency) =
 let check_consistency program =
   Safe.guard ~where:"program" (fun () ->
       let result = Program.check_program_consistency program.compiled_props in
-      let method_, completeness = consistency_profile program.compiled_props result in
+      let method_, completeness = consistency_profile result in
       {
         status = consistency_status_of_internal result;
         method_;

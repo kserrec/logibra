@@ -105,19 +105,27 @@ let () =
        ]
    with
   | [ argument; query; consistency ] ->
-      check "an unresolved argument is not invalid"
-        (field "verdict" argument = "unknown" && field "method" argument = "PZ");
-      let unresolved line =
+      check "singleton argument is valid"
+        (field "verdict" argument = "valid" && field "method" argument = "PZ");
+      let decided line =
         let info = field "completeness" line in
-        field "method" line = "PZ" && field "complete" info = "false"
-        && field "reason" info = "singleton-choices"
+        field "method" line = "PZ" && field "complete" info = "true"
       in
-      check "singleton choices in query response"
-        (field "verdict" query = "unknown" && unresolved query
-        && field "support" query = "<absent>");
-      check "singleton choices in consistency response"
-        (field "status" consistency = "undetermined" && unresolved consistency
-        && field "evidence" consistency = "[]")
+      let support = Yojson.Safe.from_string (field "support" query) in
+      check "joint proof in query response"
+        (field "verdict" query = "yes" && decided query
+        && evidence_kinds support = [ "singleton-refutation" ]);
+      let c = Yojson.Safe.from_string consistency in
+      check "joint proof in consistency response"
+        (field "status" consistency = "inconsistent" && decided consistency
+        && evidence_kinds c = [ "singleton-refutation" ]);
+      let open Yojson.Safe.Util in
+      let tree json = member "evidence" json |> index 0 |> member "tree" in
+      let proof = tree support in
+      check "the query and its denial close both named branches"
+        (proof = tree c && member "split" proof = `Int 1
+        && List.map (member "owner") (to_list (member "cases" proof))
+           = [ `Int 4; `Int 5 ])
   | _ -> failwith "lost a singleton coverage reply");
   let help = run_help "logibra-engine" in
   check "help names the installed executable"
@@ -367,6 +375,28 @@ let () =
     && refusal_class replies.(0) = `String "resource_limit");
   check "the request after describe work exhaustion is still processed"
     (field "ok" replies.(1) = "true");
+
+  (* The last three points cannot share two named individuals. The
+     preceding choices consume the search budget before that proof ends. *)
+  let points =
+    "−(−a*)+b*" :: List.init 14 (fun i -> Printf.sprintf "+P%d+P%d" i i)
+    @ [ "+X+Y"; "+X−Y" ]
+  in
+  let program = String.concat "\\n" points in
+  let replies =
+    run [
+      Printf.sprintf {|{"cmd":"query","program":"%s","query":"−(−X)+X"}|} program;
+      Printf.sprintf {|{"cmd":"consistency","program":"%s\n+(−X)+(−X)"}|} program;
+      {|{"cmd":"query","program":"±s*+A","query":"±s*+A"}|};
+    ] |> Array.of_list
+  in
+  check "joint assignment exhaustion refuses both operations without a verdict"
+    (Array.length replies = 3 && refusal_class replies.(0) = `String "resource_limit"
+    && refusal_class replies.(1) = `String "resource_limit"
+    && field "verdict" replies.(0) = "<absent>"
+    && field "status" replies.(1) = "<absent>");
+  check "a normal query after singleton exhaustion still works"
+    (field "verdict" replies.(2) = "yes");
 
   (* Valid JSON is not necessarily a request object. Yojson's member helper
      raises on these shapes, so the object check must happen before lookup. *)

@@ -341,7 +341,7 @@ satisfiability uses propagation plus case splits; points forced to share a posit
 reference merge. A clash proves entailment. To establish non-entailment, the
 procedure must exhibit compatible choices for **all** points.
 
-Temporarily, the procedure tries a separate individual for every remaining point.
+The procedure first tries a separate individual for every remaining point.
 At each point it denies all names that the point does not carry, together. If every
 check succeeds, each name denotes exactly once because it seeded a point and
 all points carrying it merged. The satisfying unary assignments define the
@@ -351,10 +351,25 @@ With no names or one name this test always succeeds after a clash-free fixpoint.
 In the one-name case, an individual unable to deny that name would already
 have been forced to carry it and merged.
 
-If that construction fails, the current procedure returns `unknown`. For example,
-`−(−a*)+b*` allows at most two individuals. The witnesses for `+X+Y` and `+X−Y`
-exhaust that domain, so `−(−X)+X` follows. Deciding that case requires a joint
-choice of names. Removing the first premise permits a third individual outside X.
+If a point cannot deny all remaining names, any model must identify it
+with at least one other point carrying a name. The search tries every such
+owner, joining the two sets of requirements. This includes a point that
+already carries a different name. A joined point whose requirements
+contradict the implications closes that branch. Otherwise repeat the same
+construction on the smaller list. A model of the joined requirements
+satisfies the original ones. Conversely, every model of the original points
+survives in at least one branch, because the required name has an owner.
+Each join removes a point, so exhaustive failure proves inconsistency.
+
+For example, `−(−a*)+b*` allows at most two individuals. The witnesses for
+`+X+Y` and `+X−Y` exhaust that domain, so `−(−X)+X` follows. A counterexample
+would need a third, incompatible witness. Both possible assignments to the
+names fail. Removing the first premise permits a third individual outside X.
+
+The search has a work limit covering local implication checks, point
+merging and joint choices. Exhaustion returns `resource_limit` with no
+verdict. The [exhaustive test reference](../test/atomic_reference.ml)
+uses an independent construction and an independent limit.
 
 A valid P/Z result may include a closure certificate. Its optional algebraic cancellation
 is display decoration only. Cancellation search has a shared 500,000-node budget, tries at
@@ -398,6 +413,16 @@ even at n = 0. The reference preflights the total across all sizes with
 checked integer arithmetic. A cap refusal, overflow or unsupported form
 has no logical verdict. There is no sampling in this reference. The bound
 does not cover relations, compounds, bracketed statements or quantity levels.
+
+The differential comparison can prove a smaller bound before enumeration.
+At an unnamed individual, every name is false. Try all 2ᵖ assignments of
+general predicates there. Require every universal premise to hold at the
+individual and, for a denied particular goal, require that the individual
+does not witness the goal. Wild claims constrain only named individuals.
+If no assignment works, every individual must be named and the domain has
+size at most k. Otherwise retain the original bound. The same cap pays for
+both these tests and the labelled models. The general reference still uses
+k + e by default.
 
 ### 8.2 Non-atomic proof search
 
@@ -445,14 +470,15 @@ The argument checker returns one of these verdicts:
 | `valid` | The conclusion follows by a P/Z clash, a sound numerical sufficient condition, a direct proof, or an indirect refutation. It does not promise that the premises are independently consistent. |
 | `invalid` | P/Z established a model of the premises in which the conclusion is false. |
 | `contradicted` | After failing to prove the requested conclusion in the incomplete non-atomic search, the checker proved its contradictory. It does not assert that both sides were checked exhaustively. |
-| `unknown` | The P/Z assignment is unresolved, bounded non-atomic search found neither side, or a numerical sufficient condition failed. It never means false or invalid. |
+| `unknown` | Bounded non-atomic search found neither side, or a numerical sufficient condition failed. It never means false or invalid. |
 
 An error is outside this verdict set.
 
 “Complete” describes a procedure's authority to turn failure to find support into a
 negative conclusion. It does not describe proof length or whether a successful proof is
-trustworthy. P/Z is complete when it finds a clash or establishes a model. Numerical and non-atomic derivation
-decision are incomplete even when they return a sound positive proof.
+trustworthy. P/Z decides level-zero atomic inputs within its work limit.
+Numerical and non-atomic procedures are incomplete even when they return
+a sound positive proof.
 
 The low-level `Decide.result` does not expose a `complete` field. The production
 `Tfl.Runtime` record exposes both the method and explicit `{ complete; reason }` metadata;
@@ -468,10 +494,8 @@ A ground program query returns:
 - `no` when its contradictory is supported;
 - `unknown` when neither side is established.
 
-An atomic `unknown` is complete only when both directions have countermodels.
-If either P/Z attempt leaves singleton choices open, the reason is
-`singleton-choices`. A supported contradictory still gives `no` with evidence,
-but that answer is incomplete if the positive attempt was unresolved.
+A level-zero atomic `unknown` is complete. Both directions have countermodels.
+A refusal while checking either direction withholds the result.
 
 ### 10.2 Term-description query
 
@@ -487,8 +511,8 @@ must not be advertised as complete beyond what its bounded rule set establishes.
 
 The consistency record has `consistent`, `complete`, and `numerical` fields:
 
-- atomic categorical gives an exact result for a clash or model. Unresolved
-  singleton choices give `consistent=true, complete=false` and no evidence;
+- level-zero atomic categorical gives an exact result for a clash or model,
+  including a refutation by exhaustive assignment of names,
 - non-atomic: a found refutation gives `consistent=false, complete=false`; no refutation
   gives `consistent=true, complete=false`, which means only “no contradiction found”;
 - any nonzero level: `consistent=true, complete=false, numerical=true`, meaning numerical
@@ -538,6 +562,7 @@ These are implementation or procedure limits, not language truths:
 
 | Area | Current limit | Required interpretation |
 |---|---|---|
+| Atomic inference | 8,000,000 work units including both support attempts | Exhaustion is `resource_limit` with no verdict. |
 | Non-atomic inference | 400-line board, node-size slack, and 8,000,000 term-node work units shared across one argument | A completed miss is `unknown`, never `invalid`; work exhaustion is `resource_limit` with no verdict. |
 | Numerical inference | Three sufficient conditions only | A failed condition is `unknown`; invalidity is undecided. |
 | Numerical consistency | Not implemented | `consistent=true, complete=false, numerical=true` is an abstention. |

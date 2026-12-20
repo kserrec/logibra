@@ -107,7 +107,8 @@ was ported from.
   input cannot make candidate construction run unbounded between lines.
 - **`decide.ml`** — the argument checker. For the atomic-categorical fragment it
   runs the **P/Z inconsistency closure** and checks whether points can be
-  realized independently. Unresolved singleton choices cause abstention.
+  realized independently. Otherwise it joins witnesses to possible owners
+  of names, returning a model or a tree of closed choices within budget.
   For leveled inputs it
   runs the numerical decision (`TFL⁺`, which can certify validity but not
   general invalidity); otherwise it runs direct and indirect derivation. One
@@ -175,8 +176,8 @@ was ported from.
   strings, returning one total result record and JSON in both directions. It is
   the surface the `check` command and the legacy translation pipeline use. It
   preserves the **`Unknown` ≠ `Invalid`** contract: `Invalid` is exact and comes
-  only from a level-0 P/Z countermodel. `Unknown` covers unresolved singleton
-  choices, incomplete proof search and numerical abstention.
+  only from a level-0 P/Z countermodel. `Unknown` covers incomplete proof
+  search and numerical abstention.
 
 ## Key flows
 
@@ -221,7 +222,8 @@ so the OCaml port can be checked against it:
 
 - **Differential gate** (`test/test_differential.ml`) — 884,000 generated inputs
   plus the reference corpus, comparing whole verdicts and proofs against the JS
-  engine through a Node shim. Run with `-mass`.
+  engine through a Node shim. Run with `-mass`. Add `-seed N` using the
+  printed seed to replay a generated run.
 - **Oracle gate** (`test/test_oracle.ml`, `engine/oracle.js`) — the categorical
   core against a finite-model oracle, plus rule-step, relational, passive,
   indirect-proof, and statement-model fuzz suites. Run with `-n 20000`.

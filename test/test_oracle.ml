@@ -62,13 +62,12 @@ let proof_lines (proof : Tfl.Derive.proof) =
     proof.lines
 
 (* ── 1. Categorical exactness ───────────────────────────────────────────────
-   Require equality on every decided case. Until the joint assignment
-   search lands, an abstention is allowed only on coupled points. Keep its
-   semantic outcome visible instead of counting it as an invalid argument. *)
+   Require a decision on every case and equality with the original
+   size-four check. Also check the full small-model bound whenever its
+   exact census fits the additional budget. No sampling on either path. *)
 
 let fuzz_categorical n =
-  let bad = ref 0 and valids = ref 0 and open_valid = ref 0
-  and open_invalid = ref 0 in
+  let bad = ref 0 and valids = ref 0 and exact = ref 0 and over_cap = ref 0 in
   let ran =
     repeat n (fun () ->
         let premises, conclusion = gen1 Gen.sem_categorical_argument in
@@ -76,24 +75,28 @@ let fuzz_categorical n =
         let semantic =
           Semantics.entails ~max_n:4 ~cap:400_000 premises conclusion
         in
-        let counterclaim = Tfl.Infer.contradictory conclusion :: premises in
+        let matches_bound =
+          match Atomic_reference.enumerate ~goal:conclusion ~cap:40_000 premises with
+          | Ok r ->
+              incr exact;
+              (r.satisfying = 0) = semantic
+          | Error Cap_exceeded ->
+              incr over_cap;
+              true
+          | Error (Overflow | Unmodeled) -> false
+        in
         match result.meth, result.verdict, semantic with
-        | PZ, Valid, true -> incr valids
-        | PZ, Invalid, false -> ()
-        | PZ, Unknown, _
-          when result.certificate = None && result.proof = None
-               && List.length (Semantics.vocab_of counterclaim).singular >= 2
-               && Tfl.Decide.check_closure counterclaim = Coupled ->
-            incr (if semantic then open_valid else open_invalid)
+        | PZ, Valid, true when matches_bound -> incr valids
+        | PZ, Invalid, false when matches_bound -> ()
         | _ ->
             fail bad ~limit:5
-              (Printf.sprintf "  MISMATCH engine=%s semantic=%b"
-                 (Harness.verdict_name result) semantic
+              (Printf.sprintf "  MISMATCH engine=%s size4=%b agrees_with_bound=%b"
+                 (Harness.verdict_name result) semantic matches_bound
               :: premise_lines premises conclusion))
   in
   ( !bad,
-    Printf.sprintf "%d/%d valid, %d abstentions (%d entailed, %d refuted through size 4)"
-      !valids ran (!open_valid + !open_invalid) !open_valid !open_invalid )
+    Printf.sprintf "%d/%d valid, all checked through size 4, %d full bound, %d over cap"
+      !valids ran !exact !over_cap )
 
 (* ── 2. Rule-step soundness ─────────────────────────────────────────────────
    Every single rewrite the engine's rules produce must be semantically

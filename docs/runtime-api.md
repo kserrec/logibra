@@ -51,7 +51,9 @@ Every operation is total: it returns `Ok` or a classified `Tfl.Safe.failure`, an
 validation, inference, or rendering exception crosses the boundary. Existing byte, line,
 nesting, proposition-count, proof-search, and equivalence-work limits still apply.
 Non-atomic saturation has an 8,000,000-term-node work budget; one argument shares it across
-direct, indirect, and contradictory-side proof attempts. Exhaustion returns
+direct, indirect, and contradictory-side proof attempts. Atomic search
+shares 8,000,000 work units across both directions, including implication
+propagation, case splits and singleton assignments. Exhaustion returns
 `resource_limit` attributed to the operation, with no logical result, and does not invalidate
 or mutate the compiled program.
 
@@ -79,6 +81,19 @@ numerical-condition records, equivalence rewrite paths, or truth-table rows. The
 stable runtime records; the fully versioned, replayable cross-extension proof schema remains
 the separate Phase 29 deliverable.
 
+A proof requiring joint assignments adds the `Singleton_refutation`
+evidence variant, encoded as `{"kind":"singleton-refutation","tree":…}`.
+OCaml callers that exhaustively match evidence should handle this variant.
+Number the points after forced merges starting at one, in the
+[closure order](port-spec.md#11-the-categorical-decision-pz-via-closure).
+A node `{"split":i,"cases":[{"owner":j,"reason":…},…]}` means point i
+cannot avoid every other name. Each case joins i into one other named
+point j and keeps j's number. Cases cover all other owners. A leaf
+`{"closed":j}` means the accumulated requirements at j are jointly
+impossible under the universal implications. For an argument the points
+include the denial of the supported claim. Local certificates retain
+their existing encoding.
+
 ## Completeness
 
 Every logical result carries `{ complete; reason }`. `complete` describes the decision
@@ -86,8 +101,7 @@ procedure, not confidence in a successful proof.
 
 | Method | Complete? | Incomplete reason when applicable |
 |---|---:|---|
-| P/Z with every attempted direction decided | yes | — |
-| P/Z with unresolved singleton assignments | no | `singleton-choices` |
+| Level-zero atomic P/Z | yes | — |
 | Numerical sufficient-condition query | no | `numerical-rule-set` |
 | Non-atomic ground search | no | `bounded-search` |
 | Term description | no | `bounded-term-saturation` |
@@ -96,8 +110,9 @@ procedure, not confidence in a successful proof.
 | Eligible propositional truth table | yes | — |
 | Immediate-rule equivalence | no | `bounded-rewrite` |
 
-An atomic `unknown` establishes that neither side follows only if `complete` is true.
-With `singleton-choices`, the procedure could not assign names independently.
+A complete atomic `unknown` establishes that neither side follows. The
+earlier `singleton-choices` reason remains reserved for compatibility.
+Step 6.4 decides those cases or returns a resource refusal.
 An incomplete `no` retains the proof of the contradictory.
 A non-atomic or numerical `unknown` remains procedural incompleteness. Consistency uses
 `undetermined`, rather than a bare `true`, when an incomplete search found no contradiction.

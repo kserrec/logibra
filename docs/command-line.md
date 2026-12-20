@@ -104,9 +104,8 @@ inconsistent but well-formed program is not thereby a compile failure.
 - an incomplete `no` still carries sound support for the contradictory, but it does not
   establish that positive support is absent. It therefore uses incomplete-search status.
 - a complete `unknown` means neither side follows. This is open-world non-entailment.
-- an incomplete `unknown` uses exit status 3. This includes a P/Z result with
-  reason `singleton-choices` when the assignments of individuals to names
-  could not be decided separately.
+- an incomplete `unknown` uses exit status 3. A level-zero atomic query
+  that runs out of work returns a resource error with no logical answer.
 
 Human output names the method and its completeness. Structured output retains the full
 runtime query record, including formal and English forms, evidence, and the explicit

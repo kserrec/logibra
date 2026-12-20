@@ -73,6 +73,30 @@ let () =
       check (r.bound = 3 && r.examined = 85 && r.satisfying = 12
              && (first r).size = 3) "three different witnesses";
       check (not (holds (first r) (prop goal))) "returned model satisfies the goal");
+  test "seed 280067573 has no room for an anonymous witness" (fun () ->
+      let premises = List.map prop [ "−(−x')+t*"; "+A+A"; "+(−D)−s*"; "+A+A" ] in
+      let goal = prop "−(−s*)−D" in
+      check (enumerate ~goal ~cap:1_000_000 premises = Error Cap_exceeded)
+        "original census should refuse";
+      let count cap = enumerate ~goal ~check_coverage:true ~cap premises in
+      let r = exact (count 1_864) in
+      check (r.types_checked = 4 && r.bound = 3 && r.examined = 1_860
+             && r.satisfying = 0) "two different outsiders cannot fit";
+      check (count 1_863 = Error Cap_exceeded) "type checks count against the cap");
+  test "coverage can be indirect, supplied by denial, or absent" (fun () ->
+      let compare ?goal sources covered =
+        let premises = List.map prop sources and goal = Option.map prop goal in
+        let run check_coverage =
+          exact (enumerate ?goal ~cap:50_000 ~check_coverage premises)
+        in
+        let full = run false and reduced = run true in
+        check (reduced.satisfying = full.satisfying) "different satisfying models";
+        check ((reduced.bound < full.bound) = covered) "wrong coverage decision"
+      in
+      compare [ "−(−a*)+M"; "−M+b*"; "+P+P" ] true;
+      compare ~goal:"+(−a*)−b*" [ "+P+P" ] true;
+      compare [ "−(−a*)+M"; "−M−b*"; "+P+P" ] false;
+      compare ~goal:"±b*+P" [ "−a*+P"; "+P+P" ] false);
   test "refuse before sampling, including when a witness exists early" (fun () ->
       check (models ~goal ~cap:30_339 covered = Error Cap_exceeded)
         "one model short of the full budget";

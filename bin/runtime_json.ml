@@ -182,7 +182,18 @@ let numerical_json (decision : Tfl.Runtime.numerical_decision) =
       ("particular_conclusions", `Int decision.particular_conclusions);
     ]
 
+let rec singleton_json = function
+  | Tfl.Runtime.Closed point -> `Assoc [ ("closed", `Int point) ]
+  | Tfl.Runtime.Split (point, cases) ->
+      let branch (owner, reason) =
+        `Assoc [ ("owner", `Int owner); ("reason", singleton_json reason) ]
+      in
+      `Assoc [ ("split", `Int point); ("cases", `List (List.map branch cases)) ]
+
 let evidence_json = function
+  | Tfl.Runtime.Singleton_refutation tree ->
+      `Assoc
+        [ ("kind", `String "singleton-refutation"); ("tree", singleton_json tree) ]
   | Tfl.Runtime.Proof proof ->
       `Assoc [ ("kind", `String "proof"); ("proof", proof_json proof) ]
   | Tfl.Runtime.Closure_certificate certificate ->

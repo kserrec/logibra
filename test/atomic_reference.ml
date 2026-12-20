@@ -20,6 +20,7 @@ type report = {
   name_count : int;
   requirements : int;
   bound : int;
+  types_checked : int;
   examined : int;
   satisfying : int;
   first : model option;
@@ -43,21 +44,27 @@ let symbols p =
   then raise (Refuse Unmodeled);
   [ atom p.subject.term; atom p.predicate.term ]
 
-let holds m p =
-  let rec member x = function
-    | Neg t -> not (member x t)
-    | Atom _ as t when fixed t -> List.assoc t m.names = x
-    | Atom _ as t -> List.assoc t m.predicates land (1 lsl x) <> 0
+let at_point in_atom p =
+  let rec member = function
+    | Neg t -> not (member t)
+    | Atom _ as t -> in_atom t
     | _ -> raise (Refuse Unmodeled)
+  in
+  if member p.subject.term then member p.predicate.term = (p.predicate.sign = Plus)
+  else p.subject.sign <> Plus
+
+let holds m p =
+  let in_atom x t =
+    if fixed t then List.assoc t m.names = x
+    else List.assoc t m.predicates land (1 lsl x) <> 0
   in
   (* A wild subject is a denoting singleton, so the universal and
      existential readings agree. Use the universal one here. *)
   let universal = p.subject.sign <> Plus in
   let rec scan x =
     if x = m.size then universal
-    else if not (member x p.subject.term) then scan (x + 1)
     else
-      let hit = member x p.predicate.term = (p.predicate.sign = Plus) in
+      let hit = at_point (in_atom x) p in
       if hit = universal then scan (x + 1) else hit
   in
   scan 0
@@ -96,11 +103,29 @@ let rec assign keys choices acc visit =
         assign rest choices ((key, value) :: acc) visit
       done
 
+(* At an unnamed point every name is false. If no assignment of the
+   predicates there satisfies the universal constraints, all individuals
+   are named. A false particular goal contributes one such constraint.
+   Wild goals concern a named individual only. *)
+let coverage ~cap predicates premises goal =
+  let types = subsets (List.length predicates) in
+  if types > cap then raise (Refuse Cap_exceeded);
+  let universals = List.filter (fun p -> p.subject.sign = Minus) premises in
+  let possible = ref false in
+  assign predicates 2 [] (fun values ->
+      let at = at_point (fun a -> not (fixed a) && List.assoc a values = 1) in
+      if List.for_all at universals
+         && (match goal with Some p when p.subject.sign = Plus -> not (at p)
+                            | _ -> true)
+      then possible := true);
+  (types, not !possible)
+
 (* A model needs at most one representative per name, one witness per
    positive particular and one for a false universal goal. See the proof
    in docs/core-language.md. Extra vocabulary is explicit for comparisons
    that must keep the same denoting names on both sides. *)
-let enumerate ?(policy = Allow_empty) ?(vocabulary = []) ?goal ~cap premises =
+let enumerate ?(policy = Allow_empty) ?(vocabulary = []) ?goal
+    ?(check_coverage = false) ~cap premises =
   try
     let formulas = premises @ Option.to_list goal in
     let names, predicates =
@@ -115,8 +140,13 @@ let enumerate ?(policy = Allow_empty) ?(vocabulary = []) ?goal ~cap premises =
         premises
     in
     let lo = match policy with Allow_empty -> 0 | Nonempty -> 1 in
-    let bound = max lo (add name_count requirements) in
-    let total = count ~cap names predicates lo bound in
+    let types_checked, covered =
+      if check_coverage && name_count > 0 && requirements > 0 then
+        coverage ~cap predicates premises goal
+      else (0, false)
+    in
+    let bound = if covered then name_count else max lo (add name_count requirements) in
+    let total = count ~cap:(cap - types_checked) names predicates lo bound in
     let examined = ref 0 and satisfying = ref 0 and first = ref None in
     for size = lo to bound do
       let masks = if predicates = [] then 1 else subsets size in
@@ -131,6 +161,6 @@ let enumerate ?(policy = Allow_empty) ?(vocabulary = []) ?goal ~cap premises =
                 if !first = None then first := Some m)))
     done;
     assert (!examined = total);
-    Ok { policy; name_count; requirements; bound; examined = !examined;
+    Ok { policy; name_count; requirements; bound; types_checked; examined = !examined;
          satisfying = !satisfying; first = !first }
   with Refuse reason -> Error reason
