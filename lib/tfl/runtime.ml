@@ -1083,14 +1083,44 @@ module Ground = struct
               visit (Query_plan.combine verdict next) (report::acc) rest
     in visit Answer_policy.Yes [] tests
 
-  let join ?(max_work=Signed.ceiling) program conditions =
+  type selection = {
+    columns : string list;
+    checked : joined;
+    groups : Projection.group list;
+    conflicts : int list;
+    inconsistent : bool;
+  }
+
+  let join_with max_work program conditions projection =
     let* b = Signed.budget "query" max_work in
     let* k, occurrences = prepare b program in
     let before = b.remaining in
     let* variables, tests = Query_plan.compile b k conditions in
+    let* positions = match projection with
+      | None -> Ok []
+      | Some columns -> Projection.columns b variables columns in
     let preparation = before - b.remaining in
+    let inspect assignment =
+      let* () = match projection with
+        | None -> Ok ()
+        | Some _ -> Safe.guard ~where:"projection" (fun () ->
+              Projection.reserve b positions assignment) in
+      check_conditions b program tests assignment
+    in
     let* base,total,rows,coverage =
-      scan b program k occurrences ~preparation variables (check_conditions b program tests) in
-    Ok {conditions;variables;catalog=program.named_objects;base;rows;total;coverage;
-        limit=b.limit;spent=b.limit-b.remaining}
+      scan b program k occurrences ~preparation variables inspect in
+    Ok ({conditions;variables;catalog=program.named_objects;base;rows;total;coverage;
+         limit=b.limit;spent=b.limit-b.remaining},positions)
+
+  let join ?(max_work=Signed.ceiling) program conditions =
+    Result.map fst (join_with max_work program conditions None)
+
+  let select ?(max_work=Signed.ceiling) program conditions ~columns =
+    let* checked, positions = join_with max_work program conditions (Some columns) in
+    Safe.guard ~where:"projection" (fun () ->
+        let groups,conflicts = Projection.collect positions
+            (List.map (fun row -> row.assignment,row.verdict) checked.rows) in
+        let inconsistent = match checked.base.result with
+          | Answer_policy.Model _ -> false | Closed _ -> true in
+        {columns;checked;groups;conflicts;inconsistent})
 end

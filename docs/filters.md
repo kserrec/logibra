@@ -96,3 +96,21 @@ first eight and the complete set separately, vary the order of
 the inputs to place support late and force a conflict after a
 supported condition in the status table. A bound on work must never
 yield a claim that the listed books are the only possible ones.
+
+## Run the example
+
+From the checkout, run this offline application.
+
+```bash
+opam exec -- dune exec examples/reading_list.exe
+```
+
+The [program](../examples/library.tfl) classifies Ada on line 1.
+Lines 2 and 4 establish a Reads edge and a Book classification
+for Blue. Lines 3 and 5 do so for Gold. The [query](../examples/reading_list.ml)
+projects to the reader. Ada appears once with two contributing rows.
+The application independently verifies every contributing ground
+report. Both books remain visible. It makes no claim that the file
+lists every book or that Blue and Gold must be different individuals.
+The [selection result](runtime-api.md#selecting-columns) keeps all
+nine checks available as rows with three reports each.

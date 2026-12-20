@@ -302,4 +302,15 @@ module Ground : sig
     spent : int;
   }
   val join : ?max_work:int -> program -> condition list -> (joined, Safe.failure) result
+
+  type selection = {
+    columns : string list;
+    checked : joined;
+    groups : Projection.group list;
+    conflicts : int list;
+    inconsistent : bool;
+  }
+  val select :
+    ?max_work:int -> program -> condition list -> columns:string list ->
+    (selection, Safe.failure) result
 end

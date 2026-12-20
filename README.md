@@ -43,8 +43,10 @@ propositions under the same class interpretation.
 Programs can also [declare names](docs/declarations.md) before asserting
 anything about them. With `@object Ada*` and `@term Reader` on separate
 lines, asking `±Ada*+Reader` gives `open`. Adding `±Ada*−Reader` gives `no`.
-The [roadmap](PLAN.md) extends these checks to relations and more
-expressive programs. The former regulatory-verification product and
+The [typed ground operation](docs/runtime-api.md#named-ground-relations)
+also checks fixed binary facts, aliases, explicit negative tuples and
+[queries over several conditions](docs/filters.md). See the [roadmap](PLAN.md)
+for more expressive programs. The former regulatory-verification product and
 proposed human study remain retired.
 
 ## Ask which named people are Readers
@@ -60,6 +62,18 @@ is open. The existential statement supplies no fourth name. The
 [walkthrough](docs/command-line.md#named-query-example) shows how
 to check non-Staff Readers, inspect each proof or countermodel and
 tell which names remain unchecked after a limit.
+
+## Which non-staff readers read a named book?
+
+Run the [reading-list example](docs/filters.md#run-the-example) from the checkout.
+
+```bash
+opam exec -- dune exec examples/reading_list.exe
+```
+
+It checks all nine assignments of reader and book. Keeping only the
+reader column returns Ada once. The evidence retains Blue and Gold
+and shows which facts support each answer.
 
 ## What TFL is intended to provide
 

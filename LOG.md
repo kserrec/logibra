@@ -2546,3 +2546,19 @@ through size two. Neither group had a refusal.
   1,025th condition initially reported only a general query limit.
   The diagnostic now identifies its index. Eight suites passed 69
   groups, including the unchanged single-subject and relation tests.
+
+### Step 21.3
+
+- Added [selection](docs/runtime-api.md#selecting-columns) and an
+  [offline development example](examples/reading_list.ml). The
+  nine assignments yielded one reader with two contributing rows.
+  Rechecked all six supporting ground reports individually. Measured
+  466,802 work units, 18,141 bytes by unshared Marshal and 0.2236
+  CPU seconds per 100 calls on the in-memory program.
+- Eight focused suites passed 78 groups. Tests cover aliases,
+  hidden slots, ordering, duplicate evidence, zero columns, a final
+  positive just past a cutoff, a second oversized condition, both
+  sole-reader models and a closed base without names. The late
+  conflict check uses mixed statuses directly. A genuine closed
+  file reports the conflict already at the base. A separate forced
+  suite started on an isolated copy of the code.

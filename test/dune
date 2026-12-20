@@ -360,4 +360,5 @@
 (test
  (name test_filters)
  (modules test_filters)
+ (deps ../examples/library.tfl)
  (libraries tfl test_support))

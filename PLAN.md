@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 21.3](#phase-21--filters-and-projection),
-grouping supported rows without losing witnesses or partial coverage.** Phases 1–5 shipped
+**Next is [Step 7C.1](#phase-7c--compound-statements),
+fixing the interpretation and grammar for compound statements.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -651,10 +651,11 @@ projection and the meaning of incomplete coverage. See [discriminator](LOG.md#st
 uses the same product as relation queries and a fresh place for each
 hidden name. [Tests](LOG.md#step-212) cover aliases and open identity.
 
-**21.3** Project supported rows over the catalog. Keep contributing proofs or an
-explicitly identified display subset. Test duplicates, a late positive, a late conflict
-and truncation. A complete empty projection says only that no specific binding was
-established. It cannot answer an existential question about the model.
+**21.3 · Keep evidence when selecting columns. ✅ COMPLETE.** The
+[runnable example](docs/filters.md#run-the-example) projects to Ada
+with both book witnesses. [Checks](LOG.md#step-213) distinguish the
+empty named result from existential denial, preserve late conflicts
+and expose unfinished assignments.
 
 Use `−(−a*)+b*` and `+Reader+Reader`. Every individual is named by a or b. At
 least one reader exists, but neither name is guaranteed to be a reader. Two models

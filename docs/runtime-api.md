@@ -602,3 +602,19 @@ and one complete ground report per condition in input order. Each
 report can be replayed with `Ground.verify_answer`. A cutoff within an
 assignment leaves that whole assignment unchecked. A contradiction
 cannot be hidden by an empty product or a later condition.
+
+## Selecting columns
+
+`Tfl.Runtime.Ground.select ?max_work program conditions ~columns`
+validates the requested variables before enumerating. The complete
+join is available as `checked`, including partial coverage, the
+unchecked index, work spent and the base report. Inspect
+`checked.coverage` even with no groups. A work cutoff can occur
+before the first supported row or between its witnesses.
+
+Each group has its ordered list of structural `values` and all
+`witnesses` as zero-based indices into `checked.rows`, in order.
+`conflicts` uses the same indexing. `inconsistent` records a closed
+base even when no rows exist. With `~columns:[]` any supported rows
+contribute to a single empty tuple. See [the named existential distinction](filters.md#coverage-and-projection)
+and the [worked application](../examples/reading_list.ml).
