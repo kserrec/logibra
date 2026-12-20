@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7B.2](#phase-7b--named-relations-before-general-quantified-search),
-checking fixed tuples against independent models.** Phases 1–5 shipped
+**Next is [Step 7B.3](#phase-7b--named-relations-before-general-quantified-search),
+deciding ground tuple questions with replayable evidence.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -607,13 +607,18 @@ completed Ada alone. These are local measurements without process startup.
 conversion and scope. The [checks](LOG.md#step-7b1) include aliasing
 and a countermodel to the converse.
 
-**7B.2** Extend the reference with ground binary facts and questions. Justify why the
-representative bound still suffices. Check relation tuples jointly with possible name
-coincidences, including negative facts that prevent an identification.
+**7B.2 · Check fixed tuples independently. ✅ COMPLETE.** The
+[bound](docs/named-relations.md#why-the-unary-bound-still-works) and
+[reference](test/ground_reference.ml) cover aliasing, unary witnesses
+and both polarities. See [checks](LOG.md#step-7b2).
 
-**7B.3** Add these facts and questions to the ground operation. Compare with 7B.2,
+**7B.3** Decide fixed facts and questions with checked models and proofs. Compare with 7B.2,
 validate active/passive equivalences and reject the converse. Replay a tuple clash
 that depends on identity.
+
+**7B.3a** Expose the ground operation through the typed runtime. Bind
+the result to original statements and roles, reject unsupported mixtures
+and unresolved names, and check work refusals and evidence tampering.
 
 **Acceptance.** `±Ada*+(Reads±Book*)` supports `±Book*+(Reads₂₁±Ada*)` without
 implying `±Book*+(Reads±Ada*)`. Test a self-edge, aliases, a conflicting negative and

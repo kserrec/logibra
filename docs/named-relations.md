@@ -98,3 +98,33 @@ to the same object. Removing identity permits a model. Conversely those
 two opposite facts alone force Ada and A apart. Include a case where
 either of two coordinates may separate. No arbitrary choice of a unique
 name or of one particular separation is sound.
+
+## Why the unary bound still works
+
+The [independent reference](../test/ground_reference.ml) checks both
+values of the question in one census. Retain one point per denoting
+name (allowing repeats), one witness per particular unary premise
+with a varying subject and at most one more for a varying unary
+question. For that question the extra point witnesses a true particular
+or a false universal. The other polarity adds a universal constraint.
+A fixed subject already has its point. With no requirements the empty
+domain remains possible.
+
+Restrict each unary class and each relation to the retained domain.
+Unary tests at a retained individual are unchanged by induction on
+complements and intersections relative to that domain. Every required
+name is present, preserving both equalities and differences. Every
+tested tuple has only named coordinates, so restriction preserves
+its membership **and its absence**. Conversely each counted structure
+already is a full interpretation. This argument would fail for an
+existential object varying with an arbitrary subject.
+
+For size n, k names, p ordinary classes and r binary relations the
+count is n^k × 2^(np + n²r), including the unique empty assignment
+when k = n = 0. Check the sum through the bound before visiting a
+model. Refuse unmodeled inputs, overflow and a count above the cap
+separately. For the two-name, one-relation example, 2 + 64 structures
+give 33 with the positive fact. Of those, 17 identify the two names,
+25 satisfy its unmarked reversal and eight falsify it. Requiring the
+explicit negative reversal leaves exactly those eight. They all
+separate the names.

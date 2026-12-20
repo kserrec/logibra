@@ -2429,3 +2429,16 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   In 66 cases the active and passive readings agreed, for both
   polarities. Of 33 positive cases, 17 were self-edges and eight
   refuted the unmarked reversal. No executable change.
+
+### Step 7B.2
+
+- Added an independent binary table interpreter and count with no
+  production role decoder, solver or canonicalizer. The four groups
+  in [the census tests](test/test_ground_reference.ml) cover the
+  66-structure example, simultaneous identity and edge constraints,
+  different relations, an anonymous unary witness, quotation, empty
+  structures, refusals and the 65-model cutoff. A second relation
+  permits both outcomes in 257 models apiece with the first fact true.
+- The five related suites passed all 68 groups. No production change.
+  Split the solver and certificate work from runtime source tracking
+  and public admission before implementation.

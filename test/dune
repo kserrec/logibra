@@ -5,7 +5,7 @@
 (library
  (name test_support)
  (wrapped false)
- (modules gen ast_json result_json shim_client harness semantics atomic_reference)
+ (modules gen ast_json result_json shim_client harness semantics atomic_reference ground_reference)
  (libraries tfl qcheck-core yojson unix))
 
 (test
@@ -336,3 +336,8 @@
  (modules test_tfl_command)
  (libraries tfl_cli_support tfl_repl_support test_support yojson unix)
  (deps ../bin/tfl_command.exe ../examples/readers.tfl))
+
+(test
+ (name test_ground_reference)
+ (modules test_ground_reference)
+ (libraries tfl test_support))
