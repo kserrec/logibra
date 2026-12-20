@@ -16,12 +16,12 @@ JSON-lines engine executable is **`logibra-engine`**.
 
 Phases 1 through 5 are complete. Phase 6 is the next implementation phase.
 
-### Maintenance — 2026-12-19 project rename
+### Maintenance — 2026-12-19 project rename ✅ COMPLETE
 
-The package, public libraries, engine, runtime label and active documentation use
-the [new names](LOG.md#2026-12-19). The language and human command keep their
-existing names. The GitHub repository, local checkout, Claude project memory and
-personal opam installation move separately under Kyle's control.
+The GitHub repository, checkout and installed package now use `logibra`.
+The [migration record](LOG.md#2026-12-19) covers the engine rename, the
+runtime schema change and verification. The complete Phase 5R and 5S checklist
+is in `PLAN.md` at local commit `c353f52`.
 
 ### Maintenance phase — 2026-08-16 deterministic robustness timing checks ✅ COMPLETE → archived in PLAN-ARCHIVE.md
 

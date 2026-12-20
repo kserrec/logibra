@@ -1,6 +1,7 @@
 {
   "schema_version": 1,
   "ignore_paths": [
-    "PLAN-ARCHIVE.md"
+    "PLAN-ARCHIVE.md",
+    "data/cache"
   ]
 }

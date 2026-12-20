@@ -1487,5 +1487,13 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   `dualithor-runtime-0.1` with `logibra-runtime-0.1`. This pre-1.0 change
   has no compatibility alias. TFL, `.tfl`, `Tfl`, the human `tfl` command,
   its CLI and REPL schemas, and the logic remain unchanged. Package metadata
-  targets `kserrec/logibra`. The GitHub move from `kserrec/dualithor` and
-  the local workspace migration are separate manual steps.
+  targets `kserrec/logibra`. The GitHub move from `kserrec/dualithor`, the
+  checkout move and the local project context migration are complete.
+- **Verified the moved checkout at `eb8a9f8`.** The clean build on OCaml 4.14.5,
+  both opam manifest checks and all 118 conformance, runtime, file and command
+  checks passed. The locked installation added only Dune and Yojson as
+  dependencies. Outside the checkout, both commands resolved to the new switch.
+  Successful and failed compilations differed from the previous installation
+  only in the schema label. Legacy parsing, file checks and the interactive
+  session returned identical records. The previous package and pin were removed
+  after verification. Graphify and Glossabet were refreshed at the new root.
