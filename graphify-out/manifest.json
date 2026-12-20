@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797786962.6594157,
-    "seen": 1797787079.9957743,
-    "ast_hash": "3ca4f97b51c622376142911f4e3ccbf3",
+    "mtime": 1797787141.7335572,
+    "seen": 1797787238.8963895,
+    "ast_hash": "26ac3d2d1ddb8045f52c649bad167cea",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797786962.6528022,
-    "seen": 1797787079.995783,
-    "ast_hash": "51f6249354fc7269866aa04617de7599",
+    "mtime": 1797787141.7277396,
+    "seen": 1797787238.896395,
+    "ast_hash": "3e55427af063059866ad7a6acc6136fb",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1183,9 +1183,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/scoped.ml": {
-    "mtime": 1797786535.5414684,
-    "seen": 1797786652.4558651,
-    "ast_hash": "c773184de64c871c7875713739882291",
+    "mtime": 1797787187.1852453,
+    "seen": 1797787238.8961263,
+    "ast_hash": "866de539bb66abbf240691e499cc812a",
     "semantic_hash": ""
   },
   "test/test_scoped.ml": {
@@ -1213,9 +1213,9 @@
     "semantic_hash": ""
   },
   "docs/polyadic.md": {
-    "mtime": 1797786952.510235,
-    "seen": 1797787079.9959166,
-    "ast_hash": "cb4fc2890541a0329b0f254d84e70447",
+    "mtime": 1797787083.4035423,
+    "seen": 1797787238.8964756,
+    "ast_hash": "c85126ec9d96f7eba95a8003f40dd16c",
     "semantic_hash": ""
   },
   "lib/tfl/poly_ground.ml": {
@@ -1228,6 +1228,24 @@
     "mtime": 1797787060.5324223,
     "seen": 1797787079.9955692,
     "ast_hash": "d7c24631f7e1d0385c6b38be8fd0bb61",
+    "semantic_hash": ""
+  },
+  "lib/tfl/finite_structure.ml": {
+    "mtime": 1797787187.3193455,
+    "seen": 1797787238.8960054,
+    "ast_hash": "0f72e1b666541e0ff671f0775cab000d",
+    "semantic_hash": ""
+  },
+  "test/test_finite_structure.ml": {
+    "mtime": 1797787221.7080755,
+    "seen": 1797787238.8962407,
+    "ast_hash": "3eb20f2c55f499d658f9d4169b48108f",
+    "semantic_hash": ""
+  },
+  "docs/finite-universe.md": {
+    "mtime": 1797787141.5925548,
+    "seen": 1797787238.8964615,
+    "ast_hash": "930893496d2a617d3a0922d9ec45c36b",
     "semantic_hash": ""
   }
 }

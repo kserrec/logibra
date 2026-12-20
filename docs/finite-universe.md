@@ -58,3 +58,24 @@ premises force the only point into both classes at size one.
 Two distinct points allow the classes to be disjoint. For an
 otherwise unconstrained edge, a supplied empty extension yields
 false while a finite-universe search can leave its truth open.
+
+## Evaluating a given model
+
+```ocaml
+open Tfl
+let structure : Finite_structure.t =
+  { size=3; owners=[("Ada",true),0; ("Bea",true),1; ("Book",true),2];
+    members=[]; tuples=[("Gives",3),[0;1;2]] }
+let result = Finite_structure.evaluate ~structure ~premises:[]
+  ~goal:(Scoped.Plain "±Ada*+(Gives±Bea*±Book*)") ()
+```
+
+Here true on a name key denotes a star, false denotes an unstarred
+spelling. Membership entries have the form `(("Reader",false),0)`.
+An evaluation is tagged `finite-structure-0.1`. It reports true in
+this example and false with no tuples. The evaluator walks the
+object block in written order, placing each selected point in its
+indexed slot. Predicate denial applies after evaluating that block.
+An empty universal restriction succeeds without a later witness.
+In the worst case a single block of arity a examines n^a assignments.
+Tests, membership and tuple checks consume the request budget.

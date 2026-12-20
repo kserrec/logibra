@@ -2673,3 +2673,7 @@ through size two. Neither group had a refusal.
 ### Step 7F.6
 
 - Design check. Two nonempty classes overlap on a singleton, may be disjoint on two points. With no points there is one nameless interpretation and zero with a fixed owner. No CLI default or domain-closure assumption added.
+
+### Step 7F.7
+
+- 5 structure, 14 scoped and 9 polyadic groups passed. Hand-checked giving, permutation, alias, case A, quantity order, a shared pair and a diagonal. Nine malformed structures refused. Small budget stopped a six-place scan, then a new request succeeded.

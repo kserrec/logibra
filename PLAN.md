@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.7](#phase-7f--higher-arity-and-explicit-finite-universes),
-evaluating a supplied structure.** Phases 1–5 shipped
+**Next is [Step 7F.8](#phase-7f--higher-arity-and-explicit-finite-universes),
+checking entailment across a supplied universe.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -788,8 +788,9 @@ include repeated participants, role order, aliases and malformed evidence.
 sparse extensions, exhaustive count and empty case. [Checks](LOG.md#step-7f6)
 separate one interpretation, all size-n interpretations and open domains.
 
-**7F.7** Implement exact evaluation for a supplied structure. Check it against manual
-tables for giving, a repeated participant and a missing tuple in a fully specified relation.
+**7F.7 · Evaluate a fully specified finite structure. ✅ COMPLETE.** [Finite_structure.evaluate](docs/finite-universe.md#evaluating-a-given-model)
+checks all coordinates and interprets scoped and polyadic terms.
+[Tables](LOG.md#step-7f7) cover repeated participants and absent facts.
 
 **7F.8** Implement bounded-universe entailment with checked models or exhaustive
 certificates and explicit resource refusals. Test a question whose answer changes when
