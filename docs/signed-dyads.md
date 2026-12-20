@@ -26,14 +26,46 @@ compare Castro-Manzano and Reyes-Cárdenas,
 | Ch. 3 §§22–23, pp. 73–76. Ch. 5 §§8–10, pp. 129–132 | Unique denotation and identity. T Table 4 uses lowercase `s` in `+s + L`. | Use `+s*+L` or `±s*+L`. A bare lowercase letter in this syntax does not declare a singleton. |
 | Ch. 4 §11, p. 92. Ch. 8 §7, pp. 224–226 | Dyadic normal forms | Preserve the pairing tree and scope in the transcription. The local examples below concern unary classes only. |
 
-**Source check still open.** The full chapters were unavailable in this
-pass. The examples below are local. To close the gap, compare the
-[identified edition](missing-premise-priority-audit-2026-08-08.md#primary-source-inspected)
-on pp. 67–68 and 92 against both positions of a signed nested pair.
-Record exactly which associations and signs the text licenses and how
-it marks unique denotation on pp. 73–76. Check whether its treatment of
-union licenses the spelling or just the interpretation below. Keep
-any different transcription separate from core-0.1.
+## Comparison with the printed pages
+
+Checked the [identified scan](missing-premise-priority-audit-2026-08-08.md#primary-source-inspected)
+directly. In the following local transcriptions round parentheses
+replace the book's angle brackets around a compound.
+
+- **Pages 67–69.** The book allows the order of the two positive
+  conjuncts to change. Its association law also moves the middle
+  term across the outer pair. In Logibra, `+A+(+B+C)` and `+(+A+B)+C`
+  both require one witness in all three classes. Replacing the initial
+  plus by a minus loses one direction. With one A and no B, every
+  A that is B is C, but every A being both B and C is false.
+  The text on p. 67 mentions both “and” and “or”. Its displayed
+  commutation and association laws concern conjunction. The union
+  spelling below is our class construction. The statement disjunction
+  on pp. 81–82 supplies no separate class operator here.
+- **Pages 73–76.** The star marks at most one referent. The usual
+  definite assertion supplies existence too. Page 74 gives the
+  particular-to-universal inference and the double sign `±`.
+  Page 76 allows two uniquely denoting terms in an identity and
+  the converse reading. Page 75 also considers a person whose
+  existence is uncertain. In that example absence of a counterexample
+  suffices even if the name denotes nobody. Logibra always requires
+  a referent for a fixed name. Writing `−a*+P` would therefore import
+  an individual. An ordinary class `A` in `−A+P` permits emptiness
+  but imposes no uniqueness. Neither spelling alone encodes optional
+  unique denotation.
+- **Page 92.** The first long predicate is a flat three-part sum.
+  The nested display prints `<G+S>` in its inner pair, omitting the
+  first plus that appears in the two-part example on the same page.
+  We supply that plus to preserve the stated conjunction and the
+  preceding flat form. With fresh letters this gives
+  `+A+(+B+(+C+D))`. The relational example on that page also puts
+  each quantified participant before its own predicate. Its role
+  indices carry information that ordinary intersection lacks.
+
+The [decision tests](../test/test_signed_terms.ml) check both positive
+directions, the failed universal converse, the disputed nesting, the
+import of a starred name and the converse of an identity against
+independent class models.
 
 ## Reading a pair
 

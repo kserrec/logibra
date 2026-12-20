@@ -44,6 +44,20 @@ let example sources goal expected =
   check (verdict answer = expected) (String.concat ", " sources ^ " |- " ^ goal)
 
 let () =
+  test "positive association moves a conjunct across the main pair only with its witness"
+    (fun () ->
+      example ["+A+(+B+C)"] "+(+A+B)+C" Yes;
+      example ["+(+A+B)+C"] "+A+(+B+C)" Yes;
+      example ["−A+(+B+C)"] "−(+A+B)+C" Yes;
+      example ["−(+A+B)+C"] "−A+(+B+C)" Open;
+      example ["+A+(+B+(+C+D))"] "+A+(+B+C+D)" Yes;
+      example ["+A+(+B+C+D)"] "+A+(+B+(+C+D))" Yes);
+  test "a definite name imports an individual even in a universal"
+    (fun () ->
+      example ["−a*+P"] "+a*+P" Yes;
+      example ["+a*+P"] "−a*+P" Yes;
+      example ["+a*+b*"] "±b*+a*" Yes;
+      example ["−A+P"] "+A+P" Open);
   test "signed projection and separate witness cases finish at ordinary limits"
     (fun () ->
       example [ "−X+(+Y+Z)" ] "−X+Y" Yes;

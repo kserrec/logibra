@@ -2402,3 +2402,18 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   checks also passed in a focused run. Both extra long comparisons
   started on separate copies of this implementation. Their results
   remain pending while the book comparison proceeds.
+
+### Step 7A.1 source comparison
+
+- The local scan matched the recorded edition and SHA-256 digest.
+  Compared printed pp. 67–69, 73–76 and 92 with the
+  [source map](docs/signed-dyads.md#comparison-with-the-printed-pages).
+  The all-positive association preserves one witness. The minus
+  variation loses its converse. Optional denotation on p. 75 would
+  need another profile. Documented the supplied plus in the nested
+  example on p. 92. No parser or inference change.
+- The two new groups check ten claims by signed decision, replay and
+  independent model enumeration. The six focused suites passed 143
+  groups and two properties. The installed command also confirmed
+  the positive association, a one-person countermodel for the universal
+  converse and the fixed-name equivalence.

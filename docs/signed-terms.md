@@ -16,7 +16,7 @@ Existing commands retain their
 Use the [unary grammar and bound](core-language.md#extending-the-bound-to-boolean-unary-terms).
 Admit only level-zero classes, fixed names, whole-term complements and
 finite signed intersections. The [notation map](signed-dyads.md) records
-the source access limit. The procedure here follows the local class
+the printed associations and the fixed-name convention. The procedure here follows the local class
 interpretation. No new connective is needed.
 
 For a program, every atom of the question must occur in a premise,
@@ -201,8 +201,8 @@ the supplied derivation only. It makes no completeness claim for the
 four rules or for the legacy proof search.
 
 The [inclusive union example](signed-dyads.md#what-can-be-flattened)
-uses existing signs and complements. The printed source convention for
-disjunctive and implicational terms remains unverified. This profile
+uses existing signs and complements. The checked conjunction pages
+do not establish a new notation for disjunctive or implicational terms. This profile
 adds no such connective or derived rule. A new operation needs its own
 source check, equivalence argument and roadmap step.
 

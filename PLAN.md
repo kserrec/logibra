@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is the [Step 7A.1](#phase-7a--signed-dyads-compound-terms-and-singulars)
-comparison with the printed book, now available.** Phases 1–5 shipped
+**Next is [Step 7B.1](#phase-7b--named-relations-before-general-quantified-search),
+specifying fixed binary facts, negation and role order.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -445,15 +445,14 @@ authorize an unrelated database answer. No new answer generator precedes this ga
 
 ### Phase 7A — Signed dyads, compound terms and singulars
 
-**7A.1 · Map the existing notation to the book. Local checks complete.
-Exact transcription blocked on source access.** The [source map](docs/signed-dyads.md)
+**7A.1 · Map the existing notation to the book. ✅ COMPLETE.** The [source map](docs/signed-dyads.md)
 and [tests](LOG.md#step-7a1) cover all four forms, term and statement negation,
 double complement, nested and flattened signed terms, singulars on either side,
-co-denotation, inclusive union and the two meanings of normal form. The available
-preview establishes the locations. Compare the identified edition on pp. 67–68,
-73–76 and 92 for the signs, permitted associations, unique denotation and union
-before attributing these spellings to the book. Step 7A.2 uses the specified
-class interpretation and needs no new source convention.
+co-denotation, inclusive union and the two meanings of normal form. The
+[printed comparison](docs/signed-dyads.md#comparison-with-the-printed-pages)
+and [follow-up tests](LOG.md#step-7a1-source-comparison) distinguish
+definite names from optional denotation and record the supplied sign on
+p. 92. Inclusive union remains a local spelling.
 
 **7A.2 · Check the meaning of compound terms. ✅ COMPLETE.**
 The [extended bound](docs/core-language.md#extending-the-bound-to-boolean-unary-terms)
@@ -499,8 +498,7 @@ alongside the semantic evidence. The [rule conditions](docs/signed-terms.md#dire
 and [public examples](LOG.md#step-7a4) use the local class interpretation.
 Disjunctive and implicational operations remain outside the profile.
 Before enabling either, add a separate step that establishes source
-meaning and equivalence. The open book comparison in 7A.1 does not
-affect collecting already parsed fixed names in 17.1.
+meaning and equivalence.
 
 **Acceptance.** `±Ada*+(+Reader−Staff)` supports Ada being a reader and not staff.
 Separate facts that some reader is present and some non-staff member is present do not

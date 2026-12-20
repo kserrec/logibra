@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797782598.2306702,
-    "seen": 1797782629.085543,
-    "ast_hash": "04ca0242dbacd12c6863b163dd7bb893",
+    "mtime": 1797782784.7602534,
+    "seen": 1797782800.682249,
+    "ast_hash": "79aa1a50a2966ce920cf4c05eae9ad68",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797782616.8301404,
-    "seen": 1797782629.0855536,
-    "ast_hash": "3e4e40050db182ea9a50aca2aaec96a0",
+    "mtime": 1797782784.743253,
+    "seen": 1797782800.6822622,
+    "ast_hash": "5d3efc8359ea8676321c98cf9f73ab14",
     "semantic_hash": ""
   },
   "README.md": {
@@ -793,9 +793,9 @@
     "semantic_hash": ""
   },
   "docs/ordinary-tfl.md": {
-    "mtime": 1797777173.3287919,
-    "seen": 1797777484.0858366,
-    "ast_hash": "64f5d2e6f7dd88d17d350c7c52dfcec1",
+    "mtime": 1797782784.7419329,
+    "seen": 1797782800.6824312,
+    "ast_hash": "db4bce5ac0215e3d56b6dd99a07e35d3",
     "semantic_hash": ""
   },
   "docs/test-audit-2026-12-20.md": {
@@ -853,9 +853,9 @@
     "semantic_hash": ""
   },
   "docs/signed-dyads.md": {
-    "mtime": 1797774407.9025083,
-    "seen": 1797774420.4959257,
-    "ast_hash": "074426f4f7052150ed11578d8a49e27d",
+    "mtime": 1797782733.7360268,
+    "seen": 1797782800.6824658,
+    "ast_hash": "8333e1cb82ac656902eef8f7fc3f201c",
     "semantic_hash": ""
   },
   "test/test_boolean_reference.ml": {
@@ -877,15 +877,15 @@
     "semantic_hash": ""
   },
   "test/test_signed_terms.ml": {
-    "mtime": 1797776175.077913,
-    "seen": 1797776397.8016787,
-    "ast_hash": "d5e4fc0cfe18113102bfe656b7ef6a82",
+    "mtime": 1797782706.4753635,
+    "seen": 1797782800.6821146,
+    "ast_hash": "71b99849798a933295ea9874e2ba5ef4",
     "semantic_hash": ""
   },
   "docs/signed-terms.md": {
-    "mtime": 1797778398.5908291,
-    "seen": 1797778472.2573712,
-    "ast_hash": "37c260780afdd83ff90eff60cfcca2fb",
+    "mtime": 1797782733.7770276,
+    "seen": 1797782800.6824703,
+    "ast_hash": "34dd2dcd50e95dea86f6d25151c1f494",
     "semantic_hash": ""
   },
   "lib/tfl/signed_replay.ml": {
