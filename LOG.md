@@ -1497,3 +1497,68 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   only in the schema label. Legacy parsing, file checks and the interactive
   session returned identical records. The previous package and pin were removed
   after verification. Graphify and Glossabet were refreshed at the new root.
+
+### Step 6.1
+
+- Adopted the revised roadmap on `next` at `2aefbe4`, preserving Phase 5S and
+  the completed rename. The next item after this repair is 6.2, the separate
+  singleton coverage error.
+- Before the repair, `±s*+(R−A+B)` and `±s*+(R−A+(Q+B))` in either orientation
+  gave `valid` and `yes` by indirect proof for `+B+B`, and `inconsistent` when
+  combined with `−B−B`. A one-element domain with empty A, B and relations
+  refutes the argument. The witness walk skipped the universal but continued
+  into its scope. Refutation then added an unconditional `+B+B'` anchor.
+- The OCaml walk now leaves the entire suffix under a general universal
+  untouched. A nested universal affects only its own list. Fixed references
+  always denote, and earlier witnesses remain available. No change to the
+  work limits, the refutation procedure or the frozen JavaScript engine.
+- Retested the same inputs through the built JSON-lines engine. Checks and
+  queries reach the 8,000,000-node limit (`resource_limit`). Consistency
+  reports `undetermined` without evidence. At 60 lines both internal searches
+  return unknown with no proof. Both `±s*+(R+A+B)` and `±s*+(R−A+B)` with
+  `+A+A` retain a direct proof at the default 400 lines.
+- Enumerated all input models of sizes 0–2 for seven witness rewrites.
+  All 135,900 satisfying models admitted assignments to the fresh names
+  preserving the old interpretations and satisfying the rewrite and every
+  anchor together. A separate two-element model requires a different B for
+  each A. The regressions also cover name collisions and nested scope.
+- The original full-record comparison exposed the same scope error on
+  generated arguments and consistency checks at seeds `66492573` and
+  `240651674`. Both were reproduced and replayed. In the first, even
+  `+A+(Lov−A+B)` with `−B−B` gives the reference an unsafe B anchor.
+  A exists here, so a B must exist, but one fixed B need not work for all A's.
+  The second places the dependent object in `(R+(Lov−C+C))`, where C may
+  be empty.
+- The [test-only replay](test/witness_replay.js) uses the public operations of
+  the frozen engine. A disagreement must reproduce both original records.
+  Double negation hides dependent objects from the reference's witness walk,
+  then disappears in canonicalization. The replay checks canonical identity,
+  preserves the absolute size and line limits and compares complete proofs.
+  Fixed cases cover four one-element counterexamples (including a counterclaim
+  and a replay with exactly zero remaining size allowance),
+  one unsafe consistency proof and three matching nearby proofs. Deliberately
+  replacing the expected result with null fails the comparison.
+- OCaml 4.14.5 build passed. Ran all 31 permitted Dune test executables,
+  including 32 relational tests, 17 public runtime tests, 26 conformance
+  cases and 62 literature cases. Excluded only `test_env` because it creates
+  and reads a dotenv fixture. The frozen Node unit suite passed 201/201.
+- `test/test_differential.exe -mass` (seed `282132813`) passed all 18 groups
+  and 884,000 generated inputs. The 604-string corpus gave 2,374 checks with
+  no disagreement. The two generated scope differences concerned the same
+  `±x'+(Lov₂₁₃−B+C)` with `−C−C`. The old engine contradicted the latter
+  and refuted the pair using `+C+C'`. Both differences passed full replay.
+  The separate JavaScript model evaluator confirmed that a single individual
+  with B, C and Lov empty satisfies both lines. Rechecked every recorded
+  difference and the fixed cases with the final size-cutoff assertion.
+- `test/test_oracle.exe -n 20000` completed all seven suites in 2,506.2 seconds
+  with zero failures. The original indirect suite found 3,912 refutations.
+  Of these, 3,670 were exhaustive through size three and 242 used sampling.
+  The added mixed-quantity two-object suite found 3,642 refutations, all
+  exhaustive through size two. Neither indirect suite had a refusal or
+  unmodeled input. The new generator uses one ternary relation with atomic
+  head, including in nested terms. These finite checks leave larger models
+  and other vocabularies open.
+- Independent review caught the randomized comparison issue, clarified the
+  fixed-subject converse in the mechanics appendix and identified the
+  zero-allowance replay case. The final review confirmed the scope walk
+  and integer size cutoff. The replay now checks that cutoff explicitly.

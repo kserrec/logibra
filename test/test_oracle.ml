@@ -1,9 +1,9 @@
-(* Oracle port B (PLAN 1.11): the six fuzz suites of engine/oracle.js, rebuilt
-   on the OCaml engine and the 1.10 finite-model semantics. Each suite asks the
+(* Oracle port B (PLAN 1.11): the six fuzz suites of engine/oracle.js, plus
+   a two-object indirect suite for Step 6.1. Each suite asks the
    same question as its JS original — does the engine's *syntactic* verdict
    survive contact with the semantics?
 
-     node engine/oracle.js -n N   ↔   dune exec test/test_oracle.exe -- -n N
+     dune exec test/test_oracle.exe -- -n N
 
    The default is 1,000 iterations per suite so `dune test` stays quick; the
    20k gate is run explicitly and its timings logged (LOG.md).
@@ -256,9 +256,14 @@ let fuzz_passive_equivalence n =
    A found refutation of the counterclaim must mean genuine entailment — the
    soundness of the pronominalization step, checked model-theoretically. *)
 
-let fuzz_indirect_proofs n =
-  let bad = ref 0 and proved = ref 0 in
-  let rel () = gen1 (Gen.sem_relational_prop [ "A"; "B" ] "R") in
+let fuzz_indirect_proofs ~two_objects n =
+  let bad = ref 0 and proved = ref 0 and sampled = ref 0 and refused = ref 0 in
+  let rel () =
+    gen1 (Gen.sem_relational_prop ~two_objects [ "A"; "B" ] "R")
+  in
+  (* At most two fixed names, two unary predicates and one ternary relation:
+     2² × 4² × 2⁸ = 16,384 models at size two. *)
+  let max_n = if two_objects then 2 else 3 and cap = 120_000 in
   let ran =
     repeat n (fun () ->
         let p1 = rel () in
@@ -268,13 +273,16 @@ let fuzz_indirect_proofs n =
         match
           try
             Some (Tfl.Derive.indirect_proof ~max_lines:150 premises conclusion)
-          with Tfl.Infer.Engine_error _ -> None
+          with Tfl.Infer.Engine_error _ ->
+            incr refused;
+            None
         with
         | Some proof when proof.found -> (
             incr proved;
-            match
-              Semantics.counter_model ~max_n:3 ~cap:120_000 premises conclusion
-            with
+            let vocab = Semantics.vocab_of (conclusion :: premises) in
+            if not (Semantics.exhaustive_upto vocab ~max_n ~cap) then
+              incr sampled;
+            match Semantics.counter_model ~max_n ~cap premises conclusion with
             | None -> ()
             | Some m ->
                 fail bad ~limit:3
@@ -284,7 +292,11 @@ let fuzz_indirect_proofs n =
                   @ proof_lines proof))
         | _ -> ())
   in
-  (!bad, Printf.sprintf "%d refutations found in %d tries" !proved ran)
+  ( !bad,
+    Printf.sprintf
+      "%d refutations in %d tries, %d exhaustive through size %d, %d sampled, \
+       %d refused"
+      !proved ran (!proved - !sampled) max_n !sampled !refused )
 
 (* ── 6. Statement-model agreement ───────────────────────────────────────────
    A propositional statement's one-world truth (statement_model) must equal the
@@ -368,8 +380,9 @@ let suites =
     ("rule-step soundness", fuzz_steps);
     ("relational derivation soundness", fuzz_relational_derivations);
     ("passive equivalence", fuzz_passive_equivalence);
-    ("indirect-proof soundness", fuzz_indirect_proofs);
+    ("indirect-proof soundness", fuzz_indirect_proofs ~two_objects:false);
     ("statement-model agreement", fuzz_statement_model);
+    ("two-object indirect proofs", fuzz_indirect_proofs ~two_objects:true);
   ]
 
 let () =

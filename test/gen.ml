@@ -507,8 +507,10 @@ let sem_categorical_prop (atoms : string list) : prop G.t =
 
 (* Relational propositions over a single relation: objects are plain atoms or
    fixed references, complexes nest one level deep, and either side may carry
-   the complex — the shapes suites 2, 3 and 5 of the oracle fuzz. *)
-let sem_relational_prop (atoms : string list) (rel_name : string) : prop G.t =
+   the complex. For the two-object indirect suite, keep one arity throughout
+   the argument (including nested terms) so its models stay enumerable. *)
+let sem_relational_prop ?(two_objects = false) (atoms : string list)
+    (rel_name : string) : prop G.t =
   let open G in
   let plain =
     map (fun n -> Atom { name = n; singular = false }) (oneof_list atoms)
@@ -519,9 +521,15 @@ let sem_relational_prop (atoms : string list) (rel_name : string) : prop G.t =
       if depth <= 0 then obj
       else oneof_weighted [ (5, obj); (1, sem_signed (complex (depth - 1))) ]
     in
-    return
-      (Rel
-         { head = Atom { name = rel_name; singular = false }; objects = [ o ] })
+    let relation objects =
+      Rel { head = Atom { name = rel_name; singular = false }; objects }
+    in
+    if two_objects then
+      (* In particular, a universal may precede a particular or a nested
+         relation. The original one-object generator cannot reach this. *)
+      let* first = sem_signed plain in
+      return (relation [ first; o ])
+    else return (relation [ o ])
   in
   let side allow_rel =
     if allow_rel then

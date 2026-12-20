@@ -286,14 +286,22 @@ inference-grade; the rest are the ∀∃/∃∀ scope traps.
 `pronominalize p used` — NOT an entailment (it introduces names); used only inside
 `refuteSet` at setup. Returns `{prop, anchors}` or null.
 
-- Universal statements (subject `-`) cannot be pronominalized.
-- Witnesses are general atoms (not singular, not proterm) that the statement's existential
-  force reaches: a `+` general-atom subject; and — through a `+` quality — atoms at `+`
-  object slots (level 0) of relational complexes, nested rels included. Universal slots,
-  negations, heads, bracket interiors: nothing. Singulars/proterms need no introduction.
+- Skip each orientation whose subject has sign `−`. A general universal subject
+  blocks witness introduction. A fixed subject may admit a particular converse.
+- A particular general-atom subject can receive a name. Walk a relational subject
+  of quantity `+` and a relational predicate of quality `+`. Leave negations,
+  compounds, heads and bracket interiors intact.
+- Walk each object list left to right. A `+` general atom can receive a name.
+  Descend into a `+` relational object using the same rule. A singular or proterm
+  already denotes one individual, so even a `−` on that fixed reference permits
+  continuing. At the first other `−`, leave that object and the **entire remaining
+  list** intact, including nested terms. Resume the enclosing list on return.
+  For example, in `±s*+(R+(Q−A+B)+C)` only C gets a name. In `±s*+(R−A+(Q+B))`
+  no object does. The frozen JavaScript reference still names B in both cases.
 - Each witness atom T is replaced by a fresh proterm T′ (append `'` until unused, checking
   both the `used` set and this call's own fresh names) at a `±` slot, with an **anchor**
-  `±T′+T` recorded.
+  `±T′+T` recorded. Freshness concerns spelling. Names may coincide in denotation.
+  The rewritten line and anchors stay local to this refutation.
 - Both orientations are attempted; the one fixing the most witnesses wins; its fresh names
   are added to `used`.
 

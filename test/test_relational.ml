@@ -29,6 +29,46 @@ let semantically_entails premises conclusion =
     (p conclusion)
   = None
 
+(* The rewritten line and its anchors must hold together in an extension
+   of the original model. Keep the domain, old names, predicates and tuples
+   fixed. Multiple fresh names may have the same denotation. *)
+let check_witness_extension source =
+  let input = p source in
+  let vocab = Semantics.vocab_of [ input ] in
+  let outputs =
+    match pronominalize input (Hashtbl.create 8) with
+    | None -> failwith ("expected a witness in " ^ source)
+    | Some r -> r.pr_prop :: r.anchors
+  in
+  let fresh =
+    (Semantics.vocab_of outputs).singular
+    |> List.filter (fun name -> not (List.mem name vocab.singular))
+  in
+  let rec extends (m : Semantics.model) = function
+    | [] -> List.for_all (fun q -> Semantics.eval_prop q m) outputs
+    | name :: rest ->
+        let rec try_value x =
+          x < m.n
+          && (extends { m with singular = (name, x) :: m.singular } rest
+             || try_value (x + 1))
+        in
+        try_value 0
+  in
+  let cap = 300_000 and satisfying = ref 0 in
+  check (fresh <> []) ("no fresh names in " ^ source);
+  check (Semantics.exhaustive_upto vocab ~max_n:2 ~cap) "would sample models";
+  for n = 0 to 2 do
+    ignore
+      (Semantics.iter_models vocab n ~cap (fun m ->
+           if Semantics.eval_prop input m then (
+             incr satisfying;
+             if not (extends m fresh) then
+               failwith (source ^ " has no extension in " ^ Semantics.show_model m));
+           false))
+  done;
+  check (!satisfying > 0) ("unsatisfiable fixture " ^ source);
+  !satisfying
+
 let () =
   (* Relational derivations (deferred from 1.5) *)
   test "the horse's head: tautology premise + cancellation in-complex"
@@ -184,6 +224,99 @@ let () =
            (p "±Cat'−(Fears+Dog)"))
           .found
         "anchored donation");
+  test "a universal blocks its whole suffix in either orientation" (fun () ->
+      List.iter
+        (fun source ->
+          let used = Hashtbl.create 8 in
+          check (pronominalize (p source) used = None) source;
+          check (not (Hashtbl.mem used "B'")) "unused name was reserved")
+        [
+          "±s*+(R−A+B)";
+          "+(R−A+B)+s*";
+          "±s*+(R−A+(Q+B))";
+          "+(R−A+(Q+B))+s*";
+          "±s*+(R−A±t*+B)";
+          "±s*+(R₃₁₂−A+B)";
+          "±s*+(R−(Q+C)+B)";
+          "±s*+(R+(Q−A+B))";
+        ]);
+  test "safe prefixes, enclosing scopes and fixed slots still admit witnesses"
+    (fun () ->
+      let rewrite input expected anchors =
+        match pronominalize (p input) (Hashtbl.create 8) with
+        | None -> failwith input
+        | Some r ->
+            check_eq (print_proposition r.pr_prop) expected;
+            check (List.map print_proposition r.anchors = anchors) input
+      in
+      rewrite "+S+(R+C−A+B)" "±S'+(R±C'−A+B)" [ "±S'+S"; "±C'+C" ];
+      rewrite "±s*+(R+(Q−A+B)+C)" "±s*+(R+(Q−A+B)±C')" [ "±C'+C" ];
+      rewrite "±s*+(R−a*+B)" "±s*+(R−a*±B')" [ "±B'+B" ];
+      rewrite "±s*+(R−A'+B)" "±s*+(R−A'±B')" [ "±B'+B" ];
+      rewrite "±B'+(R+B+B)" "±B'+(R±B''±B''')" [ "±B''+B"; "±B'''+B" ]);
+  test "two universal assignments can require different witnesses" (fun () ->
+      let model : Semantics.model =
+        {
+          n = 2;
+          full = 3;
+          singular = [ ("s", 0) ];
+          unary = [ ("A", 3); ("B", 3) ];
+          rels = [ ("R/3", [ [| 0; 0; 0 |]; [| 0; 1; 1 |] ]) ];
+        }
+      in
+      check (Semantics.eval_prop (p "±s*+(R−A+B)") model) "dependent choice";
+      List.iter
+        (fun x ->
+          let m = { model with singular = ("B'", x) :: model.singular } in
+          check
+            (not (Semantics.eval_prop (p "±s*+(R−A±B')") m))
+            "one fixed B cannot serve both A's")
+        [ 0; 1 ]);
+  test "witness introduction preserves every small satisfying model" (fun () ->
+      let inputs =
+        [
+          "+S+(R−A+B)";
+          "+(R−A+B)+S";
+          "+S+(R−A+(Q+B))";
+          (* Reuse one ternary relation to stay within exhaustive enumeration. *)
+          "±s*+(R+(R−A+B)+C)";
+          "±s*+(R+A+B)";
+          "±B'+(R+B+B)";
+          "±s*+(R−a*+B)";
+        ]
+      in
+      let count =
+        List.fold_left (fun n s -> n + check_witness_extension s) 0 inputs
+      in
+      Printf.printf "Witness extensions: %d satisfying models through size 2\n"
+        count);
+  test "no unconditional B through argument, query or consistency" (fun () ->
+      let goal = p "+B+B" in
+      List.iter
+        (fun source ->
+          let premise = p source in
+          let r = Tfl.Decide.check_argument ~max_lines:60 [ premise ] goal in
+          check (r.verdict = Unknown && r.proof = None) source;
+          let q = Tfl.Program.query_prop ~max_lines:60 [ premise ] goal in
+          check (q.q_verdict = Q_unknown && q.support = None) source;
+          let c =
+            Tfl.Program.check_program_consistency ~max_lines:60
+              [ premise; p "−B−B" ]
+          in
+          check (c.consistent && not c.complete && c.c_proof = None) source)
+        [
+          "±s*+(R−A+B)";
+          "±s*+(R−A+(Q+B))";
+          "+(R−A+B)+s*";
+          "+(R−A+(Q+B))+s*";
+        ]);
+  test "B exists with an existential first slot or explicit A" (fun () ->
+      List.iter
+        (fun premises ->
+          let r = arg premises "+B+B" in
+          check (r.verdict = Valid && r.meth = Derivation) "direct proof";
+          check (List.mem "Pass" (proof_rules r)) "missing passive")
+        [ [ "±s*+(R+A+B)" ]; [ "±s*+(R−A+B)"; "+A+A" ] ]);
   test "distributed proterm: a ± donor read as −" (fun () ->
       check
         (Tfl.Derive.derive

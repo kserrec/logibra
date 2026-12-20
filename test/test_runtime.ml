@@ -235,6 +235,29 @@ let () =
       check_eq
         (Tfl.Safe.kind_name Tfl.Safe.Incomplete_search)
         "incomplete_search");
+  test "an empty universal class cannot supply a later witness" (fun () ->
+      List.iter
+        (fun source ->
+          let goal = "+B+B" in
+          (* Exhausting the default search budget is also an abstention. *)
+          (match Tfl.Safe.check ~premises:[ source ] ~conclusion:goal with
+          | Error failure -> check (failure.kind = Tfl.Safe.Resource_limit) source
+          | Ok r -> check (r.verdict = Unknown && r.proof = None) source);
+          (match query (compile_ok source) goal with
+          | Error failure -> check (failure.kind = Tfl.Safe.Resource_limit) source
+          | Ok r ->
+              check
+                (r.verdict = Unknown && not r.completeness.complete
+                && r.support = None)
+                source);
+          match check_consistency (compile_ok (source ^ "\n−B−B")) with
+          | Error failure -> failwith failure.message
+          | Ok r ->
+              check
+                (r.status = Undetermined && not r.completeness.complete
+                && r.evidence = [])
+                source)
+        [ "±s*+(R−A+B)"; "±s*+(R−A+(Q+B))" ]);
   test "consistency distinguishes exact and undetermined results" (fun () ->
       let inconsistent =
         compile_ok "±Socrates*+Man\n−Man+Mortal\n±Socrates*−Mortal"

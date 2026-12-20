@@ -301,6 +301,19 @@ The level-0 rewrite rules are:
 - `Pass` — apply only a scope-preserving relational passive;
 - `Pron` and `Anchor` — introduce and explicitly type fresh witnesses during refutation.
 
+Relation objects quantify from left to right, independently of the role subscripts.
+A fresh name can stand for an existential witness only if the entire path to it
+guarantees one choice. In `±s*+(R−A+B)`, an empty A makes the relation true even
+with B empty. If A contains several individuals, each may require a different B.
+The same restriction applies to B inside `±s*+(R−A+(Q+B))`. Neither premise alone
+justifies an anchor for B. In contrast, `±s*+(R+A+B)` requires a B, and adding
+`+A+A` to the first premise also suffices to derive `+B+B`.
+
+Temporary names are local to the refutation. They may denote the same individual
+as another name. Every model of the input must admit an assignment to the new
+names satisfying the rewritten line and all its anchors with the original domain
+and interpretations intact.
+
 The mechanics appendix fixes occurrence polarity, substitutions, rule outputs, passive
 role permutations, and pronominalization exactly. Relation heads and proposition-term
 interiors are opaque to `DON` and `Simp` substitution.

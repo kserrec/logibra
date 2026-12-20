@@ -168,22 +168,23 @@ let pronominalize (p : prop) (used : (string, unit) Hashtbl.t) :
           @ [ { subject = Infer.st Wild pro; predicate = Infer.st Plus t } ];
         pro
       in
+      (* Object quantifiers scope over the remaining slots, left to right.
+         After a general universal the tail may be vacuous, or require
+         different witnesses for different individuals. A fixed reference
+         always denotes one individual. Nested lists have their own scope. *)
       let rec walk_rel head objects =
-        Rel
-          {
-            head;
-            objects =
-              List.map
-                (fun o ->
-                  if o.sign <> Plus || o.level <> 0 then o
-                  else if is_witness o.term then Infer.st Wild (mark o.term)
-                  else
-                    match o.term with
-                    | Rel { head; objects } ->
-                        Infer.st Plus (walk_rel head objects)
-                    | _ -> o)
-                objects;
-          }
+        Rel { head; objects = walk_objects objects }
+      and walk_objects = function
+        | [] -> []
+        | o :: _ as rest when slot_quantity o = Minus -> rest
+        | o :: rest ->
+            let marked =
+              match (o.sign, o.term) with
+              | Plus, t when is_witness t -> Infer.st Wild (mark t)
+              | Plus, Rel { head; objects } -> Infer.st Plus (walk_rel head objects)
+              | _ -> o
+            in
+            marked :: walk_objects rest
       in
       let subject =
         if q.subject.sign = Plus && is_witness q.subject.term then

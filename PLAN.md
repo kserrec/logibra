@@ -6,11 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next inference work is [Step 6.1](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-the relational witness repair.** Phases 1–5 shipped as development features.
-Two reproduced inference errors below block reliance on the affected verdicts.
-This review changes the plan only. The repairs, new language semantics and examples marked
-as targets are pending.
+**Next inference work is [Step 6.2](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+the categorical singleton coverage error.** Phases 1–5 shipped as development features.
+Step 6.1 repaired the relational witness error in A. Finding B still blocks reliance on
+the affected categorical verdicts. Language changes and examples marked as targets
+remain pending.
 
 The [project rename](LOG.md#2026-12-19) is complete.
 
@@ -62,14 +62,14 @@ is in `PLAN.md` at local commit `c353f52`.
 The OCaml library is `Tfl`, the JSON-lines engine is `logibra-engine`,
 the human command is `tfl` and the language is TFL.
 
-### Reproducible findings against the current engine
+### Findings at the review commit
 
 Send each line independently to the built `logibra-engine` process. These examples reproduce
 errors at the review commit. The interpretations below follow the repository's
 [model evaluator](test/semantics.ml), including empty classes, complements relative to the
 domain, denoting singleton names, and left-to-right object quantification.
 
-**A. An indirect proof creates an object that need not exist.**
+**A. An indirect proof created an object that need not exist. Repaired in Step 6.1.**
 
 ```json
 {"cmd":"query","program":"±s*+(R−A+B)","query":"+B+B"}
@@ -79,10 +79,13 @@ domain, denoting singleton names, and left-to-right object quantification.
 Observed `yes` by indirect proof and `inconsistent`. Take one individual s, empty A and B,
 and an empty three-place R. For every A there must be some B related in the indicated
 way. With no A, that condition holds and no B exists. The trace adds `+B+B'` by
-`Anchor`. [Relational.pronominalize](lib/tfl/relational.ml) walks later existential
+`Anchor`. [Relational.pronominalize](lib/tfl/relational.ml) walked later existential
 objects without remembering the preceding universal. [Derive.refute_set](lib/tfl/derive.ml)
-inserts the resulting unconditional anchor. Even with nonempty A, different A's can need
-different B's. Marking the search incomplete cannot make this proof sound.
+inserted the resulting unconditional anchor. Even with nonempty A, different A's can need
+different B's.
+
+After Step 6.1 the two requests above return `resource_limit` and `undetermined`
+respectively. The first exhausts the default search budget. Neither supplies a proof.
 
 **B. The atomic closure misses a consequence of singleton coverage.**
 
@@ -102,12 +105,12 @@ and none of any other possible size, all satisfying the conclusion.
 name. Each point can individually choose a or b. The procedure misses the need for a
 single assignment satisfying **all** those choices together.
 
-Both erroneous argument verdicts also occur in the frozen JavaScript implementation.
+Both original errors also occur in the frozen JavaScript implementation.
 Its [separate model evaluator](engine/oracle.js) gives the one-element countermodel in A
-and no countermodel through the proved bound of two in B. The [indirect oracle suite](test/test_oracle.ml)
-uses a [generator](test/gen.ml) with one object per relation, even when nested. Its
-separate passive suite covers two objects. Random categorical cases do not guarantee the
-coverage pattern in B. Increase the variety of *interactions* tested before increasing counts.
+and no countermodel through the proved bound of two in B. At review, the indirect
+[model tests](test/test_oracle.ml) used a [generator](test/gen.ml) with one object per
+relation, even when nested. Step 6.1 added a separate two-object indirect suite.
+Random categorical cases do not guarantee the coverage pattern in B.
 
 ### Other behavior the design must account for
 
@@ -335,20 +338,19 @@ be completed and checked in one pass. There is no third work tier.
 
 ### Phase 6 — Repair the baseline and lock the first semantic contract
 
-**6.1 · Stop the unsound relational witness in A.** Reproduce it through argument,
-query and consistency paths. The nested `±s*+(R−A+(Q+B))` also produced a false
-`valid` for `+B+B` via `Anchor`. Use the same empty-A countermodel. At witness
-introduction allow only an existential guaranteed along the entire path. Decline
-the unsafe transformation below a general universal, including later object slots
-and nested terms. A temporary name may denote an existing individual. Never require
-distinctness or export it as a fact.
+**6.1 · Stop the unsound relational witness in A. ✅ COMPLETE.**
+For both `±s*+(R−A+B)` and `±s*+(R−A+(Q+B))`, a general universal now blocks
+witness introduction in all remaining slots and their nested terms. The
+[scope rule](docs/port-spec.md#pronominalization-skolemization-indirect-proof-only)
+preserves earlier choices and enclosing scopes. Temporary names stay local and
+can denote existing individuals.
 
-Check both orientations, fresh-name collisions and two A's needing different B's.
-Retain the observed positive proofs for `±s*+(R+A+B)` and for the original premise
-with `+A+A` added. Extend the indirect model generator to two objects with mixed
-quantities. Test the rule by checking that every satisfying input model can be
-extended to interpret the fresh names without changing existing denotations.
-Failure to derive B may remain unresolved. A false proof may never survive.
+Argument, query and consistency checks no longer return the false proofs in either
+orientation. `±s*+(R+A+B)` and the original premise with `+A+A` still prove `+B+B`.
+[Regression tests](test/test_relational.ml) cover collisions, two A's requiring
+different B's and all 135,900 satisfying input models through size two across seven
+fixtures. Each admitted an extension preserving all original denotations. See the
+[verification record](LOG.md#step-61) for the mixed-quantity generator and comparisons.
 
 **6.2 · Contain the categorical overclaim in B.** Pin the three public failures and
 variants with primed constants, renamed and permuted premises, aliases, and a third

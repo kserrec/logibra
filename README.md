@@ -23,7 +23,7 @@ compiled statements, file-backed entries, and query failures now carry half-open
 code-point spans; human diagnostics show the offending source and caret range, while JSON
 retains the same structured span and failure class.
 
-Phase 6 addresses [known inference errors](PLAN.md#milestone-i--review-of-delivered-phases-15)
+Phase 6 addresses [known inference errors](PLAN.md#findings-at-the-review-commit)
 and defines the first semantic contract. The [roadmap](PLAN.md) then prioritizes a
 usable logic database with evidence for each answer. The former regulatory-verification
 product and proposed human study remain retired.

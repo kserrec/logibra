@@ -555,6 +555,43 @@ let diff_passives =
         (`List
            (List.map Result_json.passive_to_json (Tfl.Relational.passives p))))
 
+(* Keep comparing the original records first. A Step 6.1 difference must
+   reproduce BOTH records using the same frozen JS operations, changing
+   only the reach of witness introduction. No input family is skipped. *)
+let scope_replay =
+  lazy
+    (Shim_client.start
+       ~shim_path:
+         (if Sys.file_exists "witness_replay.js" then "witness_replay.js"
+          else "test/witness_replay.js"))
+
+let replay_matches fn args js expected =
+  match Shim_client.call (Lazy.force scope_replay) fn args with
+  | Ok (`List [ original; scoped ]) ->
+      Ast_json.json_equal original js
+      && Ast_json.json_equal scoped expected
+      && not (Ast_json.json_equal original scoped)
+  | _ -> false
+
+let scope_differences = ref 0
+
+let compare_with_scope fn args js expected =
+  if replay_matches fn args js expected then (
+    incr scope_differences;
+    Printf.printf "witness scope difference %s: %s\n%!" fn
+      (Yojson.Safe.to_string (`List args));
+    None)
+  else
+    Some
+      (Printf.sprintf "%s mismatch: ocaml %s vs js %s" fn
+         (Yojson.Safe.to_string expected) (Yojson.Safe.to_string js))
+
+let expect_with_scope fn args expected =
+  match Shim_client.call shim fn args with
+  | Ok js when Ast_json.json_equal expected js -> None
+  | Ok js -> compare_with_scope fn args js expected
+  | Error e -> Some (Printf.sprintf "%s: js errored %s" fn e.message)
+
 (* Full checkArgument on mixed relational/categorical arguments, comparing
    the whole result record — verdict, method, and proof lines (Pron/Anchor
    fresh-name sequences included). maxLines 60 on both sides bounds the four
@@ -565,7 +602,7 @@ let diff_rel_args =
      maxLines 60)"
     ~count:(count 600 5_000) ~print:Gen.print_argument
     Gen.relational_argument_gen (fun (premises, conclusion) ->
-      expect_json "checkArgument"
+      expect_with_scope "checkArgument"
         [
           `List (List.map Ast_json.prop_to_json premises);
           Ast_json.prop_to_json conclusion;
@@ -643,7 +680,7 @@ let diff_consistency =
     ~count:(count 1_200 10_000) ~print:Gen.print_argument
     Gen.relational_argument_gen (fun (premises, conclusion) ->
       let program = premises @ [ conclusion ] in
-      expect_json "checkProgramConsistency"
+      expect_with_scope "checkProgramConsistency"
         [
           `List (List.map Ast_json.prop_to_json program);
           `Assoc [ ("maxLines", `Int 60) ];
@@ -823,11 +860,7 @@ let compare_check_argument tally (premises, conclusion) : string option =
         if Ast_json.json_equal expected js then (
           tally.decided <- tally.decided + 1;
           None)
-        else
-          Some
-            (Printf.sprintf "checkArgument mismatch: ocaml %s vs js %s"
-               (Yojson.Safe.to_string expected)
-               (Yojson.Safe.to_string js))
+        else compare_with_scope "checkArgument" args js expected
     | Error m, Error { name = "EngineError"; message; _ } when m = message ->
         tally.rejected <- tally.rejected + 1;
         None
@@ -947,8 +980,89 @@ let display_control_boundary () =
       check_one "bidirectional override" "+\"safe\u{202E}txt\"+P";
     ]
 
+(* With A and B empty, the universal R slot is vacuous. The frozen
+   reference still gives B an unconditional anchor. Pin that exact
+   disagreement and require full proof agreement on the adjacent positives. *)
+let witness_boundary () =
+  let compare sources conclusion ~vacuous =
+    let goal = parse_proposition conclusion in
+    let premises = List.map parse_proposition sources in
+    (* The proof that uses +A+A needs more than the random gate's 60 lines.
+       Use the normal search limit for the positive controls. *)
+    let max_lines = if vacuous then 60 else 400 in
+    let result = Tfl.Decide.check_argument ~max_lines premises goal in
+    let args =
+      [
+        `List (List.map Ast_json.prop_to_json premises);
+        Ast_json.prop_to_json goal;
+        `Assoc [ ("maxLines", `Int max_lines) ];
+      ]
+    in
+    let open Yojson.Safe.Util in
+    match Shim_client.call shim "checkArgument" args with
+    | Error e -> failwith e.message
+    | Ok js when vacuous ->
+        result.verdict = Unknown && result.proof = None
+        && Option.is_some (Semantics.counter_model ~max_n:1 ~cap:100 premises goal)
+        && replay_matches "checkArgument" args js
+             (Result_json.result_to_json result)
+        && member "verdict" js = `String "valid"
+        && member "method" js = `String "indirect"
+        && List.exists
+             (fun line ->
+               member "rule" line = `String "Anchor"
+               && member "text" line = `String "+B+B'")
+             (js |> member "proof" |> member "lines" |> to_list)
+    | Ok js ->
+        result.verdict = Valid
+        && Ast_json.json_equal (Result_json.result_to_json result) js
+  in
+  (* Reduced from seed 66492573. Here A must exist, so B must exist
+     too, but different A's can still require different B's. The reference
+     obtains a true verdict by an unsafe proof. At 60 lines the repaired
+     refutation cannot establish it. *)
+  let consistency source ~dependent =
+    let program = List.map parse_proposition [ source; "−B−B" ] in
+    let result = Tfl.Program.check_program_consistency ~max_lines:60 program in
+    let args =
+      [
+        `List (List.map Ast_json.prop_to_json program);
+        `Assoc [ ("maxLines", `Int 60) ];
+      ]
+    in
+    let expected = Result_json.consistency_to_json result in
+    match Shim_client.call shim "checkProgramConsistency" args with
+    | Error e -> failwith e.message
+    | Ok js when dependent ->
+        result.consistent && not result.complete && result.c_proof = None
+        && Yojson.Safe.Util.member "consistent" js = `Bool false
+        && replay_matches "checkProgramConsistency" args js expected
+        && not (replay_matches "checkProgramConsistency" args js `Null)
+    | Ok js -> not result.consistent && Ast_json.json_equal expected js
+  in
+  let cases =
+    [
+      compare [ "±s*+(R−A+B)" ] "+B+B" ~vacuous:true;
+      compare [ "±s*+(R−A+(Q+B))" ] "+B+B" ~vacuous:true;
+      compare [ "−B−B" ] "±s*−(R−A+B)" ~vacuous:true;
+      (* Four protected objects consume exactly eight nodes of size slack. *)
+      compare [ "+(R−A+B+C)+(Q−D+B+C)" ] "+B+B" ~vacuous:true;
+      compare [ "±s*+(R+A+B)" ] "+B+B" ~vacuous:false;
+      compare [ "±s*+(R−A+B)"; "+A+A" ] "+B+B" ~vacuous:false;
+      consistency "+A+(Lov−A+B)" ~dependent:true;
+      consistency "±s*+(R+A+B)" ~dependent:false;
+    ]
+  in
+  if List.for_all Fun.id cases then (
+    print_endline
+      "witness scope: 4 counterexamples, 1 unsafe consistency proof, 3 matching proofs";
+    true)
+  else (
+    prerr_endline "unexpected witness scope comparison";
+    false)
+
 let () =
-  let control_ok = negative_control () in
+  let control_ok = negative_control () && witness_boundary () in
   let display_control_ok = display_control_boundary () in
   let corpus_ok = corpus_gate () in
   let qcheck_failures =
@@ -975,6 +1089,9 @@ let () =
       ]
   in
   Shim_client.stop shim;
+  if Lazy.is_val scope_replay then Shim_client.stop (Lazy.force scope_replay);
+  Printf.printf "generated witness scope differences replayed: %d\n"
+    !scope_differences;
   (* Coverage the guarded paths actually reached — a gate that never fires
      proves nothing, so the counts go in the report. *)
   Printf.printf
