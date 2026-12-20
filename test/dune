@@ -382,3 +382,8 @@
  (name test_binary)
  (modules test_binary)
  (libraries tfl test_support))
+
+(test
+ (name test_scoped)
+ (modules test_scoped)
+ (libraries tfl test_support))

@@ -2628,3 +2628,7 @@ through size two. Neither group had a refusal.
 ### Step 7E.1
 
 - Inspected pp. 99–101, 151–161 and 227–229 alongside Infer.is_fixed_ref and Relational.pronominalize. Checked the printed diagonal and cheating conditional against the proposed scopes. Existing parser, prime meaning and query placeholders are behaviorally unchanged.
+
+### Step 7E.2
+
+- 4 scoped and 16 binary groups passed. Tested both directions of the inverse-role expansion, all four truth combinations, one returned owner and two distinct object choices, wrong names, capture and role quantities.

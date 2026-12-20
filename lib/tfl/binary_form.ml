@@ -5,7 +5,7 @@ type term =
   | Member of Atomic.atom
   | Not of term
   | All of term list
-  | Related of verb * bool * term
+  | Related of verb list * bool * term
 type claim = { every : bool; subject : term; predicate : term }
 let profile = "binary-0.1"
 let fixed (name,singular) = Infer.is_fixed_ref (Atom {name;singular})
@@ -27,7 +27,7 @@ let compile (p:prop) =
     | Neg t -> Not (term t)
     | Compound (_::_::_ as parts) -> All (List.map part parts)
     | Rel {head;objects=[s]} ->
-        Related (verb head,quantity s,term s.term)
+        Related ([verb head],quantity s,term s.term)
     | _ -> outside ()
   and part s =
     if s.level<>0 || s.sign=Wild then outside ();
@@ -57,8 +57,11 @@ let vocabulary b claims =
         Derive.consume_work b (String.length name); atoms:=a:: !atoms
     | Not t -> visit t
     | All ts -> List.iter visit ts
-    | Related (v,_,t) ->
-        incr objects; verbs:=v.base:: !verbs; visit t
+    | Related (matrix,_,t) ->
+        incr objects;
+        List.iter (fun v -> Derive.consume_work b (String.length v.base);
+            verbs:=v.base:: !verbs) matrix;
+        visit t
   in
   List.iter (fun c -> visit c.subject;visit c.predicate) claims;
   let atoms=List.sort_uniq compare !atoms and verbs=List.sort_uniq compare !verbs in
@@ -109,7 +112,8 @@ let satisfies b vocab claims m =
         | Member a -> Facts.mem (Class (a,i)) facts
         | Not t -> not (holds i t)
         | All ts -> List.for_all (holds i) ts
-        | Related (v,every,t) ->
-            quantify every (fun j -> holds j t) (fun j -> Facts.mem (Edge (edge v i j)) facts)
+        | Related (matrix,every,t) ->
+            quantify every (fun j -> holds j t) (fun j ->
+                List.for_all (fun v -> pay 4; Facts.mem (Edge (edge v i j)) facts) matrix)
       in List.for_all (fun c ->
           quantify c.every (fun i -> holds i c.subject) (fun i -> holds i c.predicate)) claims

@@ -14,15 +14,19 @@ let parse ~where text =
       {text;span=Source.span_of_range text range;prop;claim=compile prop})
   |> Result.map_error (Safe.locate text range)
 
+let obligations b claims q =
+  let vocab=vocabulary b (q::claims) in
+  let facts = function
+    | Base -> claims | With_query -> q::claims | With_denial -> deny q::claims in
+  vocab,facts
+
 let run ?(limit=Derive.default_max_work) ~premises ~goal f =
   let* ps,q = Statements.inputs parse premises goal in
   if limit<=0 then Error (Safe.resource_failure "No binary work available")
   else Safe.guard (fun () ->
       let b = Derive.create_work_budget ~limit:(min limit Derive.default_max_work) () in
       let claims=List.map (fun p -> p.claim) ps in
-      let vocab=vocabulary b (q.claim::claims) in
-      let facts = function
-        | Base -> claims | With_query -> q.claim::claims | With_denial -> deny q.claim::claims in
+      let vocab,facts=obligations b claims q.claim in
       f b ps q vocab facts)
 
 let replay b vocab facts answer =
@@ -32,11 +36,14 @@ let replay b vocab facts answer =
   | Compared {base;positive;negative} ->
       check Base (Model base) && check With_denial positive && check With_query negative
 
+let checked b vocab facts =
+  let answer = decide (fun side -> Ok (Tableau.solve b vocab (facts side))) |> Result.get_ok in
+  if not (replay b vocab facts answer) then failwith "Binary evidence failed replay";
+  answer
+
 let ask ?limit ~premises ~goal () =
   run ?limit ~premises ~goal (fun b premises goal vocab facts ->
-      let answer = decide (fun side -> Ok (Tableau.solve b vocab (facts side))) |> Result.get_ok in
-      if not (replay b vocab facts answer) then failwith "Binary evidence failed replay";
-      {profile;premises;goal;answer})
+      {profile;premises;goal;answer=checked b vocab facts})
 
 let verify ?limit ~premises ~goal report =
   run ?limit ~premises ~goal (fun b ps q vocab facts ->

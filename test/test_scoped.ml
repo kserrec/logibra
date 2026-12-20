@@ -1,0 +1,47 @@
+open Harness
+open Tfl.Scoped
+open Tfl.Answer_policy
+let get = function Ok x -> x | Error e -> failwith e.Tfl.Safe.message
+let decide premises goal expected =
+  let r=get (ask ~premises ~goal ()) in
+  check (verdict r.answer=expected && get (verify ~premises ~goal r)) "wrong scoped answer"
+let together = Shared {binder="b";target="+Book";body="+Reader+(+(Chose±b')+(Kept±b'))"}
+let ada = Shared {binder="b";target="+Book";body="±Ada*+(+(Chose±b')+(Kept±b'))"}
+let refuse goal =
+  match ask ~premises:[] ~goal () with
+  | Error {kind=Outside_fragment;span=Some _;_} -> ()
+  | _ -> failwith "no located scope error"
+
+let () =
+  test "same pair implies separate choices and a passive expansion" (fun () ->
+      decide [together] (Plain "+Reader+(Chose+Book)") Yes;
+      decide [together] (Plain "+Reader+(Kept+Book)") Yes;
+      let expansion=Plain "+Book+(+(Chose₂₁±Ada*)+(Kept₂₁±Ada*))" in
+      decide [ada] expansion Yes;
+      decide [expansion] ada Yes);
+  test "denial permits different books and exports no local name" (fun () ->
+      let premises=[Plain "±Ada*+(Chose+Book)";Plain "±Ada*+(Kept+Book)"] in
+      let r=get (ask ~premises ~goal:ada ()) in
+      check (verdict r.answer=Open) "merged books";
+      match r.answer with
+      | Compared {positive=Model m;_} ->
+          let a=List.assoc ("Ada",true) m.owners in
+          check (List.length m.owners=1) "binder escaped";
+          let objects verb = List.filter_map (function
+            | Tfl.Binary_form.Edge (v,i,j) when i=a && v=verb -> Some j | _ -> None) m.facts in
+          let chose=objects "Chose" and kept=objects "Kept" in
+          check (chose<>[] && kept<>[] && not (List.exists (fun i -> List.mem i chose) kept))
+            "no separating model"
+      | _ -> failwith "expected model");
+  test "all fixed pair truth assignments including denial" (fun () ->
+      let goal=Shared {binder="b";target="±B*";body="±A*+(+(C±b')+(K±b'))"} in
+      List.iter (fun x -> List.iter (fun y ->
+          let edge v truth=Plain ("±A*"^(if truth then "+" else "-")^"("^v^"±B*)") in
+          decide [edge "C" x;edge "K" y] goal (if x && y then Yes else No))
+          [false;true]) [false;true]);
+  test "wrong object, capture, quantifier and unmarked proper name are refused" (fun () ->
+      List.iter (fun body -> refuse (Shared {binder="b";target="+Book";body}))
+        ["+X+(+(C±b')+(K±z'))";"+b'+(+(C±b')+(K±b'))";
+         "+X+(+(C±b')+(K+b'))";"+X+(+(C±b')+(K±b*))"];
+      decide [Plain "±b'+P"] (Plain "±b'+P") Yes);
+  finish "scoped"

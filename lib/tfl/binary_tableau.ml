@@ -2,12 +2,13 @@
    A new point must meet every old universal, including inverse edges. *)
 open Binary_form
 open Answer_policy
-type body = Predicate of term | Object of int * verb
+type body = Predicate of term | Object of int * verb list
 type binder = { guard:term; body:body; want:bool }
 type task =
   | Demand of int * term * bool
   | Literal of fact * bool
   | Instance of binder * int
+  | Matrix of int * int * verb list * bool
 module Demands = Map.Make(struct type t=int * term let compare=compare end)
 type state = {
   seen:bool Demands.t;
@@ -33,7 +34,8 @@ let add_binder s every req =
 let body req j =
   match req.body with
   | Predicate t -> Demand (j,t,req.want)
-  | Object (i,v) -> Literal (Edge (edge v i j),req.want)
+  | Object (i,[v]) -> Literal (Edge (edge v i j),req.want)
+  | Object (i,vs) -> Matrix (i,j,vs,req.want)
 
 let start claims =
   List.fold_left (fun s c ->
@@ -86,6 +88,13 @@ let step b vocab state =
               | Demand (i,Related (v,every,t),want) ->
                   pay s.n;
                   next (add_binder s every {guard=t;body=Object (i,v);want})
+              | Matrix (i,j,vs,true) ->
+                  pay (List.length vs);
+                  next {s with todo=List.fold_left (fun rest v ->
+                      Literal (Edge (edge v i j),true)::rest) todo vs}
+              | Matrix (i,j,vs,false) ->
+                  Branch (Complement i,List.length vs,fun k ->
+                      pay (k+1); put (Literal (Edge (edge (List.nth vs k) i j),false)))
               | Literal (f,want) ->
                   match Facts.find_opt f s.facts with
                   | Some value -> if value=want then next s else Fail (Literal_clash f)

@@ -57,3 +57,31 @@ local key. Compilation eliminates local spelling before search.
 Independent scopes may reuse a key. No implicit cross-sentence
 coreference follows. Diagnostic locations name the source occurrence
 and its field. A budget or syntax refusal yields no inference.
+
+## One shared object
+
+Call `Tfl.Scoped.ask ~premises ~goal ()` and
+`Tfl.Scoped.verify ~premises ~goal report` with typed sources.
+For example the following goal has one existential pair.
+
+```ocaml
+Shared { binder="b"; target="+Book";
+         body="±Ada*+(+(Chose±b')+(Kept±b'))" }
+```
+
+Its ordinary inverse-role expansion is
+`+Book+(+(Chose₂₁±Ada*)+(Kept₂₁±Ada*))`.
+The [binary proof](quantified-relations.md#finite-bound) already copies
+all edges on the chosen pair together. Under denial one must exclude
+each candidate pair, by failing the restriction or at least one edge.
+The tableau checks every failing-edge alternative. Under affirmation
+it tests every edge at the chosen object. Two separate existential
+goals can hold with choices (Ada,1) and keepings (Ada,2) and no
+other edges. This model denies the shared goal. No name need denote
+either object.
+
+Core per-string, argument and nesting limits apply to the fields.
+The combined tree and evidence share the binary solver bounds.
+A typed source includes its field spans. The checked model contains
+only actual names and extensions. The local letters never become
+candidate names.

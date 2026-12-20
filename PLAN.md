@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7E.2](#phase-7e--proterms-as-part-of-the-language),
-implementing a single shared object.** Phases 1–5 shipped
+**Next is [Step 7E.3](#phase-7e--proterms-as-part-of-the-language),
+checking local reflexives.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -734,13 +734,9 @@ entailment or a countermodel. For wider accepted proof search report its weaker 
 explicit roles, a marked binding site and capture-free expansion.
 [Review](LOG.md#step-7e1) distinguishes proper names and temporary anchors.
 
-**7E.2** Implement the smallest shared-witness form within one explicit scope.
-“Some reader chose a book and kept that book” requires one reader and one book
-satisfying both relations. Two separate existential claims need not. Check an equivalent
-expansion where available and a two-book counterexample. Check that the decision
-procedure selected in 7D.3 handles the shared pair under denial as well. If it needs
-an extension, prove and test that extension before enabling syntax. Keep the witness
-out of the name catalog. A query asking which book may have no supported named binding.
+**7E.2 · Bind one object across an edge conjunction. ✅ COMPLETE.** [Scoped.Shared](docs/scoped-proterms.md#one-shared-object) eliminates the
+local key and checks all verbs at the same pair, including under denial.
+[Checks](LOG.md#step-7e2) separate the weaker two-book reading.
 
 **7E.3** Implement local reflexives with the same participant in two slots, following
 the source rule for internal pronoun elimination where applicable. Test some/every
