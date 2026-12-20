@@ -102,3 +102,21 @@ At size two the existential `Scoped.Shared` goal may fail even
 when each edge has a book witness. A [projected existential](polyadic.md#simplification)
 can also be passed as a Plain goal using the printed conclusion.
 Projection witnesses can be anonymous.
+
+## Named projections
+
+`Tfl.Finite.find ~size:2 ~premises ~query:"±?giver+(G±?who±?what)" ~select:["?giver"] ()`
+instantiates variables only with fixed keys in the premises. Repeat
+a variable to reuse the same key. Each branch retains the full
+assignment, the ground question and its separately replayable
+finite report. Group only supported rows by the selected columns.
+Keep all hidden assignments in each group. Candidate substitution
+does not require different keys to have different owners.
+
+With only `±a*+(G±b*±a*)`, at size one every assignment is true.
+At size two just the written assignment is forced. Both rows and
+groups are empty on conflict, with a closed base certificate. A
+consistent empty answer instead has a base model. Each of the d^k
+assignments can require a complete finite decision, where d is the
+number of names and k the number of distinct variables. The work
+budget is shared.

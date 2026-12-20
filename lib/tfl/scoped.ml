@@ -118,17 +118,19 @@ let parse ~where written =
   with Invalid e -> Error e
 
 let ( let* ) = Result.bind
-let inputs_with parse premises goal =
+let bytes s=List.fold_left (fun n (_,text) -> n+String.length text) 0 (fields s)
+let inputs_pair parse parse_goal premises goal =
   let rec loop i left acc = function
     | _ when left<0 -> Error (Safe.resource_failure "Scoped argument too large")
-    | [] -> let* q=parse ~where:"query" goal in Ok (List.rev acc,q)
+    | [] -> let* q=parse_goal ~where:"query" goal in Ok (List.rev acc,q)
     | _ when i>Safe.max_argument_premises -> Error (Safe.resource_failure "Too many premises")
     | s::ss ->
         let* p=parse ~where:("premise " ^ string_of_int i) s in
         loop (i+1) (left-bytes s) (p::acc) ss
-  and bytes s=List.fold_left (fun n (_,text) -> n+String.length text) 0 (fields s) in
+  in
   loop 1 (Safe.max_argument_bytes-bytes goal) [] premises
 
+let inputs_with parse = inputs_pair parse parse
 let inputs = inputs_with parse
 
 let run ?(limit=Derive.default_max_work) ~premises ~goal f =

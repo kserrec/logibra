@@ -55,8 +55,7 @@ let parse ~where written =
        | _ -> scoped ())
   | _ -> scoped ()
 
-let prepare b ~premises ~goal =
-  let* ps,q=Scoped.inputs_with parse premises goal in
+let symbols b sources =
   Safe.guard (fun () ->
       let symbols=ref Names.empty and atoms=ref Atomic.Atoms.empty and count=ref 0 in
       let add (v,n) =
@@ -77,10 +76,15 @@ let prepare b ~premises ~goal =
         | Related (vs,_,t) -> List.iter (fun v -> add (v.base,2)) vs;visit t in
       List.iter (fun s -> match s.formula with
           | Dyad c -> visit c.subject;visit c.predicate
-          | Block (r,_,slots) -> add r;List.iter (fun s -> visit s.test) slots) (q::ps);
+          | Block (r,_,slots) -> add r;List.iter (fun s -> visit s.test) slots) sources;
       let names,classes=List.partition fixed (List.map fst (Atomic.Atoms.bindings !atoms)) in
       let relations=Keys.of_list (Names.bindings !symbols) in
-      {premises=ps;goal=q;names;classes;relations})
+      names,classes,relations)
+
+let prepare b ~premises ~goal =
+  let* ps,q=Scoped.inputs_with parse premises goal in
+  let* names,classes,relations=symbols b (q::ps) in
+  Ok {premises=ps;goal=q;names;classes;relations}
 
 type index = {
   n:int;

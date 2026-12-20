@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797787254.9245076,
-    "seen": 1797787381.4504588,
-    "ast_hash": "435f3b44894bb76efc4245e5f613a0e0",
+    "mtime": 1797787389.0557919,
+    "seen": 1797787471.43676,
+    "ast_hash": "c3bb639447ce4709bebd064f707f0442",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797787277.5710425,
-    "seen": 1797787381.4504635,
-    "ast_hash": "deee6ca30222660a39251a535f5f03f6",
+    "mtime": 1797787389.0495076,
+    "seen": 1797787471.4367702,
+    "ast_hash": "7b2b21687c3ce0536ae25b09057374da",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1183,9 +1183,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/scoped.ml": {
-    "mtime": 1797787187.1852453,
-    "seen": 1797787238.8961263,
-    "ast_hash": "866de539bb66abbf240691e499cc812a",
+    "mtime": 1797787435.4191663,
+    "seen": 1797787471.4362607,
+    "ast_hash": "94e5ac63f99a0b41f72f73c329889f46",
     "semantic_hash": ""
   },
   "test/test_scoped.ml": {
@@ -1231,9 +1231,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/finite_structure.ml": {
-    "mtime": 1797787187.3193455,
-    "seen": 1797787238.8960054,
-    "ast_hash": "0f72e1b666541e0ff671f0775cab000d",
+    "mtime": 1797787435.5625038,
+    "seen": 1797787471.4361446,
+    "ast_hash": "b333591ad32ac6f0efdf1ba162d8826b",
     "semantic_hash": ""
   },
   "test/test_finite_structure.ml": {
@@ -1243,21 +1243,21 @@
     "semantic_hash": ""
   },
   "docs/finite-universe.md": {
-    "mtime": 1797787379.50663,
-    "seen": 1797787381.4505184,
-    "ast_hash": "13f4b58fe2a7c345a26b619c1bf0b787",
+    "mtime": 1797787467.4131153,
+    "seen": 1797787471.4368994,
+    "ast_hash": "e4fa1a703d218acd3a8c2abe0883bb06",
     "semantic_hash": ""
   },
   "lib/tfl/finite.ml": {
-    "mtime": 1797787341.7173994,
-    "seen": 1797787381.4501843,
-    "ast_hash": "339ccbbfc74b88b4d1162ee348e55496",
+    "mtime": 1797787435.6585798,
+    "seen": 1797787471.4361396,
+    "ast_hash": "564f90e7f680446552f12504152321b1",
     "semantic_hash": ""
   },
   "test/test_finite.ml": {
-    "mtime": 1797787364.0993688,
-    "seen": 1797787381.4503343,
-    "ast_hash": "22432c72d1c52b6860b75ebb924a97cd",
+    "mtime": 1797787451.0084736,
+    "seen": 1797787471.436474,
+    "ast_hash": "bfd9ef64567e59c7455c6e83d4f0b1ba",
     "semantic_hash": ""
   }
 }

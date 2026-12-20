@@ -110,3 +110,64 @@ let verify ?limit ~size ~premises ~goal report =
   run ?limit ~size ~premises ~goal (fun b space argument ->
       report.profile=profile && report.size=size && report.count=space.count &&
       report.argument=argument && valid b space argument report.answer)
+
+type binding = (string * Atomic.atom) list
+type row = { values:binding; report:report }
+type projection = {
+  query:Relation_query.t; columns:string list; carrier:int;
+  sources:source list; base:(witness,proof) check;
+  rows:row list; supported:(binding * row list) list;
+}
+
+module Groups = Map.Make(struct type t=binding let compare=compare end)
+let find ?(limit=Derive.default_max_work) ~size ~premises ~query ~select () =
+  let* b=budget limit size in
+  let* ps,()=Scoped.inputs_pair parse (fun ~where:_ _ -> Ok ()) premises (Scoped.Plain query) in
+  let* names,classes,relations=symbols b ps in
+  let* pattern=Relation_query.parse_in ~max_arity:Polyadic.max_arity
+      ~has_relation:(fun key -> Keys.mem key relations)
+      ~has_name:(fun a -> List.mem a names) query in
+  let rec columns seen = function
+    | [] -> seen<>[]
+    | v::vs -> List.mem v pattern.variables && not (List.mem v seen) && columns (v::seen) vs in
+  if not (columns [] select) then
+    Error {(Safe.resource_failure ~where:"query" "Expected distinct variables from the query")
+           with kind=Name_resolution;span=Some pattern.head_span}
+  else
+    let source_bytes=List.fold_left (fun total s -> total+Scoped.bytes s) 0 premises in
+    let exception Refuse of Safe.failure in
+    let require = function Ok x -> x | Error e -> raise (Refuse e) in
+    let* result=guard (fun () ->
+      try
+        (* A known relation guarantees a premise. Base never reads the goal. *)
+        let context={premises=ps;goal=List.hd ps;names;classes;relations} in
+        let universe=space b size context in
+        let base=search b universe context Base in
+        if not (replay b universe context Base base) then failwith "Finite base replay failed";
+        let rec enumerate acc rev = function
+          | v::vs ->
+              List.fold_left (fun acc key ->
+                  pay b 32; enumerate acc ((v,key)::rev) vs) acc names
+          | [] ->
+              let values=List.rev rev in
+              let text=Relation_query.substitute b pattern (fun v -> List.assoc v values) in
+              if source_bytes+String.length text>Safe.max_argument_bytes then
+                raise (Refuse (Safe.resource_failure "Expanded argument too large"));
+              let goal=require (parse ~where:"query" (Scoped.Plain text)) in
+              ignore (require (symbols b (goal::ps)));
+              let argument={context with goal} in
+              let report=decide_in b universe argument in
+              {values;report}::acc in
+        let rows=match base with
+          | Closed _ -> []
+          | Model _ -> List.rev (enumerate [] [] pattern.variables) in
+        let supported=List.fold_left (fun groups row ->
+            if verdict row.report.answer<>Yes then groups
+            else (
+              pay b 32;
+              let key=List.map (fun v -> v,List.assoc v row.values) select in
+              Groups.update key (fun old -> Some (row::Option.value ~default:[] old)) groups))
+            Groups.empty rows |> Groups.bindings |> List.map (fun (key,xs) -> key,List.rev xs) in
+        Ok {query=pattern;columns=select;carrier=size;sources=ps;base;rows;supported}
+      with Refuse e -> Error e) in
+    result

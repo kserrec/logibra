@@ -2681,3 +2681,7 @@ through size two. Neither group had a refusal.
 ### Step 7F.8
 
 - 8 groups passed. Enumerated 1,024 distinct two-name ternary structures and compared 16 questions against independently constructed columns. Checked four explicit size effects, zero interpretations, countermodel and closure corruption, case A, projection in both directions, an inclusive 131,072-case bound, refusals and recovery.
+
+### Step 7F.8a
+
+- 10 finite groups passed. All 8 assignments for two names and three variables matched separate ground decisions and checked evidence at both sizes. Coverage changed from 8 supported to 1. Repeated variables, bad columns and empty answers checked.

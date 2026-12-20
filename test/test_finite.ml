@@ -84,4 +84,31 @@ let () =
       check (get (build 17)=131072) "exact cap";
       match build 18 with
       | Error {kind=Resource_limit;_} -> () | _ -> failwith "over cap");
+  test "projected named tuples retain every supporting assignment" (fun () ->
+      let query="±?giver+(G±?who±?what)" and select=["?giver"] in
+      let premises=[p "±a*+(G±b*±a*)"] in
+      let run size =
+        let result=get (find ~size ~premises ~query ~select ()) in
+        check (List.length result.rows=8) "wrong assignment count";
+        List.iter (fun row ->
+            let goal=row.report.argument.goal.written in
+            check (get (verify ~size ~premises ~goal row.report) &&
+                   get (ask ~size ~premises ~goal ())=row.report) "ground disagreement")
+          result.rows;
+        List.map (fun (binding,rows) -> List.assoc "?giver" binding,List.length rows)
+          result.supported in
+      check (run 1=[("a",true),4;("b",true),4]) "singleton aliases";
+      check (run 2=[("a",true),1]) "projection lost role order");
+  test "conflict, repeated variables, empty extension and column validation" (fun () ->
+      let full=p "±a*+(G±b*±a*)" and query="±?x+(G±b*±?x)" in
+      let run premises=get (find ~size:2 ~premises ~query ~select:["?x"] ()) in
+      check (List.length (run [full]).supported=1) "repeat";
+      let negative=p "±a*-(G±b*±a*)" in
+      (match run [full;negative],run [negative] with
+       | {base=Closed _;rows=[];_},{base=Model _;supported=[];_} -> ()
+       | _ -> failwith "lost conflict");
+      List.iter (fun select ->
+          match find ~size:2 ~premises:[full] ~query ~select () with
+          | Error {kind=Name_resolution;_} -> () | _ -> failwith "bad columns")
+        [[];["?x";"?x"];["?unknown"]]);
   finish "finite"

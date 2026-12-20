@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.8a](#phase-7f--higher-arity-and-explicit-finite-universes),
-projecting named finite answers.** Phases 1–5 shipped
+**Next is [Step 7F.9](#phase-7f--higher-arity-and-explicit-finite-universes),
+checking the last general-entailment boundary of Phase 7.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -796,9 +796,9 @@ checks all coordinates and interprets scoped and polyadic terms.
 replayable ranked models or exhaustive intervals. [Checks](LOG.md#step-7f8)
 exercise domain growth, aliasing, scoped witnesses and projection.
 
-**7F.8a** Project named variable answers under that same finite-universe contract.
-Compare every binding with a separately checked ground question. Preserve hidden
-witnesses and distinguish conflicts from a consistent empty answer.
+**7F.8a · Project finite named assignments. ✅ COMPLETE.** [Finite.find](docs/finite-universe.md#named-projections) returns every
+ground decision and groups supported assignments with their witnesses.
+[Checks](LOG.md#step-7f8a) distinguish a conflict from an empty result.
 
 **7F.9** Examine quantified blocks and repeated roles for general entailment. Check
 the required negations and translations. Dropping an unnamed individual can remove a
