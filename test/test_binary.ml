@@ -125,4 +125,71 @@ let () =
             else if List.exists truth models then Open else No in
           let r=get (Statements.ask ~premises ~goal ()) in
           check (verdict r.answer=expected) goal) cases) cases);
+  test "complete bindings use every premise and retain direct evidence" (fun () ->
+      let open Tfl.Binary_query in
+      let premises=["±a*+P";"-P+Q";"-Q+(R±b*)";"±b*+(S±b*)"] in
+      let query="±?who+(R±b*)" in
+      decide premises "±a*+(R±b*)" Yes;
+      let report=get (find ~premises ~query ()) in
+      (match report.result with
+       | Rows (_,rows) ->
+           check (List.map (fun r -> r.values,verdict r.answer) rows =
+             [["?who",("a",true)],Yes;["?who",("b",true)],Open]) "bridge";
+           List.iter (fun r -> check (get (verify ~premises ~goal:r.goal.text
+             {profile=Tfl.Binary_form.profile;premises=report.premises;
+              goal=r.goal;answer=r.answer})) "binding evidence") rows
+       | _ -> failwith "unexpected conflict");
+      let premises=premises @ ["+Z+Z";"-Z-Z"] in
+      decide premises "±a*+(R±b*)" Conflict;
+      (match (get (find ~premises ~query ())).result with
+       | Conflict _ -> () | _ -> failwith "ignored distant inconsistency"));
+  test "empty catalogs still check consistency and variable equality" (fun () ->
+      let open Tfl.Binary_query in
+      let query="±?x+(R±?x)" in
+      let run premises=(get (find ~premises ~query ())).result in
+      (match run ["+X+(R+X)"],run ["+X+(R+X)";"-X-X"] with
+       | Rows (_,[]),Conflict _ -> () | _ -> failwith "no names");
+      (match run ["±a*+(R±b*)";"±a*+b*"] with
+       | Rows (_,[x;y]) -> check (verdict x.answer=Yes && verdict y.answer=Yes) "same"
+       | _ -> failwith "bindings");
+      (match find ~limit:2 ~premises:["±a*+(R±a*)"] ~query () with
+       | Error {kind=Resource_limit;_} -> () | _ -> failwith "budget"));
+  test "a model must report ordered pairs in source roles" (fun () ->
+      List.iter (fun (text,subject,object_) ->
+          let premises=["±a*-b*";text] and goal="±a*+(R±b*)" in
+          let r=get (ask ~premises ~goal ()) in
+          match r.answer with
+          | Compared {base;_} ->
+              let owner name=List.assoc (name,true) base.owners in
+              check (base.facts=[Tfl.Binary_form.Edge ("R",owner subject,owner object_)]) text
+          | _ -> failwith "expected a consistent pair")
+        ["±a*+(R±b*)","a","b";"±a*+(R₂₁±b*)","b","a";"±a*+(R₁₂±b*)","a","b"]);
+  test "reject an extra child before indexing a complemented compound" (fun () ->
+      let goal="±a*+(+P+Q)" and premises=["±a*+P";"±a*+Q"] in
+      let r=get (ask ~premises ~goal ()) in
+      let rec forge = function
+        | Tableau.Clash _ as p -> p
+        | Split ((Complement _ as rule),hd::rest) -> Split (rule,hd::rest @ [hd])
+        | Split (rule,children) -> Split (rule,List.map forge children) in
+      match r.answer with
+      | Compared ({positive=Closed proof;_} as c) ->
+          let answer=Compared {c with positive=Closed (forge proof)} in
+          check (not (get (verify ~premises ~goal {r with answer}))) "extra child"
+      | _ -> failwith "missing compound proof");
+  test "bindings cannot outgrow the ground argument contract" (fun () ->
+      let query="±?x+(R±?x)" in
+      let check_boundary fits premises =
+        match Tfl.Binary_query.find ~premises ~query () with
+        | Error {kind=Resource_limit;_} when not fits -> ()
+        | Ok {result=Rows (_,[r]);profile;premises=sources;_} when fits ->
+            check (get (verify ~premises ~goal:r.goal.text
+              {profile;premises=sources;goal=r.goal;answer=r.answer})) "row replay"
+        | _ -> failwith "wrong ground boundary" in
+      List.iter (fun fits ->
+          let parts=List.init (if fits then 4088 else 4089) (fun _ -> "+P") in
+          check_boundary fits ["±a*+(R±a*)";"-X+(" ^ String.concat "" parts ^ ")"];
+          let s="±long*+(R±long*)" in
+          check_boundary fits (List.init 16 (fun i ->
+              let extra=if i=0 then String.length s - (if fits then 0 else 1) else 0 in
+              s ^ String.make (65536 - String.length s - extra) ' '))) [true;false]);
   finish "binary"

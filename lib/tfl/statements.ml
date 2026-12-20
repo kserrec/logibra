@@ -24,11 +24,11 @@ type ('a,'p) report = {
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
 
-let inputs parse premises goal =
+let inputs_with parse parse_goal premises goal =
   let rec loop i left acc = function
     | _ when left < 0 -> Error (Safe.resource_failure "Argument exceeds the byte limit")
     | [] ->
-        let* q = parse ~where:"query" goal in
+        let* q = parse_goal ~where:"query" goal in
         Ok (List.rev acc,q)
     | _ when i > Safe.max_argument_premises ->
         Error (Safe.resource_failure "Too many premises")
@@ -36,6 +36,8 @@ let inputs parse premises goal =
         let* p = parse ~where:("premise " ^ string_of_int i) s in
         loop (i+1) (left - String.length s) (p::acc) ss
   in loop 1 (Safe.max_argument_bytes - String.length goal) [] premises
+
+let inputs parse = inputs_with parse parse
 
 let build b sources query =
   let alphabet = ref [] and bytes = ref 0 and cost = ref 0 in

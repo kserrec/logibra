@@ -228,3 +228,23 @@ row that would falsify it requires and forbids the same ordered pair.
 Remove the suffix and a structure containing just (a,b) with distinct
 owners defeats the conditional. Changing a verb's extension from one
 component to the next is never allowed.
+
+## Variable queries
+
+`Tfl.Binary_query.find ~premises ~query:"±?who+(R±b*)" ()`
+uses the 7B two-slot variable spelling and every fixed key occurring
+in the premises. Try names in structural key order. Return complete
+assignments and the two checks for each, or one conflict before
+enumeration. With no names the consistency check still runs.
+`Binary.verify` checks each instantiated report against its ground
+goal. Anonymous points in models never enlarge the catalog.
+
+For premises `±a*+P`, `−P+Q`, `−Q+(R±b*)` and `±b*+(S±b*)`,
+a is supported and b stays open. Both rows include the S fact.
+Adding `+Z+Z` and `−Z−Z` changes the result to conflict. No premise
+selection is used. The candidate product and all checks share one
+budget. An exhausted request returns no partial table.
+
+Every instantiated question must fit both the source and aggregate
+argument byte limits and the combined term limit of the ground
+operation, even when the original variable spelling was shorter.

@@ -2617,3 +2617,10 @@ through size two. Neither group had a refusal.
 ### Step 7D.6
 
 - 11 binary and 11 statement groups passed. 25 conditionals agreed with all 132 covered structures. Checked joint inconsistency, both inference directions, name denotation in a vacuous branch and inverse edges.
+
+### Step 7D.7
+
+- Binary, scope, statements, statement scope, relation queries and filters passed three times (13, 2, 11, 6, 7 and 11 groups, 2.1/0.9/0.8s). Final binary suite passed 15. Bridge workload returned a supported and an open row, then one conflict with a distant contradiction. Empty catalogs still check consistency.
+- Following “New features require their own independent semantics and tests”, the 7D test audit caught 18 of 20 targeted mutations initially. Reversing all edges together preserves verdicts while corrupting model coordinates. Removing the early child bound still rejected surplus name children at the end, but could attempt an invalid compound index. Added ordered pair assertions for three head forms and an extra compound proof child. Both changes now detected. Hash-verified controls passed.
+- Review identified an admission gap. Reproduced a returned row that failed separate verification at 4,096 premise terms and another at 1 MiB including the short pattern. The substitution had not been charged against the combined argument. Now revalidate every expansion, including the ground vocabulary. Both probes refuse before returning rows. Tested exactly at and one beyond both limits. Final 16 binary, 7 relation-query, 11 statement and 11 filter groups passed. Before that correction, 52 permitted OCaml executables (162.5s) and 201 frozen JavaScript checks (72.7s) passed.
+- Fresh read-only recheck found no further replay blocker at either expansion boundary.

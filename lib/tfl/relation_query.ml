@@ -14,7 +14,7 @@ type t = {
   variables : string list;
 }
 
-let parse ?anonymous k source =
+let parse_in ?anonymous ~has_relation ~has_name source =
   let open Notation in
   let where = "query" in
   let exception Invalid of Safe.failure in
@@ -86,11 +86,11 @@ let parse ?anonymous k source =
         | exception Infer.Engine_error message -> fail Outside_fragment message (range token)
       in
       let relation = base,2 in
-      if not (G.Relations.mem relation (G.relations k)) then
+      if not (has_relation relation) then
         fail Name_resolution "Unknown binary relation" (range token);
       let slots = List.map2 (fun (value,r) role ->
           (match value with
-          | Fixed key when not (Atomic.Atoms.mem key (G.vocabulary k).indices) ->
+          | Fixed key when not (has_name key) ->
               fail Name_resolution "Unknown fixed participant" r
           | _ -> ());
           {value;role;span=Source.span_of_range source r}) [first;second] roles in
@@ -110,12 +110,17 @@ let parse ?anonymous k source =
            source_line=None;span=None})
     | exn -> Error (Safe.unexpected ~where exn)
 
-let ground b t bindings =
+let parse ?anonymous k source =
+  parse_in ?anonymous
+    ~has_relation:(fun r -> G.Relations.mem r (G.relations k))
+    ~has_name:(fun key -> Atomic.Atoms.mem key (G.vocabulary k).indices) source
+
+let substitute b t resolve =
   Derive.consume_work b (128 + String.length t.source);
   let fill slot =
     let name,singular = match slot.value with
       | Fixed key -> key
-      | Variable v -> (List.assoc v bindings : Object_catalog.entry).key in
+      | Variable v -> resolve v in
     Derive.consume_work b (64 + String.length name);
     Infer.st Wild (Atom {name;singular})
   in
@@ -124,3 +129,6 @@ let ground b t bindings =
   let predicate = Infer.st (if t.positive then Plus else Minus)
       (Rel {head;objects=List.tl parts}) in
   Notation.print_proposition {subject=List.hd parts;predicate}
+
+let ground b t bindings =
+  substitute b t (fun v -> (List.assoc v bindings : Object_catalog.entry).key)

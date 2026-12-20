@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7D.7](#phase-7d--quantified-binary-relations),
-checking ground and variable queries with all premises.** Phases 1–5 shipped
+**Next is [Step 7E.1](#phase-7e--proterms-as-part-of-the-language),
+distinguishing explicit scopes from fixed references.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -720,10 +720,9 @@ indirect proofs, nested models and deep limits.
 checks all claims per assignment. [Checks](LOG.md#step-7d6) force both
 orientations to agree even in separate branches.
 
-**7D.7** Exercise the procedure via ground and variable queries, including mixed atomic
-and relational premises. Use a bridge through a class inclusion, an irrelevant relation
-and a distant contradiction. A cheaper proof can establish support but skipping premises
-requires a proof that the claimed result, including consistency, is preserved.
+**7D.7 · Check whole arguments for each named binding. ✅ COMPLETE.** [Binary_query.find](docs/quantified-relations.md#variable-queries) retains
+all premises, checks empty catalogs and returns evidence per binding.
+[Audit](LOG.md#step-7d7) covers ordered edges and exhaustive replay.
 
 **Acceptance.** Named and anonymous objects, complements and nested roles compose
 within a stated decidable grammar. For every claimed exact case show either checkable
