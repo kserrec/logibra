@@ -118,10 +118,8 @@ was ported from.
   program consistency, the `?=` equivalence comparison, and the one-world
   statement model. This is where multi-line facts become an answerable program.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
-  proofs. **This module is authoritative over English; the JS reference is
-  not** — the frozen engine stays authoritative on verdicts forever, but several
-  of its English readings are wrong. Readings are verdict-safe by construction
-  (English decides nothing) but the strings are still a contract.
+  proofs. This module defines the English output, correcting several readings
+  in the frozen reference. Verdicts are independent of the wording.
 
 **The two public boundaries**
 
@@ -238,8 +236,9 @@ semantic bar).
 
 ## Decisions and constraints worth knowing
 
-- **The JS engine is authoritative on verdicts, `Render` is authoritative on
-  English.** These two authorities are deliberately split.
+- **The frozen JS engine is a regression reference.** A semantic counterexample
+  takes precedence over agreement. Document and test each intentional divergence.
+  `Render` defines the English readings.
 - **`Unknown` is a first-class result, not a failure.** Relational search is
   incomplete, and the numerical layer cannot decide invalidity in general; both
   return `Unknown` rather than a wrong verdict.
@@ -268,6 +267,5 @@ the original snapshot. Use the [README](README.md) for current commands.
 
 Phases 1–5 are complete (the language kernel, the total runtime, the `.tfl`
 file and human command, the interactive shell, and source-span diagnostics).
-Phase 6 — locking the published TFL extension sources, semantics, and profiles —
-is next. `PLAN.md` is the single source of truth for status; this document does
-not duplicate it.
+Phase 6 addresses known inference errors and defines the first semantic contract.
+See [the roadmap](PLAN.md) for the current step and execution order.

@@ -12,7 +12,7 @@ REPL, answer variables, a defined rule and recursion layer, modules, diagnostics
 provenance, debugging, data interfaces, editor support, packaging, and real application
 comparisons.
 
-**Current status (2026-08-15):** Phases 1 through 5 are complete. The inherited core has a
+**Current status.** Phases 1 through 5 shipped as development features. The inherited core has a
 [normative language reference](docs/core-language.md), a 26-case executable conformance
 corpus, and a [total public runtime](docs/runtime-api.md) that compiles whole programs and
 exposes every existing operation through OCaml and JSON-lines interfaces. The installable
@@ -21,10 +21,12 @@ queries, renders propositions, and keeps one compiled file available in an inter
 shell with query, description, consistency, equivalence, and safe reload operations. Tokens,
 compiled statements, file-backed entries, and query failures now carry half-open Unicode
 code-point spans; human diagnostics show the offending source and caret range, while JSON
-retains the same structured span and failure class. Phase 6, locking the published extension
-sources, semantics, and profiles, is next.
-[PLAN.md](PLAN.md) is the only active plan; it
-completely supersedes the old regulatory-verification product and proposed human study.
+retains the same structured span and failure class.
+
+Phase 6 addresses [known inference errors](PLAN.md#milestone-i--review-of-delivered-phases-15)
+and defines the first semantic contract. The [roadmap](PLAN.md) then prioritizes a
+usable logic database with evidence for each answer. The former regulatory-verification
+product and proposed human study remain retired.
 
 ## What TFL is intended to provide
 
@@ -42,8 +44,9 @@ is uniquely useful, merely competitive, or worse.
 
 ## Existing correctness evidence
 
-The OCaml kernel agrees with the frozen JavaScript reference on 884,000 generated inputs
-plus the reference corpus. Its categorical core is also checked against a finite-model
+The [historical comparison](docs/differential-report.md) tested the OCaml kernel
+against the frozen JavaScript reference on 884,000 generated inputs plus the
+reference corpus. Its categorical core is also checked against a finite-model
 oracle and a 62-case literature audit, and its total guarded API has survived 102,000
 adversarial inputs.
 

@@ -10,8 +10,8 @@ renderer, and correctness harness are the language kernel. The active job is to 
 complete language described in `PLAN.md` without silently replacing TFL semantics with
 those of another logic language.
 
-`PLAN.md` is the only authoritative roadmap. Read its active decision, semantic
-commitments, execution rules, and current phase before nontrivial work. The former
+`PLAN.md` is the only authoritative roadmap. Read its opening decision, rules for
+every phase, step workflow and current phase before nontrivial work. The former
 regulatory-verification and human-study roadmaps are discontinued; legacy translation,
 benchmark, and research assets remain historical evidence and are not selectable work.
 `LOG.md` records earlier decisions and surprises and should not be rewritten to make the
@@ -75,9 +75,9 @@ end user to install OCaml, opam, Dune, or another language toolchain.
 
 ## Engineering principles
 
-- Implement exactly one PLAN phase per pass. If it is too large for one pass, split the
-  phase in the plan before changing code.
-- Build the smallest complete implementation of the current phase. Do not add plugin
+- Implement one numbered step per pass. Split oversized steps in the plan before
+  changing code.
+- Build the smallest complete implementation of the current step. Do not add plugin
   systems, generalized frameworks, configuration, or abstractions without a current use.
 - A dependency must earn its place. Keep `yojson` for the JSON boundary and `qcheck` for
   property testing. The Cohttp/TLS graph exists only for tests and manual development of
@@ -101,10 +101,10 @@ end user to install OCaml, opam, Dune, or another language toolchain.
 
 ## Workflow
 
-- `$next` selects the first incomplete phase whose dependencies are complete, implements
-  it, verifies it, marks it complete in `PLAN.md`, and stops.
-- Each phase ends with its stated acceptance check and a descriptive commit that names the
-  phase.
+- `$next` follows document order, since phase numbers are stable references.
+  Select the first unfinished step whose dependencies are complete. Record any
+  blocked dependency, implement and verify the selected step, update `PLAN.md`,
+  commit the step by number and stop. Phase acceptance is cumulative.
 - If a semantic choice is ambiguous, stop with the competing meanings and their concrete
   consequences rather than choosing by convenience.
 - OCaml style is plain modules, small functions, variants, and exhaustive matches. Use the

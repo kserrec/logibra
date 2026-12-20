@@ -1,20 +1,56 @@
 # Term Logibra project plan
 
-## Active decision — 2026-08-08, product identity updated 2026-12-19
+**Decision, 2026-12-19.** Build a proof-producing TFL language and a usable logic database.
+Put the widest defensible **decidable** part of ordinary term logic in everyday use first.
+Keep the richer published calculi on the roadmap with their own meanings and guarantees.
+Success is a user being able to write a real argument, ask for all supported bindings, and
+check *why* each follows, including when the inputs disagree or the search stops.
 
-Build a complete, usable logic programming language based on term logic (TFL), using the
-existing OCaml engine as the verified starting kernel.
+**Next inference work is [Step 6.1](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+the relational witness repair.** Phases 1–5 shipped as development features.
+Two reproduced inference errors below block reliance on the affected verdicts.
+This review changes the plan only. The repairs, new language semantics and examples marked
+as targets are pending.
 
-This plan completely replaces the former regulatory-verification and human-study plans.
-Those projects are discontinued. Their code, datasets, reports, and negative results stay in
-the repository as historical evidence, but no old phase is active and `$next` must never
-select work from an old roadmap. Git history preserves the superseded plan.
+The [project rename](LOG.md#2026-12-19) is complete.
 
-Logibra uses `logibra` for its repository and opam package.
-The language is called **TFL**, its human-facing executable is **`tfl`**, and the lower-level
-JSON-lines engine executable is **`logibra-engine`**.
+| Checkpoint | What a user can do | Work in execution order |
+|---|---|---|
+| Current development build | Load a file, ask a ground question, inspect evidence, reload and diagnose source errors | 1–5 delivered, with the qualifications below |
+| Trust the first answers | Check a signed classification, including complements and singulars, without a false witness or a hidden conflict | 6, 7A |
+| [First usable database](#phase-19--first-end-to-end-database) | Ask which named objects satisfy a compound description, with evidence for each answer | 17–19 |
+| Connected facts | Ask who relates to whom, distinguish roles, and combine queries without inventing missing people | 7B, 20–21 |
+| [Expressive TFL](#a-running-test-of-the-design) | Reason with compound statements, quantified relations, scoped proterms and more than two participants together where justified | 7C–7F |
+| Programmable database | Derive reusable, terminating rules and diagnose integrity violations | 22–25 |
+| Published extensions | Select and compare explicit systems without changing ordinary TFL | 8–16 |
+| Product and release | Scale to projects, explain, test, integrate, compare and install | 26–38 |
 
-Phases 1 through 5 are complete. Phase 6 is the next implementation phase.
+Phase numbers are stable references for existing documentation. Follow document order.
+Former Phase 7 is split into 7A–7F. Each checkpoint should be useful in its own right.
+Version 1 still has the release requirements below.
+The former regulatory, human-study and publication roadmaps remain retired. Preserve their
+evidence. [PLAN-ARCHIVE.md](PLAN-ARCHIVE.md) and Git history record past work.
+
+## Milestone I — Review of delivered Phases 1–5
+
+At [8bd04a6](https://github.com/kserrec/logibra/commit/8bd04a6),
+[CI passed](https://github.com/kserrec/logibra/actions/runs/50554565763) on OCaml 4.14.5,
+including a normal install without test/network packages and an installed `tfl` smoke test.
+The 26 [conformance examples](data/conformance/core-0.1.json), 62 literature cases,
+adversarial suites, and [historical 884,000-input comparison](docs/differential-report.md)
+are valuable regression evidence. Agreement measures fidelity to the frozen engine.
+A semantic counterexample takes precedence over agreement.
+
+| Delivered | Keep | Boundary exposed by review |
+|---|---|---|
+| 1 · [Core contract](docs/core-language.md) and [mechanics](docs/port-spec.md) | A versioned grammar, canonical forms, executable examples and explicit limits | §§8–10 overstate categorical completeness and indirect soundness on the cases below. |
+| 2 · [Runtime](lib/tfl/runtime.mli) and [JSON lines](docs/runtime-api.md) | Whole-program validation, abstract compiled values, evidence and reasons for incomplete search | `Yes / No / Unknown` carries at most one support. Proof line numbers and parents do not identify original source occurrences. |
+| 3 · [Files and CLI](docs/command-line.md) | Bounded UTF-8 loading, installed command, human and machine outputs with distinct exit statuses | A successful file check establishes compilation. It does not establish consistency or eligibility for every operation. |
+| 4 · [REPL](test/test_tfl_command.ml) | Failed reload preserves the prior program. Session tests exercise both interfaces. | Reload is a good reference for later incremental evaluation. There is no need to optimize it yet. |
+| 5 · [Spans](lib/tfl/source.mli) | Shared half-open Unicode code-point positions and multi-error reports | Program entries have spans. Nested binders, relation roles and proof premises will need their own source mapping. |
+
+Keep the 2026-08-11 inference and description work limits, 08-16 deterministic
+robustness checks and 12-19 dependency refresh.
 
 ### Maintenance — 2026-12-19 project rename ✅ COMPLETE
 
@@ -23,764 +59,1174 @@ The [migration record](LOG.md#2026-12-19) covers the engine rename, the
 runtime schema change and verification. The complete Phase 5R and 5S checklist
 is in `PLAN.md` at local commit `c353f52`.
 
-### Maintenance phase — 2026-08-16 deterministic robustness timing checks ✅ COMPLETE → archived in PLAN-ARCHIVE.md
+The OCaml library is `Tfl`, the JSON-lines engine is `logibra-engine`,
+the human command is `tfl` and the language is TFL.
 
-Replaced load-sensitive wall-clock assertions in `test_safe` with the exact production
-cancellation node budget and process-CPU work limits. Production behavior is unchanged.
+### Reproducible findings against the current engine
 
-### Maintenance phase — 2026-08-15 earlier project identity change ✅ COMPLETE → archived in PLAN-ARCHIVE.md
+Send each line independently to the built `logibra-engine` process. These examples reproduce
+errors at the review commit. The interpretations below follow the repository's
+[model evaluator](test/semantics.ml), including empty classes, complements relative to the
+domain, denoting singleton names, and left-to-right object quantification.
 
-Renamed the public product, engine, package, process, repository, and protocol identity
-while preserving the TFL language name, `tfl` command, and logical behavior.
+**A. An indirect proof creates an object that need not exist.**
 
-### Maintenance phase — 2026-08-11 correctness repairs ✅ COMPLETE → archived in PLAN-ARCHIVE.md
+```json
+{"cmd":"query","program":"±s*+(R−A+B)","query":"+B+B"}
+{"cmd":"consistency","program":"±s*+(R−A+B)\n−B−B"}
+```
 
-Bounded inference candidate-generation work (public `resource_limit` on exhaustion),
-corrected the reversed eCFR splitter order, and stopped the fidelity scorer treating
-unrelated words as one root; a follow-on 2026-08-11 audit extended the same work budget to
-the `describe` path. Recorded in SECURITY.md.
+Observed `yes` by indirect proof and `inconsistent`. Take one individual s, empty A and B,
+and an empty three-place R. For every A there must be some B related in the indicated
+way. With no A, that condition holds and no B exists. The trace adds `+B+B'` by
+`Anchor`. [Relational.pronominalize](lib/tfl/relational.ml) walks later existential
+objects without remembering the preceding universal. [Derive.refute_set](lib/tfl/derive.ml)
+inserts the resulting unconditional anchor. Even with nonempty A, different A's can need
+different B's. Marking the search incomplete cannot make this proof sound.
 
-## What we are building
+**B. The atomic closure misses a consequence of singleton coverage.**
 
-TFL will be a proof-producing logic programming language in which a program states facts,
-classifications, exclusions, relations, and general rules, and a user asks what follows.
-The system will answer with both a result and the reasoning that supports it.
+```json
+{"cmd":"check","premises":["−(−a*)+b*","+X+Y","+X−Y"],"conclusion":"−(−X)+X"}
+{"cmd":"query","program":"−(−a*)+b*\n+X+Y\n+X−Y","query":"−(−X)+X"}
+{"cmd":"consistency","program":"−(−a*)+b*\n+X+Y\n+X−Y\n+(−X)+(−X)"}
+```
 
-The language will retain the feature that makes term logic different from a generic Horn-
-clause language: predicates and propositions can themselves occupy term positions, and
-ordinary universal classifications already do the work normally split between “facts” and
-“rules.” For example, a statement that every man is mortal is both knowledge and an
-executable inference rule; it does not need to be translated into a separate implication
-syntax before the runtime can use it.
+Observed `invalid`, complete `unknown`, and complete `consistent`. Everything outside
+a belongs to b, so there are at most two individuals. An X that is Y and an X that is
+non-Y must be different. They exhaust the domain, so everything is X. The answers should
+be `valid`, `yes` and `inconsistent`. This requires no assumption that different names
+denote different people. Independent enumeration gave four labelled two-element models
+and none of any other possible size, all satisfying the conclusion.
+[Decide.check_inconsistent](lib/tfl/decide.ml) merges points forced to carry a specific
+name. Each point can individually choose a or b. The procedure misses the need for a
+single assignment satisfying **all** those choices together.
 
-“Full language” means that a user can eventually:
+Both erroneous argument verdicts also occur in the frozen JavaScript implementation.
+Its [separate model evaluator](engine/oracle.js) gives the one-element countermodel in A
+and no countermodel through the proved bound of two in B. The [indirect oracle suite](test/test_oracle.ml)
+uses a [generator](test/gen.ml) with one object per relation, even when nested. Its
+separate passive suite covers two objects. Random categorical cases do not guarantee the
+coverage pattern in B. Increase the variety of *interactions* tested before increasing counts.
 
-- install one Logibra release for a supported platform and run the `tfl` command without
-  first installing OCaml, opam, Dune, or another language toolchain;
-- write and import `.tfl` source files;
-- use an interactive read-evaluate-print loop;
-- ask ground questions and questions containing answer variables;
-- work with classifications, explicit exclusions, singular objects, and multi-place
-  relations;
-- state and infer published numerical quantities, including at-least, at-most, all-but,
-  exact, comparative, and fractional quantities where the selected numerical profile
-  defines them;
-- express published de re and de dicto necessity and possibility without mislabeling
-  alethic modality as obligation, permission, or time;
-- select an explicit TFL profile for assertoric, numerical, modal, relevance-sensitive,
-  free-term, or supported synthetic reasoning rather than having extensions silently alter
-  one another;
-- define reusable derived rules and use recursion where its semantics are well-defined;
-- receive an honest `true`, `false`, `both`, or `unknown` result rather than having lack of
-  proof silently treated as falsity;
-- inspect a machine-checkable proof, a plain-English reading, and the source of every
-  supporting statement;
-- diagnose contradictions and incomplete searches;
-- embed the runtime through stable OCaml and JSON interfaces;
-- format, test, debug, package, and document real TFL programs with ordinary language
-  tooling.
+### Other behavior the design must account for
 
-This is a product and language-engineering project. A paper is not a deliverable. Whether
-TFL proves uniquely useful in practice remains an open empirical question, and this plan
-includes concrete comparative applications so that the project does not manufacture an
-answer.
+- **Contradictions.** With `±a*+P` and `±a*−P`, asking either separately returns `yes`.
+  So does unrelated `+Z+Z`. This is classical explosion, where an inconsistent premise
+  set entails anything. [Program.query_prop](lib/tfl/program.ml) returns on the first
+  success. Simply running it twice would make unrelated facts look disputed.
+- **Vocabulary.** `−A−A` and `−(−A)+A` allow only the empty domain. Querying a fresh
+  denoting `n*` makes both `±n*+P` and `±n*−P` succeed separately. Fix the vocabulary
+  before consistency checking. A database lookup must not silently add existence.
+- **Mixed programs.** `−A+B` and `+A+A` yield `yes` for `+A+B`. Append `+C^1+D` and
+  even the stored `−A+B` gets numerical `unknown`. Appending a relation to an atomic
+  program can move the entire query to bounded search. A mixed level and fixed-wild
+  program can compile yet fail at query time. This is a consequence of whole-argument
+  dispatch in [Decide.check_argument](lib/tfl/decide.ml). Dropping inconvenient premises
+  could miss a contradiction or a bridge between terms.
+- **Levels.** On `−S−P`, querying `+S^2+P` returns `no`, method `PZ`, complete.
+  [Infer.contradictory](lib/tfl/infer.ml) rebuilds at level zero. The fallback checks
+  `−P−S` and [Runtime.query_method](lib/tfl/runtime.ml) reports the supporting method.
+  This does not establish a complete numerical procedure. Even when a stronger fact
+  suffices to refute a query, it need not be the query's exact contradictory.
+- **Equivalence.** For `+a+a` and `−(−a)+a` the current `equivalence` operation
+  returns complete `true` by truth table. Argument checking from the first to the
+  second returns `invalid`. [Program.statement_model](lib/tfl/program.ml) reads
+  lowercase atoms over a single individual. In a two-person class model with only
+  one member of a, existence holds and universal coverage fails. Both results fit
+  their respective meanings. Using one as a rewrite in the other would be unsound.
+- **Documentation.** Treat four-state wording in [ARCHITECTURE.md](ARCHITECTURE.md)
+  as a target. The ground-query code short-circuits even for P/Z. The runtime already
+  returns proofs and incompleteness for `describe` despite the core limits table.
+  Resolve these discrepancies with their owning steps. The [archive](PLAN-ARCHIVE.md)
+  records delivery, not a claim that subsequent review cannot find defects.
 
-## Semantic commitments
+## What counts as TFL coverage
 
-These rules govern every phase.
+A **dyad** pairs two signed parts. A sentence can contain nested dyads, including a
+relation with three or more participants. Relational arity counts participants. It does
+not count dyads. A **compound term** describes one thing with several properties.
+A **compound statement** connects entire claims that can have different witnesses.
+Neither distinction may disappear in parsing, normalization, proof or explanation.
 
-1. **TFL remains the core calculus.** Existing TFL propositions and published inference
-   rules are not silently reinterpreted to imitate Prolog, Datalog, first-order logic, or a
-   description logic.
-2. **Extensions identify themselves.** Every new construct is classified as one of:
-   core TFL syntax, a conservative logical extension, query-only syntax, or a host/runtime
-   feature. Proofs record which layer supplied each step.
-3. **Open-world reasoning is the default.** Failure to prove a proposition does not make
-   the proposition false. Explicit negative information is different from absence of
-   positive information.
-4. **Contradictions are visible.** If both a proposition and its contradictory are
-   supported, the public result must not hide one. The language will either report `both`
-   or refuse execution under a precisely documented consistency policy; Phase 25 fixes the
-   final contract.
-5. **`Unknown` is never advertised as a decision.** A bounded or incomplete search reports
-   why it did not decide. Numerical and relational incompleteness stay explicit until a
-   complete procedure actually exists.
-6. **Every answer can carry provenance.** Derived results retain source location, rule,
-   parents, and the exact formal proposition. English explanations supplement that formal
-   record; they never replace it.
-7. **No usefulness claims by intuition.** Claims about readability, concision,
-   explainability, performance, or practical advantage require concrete comparisons in
-   Phase 37.
-8. **Published systems are implemented as named systems.** Murphree Numerical Term Logic,
-   Szabolcsi Numerical Term Logic, Peterson's intermediate quantities, Englebretsen modal
-   TFL, free-term TFL, relevance TFL, and their published combinations are not flattened
-   into one undocumented dialect. Source, profile, and rule identity remain visible.
-9. **Power cannot outrun verification.** A construct enters the stable language only when
-   its syntax, consequence relation, proof procedure, interaction boundaries, and known
-   completeness limits are fixed against primary sources and independent tests. Merely
-   finding a paper or being able to parse notation is not implementation.
+Use Sommers & Englebretsen, [*An Invitation to Formal Reasoning*](https://www.routledge.com/An-Invitation-to-Formal-Reasoning-The-Logic-of-Terms/Englebretsen-Sommers/p/book/9780754613664)
+(2000, printed pagination, [edition fingerprint](docs/missing-premise-priority-audit-2026-08-08.md))
+as the starting point. The following sections were checked against the book for this
+review. Keep source notation, our transcription and the intended reading side by side.
+Examples in prose describe goals. They do not reserve new syntax.
 
-Negation-as-failure and an implicit closed-world mode are not part of version 1. They can be
-considered after version 1 only as an explicitly marked, stratified extension. This avoids
-turning “not currently known” into “known not to be true” inside a language whose central
-contract is open-world reasoning.
+| Construction and source | What exists | Required discriminator |
+|---|---|---|
+| Signed dyads, complements, singulars and identity · ch. 3 §§16–23, ch. 5 §§8–10 | A/E/I/O, `(−T)`, `*`, fixed `±`, identity chains | Distinguish no A is B, some A is non-B, and the complement of a whole term. Try empty A, coincident names and explicit difference. |
+| Compound terms · ch. 3 §§18–19, ch. 4 §11 | Signed intersections, positive flattening, `Simp`, `Add`, substitution | One red non-tall individual vs two witnesses. Complement of an intersection vs intersection of complements. |
+| Compound statements · ch. 4 §§1–7, ch. 7 §§1–9, 16–17 | Bracketed terms, some statement inferences and a special one-world equivalence test | Prove a conditional from whole claims, reject affirming its consequent, distinguish independent existentials from one shared witness. |
+| Pairing and scope · ch. 4 §§8–16, ch. 8 §7 | Ordered objects, some guarded passives, permutation suffixes through nine participants | Preserve actor, object and scope in dyadic expansion, passive, associative shift and simplification. Every reader chose a book need not mean they chose the same book. |
+| Proterms · ch. 4 §17, ch. 6 §§8–9, ch. 8 §8 | A prime is a fixed constant. Indirect search separately creates temporary witnesses. | Distinguish “that barber”, “some barber … that same barber”, “every barber shaves himself”, and “every barber shaves someone”. |
+| Bounded denotation · ch. 4 appendix §§18–20 | No assumption that the fixed name convention implements contextual restriction | Keep a contextually restricted group distinct from a singleton, an unrestricted class and a list of database names. |
 
-## Published extension target and reasonable boundary
+The book distinguishes four kinds of markers (pp. 103–107). Pairing identifies which
+terms fill which roles. Pronominal marking refers back to a denotation. Unique denotation
+singles out one individual. Restriction narrows a class in context. Test each separately.
+The current `Boy'` gets no implicit `Boy` membership, as [tested](test/test_anaphora.ml).
+A shared superscript in the book can tie occurrences together while subscripts indicate
+different roles. The book's internal pronoun elimination can even repeat a role index
+(ch. 6, p. 156). Today's `R₁₁` is a name, since the suffix is not a permutation.
+Do not reinterpret old inputs. First recover the meaning, then choose a source-compatible
+notation or an explicitly versioned alternative.
 
-The stable language target is the strongest source-grounded member of the Sommers-
-Englebretsen TFL family that can be implemented and tested honestly. “As powerful as
-reasonably possible” therefore means implementing mature published calculi and their
-documented combinations, not accumulating unrelated operators under the TFL name.
+### Where completeness is realistic
 
-The required extension baseline is:
+For the database, require an algorithm that terminates and decides the specified question
+for every admitted input given sufficient resources. An implementation may stop early
+under a stated limit. A terminating search with a line cap alone proves no completeness.
+Keep useful, independently sound proof search available outside the decision fragment.
+Refuse unsupported constructions explicitly. Never label a fragment undecidable just
+because a procedure or a proof of completeness is missing.
 
-- **Numerical TFL:** Wallace Murphree's 1998 Numerical Term Logic and its later tableaux,
-  including at-least, at-most, all-but, derived exact quantities, and numerical relational
-  complexes. Lorne Szabolcsi's numerical system and Peterson's five-quantity,
-  comparative, and fractional work are separate profiles wherever their rules differ.
-- **Modal TFL:** Englebretsen's 1988 modal term logic and the 2020 tableaux treatment,
-  including de re and de dicto necessity and possibility. This is alethic modality; a
-  deontic or temporal reading requires a separately justified logic and is not implied.
-- **Relevance TFL:** the 2022/2024 relevance-sensitive tableaux that distinguish ordinary
-  TFL validity from the stronger requirement that every premise genuinely contribute.
-- **Synthetic TFL:** Castro-Manzano's 2023 profile lattice combining assertoric (`alpha`),
-  Murphree-numerical (`nu`), modal (`mu`), and relevance (`rho`) TFL, up through the
-  published top system `TFLανμρ`, exposed under the ASCII profile name
-  `tfl-alpha-nu-mu-rho`. Each component and smaller combination remains independently
-  selectable and testable.
-- **Free and empty-term TFL:** the published 2020/2023 treatments of possibly empty or
-  non-denoting terms, with existential-import policy explicit rather than accidental.
-- **Full published term operations:** source-verified compound-term operations, identity,
-  relational passives, associative shift, polyadic simplification, and arbitrary published
-  relation arities.
-- **Current natural-logic bridge:** the 2026 tableaux translation of Moss's decidable
-  natural-logic hierarchy into Sommers TFL, implemented as a compatibility/conformance
-  profile rather than falsely presented as newly invented core syntax.
+Keep three claims separate in every release. **Source fidelity** says which TFL rule
+and side conditions were implemented. **Soundness** requires that the rule preserve
+truth under the chosen interpretation. **Decision completeness** requires a terminating
+way to settle every admitted question. A model procedure can meet the third requirement
+without supplying a natural TFL derivation for every positive answer. To claim the
+calculus itself is complete, also show how every valid case obtains a derivation there.
 
-Statistical/probabilistic syllogistic, inductive or abductive tableaux, defeasibility,
-deontic logic, temporal logic, mass terms, and cross-sentence anaphora remain candidates,
-not version-1 promises. The present literature supplies only a fragment, a preliminary
-proposal, a conference abstract, or a different logical family for at least one essential
-part of each. Phase 6 applies a written admission test and the release phase repeats the
-literature search; any candidate that by then has a precise source semantics, proof method,
-and credible validation plan must either receive its own phase or be named explicitly as
-post-version-1 work. Nothing is silently called supported.
+- [Pratt-Hartmann & Moss, Theorems 6.3 and 6.12](https://arxiv.org/pdf/0808.0521)
+  show that validity for their R† and R∗† languages is decidable (ExpTime-complete)
+  while no finite set of their syllogistic rules is both sound and complete for those
+  languages. This qualifies [the historical survey §1.1](docs/expressiveness-literature.md).
+  Neither theorem transfers automatically to Logibra. Use natural TFL derivations where
+  available and a checked semantic decision certificate where needed. Label which judgment
+  has been established.
+- [Grädel, Kolaitis & Vardi](https://doi.org/10.2307/421196) establish a finite-model
+  bound for two-variable first-order logic. This gives a promising **test for admission**
+  of binary TFL with complements, nesting and local binding. Show a meaning-preserving
+  translation of the actual grammar and denied query first. Worst-case cost matters.
+  A theorem about two variable symbols says nothing by itself about a two-place relation
+  used with three independently live individuals.
+- [Pratt-Hartmann, Theorems 15–17](https://personalpages.manchester.ac.uk/staff/ian.pratt/papers/nat_lang/hst.pdf)
+  separates restricted from general anaphora and shows a further risk with ditransitives
+  in specific grammars. Neither forbids all proterms. Admit explicit, locally checkable
+  dependencies first. For higher arities compare [uniform one-dimensional fragments](https://arxiv.org/abs/2404.03377)
+  only under their actual quantifier and equality restrictions.
+- [Castro-Manzano & Reyes-Cárdenas, Tables 3–7 and §2.1](https://www.sa-logic.org/sajl-v4-i1/02-Castro-Manzano-Reyes-SAJL.pdf)
+  supply example inferences and a calculus comparison. Verify each reading, role and
+  side condition independently. Correspondence between proof systems alone does not
+  certify a terminating decision method for our inputs.
 
-## Starting point
+### A running test of the design
 
-The repository already contains considerably more than a parser experiment:
+Keep this example in view from 6.6 onward. Ada is a reader outside the staff.
+Every such reader chose a book and kept **that same book**. Can we establish that Ada
+kept a book she chose, even if we cannot say which book? The intended answer is yes.
+The following is a proposed semantic check for the rule, independent of surface syntax.
 
-- a Unicode and ASCII-compatible parser, canonical printer, and abstract syntax tree;
-- categorical, relational, propositional-term, and TFL+ intermediate-quantity
-  representations;
-- direct, indirect, relational, limited intermediate-quantity, and consistency inference;
-- multi-line programs with comments and per-line parse errors;
-- ground proposition queries returning yes, no, or unknown;
-- “what is this term?” classification queries;
-- equivalence queries and proof/certificate data;
-- deterministic English readings;
-- a total guarded API and a JSON-lines process boundary;
-- differential agreement with the frozen JavaScript reference over 884,000 generated
-  inputs, finite-model oracle tests for the categorical core, literature cases, and
-  adversarial-input tests.
+```text
+∀x ((Reader(x) ∧ ¬Staff(x)) →
+    ∃y (Book(y) ∧ Chose(x,y) ∧ Kept(x,y)))
+```
 
-That is the language kernel, not yet a complete language product. Important missing pieces
-include a public program runtime, `.tfl` file execution, a human command line, a REPL,
-answer variables, full Numerical Term Logic, modal and relevance profiles, free-term
-semantics, the published synthetic profile family, a defined user-rule layer, recursion,
-modules, source-level diagnostics, incremental evaluation, a debugger, data interfaces,
-editor tooling, packaging, and real application evidence.
+One occurrence of the existential quantifier binds both object positions. Its scope
+lets each reader choose a different book. The rule allows a reader to choose two books
+and keep only one. Requiring her to choose a book and keep every book she chose
+would exclude that case. Only two variable symbols are needed here,
+even with the complement and co-reference. The same holds for the denied conclusion
+with Ada represented by a singleton. This illustrates why the two-variable route is
+worth testing. A rule about x giving y to z, followed by z returning y to x, keeps
+three participants in play. It needs a separate justification. Do not impose the
+two-variable restriction on the entire language.
 
-The frozen JavaScript engine remains a regression oracle for the behavior it already
-covers. New language features belong in the OCaml implementation and receive their own
-semantics and tests; they are not added to the frozen reference merely to create artificial
-differential agreement.
+## Rules for every phase
 
-## Architecture boundary
+1. **Preserve the language.** TFL classifications already act as rules. Keep predicates
+   and propositions in term positions. Identify core syntax, named logical extensions,
+   query-only forms and host operations separately. Freeze spelling, scope, errors,
+   reading, normalization, proof behavior and compatibility before accepting syntax.
+   English never decides a verdict. Keep `core-0.1` readable. Document corrections to
+   wrong results explicitly. Use a new version for changed meanings or incompatible APIs.
+2. **Open world.** Failure to establish a claim is never a proof of its contradictory.
+   No implicit closed world or negation as failure in version 1. For each side distinguish
+   established, shown not to follow, and unresolved. Track consistency and answer-set
+   coverage separately. Do not conflate `invalid` for an argument with `no` to a query.
+3. **Separate domains.** A finite list of names to try does not limit the people or things
+   a model may contain. A supplied finite *universe* explicitly limits them but leaves
+   unknown predicates and relations open. Evaluating one completely specified structure
+   is a third operation. A bound on a search is none of these. Record the chosen semantics
+   on the result. Never silently assume different names denote different individuals.
+4. **Keep evidence specific.** Record source occurrence and span, formal conclusion, rule,
+   parents, assumptions, substitutions, profile and procedure. Distinguish derivations,
+   semantic certificates, countermodels and diagnostics. Recheck a countermodel against
+   the original premises and goal. Exhausting a sample cannot certify entailment.
+5. **Keep modules small.** Keep [syntax](lib/tfl/ast.ml), source locations and validation
+   separate from inference. The compiler resolves names and scope. Pure reasoning modules
+   consume checked input. The runtime selects an eligible procedure, coordinates budgets
+   and builds answers. The CLI, REPL and JSON adapters render the same result. No file,
+   terminal or protocol logic in the calculus. Use a plain OCaml function or variant
+   until a second real use justifies more machinery. No parallel parser, general plugin
+   framework or speculative solver dependency.
+6. **Bound new work at introduction.** Charge branching, normalization, witnesses, proof
+   growth, joins and output before expansion. Share a deterministic request budget.
+   Test exhaustion and recovery. Keep unsupported input, limits, cancellation, internal
+   errors and logical results distinguishable. Phase 33 consolidates existing protections.
+7. **Admit one construction at a time.** For each profile record edition/pages, notation,
+   corrections or access gaps, accepted grammar, interpretation, proof rules, procedure,
+   termination and completeness argument or limitation, complexity, and allowed mixtures.
+   Include a worked proof, a nearby non-entailment with countermodel where applicable,
+   and a rejected or limited case. Validate the *combined* program, query, negated query
+   and any rule outputs. Preserve every feature that matters in identity keys. A new
+   combination needs its own justification even if both components are decidable.
+   A caller requiring an exact decision must get that guarantee or a specific refusal.
+   Never silently switch such a request to incomplete proof search.
+8. **Measure usefulness.** Record a small end-to-end workload and success criteria before
+   each database increment. Measure correctness, completed and refused queries, proof
+   size, work and time separately. Phase 37 makes the comparative claims.
 
-The implementation is organized as six separable layers:
+### Working a step
 
-1. **Core representation:** tokens, syntax trees, canonical notation, and source spans.
-2. **Compiler:** file loading, declarations, name resolution, imports, validation, and a
-   compiled program independent of any user interface.
-3. **TFL inference kernel:** the existing formal transformations and decision procedures.
-4. **Language runtime:** query planning, answer generation, rule evaluation, recursion,
-   consistency state, limits, and proof provenance.
-5. **Interfaces:** the `tfl` command, REPL, stable JSON protocol, and OCaml embedding API.
-6. **Tooling:** formatter, diagnostics, debugger, editor support, examples, packaging, and
-   performance measurement.
+This is a multi-pass roadmap. **`$next` executes one numbered Step**, then verifies,
+records evidence, commits that step and stops. Use document order, skipping only an
+explicitly blocked dependency. Record the reason and the next independent step.
+A Phase groups steps. Do not start the whole phase. Earlier phase-sized instructions
+refer to one pass here. Split a step in this plan before implementation if it cannot
+be completed and checked in one pass. There is no third work tier.
 
-Dependencies point downward. The inference kernel never imports the CLI, file system,
-JSON, editor, or application layers. A user interface may display English, notation, or
-both, but it cannot change a verdict.
+- When a later step says “one per family” or similar, the preceding design step must
+  name the first case and give each additional case its own numbered step and check.
+  A design step ends with a reviewable decision, examples, exclusions and a falsifiable
+  acceptance check. An unresolved question gets a concrete discriminator and a blocked
+  status. Never implement an arbitrary reading to clear a step.
+- An implementation step delivers the named behavior, focused positive and adversarial
+  tests, relevant suite, contract updates and evidence for its check. Update the status
+  and next step here. Each phase's acceptance is cumulative. For defect repairs, name
+  the cause first, cover the class, and finish with independent review.
+- When existing inference behavior changes, run the full suite and both long gates
+  (`test/test_oracle.exe -- -n 20000` and `test/test_differential.exe -- -mass` via
+  `opam exec -- dune exec`). Preserve the frozen JavaScript reference. Explain each
+  intentional divergence with a small witness and independent expected result, count it
+  and test a nearby unchanged case. Never skip a whole family to obtain agreement.
+  For new semantics add an independent check. Report exact enumeration, sampled cases,
+  unmodeled shapes and refusals separately. Interface-only work needs no long inference
+  runs unless it changes results or the specific step explicitly calls for them.
+- Prefer extending the existing offline harness. Keep historical translation clients and
+  research assets out of runtime dependencies and new product work. A new dependency
+  requires a real use, reason, size, transitive cost and alert assessment.
 
-## Execution rules
+### Dependencies when work is blocked
 
-- `$next` executes exactly one phase: the first phase below that is not complete and whose
-  dependencies are complete.
-- Every phase is intentionally sized as one implementation pass. If it proves too large,
-  split it in this document before changing code.
-- A phase is complete only when its implementation, focused tests, relevant full tests,
-  documentation, and acceptance check all agree.
-- Changes to existing inference behavior require the 20,000-case OCaml oracle gate and the
-  884,000-input differential gate in addition to the normal suite. Interface-only work
-  does not rerun those long gates unless it changes engine results.
-- New syntax is not accepted until its meaning, errors, canonical form, and proof behavior
-  are specified.
-- Existing research and translation assets are legacy inputs. Do not delete or modernize
-  them unless a named phase needs them.
+- The repairs in 6.1, 6.2 and 6.5 use today's documented semantics and can proceed
+  independently. The exact replacement in 6.4 needs 6.2 and the reference from 6.3.
+  Finish Phase 6 before expanding the database inference surface.
+- The first database needs 7A, then 17–19. Named relational queries need 7B and 19,
+  then 20–21. Compound statements can start after 7A. Quantified binary relations
+  need 7B, with 7C required for mixtures involving statements. Scope design in 7E
+  can start alongside 7D. If 7D.5–7 stall, 7E.2–5 can use 7D.1–4 when the chosen
+  procedure covers the exact binding patterns and their denials. Defer only examples
+  that rely on an unavailable operation.
+- If general relations or proterms stall, the supplied-universe work in 7F can use
+  the already specified meanings. Rules in 22–25 can proceed after 21 on the exact
+  ground subset. Unresolved research does not block independent tooling or profiles.
+  A combined profile needs its actual components. Revisit blocked items before release.
+- Deliver the Phase 19 and 21 examples as runnable development checkpoints. The next
+  priority is the ordinary TFL example in 7E.5. It depends on shared binding and
+  two-variable reasoning. It need not wait for every kind of nested relation, discourse
+  reference or higher arity. Where a later feature needs more expressive syntax,
+  extend the checked representation locally and rerun the earlier examples.
 
----
+## Milestone II — Make ground answers dependable
 
-## Milestone I — Turn the kernel into a language people can run
+### Phase 6 — Repair the baseline and lock the first semantic contract
 
-### Phase 1 — Freeze the core language contract ✅ COMPLETE — 2026-08-09 → archived in PLAN-ARCHIVE.md
+**6.1 · Stop the unsound relational witness in A.** Reproduce it through argument,
+query and consistency paths. The nested `±s*+(R−A+(Q+B))` also produced a false
+`valid` for `+B+B` via `Anchor`. Use the same empty-A countermodel. At witness
+introduction allow only an existential guaranteed along the entire path. Decline
+the unsafe transformation below a general universal, including later object slots
+and nested terms. A temporary name may denote an existing individual. Never require
+distinctness or export it as a fact.
 
-The normative `core-0.1` reference (`docs/core-language.md`), the 26-case conformance corpus,
-and the exact meaning of every public result.
+Check both orientations, fresh-name collisions and two A's needing different B's.
+Retain the observed positive proofs for `±s*+(R+A+B)` and for the original premise
+with `+A+A` added. Extend the indirect model generator to two objects with mixed
+quantities. Test the rule by checking that every satisfying input model can be
+extended to interpret the fresh names without changing existing denotations.
+Failure to derive B may remain unresolved. A false proof may never survive.
 
-### Phase 2 — Public program runtime ✅ COMPLETE — 2026-08-09 → archived in PLAN-ARCHIVE.md
+**6.2 · Contain the categorical overclaim in B.** Pin the three public failures and
+variants with primed constants, renamed and permuted premises, aliases, and a third
+possible individual after removing the covering premise. Characterize when checking
+points independently suffices. Until global choices are handled, withhold exact negative
+and consistency claims outside the justified subset. Prove the scope of any fast path
+or take the conservative route. Check both `Safe` and `Runtime`, including method,
+evidence and exit status. Document the temporary boundary. Preserve ordinary Barbara
+and the existing identity-chain examples. Exercise every caller of the closure,
+especially [Program.check_program_consistency](lib/tfl/program.ml). A failed search
+for a clash outside the proved subset must propagate as unresolved. In the
+[categorical suite](test/test_oracle.ml) distinguish an abstention from an invalid
+argument. Keep full agreement mandatory inside the advertised exact subset.
 
-The total `Tfl.Runtime` API and the `logibra-runtime-0.1` JSON-lines commands.
+**6.3 · Establish an exact reference for the atomic fragment.** For level-zero unary
+literals, prove the small-model bound for premises with the denied goal included.
+Start with one representative per denoting name and one per existential requirement.
+Restrict a satisfying model to those representatives, retaining their memberships.
+Explain why universals and complements survive. For k denoting names and e particular
+requirements, test sizes 0 through k + e under the current empty-domain policy.
+For a separately specified nonempty interpretation use 1 through max(1, k + e).
+The pair `−A−A`, `−(−A)+A` separates these policies. Count names in the entire
+vocabulary, even if no particular mentions them. Enumerate arbitrary coincidences,
+including two aliases and a third distinct name.
 
-### Phase 3 — `.tfl` files and the human command line ✅ COMPLETE — 2026-08-10 → archived in PLAN-ARCHIVE.md
+Extend [the model evaluator](test/semantics.ml) or build a small independent test
+reference. Its current `iter_models` switches to sampling above a cap. Use a distinct
+exhaustive mode that reports refusal on a cap or arithmetic overflow. Test a forced
+cutoff. Confirm A is outside this reference and B is decided.
 
-The `.tfl` loader, the installable `tfl` command, `tfl-cli-0.1`, and outcome exit statuses.
+**6.4 · Decide the coupled cases.** Implement the simplest exact search for jointly
+compatible witness assignments, reusing the existing implication checks where justified.
+Return checkable assignments or a reason all branches close. Budget the search itself,
+separately from optional cancellation display. Validate the whole class against 6.3,
+including order invariance, correct B answers and a budget refusal followed by a usable
+request. Restore completeness labels only for the covered inputs.
 
-### Phase 4 — Interactive shell ✅ COMPLETE — 2026-08-11 → archived in PLAN-ARCHIVE.md
+**6.5 · Close the quantity fallback gap.** Trace a level on the goal, premises and nested
+terms through both support attempts. Pin the `−S−P` example above and a level-zero goal
+with numerical premises. Preserve the quantified question and actual supporting claim.
+Require a licensed refutation rule or abstain. No level-erasing fallback can turn a
+numerical search into a complete atomic decision. Keep this repair separate from new
+quantity theories.
 
-The `tfl repl` session, the dependency-free in-memory line editor, and the `tfl-repl-0.1`
-event stream. The test-maintenance finding exposed during this phase was paid in the
-2026-08-16 maintenance phase archived in PLAN-ARCHIVE.md.
+**6.6 · Lock the ordinary TFL source and capability table.** Expand the source map above
+into versioned rows under rule 7 for the existing calculus and the next signed-term
+fragment. Include empty domains, existential import, complements, singular denotation,
+identity, explicit anchors, role order and brackets. Mark unverified rows unavailable.
+Define how a file and caller agree on a profile, how a conflict is located, and how
+legacy inputs default. Give argument, consistency, query, description and equivalence
+separate rows. A bounded list of descriptions cannot stand in for answer enumeration.
+Require explicit statement semantics for the one-world equivalence example above.
+Add source rows for later systems at their own first step.
+Reconcile the four-state, term-description, completeness and execution-order wording in
+the surrounding docs with the delivered behavior. Keep one worked example of the
+reader rule with its scope, a two-book countermodel and the first unsupported input.
+Use it as a design check before extending syntax, without building a general binder yet.
 
-### Phase 5 — Source spans and compiler diagnostics ✅ COMPLETE — 2026-08-11 → archived in PLAN-ARCHIVE.md
+**6.7 · Decide the database answer policy before enumerating bindings.** Specify and
+test a table for support of Q and its exact contradictory, per-side completeness,
+inconsistent or undetermined premises, unsupported forms and exhausted work. For a
+consistent classical base K, test both sides under the **same** vocabulary. A model of
+K with ¬Q rules out entailment of Q. A model of K with Q rules out entailment of ¬Q.
+Models on both sides establish an open answer. Closing the first side proves Q and
+closing the second proves ¬Q. Closing both signals a conflict. An interrupted check
+cannot count as a model or a closure. For a classically inconsistent base the first
+database interface should report the conflict with evidence and withhold ordinary
+answers. If consistency is unresolved, withhold definitive database answers.
+Keep argument validity separately available. Specify what new names may occur in
+each operation. Version the change.
 
-Half-open Unicode code-point spans (`Tfl.Source`) and the failure taxonomy shared across
-notation, runtime, source files, and the verifier. Establishes the shared span contract that
-Phase 17 declarations must use.
+**6.8 · Expose the checked ground operation.** Implement 6.7 on the repaired atomic
+subset using the compiled vocabulary and one shared budget. Exercise positive only,
+negative only, neither, both stated, unrelated contradiction, a fresh name and partial
+work. Keep the current ground operation callable under its documented semantics,
+subject to the correctness repairs. The engine branding decision applies equally to
+every operation. Version a new answer shape separately, without restoring a retired
+schema alias. Reuse the same consistency and support checks across all interfaces.
 
-## Milestone II — Implement the published TFL extension family
+**6.9 · Check one answer independently.** Carry stable source occurrence IDs and spans
+from compilation to the first atomic evidence. Recheck one positive entailment and one
+countermodel without asking the live search whether it agrees. Reject a changed premise,
+goal, name assignment or branch. A list of literals, a successful solver exit or the
+optional cancellation decoration alone is insufficient. Extend checking alongside each
+new inference form. Phase 29 stabilizes the public format.
 
-### Phase 6 — Lock extension sources, semantics, and profiles
+**Acceptance.** The two reproduced failures are resolved, every advertised atomic
+decision is justified, the level fallback preserves its limits, and a conflict cannot
+authorize an unrelated database answer. No new answer generator precedes this gate.
 
-1. Build a versioned source manifest for assertoric TFL, Murphree and Szabolcsi Numerical
-   Term Logic, Peterson's intermediate quantities, Englebretsen modal TFL, free-term TFL,
-   relevance TFL, the 2023 synthetic system, and the 2026 Moss translation. Record exact
-   editions, pages, notation, rules, corrections, and source-access gaps.
-2. Write a capability matrix for every proposed profile: accepted syntax, consequence
-   relation, proof procedure, completeness claim, computational boundary, and permitted
-   compositions. Resolve conflicting published rules by separate profiles, never by
-   silently choosing one.
-3. Define how source files and APIs select a language profile, how the default core behaves,
-   how proofs name every contributing profile, and how unsupported mixtures are rejected.
-4. Apply a written admission test to the remaining literature candidates: a stable feature
-   requires primary-source semantics, implementable proof or decision rules, an independent
-   validation strategy, and a clear relationship to TFL. Add a new phase before coding any
-   candidate that passes; record the concrete missing requirement for every candidate that
-   does not.
+### Phase 7A — Signed dyads, compound terms and singulars
 
-**Acceptance:** another implementer can reproduce every stable profile from the pinned
-sources without guessing; every conflict and claimed completeness boundary is explicit; no
-extension syntax is implemented before this contract and its conformance examples agree.
+**7A.1 · Map the existing notation to the book.** Cover the four categorical forms,
+term vs statement negation, double negation, nested signed intersections, singular
+subjects and predicates and identity by co-denotation. Write round trips for a nested
+dyadic form and a flattened positive equivalent. Include a negative group where
+flattening changes the meaning. Verify whether “A or B” can be expressed by complementing
+the intersection of non-A and non-B. Distinguish the book's dyadic normal form from
+the truth-table operation's disjunctive normal form.
 
-### Phase 7 — Complete compound and relational TFL
+**7A.2 · Check the meaning of compound terms.** Extend the model argument and independent
+reference in 6.3 to Boolean combinations of unary terms. Check the existing compound
+rewrites against that reference. Include distinct and shared witnesses and the complement
+of a singleton. List the exact forms for which the bound holds.
 
-1. Audit the existing compound and relational implementation against the pinned Sommers,
-   Englebretsen, tableaux, and implementation sources, including relation arity, polarity,
-   pairing indices, and nesting.
-2. Implement every admitted compound-term operation, including disjunctive or implicational
-   compounds only where Phase 6 verifies their formal rules; preserve canonical notation and
-   unambiguous English readings.
-3. Complete the published relational transformations: passive voice, associative shift,
-   polyadic simplification, and arbitrary admitted relation arities.
-4. Add source-linked conformance cases, generated round trips, valid derivations, and nearby
-   invalid cases for every operation and transformation.
+Pin these cases. The first currently succeeds by `Simp`. The other two hit the
+8,000,000-node work limit in `check` at the review commit. The expected outcomes
+below follow from the class interpretation. Exhaustion gives no verdict.
 
-**Acceptance:** every Phase 6 assertoric, compound, and relational construction either
-parses, prints, decides, and produces a replayable proof, or is rejected as outside the
-selected profile with the exact source-bound reason; no transformation assumes an invalid
-converse or changes relation orientation.
+| Premises | Goal | Required evidence in 7A.3 |
+|---|---|---|
+| `−X+(+Y+Z)` | `−X+Y` | Every member of the intersection belongs to Y. |
+| `−X−(+Y+Z)` | `−X−Y` | Countermodel with X = Y = {1} and Z = {2}. |
+| `+A+B`, `+A+C` | `+A+(+B+C)` | Countermodel with A = {1, 2}, B = {1}, C = {2}. |
 
-### Phase 8 — Existence, empty terms, and identity
+**7A.3 · Decide Boolean unary descriptions.** Extend 6.4 to consistency and ground queries
+on the forms covered by 7A.2. Compare to the reference. Avoid eagerly expanding formulas
+into every disjunct. Distinguish an unsupported form from exhaustion on an admitted one.
+Decide all three examples at ordinary limits without raising the budget. Test semantic
+equivalence by ruling out both directions of disagreement in the same class models.
 
-1. Define named existential-import profiles using the published model-adaptive,
-   language-adaptive, and free-term treatments; state exactly what universal propositions
-   imply when a subject or predicate class is empty.
-2. Implement free and empty-term syntax, validation, models, and tableaux without changing
-   the existing core profile's results.
-3. Implement identity as the exact source-supported TFL reduction or distinguished relation,
-   keeping logical identity separate from query-variable equality and textual name equality.
-4. Test denoting, non-denoting, empty-class, singular, and identity cases against independent
-   finite models and published examples.
+**7A.4 · Complete the first proof path.** Replay compound introduction, elimination,
+complement and identity substitution with their side conditions. Check the same examples
+at the public boundary. Record disjunctive or implicational terms as derived only if
+their source meaning and equivalence are established. Add a separate step per genuinely
+new operation before enabling it.
 
-**Acceptance:** the same source program can be checked under an explicitly selected
-existential-import policy with predictable differences; empty terms never manufacture
-existence; identity proofs state which identity semantics they use.
+**Acceptance.** `±Ada*+(+Reader−Staff)` supports Ada being a reader and not staff.
+Separate facts that some reader is present and some non-staff member is present do not
+force one person to be both. Two names may co-denote. Sharing a property never proves
+identity by itself.
+
+## Milestone III — Get a real database into use
+
+### Phase 17 — The named answer catalog
+
+**17.1** Collect named objects in the compiled program with deterministic order,
+structural identity, first occurrence and spans. Pin quoting, case, star and prime
+behavior. Exclude general predicates, local witnesses and future binders. Describe
+the policy for explicit fixed primes. Query names must not enlarge the catalog.
+
+**17.2** Specify optional object, term and relation declarations including denotation,
+arity, conflicts and duplicate diagnostics. Keep declaration-free programs working.
+A denoting declaration can change consistency. Compare the empty-domain case in 6.3
+before and after declaring one object.
+
+**17.3** Implement the single-file symbol table with Phase 5 spans. Compile and
+check against the same vocabulary. Use the same catalog for inferred and declared
+names. The first query example must still run with no declarations.
+
+**Acceptance.** List candidates and their sources reproducibly, including an empty
+catalog for a purely existential program. A user can distinguish an unmentioned
+individual from an individual known not to satisfy a query.
+
+### Phase 18 — Query variables
+
+**18.1** Fix query-only syntax, typed positions, capture-free grounding, repeated and
+anonymous variables, projection, deterministic order, duplicates, aliases and partial
+results. Use substitution of the same symbol for repeated variables. Keep logical
+identity and textual equality distinct. Reject variables in ordinary facts.
+
+**18.2** Build an executable table of expected bindings from individual ground checks
+before the evaluator accepts the syntax. Include an anonymous existential witness,
+two aliases, no candidates, a conflict and a partially explored catalog.
+
+**Acceptance.** A binding names its ground claim and evidence. Complete enumeration of
+names makes no claim about every individual in every model.
+
+### Phase 19 — First end-to-end database
+
+**19.1** Parse and validate the one-variable unary form from 18.1. Locate unknown
+names, illegal positions and misplaced variables. Preserve the ground parser.
+
+**19.2** Implement a one-variable unary query in the runtime by exhaustive substitution.
+Return per-binding support on both sides, reasons for unresolved work and a separate
+enumeration status. Preserve source evidence. Compare every row to 18.2.
+
+**19.3** Expose that operation in JSON, the command and the REPL, with one offline,
+documented example. Reload after a fact changes and repeat the query. Force a limit
+mid-enumeration and show what remains unchecked. Keep results stable across interfaces.
+
+**Acceptance workload.** Use the following ordinary facts. Ask which named individuals
+are Readers and which are non-Staff Readers. Use the query syntax selected in 18.1.
+
+```text
+±Ada*+(+Reader−Staff)
+±Ben*−Reader
+±Cal*+Staff
++Reader+Staff
+```
+
+For Reader, Ada is supported, Ben is opposed and Cal is open. For non-Staff Reader,
+Ada is supported and both Ben and Cal are opposed. The existential does not force Cal
+to be a Reader or generate a fourth name. The review checked these answers on all 342
+satisfying interpretations with labelled domains of sizes one through four, allowing
+aliases. The four representatives suffice here (three names and one existential).
+Add `±Ada*−Reader` to test conflict handling.
+Remove it and require the original answers and replayable reasons. Record baseline work
+and latency here before optimizing. This is the first database demonstration.
+
+### Phase 7B — Named relations before general quantified search
+
+**7B.1** Specify positive and explicitly negative binary facts about fixed individuals.
+Separate relation identity and arity, participant order, quantifier scope and role
+permutation. Map canonical conversion back to source roles. Reject ambiguous role
+spellings in new syntax without changing legacy names.
+
+**7B.2** Extend the reference with ground binary facts and questions. Justify why the
+representative bound still suffices. Check relation tuples jointly with possible name
+coincidences, including negative facts that prevent an identification.
+
+**7B.3** Add these facts and questions to the ground operation. Compare with 7B.2,
+validate active/passive equivalences and reject the converse. Replay a tuple clash
+that depends on identity.
+
+**Acceptance.** `±Ada*+(Reads±Book*)` supports `±Book*+(Reads₂₁±Ada*)` without
+implying `±Book*+(Reads±Ada*)`. Test a self-edge, aliases, a conflicting negative and
+an unrelated missing edge. Every displayed participant maps to the right source.
+
+### Phase 20 — Relational bindings
+
+**20.1** Allow one free subject or object, retaining orientation and the grounded
+evidence. Compare both positions to exhaustive substitution, including explicit negatives.
+
+**20.2** Enumerate two variables and repeated variables. Test self-edges, no edges,
+aliases, unresolved pairs and interrupted enumeration. Preserve deterministic ordering.
+
+**Acceptance.** Asking who reads what agrees row for row with the signed ground
+questions. A relation and its converse cannot be interchanged by the planner.
+
+### Phase 21 — Filters and projection
+
+**21.1** Distinguish a conjunction of independently supported query conditions from
+asking whether a single compound TFL statement follows. Specify the support table,
+equality and inequality filters on bound symbols, scope of anonymous positions and
+what remains unknown when only some rows are checked.
+
+**21.2** Implement conjunction and equality filters against plain enumeration. Require
+evidence for logical equality or inequality. Distinct spellings do not imply distinct
+objects. Explicitly test an alias and two names whose identity is open.
+
+**21.3** Project supported rows over the catalog. Keep contributing proofs or an
+explicitly identified display subset. Test duplicates, a late positive, a late conflict
+and truncation. A complete empty projection says only that no specific binding was
+established. It cannot answer an existential question about the model.
+
+Use `−(−a*)+b*` and `+Reader+Reader`. Every individual is named by a or b. At
+least one reader exists, but neither name is guaranteed to be a reader. Two models
+with different sole readers prove this. Require zero certain named readers and a
+positive existential answer. This remains possible even with no anonymous individuals.
+
+**Acceptance.** Ask which non-staff readers read a named book. Explain the join back to
+both source lines. Project away the book without losing its witness or claiming that no
+other book exists. A limit cannot turn a partial page into a complete answer set.
+
+## Milestone IV — Extend ordinary TFL without losing decidability
+
+### Phase 7C — Compound statements
+
+**7C.1** Fix the statement grammar, including standalone assertions, denial,
+conjunction, disjunction, conditional, nested statements and use as terms. Contrast
+the book's singular world of statement logic, today's opaque rewrite boundaries and
+the oracle's whole-domain/empty-set interpretation of brackets. Resolve the empty
+domain explicitly. Test full inner propositions as well as bare labels. Do not infer
+statement semantics from capitalization. Distinguish literal repetition from shared
+witness binding.
+
+**7C.2** Specify and implement canonical transcription and readings for the admitted
+connectives, including precedence and sign scope. Protect existing comments, brackets
+and quoted names. For example `+[p]` alone currently fails the two-signed-term parser.
+Keep unsupported operations explicit until their semantics are implemented.
+
+**7C.3** Decide pure compound statements with checked truth assignments or closed
+branches. Test detachment, disjunction, denial, vacuity, nested conditionals, invalid
+converse and the existing truth-table work limits.
+
+**7C.4** Integrate Boolean combinations of closed unary claims over the same domain.
+For the independent reference, branch on the truth of whole component claims and
+replace false claims with their exact denials. Test the resulting conjunctions with
+7A, counting particular requirements **after** denial and keeping names from every
+branch. The small-model bound applies per branch. Test a classification conditional
+and a disjunction where both alternatives conflict with a shared fact.
+
+**7C.5** Check statements used inside terms separately. The current bracket evaluator
+maps truth to the full domain and falsity to the empty set. On an empty domain these
+coincide. Require a documented interpretation and tests before treating a bracket as
+a standalone claim or importing a one-world truth table into general class reasoning.
+State the exact supported nesting and reject other mixtures at their source.
+
+**Acceptance.** “Some A is B and some A is C” permits different A's. “Some A is both B
+and C” requires a common witness. The engine can prove the latter implies the former,
+produce a countermodel to the reverse, and explain why it cannot merge the witnesses.
+
+### Phase 7D — Quantified binary relations
+
+**7D.1** Write a compositional meaning for atomic-headed binary terms on either side of
+a dyad. Include nesting, complements, passive roles, empty objects, class restrictions
+and closed statements. For each proposed transformation state its direction, scope and
+side conditions. Test a two-reader, two-book model separating “each read some book”
+from “some book was read by all”. Never infer transitivity from the verb alone.
+
+**7D.2** Prove a sufficient boundary for an exact subset. Start with one free
+individual for a term. For “R some T” at x use ∃y (T(y) ∧ R(x,y)), and for “R every T” use
+∀y (T(y) → R(x,y)). Inside T reuse x only if its earlier value is no longer needed.
+Model a denoting name by a unary singleton with existence and uniqueness, permitting
+aliases. Check equality, role reversal, nested signs, brackets, and the empty model
+separately. Prove preservation both ways for premises with either side of the query.
+Include the running example from the start. The translation must represent both
+R(x,y) ∧ S(x,y) under a single binder and reflexive R(x,x). A language admitting
+only one relation at a time does not meet the proterm target. Publish an admission
+test and a first excluded example. Keep the translation internal and the source
+language TFL.
+
+**7D.3** Compare a native terminating procedure with a translation for the proved
+subset. Use the running example, reflexive and two-reader countermodels to rule out
+unsuitable candidates before implementation. Prototype only unresolved tradeoffs.
+Compare work, failure behavior, evidence size and checking cost. Select one production
+path. A general first-order prover with a timeout cannot justify an exact decision.
+
+**7D.4** Implement and independently check the first exact binary case, one quantified
+object with a unary restriction. Test both quantities, empty restrictions, polarity,
+named and anonymous witnesses, countermodels and bounded failure.
+
+**7D.5** Add nesting by structural recursion on the admitted grammar. Prove scope
+preservation for the base and recursive cases. Check role permutations and quantified
+subjects with the same model evaluator. Compare direct and indirect proofs on the
+overlap and replay the selected certificate. Exercise the limit on deeply nested input.
+
+**7D.6** Add closed statement combinations only when 7C's shared interpretation is
+preserved. Test a conditional whose antecedent and consequent constrain the same
+relation. Check that branches cannot choose incompatible interpretations.
+
+**7D.7** Exercise the procedure via ground and variable queries, including mixed atomic
+and relational premises. Use a bridge through a class inclusion, an irrelevant relation
+and a distant contradiction. A cheaper proof can establish support but skipping premises
+requires a proof that the claimed result, including consistency, is preserved.
+
+**Acceptance.** Named and anonymous objects, complements and nested roles compose
+within a stated decidable grammar. For every claimed exact case show either checkable
+entailment or a countermodel. For wider accepted proof search report its weaker guarantee.
+
+### Phase 7E — Proterms as part of the language
+
+**7E.1** Transcribe the distinct uses on pp. 99–101, 151–161 and 227–229. Keep a
+fixed legacy prime, a temporary proof witness, a scoped reference to an antecedent,
+and a query placeholder distinct. Specify binding sites, scope, freshening, repeated
+roles, shadowing, renaming and capture errors. Handle proper names separately. No
+implicit nearest-name guess or global change to prime semantics.
+
+**7E.2** Implement the smallest shared-witness form within one explicit scope.
+“Some reader chose a book and kept that book” requires one reader and one book
+satisfying both relations. Two separate existential claims need not. Check an equivalent
+expansion where available and a two-book counterexample. Check that the decision
+procedure selected in 7D.3 handles the shared pair under denial as well. If it needs
+an extension, prove and test that extension before enabling syntax. Keep the witness
+out of the name catalog. A query asking which book may have no supported named binding.
+
+**7E.3** Implement local reflexives with the same participant in two slots, following
+the source rule for internal pronoun elimination where applicable. Test some/every
+barber shaving himself, the difference from shaving another barber and from everyone
+shaving one fixed person. Require the p. 156 inference from barber to philosopher and
+a false converse. Verify the empty-barber case.
+
+**7E.4** Admit distributed proterms whose referents vary under a quantifier. Check a
+conditional about any student who cheats and its unary paraphrase. Test renaming and
+attempted capture. No fixed witness may escape from under a universal.
+
+**7E.5** Combine 7E.2 and 7E.4 in the running reader example. Check the resulting
+formula against 7D.2, including the negated goal. Try two readers with different
+books and check that nobody can infer one book common to all. With one reader who
+chooses two books and keeps just one, prove the shared-existence reading and refute
+the stronger all-chosen-books reading in that model.
+
+**7E.6** Classify nested, backward, plural, contextually bounded and cross-statement
+references individually. Test a relative clause reaching back across another participant
+and a three-place relation. Admit reducible forms with a checked expansion. Give each
+remaining form an explicit finite-universe interpretation, a justified proof-only
+route, or a located refusal. No unrestricted discourse resolution by default.
+
+**Acceptance.** Demonstrate a *single* argument combining a complemented compound,
+a named individual, a quantified relation and co-reference. For example, Ada is a
+non-staff reader. Every non-staff reader chose a book and kept that same book. Thus
+Ada kept a book she chose. Do not identify it as a particular named book. Weaken the
+rule to two unrelated existential objects. In the countermodel Ada is the only reader,
+chooses only the first book and keeps only the second. Check the conditional, the
+grounded answer and the projected query with the same interpretation.
+
+### Phase 7F — Higher arity and explicit finite universes
+
+**7F.1** Recover the book's nested dyadic representation of a three-place giving
+relation. Preserve arity, roles, quantifier order and shared participants through
+printing. Distinguish indexed names, repeated roles and permutations. Specify how
+arities beyond today's single-digit permutation convention are represented safely.
+
+**7F.2** Validate the existing passive transformation. Check role reversals against
+the same tuples, including negative relations, mixed-quantity crossings and case A.
+Keep every quantifier attached to the participant whose scope it governs.
+
+**7F.3** Verify the source rule for associative shift. Implement only licensed
+regroupings of paired terms. Test a preserved pairing and a shift that would change
+which participant is shared. Check each claimed direction separately.
+
+**7F.4** Verify polyadic simplification. Implement the licensed projection and
+identify the existential position removed. Reject an inverse that invents a specific
+participant. Never equate a projection with an independently named predicate without
+a defining rule.
+
+**7F.5** Generalize the ground tuple procedure from 7B to fixed individuals in
+arbitrary admitted arities. Check positive and negative tuples after possible name
+identifications. No anonymous successor is needed here. Test different role order,
+repeated participants and arity mismatch in both bindings and evidence.
+
+**7F.6** Define an explicit finite-universe option, including size, names, possible
+aliases, domain coverage, empty cases and unknown tuples. Compare evaluating a supplied
+structure with entailment over *all* permitted interpretations on the supplied universe.
+Specify how a file or API opts in. Keep ordinary open-domain programs independent.
+
+**7F.7** Implement exact evaluation for a supplied structure. Check it against manual
+tables for giving, a repeated participant and a missing tuple in a fully specified relation.
+
+**7F.8** Implement bounded-universe entailment with checked models or exhaustive
+certificates and explicit resource refusals. Test a question whose answer changes when
+another individual is allowed. Include scoped proterms and projected queries.
+
+**7F.9** Examine quantified blocks and repeated roles for general entailment. Check
+the required negations and translations. Dropping an unnamed individual can remove a
+required successor, so the unary bound cannot justify this case. Record the first
+unsupported interaction, the reason, and the strongest available alternative.
+Give each further justified extension its own implementation step.
+
+**Acceptance.** A user can ask who gave what to whom, inspect a proof and distinguish
+a general entailment from one dependent on a supplied universe. Every admitted arity
+has round trips and direction-sensitive tests. Parsing alone earns no inference claim.
+
+## Milestone V — Reusable rules and integrity
+
+### Phase 22 — Determine what actually needs a rule
+
+**22.1** Express classification, a relational join and reachability in the strongest
+admitted TFL first. Compare a TFL transformation with a separate finite rule layer
+only for the remaining gaps. Record a concrete example gained and a limit imposed.
+Keep a TFL universal executable without duplicating it in rule syntax.
+
+**22.2** Specify range restriction, positive bodies including explicitly signed facts,
+allowed heads, grounding, evidence and interactions with logical identity. Begin with
+a finite catalog and a finite set of possible ground outputs. No invented names,
+terms of increasing depth, negative tests for missing proofs or recursive use of
+incomplete search. Define when TFL results may trigger rules and when rule outputs
+feed back. Require monotonicity of the combined consequence operation and a finite
+bound, or keep the stages separate. Test a feedback cycle and a newly created conflict.
+
+**22.3** Fix the meaning of a rule on uncertain facts. In 21.3 either a or b is a
+reader. Give each name a rule that triggers the same alert if that person reads.
+Neither rule can fire on individually established memberships. The two corresponding
+classical conditionals together with the premises do entail the alert. Test both
+readings. Start the finite rule layer with explicit support for each grounded
+condition. Preserve classical reasoning across alternatives in the TFL operation.
+
+**Acceptance.** A core-only file retains its results. Every accepted rule has a finite
+grounding and every rejected one has a reason. Plain graph reachability over named
+edges confers no general transitivity axiom on quantified relations.
+
+### Phase 23 — Non-recursive rules
+
+**23.1** Parse and validate safe rules. Locate an unbound output, forbidden constructor,
+implicit negation, profile mismatch and dependency cycle.
+
+**23.2** Evaluate the acyclic case and check rule instances, substitutions, source
+parents and the permitted TFL handoff. Compare a relation join by hand and by query.
+Recheck consistency before reporting new answers.
+
+**Acceptance.** An independently expanded ground program yields the same conclusions
+and a rule application can be replayed from the evidence.
+
+### Phase 24 — Positive recursion
+
+**24.1** Build a simple least-fixed-point reference. Add only new signed ground facts
+until none change. Prove termination by the finite space from 22.2. Track one finite
+derivation per new fact separately from alternative justifications. A cycle with no
+seed derives nothing. Test self-loops, diamonds, mutual recursion and exhaustion.
+
+**24.2** Add component ordering and propagation from changed facts when justified by
+measurements. Compare closure, conflicts and witness proofs with 24.1. Identify any
+unprocessed component on cancellation. A proof growing longer is never a new fact.
+
+**Acceptance.** Named reachability produces exactly the independently computed paths'
+endpoints and finite explanations, including on cyclic graphs.
+
+### Phase 25 — Conflict-tolerant querying and integrity constraints
+
+**25.1** Define the separate consequence relation required to return supported only,
+opposed only, both or neither on inconsistent data. Specify which rules survive
+contradictions, especially refutation, contraposition, identity, recursion and compound
+statements. Test a local conflict with an unrelated fact, duplicate and reordered
+premises, multiple proofs and a conflict created by a rule. No classical explosion
+inside this mode. Preserve 6.7's refusal for classical programs.
+
+**25.2** Implement four-state support first for explicitly signed ground facts. Extend
+to each licensed inference family in distinct steps after proving its interaction.
+Revisit filters, projection, joins and recursive stability on both support components.
+Never report “only” or “neither” with an unresolved side. Expose per-side reasons in
+all interfaces and compare to the 6.7 table.
+
+**25.3** Add integrity constraints and return established violations with original
+sources. Keep incompleteness of the violation list explicit. Compare session status
+against a fresh check now and after Phase 28.
+
+**Acceptance.** A disputed claim retains both proofs where permitted. Classical mode
+reports the conflict. Neither mode supplies arbitrary answers. Explain the distinction
+in the interfaces and in the language reference.
+
+## Milestone VI — Published systems and their combinations
+
+Work from the rule 7 admission record for **each** system. Do not block the first
+database on access to every later source. Keep unavailable sources or unproved
+combinations visible as blocked work. Never fill gaps by analogy or count a paper as
+a working implementation. Begin each family with a small example and its nearest
+failure. Freeze the selected profile in source, runtime and evidence before evaluation.
+
+### Phase 8 — Free terms and other existence policies
+
+**8.1** Pin the 2020/2023 treatments, distinguishing model-adaptive, language-adaptive
+and free-term readings. Compare an empty class, a non-denoting singular, two aliases,
+a bare universal and explicit existence. State how identity and its denial behave.
+Keep the denoting-name behavior already delivered in 7A separate.
+
+**8.2** Add one alternative policy's syntax, validity conditions and model interpretation.
+
+**8.3** Add its checked proof rules and test differences against independent models.
+Repeat as separate steps for the remaining admitted policies. Verify which substitutions,
+passives and witness rules still hold when a name can fail to denote.
+
+**Acceptance.** Profile selection accounts for every changed result. Reject identity or
+existence inferences whose denotation conditions have not been met.
 
 ### Phase 9 — Murphree Numerical Term Logic
 
-1. Add the Murphree profile and exact source syntax for at least, at most, all but, and the
-   four proposition polarities, freezing every strict/non-strict and off-by-one convention.
-2. Implement derived exact quantities, numerical negation, arithmetic side conditions, and
-   the published numerical tableaux with the numerical vector visible in proof objects.
-3. Integrate numerical propositions with ordinary categorical and compound terms so
-   universal and particular TFL are verified special cases at zero and one rather than a
-   separate evaluator.
-4. Reproduce the published examples and counterexamples, then check small cases against an
-   independent cardinality-model oracle instead of treating agreement with our own tableau
-   as validation.
+**9.1** Pin Murphree (1998) and later tableaux. Specify the four polarities, at least,
+at most, all but, strictness, exact counts, negation and zero/one boundaries.
 
-**Acceptance:** the language faithfully executes Murphree Numerical Term Logic and labels
-the result as that profile; all supported arithmetic is exact; the interface distinguishes
-Murphree-rule validity from any stronger standard-cardinality entailment not yet decided.
+**9.2** Implement signed numerical syntax and exact arithmetic with bounded input.
+Keep quantities in equality keys and evidence. Test adjacent counts and overflow.
 
-### Phase 10 — Szabolcsi and Peterson quantity profiles
+**9.3** Implement one tableau rule family per step with numerical vectors, side
+conditions and failed closures. Compare published examples and independent small
+cardinality models. Test categorical and compound special cases at zero and one.
 
-1. Lock the primary Szabolcsi and Peterson contracts before implementation, recording where
-   their validity conditions differ from Murphree and from the existing level-based TFL+
-   engine.
-2. Implement separately named support for exact, comparative, fractional, proportional,
-   and five-quantity propositions wherever the source supplies determinate syntax and
-   inference rules.
-3. Reconcile “few,” “many,” “most,” and related subjective quantities with the current
-   levels without pretending that a context-sensitive quantity has an unqualified numeric
-   value.
-4. Add paired cases that deliberately produce different results under Murphree, Szabolcsi,
-   Peterson, and legacy TFL+ profiles, with the selected rule set present in each proof.
+**Acceptance.** A user can distinguish derivability by Murphree's rules from a claim
+about all models with specified cardinalities. Unsupported arithmetic is explicit.
 
-**Acceptance:** every stable published numerical construction admitted in Phase 6 is
-usable, every semantic disagreement selects a visible profile, and no result is obtained by
-an undocumented blend of numerical calculi.
+### Phase 10 — Szabolcsi and Peterson quantities
 
-### Phase 11 — Complete monadic numerical decision
+**10.1** Pin the separate systems. Tabulate where exact, comparative, proportional,
+fractional and five-quantity readings differ from Murphree and inherited TFL+ levels.
 
-1. Give the supported monadic numerical fragment an independent set/cardinality semantics
-   covering positive and negative predicates, empty classes, exact counts, and admitted
-   proportional constraints.
-2. Implement an exact decision procedure for that documented fragment, choosing an
-   internal algorithm or external solver only after the dependency earns its correctness,
-   security, size, and proof-certificate cost.
-3. Produce checkable entailment certificates or finite countermodels and differentially
-   compare the procedure with exhaustive small finite models and the profile-specific
-   syllogistic calculi.
-4. Measure and document complexity and resource limits; an exhausted search returns
-   incomplete metadata rather than a false logical verdict.
+**10.2** Implement the first sourced Szabolcsi construction with a paired disagreement
+case.
 
-**Acceptance:** every in-fragment monadic cardinality query is decided soundly and
-completely under the documented semantics, including cases no finite collection of
-syllogistic rules can cover; profile-rule validity and semantic entailment remain separately
-inspectable.
+**10.3** Do the same for Peterson. Split out each additional construction and
+its check before enabling it. Require an explicit context for subjective quantities.
+Do not assign “few”, “many” or “most” a universal threshold by convention.
 
-### Phase 12 — Numerical relational complexes
+**Acceptance.** Every admitted quantity has a named interpretation and an independently
+checked proof or a stated procedural limit. Each disagreement selects a visible system.
 
-1. Parse and represent published numerical quantifiers inside multi-place relational
-   complexes, including independently quantified subjects and object positions.
-2. Implement the source-supported relational transformations and inferences without moving
-   a count across a relation position or modal scope illicitly.
-3. Provide complete evaluation over an explicitly supplied finite kernel domain and the
-   strongest sound general procedure justified by the sources; Phase 17 later exposes that
-   domain through language declarations. Report the remaining relational numerical
-   fragment as incomplete rather than guessing.
-4. Test nested numerical relation examples, converse traps, empty positions, mixed
-   quantities, and bounded-domain results against exhaustive enumeration.
+### Phase 11 — Exact monadic counting
 
-**Acceptance:** published examples such as numerically quantified teachers, books, and
-students are executable with proofs; every answer states whether it is generally complete,
-finite-domain complete, or only sound for the attempted procedure.
+**11.1** Define unary set and cardinality semantics for the admitted numerical subset.
+Specify finite versus unrestricted models, complements, emptiness, singulars, ratios
+and zero denominators. Establish which constraints admit a terminating procedure.
 
-### Phase 13 — Modal Term Functor Logic
+**11.2** Compare exact integer constraints on membership regions with alternatives.
+Account for exponential region growth and proof-checking cost. Choose a procedure
+only for the justified subset. Test two strict majorities of the same finite class
+intersecting, and a pair of non-strict halves that can be disjoint.
 
-1. Add Englebretsen's de dicto and de re necessity and possibility syntax, with Unicode and
-   ASCII forms and canonical placement on propositions or terms.
-2. Implement modal strength, the published modal validity conditions, and the later tableau
-   rules with modal steps explicit in proofs.
-3. Expose assertoric, modal, and permitted mixed profiles without allowing an alethic box or
-   diamond to be called obligation, permission, tense, or probability.
-4. Reproduce published valid and invalid modal arguments and add countermodels or an
-   independent oracle for the supported fragment wherever the source semantics permits.
+**11.3** Implement the first count family with independently checkable certificates
+or countermodels. Extend per justified family. Compare exhaustive small models and
+the published rule systems separately. Measure complexity and refusal behavior.
 
-**Acceptance:** de re and de dicto readings remain distinct through parsing, inference,
-printing, and proof replay; every modal verdict identifies its exact calculus and
-completeness boundary.
+**Acceptance.** All in-fragment questions are decidable under the stated semantics.
+Resources and rule-set incompleteness remain separate from semantic non-entailment.
 
-### Phase 14 — Relevance Term Logic
+### Phase 12 — Numerical relations
 
-1. Implement the published premise/conclusion flags and causal-relevance conditions on top
-   of the kernel's proof provenance rather than inferring relevance from a prettified proof;
-   Phase 29 later incorporates this record into the stable public proof schema.
-2. Return ordinary logical validity and relevance-sensitive validity as separate named
-   judgments, including which premise was unused or which relevance condition failed.
-3. Cover the published exclusions of ex falso, verum ad, petitio principii, and non causa
-   ut causa without changing the consequence relation of profiles that do not request
-   relevance.
-4. Test relevance under reordered premises, duplicate premises, multiple proofs, numerical
-   reasoning, and modal reasoning.
+**12.1** Specify and parse counts in distinct subject and object positions. Preserve
+which objects are counted, their possible sharing and the order of quantification.
 
-**Acceptance:** a user can tell whether an argument is invalid, valid but irrelevant, or
-valid and relevant, and can inspect the exact proof dependency that supports that answer.
+**12.2** Extend 7F's supplied-universe evaluator with exact counts. Compare a teachers,
+books and students example against exhaustive enumeration, then vary sharing, count
+scope and empty restrictions.
 
-### Phase 15 — Synthetic TFL profile lattice
+**12.3** Check source-supported transformations individually. Assess a separate general
+decision path using [two-variable logic with counting](https://arxiv.org/abs/cs/0411031)
+where the translation fits. Do not transfer the ordinary two-variable finite-model
+bound or assume proportional comparisons fit. Admit wider proof rules only with
+independent soundness checks.
 
-1. Implement the published profile lattice over assertoric (`alpha`), Murphree-numerical
-   (`nu`), modal (`mu`), and relevance (`rho`) TFL, including every documented
-   intermediate combination and the top `TFLανμρ` system, exposed as
-   `tfl-alpha-nu-mu-rho` in ASCII interfaces.
-2. Compile combined propositions only when their placement of quantities, modalities,
-   terms, relations, and relevance flags is licensed by the synthetic grammar.
-3. Implement the synthetic tableau and its arithmetic, modal-strength, and flag-closure
-   conditions while preserving the independently testable behavior of every base profile.
-4. Reproduce the paper's combined examples and add cross-profile metamorphic tests showing
-   that removing an unused extension collapses to the appropriate smaller profile.
+**Acceptance.** Distinguish a general decision, a decision for a stated finite universe
+and a limited derivation on the same example. Never move a count across a role or scope
+without justification.
 
-**Acceptance:** the top published synthetic system can execute a relational argument that
-combines counts, de re/de dicto modality, and relevance and return a replayable proof;
-selecting any smaller profile rejects or ignores no feature silently.
+### Phase 13 — Modal TFL
 
-### Phase 16 — Moss natural-logic compatibility
+**13.1** Pin Englebretsen (1988) and the 2020 tableaux. Define necessity and possibility
+applied to a statement (de dicto) or attributed to a thing (de re). State frame, domain,
+identity and import assumptions. These are alethic readings only.
 
-1. Freeze the exact 2026 tableaux translations for Moss's `A`, `S`, `S-dagger`,
-   `R`, `R-dagger`, relative-clause, transitive-relation, and opposite-relation
-   fragments that the paper actually covers.
-2. Add an opt-in compatibility surface or compiler adapter that translates those forms to
-   ordinary TFL while retaining both the source proposition and generated TFL in proof
-   provenance.
-3. Turn the translated rules and examples into a conformance corpus, preserving
-   decidability or completeness claims only for the exact source fragment that establishes
-   them.
-4. Differentially compare translated execution with the equivalent direct TFL programs and
-   expose any TFL inference that goes beyond the selected Moss fragment as such.
+**13.2** Implement Unicode and ASCII placement, canonical forms and distinct readings.
 
-**Acceptance:** every covered member of the 2026 hierarchy can be written or imported,
-translated, queried, and explained without changing core TFL semantics; the adapter never
-advertises unsupported generalized quantifiers or relative constructions.
+**13.3** Check modal strength and the first tableau rules against source cases and
+independent countermodels where available. Add permitted assertoric mixtures separately.
 
-## Milestone III — Add answer generation without corrupting TFL semantics
+**Acceptance.** Scope survives printing and replay. Proofs identify the licensed
+calculus and its limits. No obligation, permission, tense or probability is implied.
 
-### Phase 17 — Declarations and the finite program domain
+### Phase 14 — Relevance TFL
 
-1. Define optional declarations for singular objects, terms, and relation names while
-   preserving declaration-free core programs.
-2. Build a symbol table from declarations and occurrences, with deterministic naming and
-   duplicate/conflict diagnostics.
-3. Expose the finite set of queryable named objects and relations through the runtime.
-4. Specify whether quoted names, primes, case, and singular markers denote the same or
-   different symbols.
+**14.1** Pin the 2022/2024 treatments. Define premise and conclusion flags and causal
+relevance. State whether the judgment concerns one derivation or all possible proofs.
+Distinguish unusable premises from premises omitted by the first proof found.
 
-**Acceptance:** the compiler produces one deterministic domain catalog for every valid
-program, and every catalog entry points back to its declarations or first occurrence.
+**14.2** Implement flag propagation and closure on full provenance. Test reordered
+and duplicate premises, alternative proofs, explosion, verum ad, petitio principii and
+non causa ut causa. Check numerical and modal interactions only as licensed.
 
-### Phase 18 — Query-variable semantic contract
+**Acceptance.** Ordinary validity, relevance and unresolved relevance have separate
+evidence. Display minimization cannot change them.
 
-1. Design variables as query-only placeholders first; they do not become new TFL terms or
-   alter the truth conditions of stored propositions.
-2. Define grounding, repeated variables, anonymous variables, answer ordering,
-   de-duplication, finite-domain scope, and the result of an incomplete ground check.
-3. Specify how a binding is justified by the ground TFL proof it instantiates.
-4. Freeze syntax only after ambiguity against existing term names and signs is ruled out.
+### Phase 15 — Synthetic TFL
 
-**Acceptance:** a written operational specification and executable table of examples cover
-every variable behavior before the evaluator accepts variable syntax.
+**15.1** Reconstruct the [2023 lattice](https://www.scielo.org.mx/scielo.php?script=sci_arttext&pid=S1665-13242023000200120)
+of assertoric α, Murphree numerical ν, modal μ and relevance ρ. Enumerate the documented
+combinations, grammar, flags and closure conditions. Do not assume arbitrary unions.
 
-### Phase 19 — Unary answer generation
+**15.2** Implement one licensed combination per step, starting with the smallest.
+Recheck arithmetic, modal scope and flag closure together. Verify reduction to the
+smaller system when unused features are removed. Reject unlicensed mixtures at source.
 
-1. Implement one-variable classification queries over the compiled finite domain.
-2. Return positive, negative, both, and unresolved bindings separately; never discard a
-   candidate merely because one proof attempt was incomplete.
-3. Attach the ground proposition and proof metadata to every returned binding.
-4. Add equivalence tests showing a variable query agrees with individually asking every
-   possible ground query.
+**Acceptance.** Every published intermediate profile and the top `TFLανμρ`
+(`tfl-alpha-nu-mu-rho`) have separate conformance cases. Replay a source-licensed
+relational example combining quantities, modality and relevance. State what is decided.
 
-**Acceptance:** unary answer sets are complete relative to the declared finite domain and
-the ground decision procedure’s stated completeness; any weaker guarantee is explicit in
-the result.
+### Phase 16 — Moss compatibility
 
-### Phase 20 — Relational answer generation
+**16.1** Map the [2026 translation](https://doi.org/10.6018/daimon.466741) to the
+actual source languages, including A, S, S-dagger, R, R-dagger, relative clauses,
+transitive and opposite relations where covered. Compare the precise hypotheses
+behind each completeness claim.
 
-1. Extend query variables to relational subjects and objects with more than one binding.
-2. Implement deterministic join order, repeated-variable equality, projection, and
-   duplicate removal.
-3. Preserve relational orientation and the exact ground proof for each tuple.
-4. Test converse-valid and converse-invalid relation forms so answer generation never
-   assumes an illicit conversion.
+**16.2** Build an opt-in translation for one covered fragment per step. Preserve the
+original statement and its generated TFL. Compare source examples and counterexamples,
+translated execution and direct TFL. Identify extra consequences in the richer system.
 
-**Acceptance:** finite relational queries return the same tuples as exhaustive ground
-enumeration, including negative and unresolved cases, with reproducible ordering.
+**Acceptance.** Every covered fragment can be imported or written, queried and
+explained within its own guarantees. Do not attribute stronger TFL results to Moss.
 
-### Phase 21 — Query filters and answer projection
+Statistical or probabilistic syllogistic, induction, abduction, defeasibility, deontic
+or temporal logic, mass terms and unrestricted discourse anaphora remain candidates.
+For each record the missing source, interpretation, implementable procedure, independent
+check or fit to TFL. Apply the same test at release. Explicit scoped proterms in 7E
+are already part of the main plan.
 
-1. Add conjunction of query conditions, named projection, and equality/inequality filters
-   over already-bound finite-domain variables.
-2. Define evaluation when one condition is false, both, or unknown.
-3. Produce a proof bundle that identifies which condition established or rejected each
-   candidate tuple.
-4. Add resource limits that return partial/incomplete metadata rather than truncated output
-   presented as complete.
+## Milestone VII — Programs larger than one file
 
-**Acceptance:** multi-condition queries have compositional four-state semantics and expose
-whether the returned answer set is complete.
+### Phase 26 — Modules and imports
 
-## Milestone IV — A real programmable rule layer
+**26.1** Specify exports, private and qualified names, module identity, source-relative
+imports under an explicit project root and profile compatibility. Keep binding scopes
+local.
 
-### Phase 22 — Rule-layer boundary and semantics
+**26.2** Resolve the graph with diagnostics for missing files, ambiguous or
+duplicate identities and cycles.
 
-1. Determine exactly which reusable rules cannot already be expressed as TFL
-   propositions, using concrete unary, relational, and recursive examples.
-2. Compare a TFL-native transformation layer with a conservative Datalog-style rule layer
-   over TFL propositions; choose one and record what is gained and lost.
-3. Define variables, safety, grounding, rule applicability, proof labeling, and interaction
-   with explicit negative information.
-4. Prove or test conservativity: a core-only program must retain its old results.
+**26.3** Preserve module and file provenance through grounding, derivation and replay.
 
-**Acceptance:** the rule extension has a precise model and operational semantics, a clear
-surface distinction from core TFL, and no implementation until those artifacts agree.
+**Acceptance.** The same project gives the same answers from another working directory.
+An unrelated ambient file cannot change resolution.
 
-### Phase 23 — Non-recursive derived rules
+### Phase 27 — Reproducible projects
 
-1. Parse, validate, and compile safe non-recursive rules under the Phase 22 contract.
-2. Evaluate rules over finite bindings and feed derived TFL propositions into the ordinary
-   inference kernel.
-3. Record the rule instance, substitutions, and parent propositions in proof provenance.
-4. Reject unsafe, ungroundable, or layer-mixing rules with source diagnostics.
+**27.1** Define the smallest manifest for roots, entry modules, profiles, language version
+and declared data. Keep single-file execution manifest-free.
 
-**Acceptance:** non-recursive rules derive exactly the specified ground propositions;
-removing the extension leaves all core-only behavior unchanged.
+**27.2** Add project `tfl check` and `tfl build` with a fingerprint of compiler,
+language, options, sources and declared inputs.
 
-### Phase 24 — Recursion and fixed-point evaluation
+**27.3** Compare two clean builds and diagnose missing configuration.
 
-1. Add positive recursion using a monotone least-fixed-point evaluator.
-2. Detect strongly connected rule components and iterate only the affected component.
-3. Guarantee termination over the finite program domain or return a resource-limit result
-   that is explicitly incomplete.
-4. Test transitive closure, mutual recursion, duplicate derivations, and proof cycles.
-
-**Acceptance:** recursive results match a small independent fixed-point oracle; proof output
-is finite and does not erase the recursive derivation path.
-
-### Phase 25 — Contradictions and integrity constraints
-
-1. Define the public four-state query contract: supported only, contradicted only, both,
-   or neither, with incompleteness represented separately.
-2. Audit the existing classical and indirect procedures against inconsistent programs and
-   decide where execution is paraconsistent, where it is classical, and where the compiler
-   must refuse.
-3. Add explicit integrity constraints for program invariants and return all established
-   violations with supporting proofs.
-4. Make consistency status incremental and visible in the CLI, REPL, JSON, and embedding
-   API.
-
-**Acceptance:** no inconsistent program can produce a one-sided answer that hides known
-support for the other side; every explosion-prone boundary is tested and documented.
-
-## Milestone V — Programs larger than one file
-
-### Phase 26 — Modules, imports, and namespaces
-
-1. Define module names, exported declarations, private declarations, qualified names, and
-   imports.
-2. Resolve import paths relative to the importing file and an explicit project root; never
-   search arbitrary ambient directories.
-3. Detect missing imports, cycles, ambiguous names, and duplicate module identities with
-   source diagnostics.
-4. Preserve module and file provenance through every derived answer.
-
-**Acceptance:** a multi-file program builds reproducibly from any working directory and
-cannot change meaning because an unrelated file appears on the machine.
-
-### Phase 27 — Project manifests and reproducible builds
-
-1. Define the minimal project manifest for source roots, entry modules, language version,
-   and declared external data.
-2. Add `tfl build` and `tfl check` over a project dependency graph.
-3. Fingerprint compiler version, language version, source files, and options in a build
-   record.
-4. Keep single-file execution manifest-free.
-
-**Acceptance:** the same checked-out project produces the same compiled program and build
-fingerprint on two clean runs; missing configuration never changes semantics silently.
+**Acceptance.** Equivalent clean inputs reproduce the compiled program and fingerprint.
+A changed semantic input cannot reuse the previous build silently.
 
 ### Phase 28 — Incremental sessions
 
-1. Add an immutable compiled-program value plus a session layer for adding, retracting,
-   and replacing source units.
-2. Invalidate only symbols, rule components, query indexes, and proofs affected by a
-   change.
-3. Make REPL reload and embedding APIs use the same session mechanism.
-4. Differentially compare incremental results with a fresh rebuild after randomized edit
-   sequences.
+**28.1** Wrap the existing immutable compiled value in an add, replace and retract
+session. Start with atomic rebuilds. Preserve the last good snapshot on failure.
 
-**Acceptance:** every incremental state agrees with recompiling its current sources from
-scratch, including after errors and retractions.
+**28.2** Share that session between REPL and embedding clients.
 
-## Milestone VI — Explanations and debugging as language features
+**28.3** Invalidate only affected names, indexes, rule components, consistency results
+and proofs where measured cost justifies it. Include retraction of the last external
+support for a recursive cycle.
 
-### Phase 29 — Stable proof objects and provenance
+**Acceptance.** Randomized edit sequences match fresh compilation after every successful
+change. Failed updates never mix old answers with new locations.
 
-1. Define a versioned public proof schema covering core inference, rule instantiation,
-   recursion, contradiction, and source provenance.
-2. Separate the full machine proof from minimized display views; never mutate the proof to
-   improve presentation.
-3. Validate parent references, conclusions, and source identities before serialization.
-4. Add proof replay for the supported kernel so a saved answer can be checked independently
-   of the live session.
+## Milestone VIII — Public evidence and debugging
 
-**Acceptance:** every supported answer has a schema-valid proof that replays to the claimed
-ground proposition; unknown answers never carry fabricated proof support.
+### Phase 29 — Stable proofs and provenance
 
-### Phase 30 — `why`, `why-not`, and proof debugging
+**29.1** Stabilize the evidence already built per construction. Version source identities,
+assumptions, signed claims, profile rules, substitutions, finite derivations, model
+assignments, closures and branch discharge. Validate references before serialization.
 
-1. Add `why` views that show the smallest available proof without claiming global
-   minimality unless it is actually computed.
-2. Add `why-not` analysis that distinguishes explicit contradiction, missing supporting
-   links, outside-fragment input, exhausted limits, and genuinely open-world absence.
-3. Let users inspect a rule, source statement, binding, or proof parent from the REPL.
-4. Render the same explanation tree in human text and structured JSON.
+**29.2** Replay saved evidence without the live session. Reject a changed premise,
+cycle, escaped witness, scope swap, wrong world or incompatible version.
 
-**Acceptance:** for a curated set of failed queries, `why-not` identifies an actionable and
-truthful reason without presenting heuristic suggestions as logical necessities.
+**29.3** Separate full machine evidence from display summaries and bounded export.
 
-### Phase 31 — Test assertions for TFL programs
+**Acceptance.** Every supported claim can be checked back to its premises. Countermodels
+witness the specified failure of entailment. Unresolved work has no fabricated proof.
 
-1. Add source-level assertions for expected support, contradiction, both, neither,
-   consistency, and answer sets.
-2. Implement `tfl test` with file/line diagnostics and machine-readable results.
-3. Isolate test declarations from runtime knowledge so tests cannot make themselves pass.
-4. Add snapshot support for canonical answers and proofs with explicit schema versions.
+### Phase 30 — Explanations
 
-**Acceptance:** example applications can carry deterministic regression tests that fail on
-wrong logical results, changed completeness, or changed proof contracts.
+**30.1** Add `why` and inspection of premises, bindings and rule parents in the REPL
+and JSON. Show the smallest available proof without promising global minimality.
 
-## Milestone VII — Scale, integration, and ordinary developer tooling
+**30.2** Add `why-not` for contrary evidence, conflict, a countermodel, open-world
+absence, unsupported input and exhausted work. Mark possible missing links as suggestions.
 
-### Phase 32 — Indexes and query planning
+**Acceptance.** A user can trace the Phase 19 and 7E examples and their near misses
+from the same formal evidence in both interfaces.
 
-1. Measure the current compiler, ground queries, answer generation, and recursive rules on
-   fixed representative workloads before optimizing.
-2. Add indexes by symbol, proposition shape, relation position, and rule dependency only
-   where measurements justify them.
-3. Expose a deterministic query plan and per-stage work counts for debugging.
-4. Differentially compare indexed and unindexed execution over generated programs.
+### Phase 31 — Testable programs
 
-**Acceptance:** indexed execution returns byte-for-byte equivalent logical results and proof
-claims, with recorded improvement on at least one workload and no unsupported performance
-claim.
+**31.1** Specify assertions for signed support, both, neither, refusal, consistency,
+coverage and answer sets. Isolate test declarations from facts.
 
-### Phase 33 — Resource control and operational safety
+**31.2** Implement `tfl test` with located failures and machine results.
 
-1. Centralize limits for source size, nesting, compiled facts, rule groundings, recursion
-   rounds, proof size, query work, and wall time where enforceable.
-2. Distinguish an exceeded limit from logical unknown and include which limit was hit.
-3. Add cancellation to long-running embedding and process requests without corrupting the
-   session.
-4. Fuzz source, project, query, and session boundaries for crashes and unbounded behavior.
+**31.3** Add versioned answer and evidence snapshots.
 
-**Acceptance:** every public operation terminates, returns, or can be cancelled under its
-documented limit; the process remains usable after refusal or cancellation.
+**Acceptance.** A test cannot support itself. A wrong claim, lost binding, changed
+completeness or invalid proof fails a fixture for the intended reason.
 
-### Phase 34 — External data and stable embedding APIs
+## Milestone IX — Scale, integrations and tools
 
-1. Define explicit, typed import of CSV and JSON records into declared TFL symbols without
-   inventing classifications from field names.
-2. Preserve row and field provenance in compiled facts and proofs.
-3. Stabilize versioned OCaml and JSON APIs for compile, session, query, proof, and
-   diagnostics operations.
-4. Publish compatibility rules and reject unsupported protocol versions cleanly.
+### Phase 32 — Indexes and planning
 
-**Acceptance:** an external program can load declared data, run repeated queries in one
-session, trace every result to its source record, and negotiate an API version.
+**32.1** Measure compile, ground, enumeration, joins and recursion on the earlier
+workloads. Record input sizes, hardware, work counts, resource failures and latency.
 
-### Phase 35 — Formatter and editor support
+**32.2** Add one measured improvement at a time, starting with the dominant cost.
+Consider symbol, shape, relation-position or dependency indexes.
 
-1. Add a semantics-preserving formatter with an idempotence and parse/print/parse property
-   suite.
-2. Implement editor diagnostics, hover readings, go-to-definition, and completion through
-   the Language Server Protocol.
-3. Keep the language server as a client of the compiler/runtime APIs rather than a second
-   parser or evaluator.
-4. Publish configurations for at least one editor without making an editor a runtime
-   dependency.
+**32.3** Expose a deterministic plan and compare indexed and reference evaluation
+on generated programs.
 
-**Acceptance:** formatting twice is identical to formatting once; editor results agree with
-`tfl check`; no editor-only interpretation of the language exists.
+**Acceptance.** At least one workload improves. Logical results and proof claims match
+byte for byte for completed runs. Report completeness under identical budgets too.
 
-## Milestone VIII — Prove what the language is actually good for and release it
+### Phase 33 — Operational safety
 
-### Phase 36 — Standard examples and libraries
+**33.1** Audit and consolidate limits on bytes, nesting, facts, search, grounding,
+recursion, proof size and output. Identify the exhausted limit.
 
-1. Build small, tested examples for classification, family/organizational relations,
-   full numerical quantities, free terms, modality, relevance, a synthetic profile,
-   recursive reachability, contradiction diagnosis, and data import.
-2. Add only reusable definitions that occur in at least two real examples to a versioned
-   standard library.
-3. Document each example from source through query, result state, proof, and limitation.
-4. Ensure every example runs offline in CI with no model, account, or network dependency.
+**33.2** Add cancellation and enforceable time limits to long embedding and process calls.
 
-**Acceptance:** a new user can learn every version-1 feature from executable programs, and
-the standard library contains no speculative abstractions without real use sites.
+**33.3** Fuzz source, project, query and session boundaries with a successful
+follow-up request.
 
-### Phase 37 — Comparative real-world application trials
+**Acceptance.** Every operation is bounded or cancellable under documented conditions.
+Cancellation does not publish partial state or pass as logical failure.
 
-1. Choose three bounded applications where TFL might plausibly matter: one
-   classification-heavy knowledge base, one relational/recursive program, and one
-   extension-heavy explanation system that genuinely exercises numerical, modal, or
-   relevance reasoning.
-2. Implement the same concrete outcomes in TFL and the closest established alternative,
-   normally Datalog, Prolog, or a description-logic tool.
-3. Compare expressiveness, source size, query clarity, explanation quality, correctness,
-   maintenance under changes, and runtime using predefined tasks—not general impressions.
-4. Record where TFL is uniquely helpful, merely competitive, and clearly worse. Do not
-   turn a negative comparison into a marketing claim.
+### Phase 34 — Data and embedding
 
-**Acceptance:** a self-contained report and reproducible programs support every claimed
-advantage or conclude that no unique practical advantage was demonstrated.
+**34.1** Define a typed mapping from external fields to declared symbols. Specify missing
+values, duplicate keys, explicit negatives and transactional failure.
 
-### Phase 38 — Documentation, packaging, and version 1 release
+**34.2** Implement CSV with row and field provenance.
 
-1. Repeat the targeted primary-source search through a recorded release cutoff date and
-   reapply Phase 6's admission test. Add and complete a roadmap phase for any newly mature,
-   in-scope TFL extension, or record the exact reason it is not reasonably implementable in
-   version 1.
-2. Finish the language reference, tutorial, command reference, embedding guide, error
-   reference, semantics/extension boundary, and migration/versioning policy.
-3. Keep the opam source package for OCaml development, and publish precompiled `tfl` and
-   `logibra-engine` release artifacts for each supported platform. A normal end user must not
-   need to install OCaml, opam, Dune, or another language toolchain. Verify installation,
-   command discovery by bare name, uninstallation, and a first program from outside the
-   source tree on a machine without those development tools.
-4. Run the full unit, conformance, property, oracle, differential, fuzz, integration,
-   example, and application suites; publish exact known limitations.
-5. Tag version 1 only after the repository, package metadata, changelog, license, and
-   release artifacts all name Logibra consistently.
+**34.3** Add JSON against the same examples.
 
-**Acceptance:** a clean machine without OCaml, opam, or Dune can install Logibra, invoke
-`tfl` by name, complete the tutorial, run and test a multi-file variable-and-recursion
-program, use every stable profile, inspect its proof, and reproduce the published application
-comparisons. The source manifest has a release cutoff date; all tests pass; all incomplete
-procedures and deferred candidates are plainly labeled.
+**34.4** Stabilize versioned OCaml and JSON operations for compilation, sessions,
+queries, evidence and diagnostics. Negotiate compatibility and reject unknown versions.
 
----
+**Acceptance.** An external client loads the data, makes repeated queries and traces a
+conclusion to the original record. Field names alone create no facts.
 
-## Version 1 completion checklist
+### Phase 35 — Formatter and editor
 
-Version 1 is complete only when all 38 phases are complete and the following are true:
+**35.1** Preserve semantics, binding, comments and scope across parse, print and parse
+again. Test idempotence.
 
-- the language has a normative, versioned semantics and conformance suite;
-- core TFL and every extension are distinguishable in source, runtime state, and proofs;
-- Murphree numerical, admitted Szabolcsi/Peterson quantity, free-term, modal, relevance, and
-  every published synthetic profile work independently and in every licensed combination;
-- the documented monadic numerical fragment has a complete semantic decision procedure,
-  while numerical-relational limits are stated separately and never hidden;
-- the covered 2026 Moss natural-logic hierarchy translates to TFL with checked provenance
-  and fragment-accurate decidability or completeness claims;
-- `.tfl` files, projects, modules, imports, the CLI, REPL, formatter, tests, and editor
-  diagnostics work together;
-- ground, variable, relational, filtered, and recursive queries expose four-state truth and
-  separate completeness metadata;
-- every supported answer has source provenance and a replayable proof;
-- contradictions, limits, malformed input, and internal errors cannot masquerade as
-  ordinary false answers;
-- a dated pre-release literature refresh has either incorporated every newly mature,
-  in-scope TFL extension or documented why it falls outside the reasonable stable boundary;
-- the supported end-user installation works outside the repository without requiring OCaml,
-  opam, or Dune, while the separately documented source-development path remains reproducible;
-- executable real-world comparisons establish exactly what practical value was and was not
-  demonstrated.
+**35.2** Add Language Server Protocol diagnostics using the
+compiler, with explicit conversion of Unicode positions.
+
+**35.3** Add hover readings and go-to-definition.
+
+**35.4** Add completion and one working editor configuration.
+
+**Acceptance.** Editor results match `tfl check`. Formatting twice produces identical
+source. Neither editor nor language server is required at runtime.
+
+## Milestone X — Application evidence and release
+
+### Phase 36 — Examples and standard library
+
+**36.1** Consolidate the tested examples built so far, covering classification, family or
+organizational relations, scoped proterms, compound statements, every stable extension,
+recursion, contradictions and imported data.
+
+**36.2** Extract a versioned library only
+for definitions reused in at least two real examples.
+
+**36.3** Exercise source, query,
+answers, evidence and documented limits offline in CI without an account or live model.
+
+**Acceptance.** A new user can run an example for every supported feature.
+
+### Phase 37 — Comparative trials
+
+**37.1** Fix tasks, expected results, measures and closest appropriate alternative
+before each comparison. Include Datalog, Prolog or a description-logic tool where
+appropriate. Match the open-world and identity assumptions or report the differences.
+
+**37.2** Compare a classification database.
+
+**37.3** Compare a relational program with recursion.
+
+**37.4** Compare an explanation task requiring a numerical, modal or relevance
+profile. Use the same changes and correctness checks for each pair.
+
+**Acceptance.** Reproducible programs and a report compare expressiveness, source size,
+query clarity, explanations, correctness, maintenance and runtime. State where TFL wins,
+ties or loses, including a finding of no demonstrated advantage.
+
+### Phase 38 — Documentation, packaging and version 1
+
+**38.1** Record a literature cutoff, refresh primary sources and apply the admission
+test. Give each newly mature in-scope candidate its own step or a reasoned post-v1
+disposition. Do not silently change the agreed baseline.
+
+**38.2** Complete the language and command references, tutorial, embedding and error
+guides, compatibility and migration policy, and an exact list of limitations.
+
+**38.3** Keep the locked opam source install. Build precompiled `tfl` and `logibra-engine`
+artifacts one supported platform per step. On a machine without OCaml, opam or Dune,
+check install, bare-name discovery outside the repository, the tutorial, execution and
+testing of a multi-file variable-and-recursion program, proof replay for every stable
+profile, reproduction of the comparisons and clean uninstall.
+
+**38.4** Run all unit, conformance, property, oracle, differential, fuzz, integration,
+example and application suites. Verify consistent Logibra naming, package metadata,
+license, changelog and artifacts.
+
+**38.5** Publish and tag only after the completion check below and release approval.
+
+**Acceptance.** The published tag matches the tested sources. A clean installation
+from the released artifacts passes the tutorial and proof replay from 38.3.
+
+## Version 1 completion check
+
+All required steps through 38.4 must be complete. If a target proves unattainable,
+record the evidence and make a scope decision before release. A documented refusal
+cannot stand in for an agreed feature.
+
+- A versioned language reference, source manifest, conformance suite and capability
+  table cover syntax, inference, exact decisions, bounded procedures and exclusions.
+- Signed dyads, complemented and singular terms, compound statements, quantified
+  relations and scoped proterms work together on the published admitted grammar.
+  The examples distinguish pairing from binding and a name from an existential witness.
+- Murphree, admitted Szabolcsi/Peterson quantities, free terms, modality, relevance,
+  every licensed synthetic combination and the covered Moss translations work with
+  identifiable provenance. Monadic numerical decision has a proved boundary.
+- Ground, variable, filtered, relational and recursive answers expose four-state support
+  under the conflict-tolerant policy, with separate completeness and coverage. Every
+  claimed proof replays. Errors and partial work never masquerade as falsity. No
+  inconsistency silently licenses unrelated database answers.
+- Files, projects, modules, APIs, CLI, REPL, tests, formatter and editor work together.
+  Normal installs require no development tools. Application claims are reproducible.
