@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.6](#phase-7f--higher-arity-and-explicit-finite-universes),
-defining an explicit finite universe.** Phases 1–5 shipped
+**Next is [Step 7F.7](#phase-7f--higher-arity-and-explicit-finite-universes),
+evaluating a supplied structure.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -784,10 +784,9 @@ and an independently named predicate.
 or variable questions at arities two through nine. [Tests](LOG.md#step-7f5)
 include repeated participants, role order, aliases and malformed evidence.
 
-**7F.6** Define an explicit finite-universe option, including size, names, possible
-aliases, domain coverage, empty cases and unknown tuples. Compare evaluating a supplied
-structure with entailment over *all* permitted interpretations on the supplied universe.
-Specify how a file or API opts in. Keep ordinary open-domain programs independent.
+**7F.6 · Define labelled finite universes. ✅ COMPLETE.** The [contract](docs/finite-universe.md) fixes the carrier, alias policy,
+sparse extensions, exhaustive count and empty case. [Checks](LOG.md#step-7f6)
+separate one interpretation, all size-n interpretations and open domains.
 
 **7F.7** Implement exact evaluation for a supplied structure. Check it against manual
 tables for giving, a repeated participant and a missing tuple in a fully specified relation.

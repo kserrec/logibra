@@ -2669,3 +2669,7 @@ through size two. Neither group had a refusal.
 ### Step 7F.5
 
 - 5 polyadic ground, 6 ground (1,077 prior questions), 7 query, 11 filter and 16 binary groups passed. 36 new questions matched 1,026 structures each. Replayed 27 assignments in each of two orders. Only the Ada, Bea, Book triple was supported. Tested arity mismatch, contradiction and work refusal.
+
+### Step 7F.6
+
+- Design check. Two nonempty classes overlap on a singleton, may be disjoint on two points. With no points there is one nameless interpretation and zero with a fixed owner. No CLI default or domain-closure assumption added.
