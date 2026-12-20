@@ -1024,21 +1024,19 @@ module Ground = struct
         List.iter (fun (e:Object_catalog.entry) ->
             Derive.consume_work b (512 + 6 * String.length (fst e.key)
                                   + 128 * List.length e.later)) catalog) in
-    let total = List.length catalog in
+    let* total, assignment = Binding_space.product ~where:"query" catalog template.variables in
     let finish rows coverage =
       Ok {template;catalog;base;rows=List.rev rows;total;coverage;
           limit=b.limit;spent=b.limit-b.remaining}
     in
-    let rec enumerate index rows = function
-      | [] -> finish rows Complete
-      | entry::rest ->
-          let binding = [List.hd template.variables,entry] in
-          match candidate b program template binding with
-          | Error {kind=Resource_limit;_} ->
-              b.remaining <- 0;
-              finish rows (Partial {next=index;reason=Work_limit})
-          | Error failure -> Error failure
-          | Ok None -> finish rows (Partial {next=index;reason=Ground_size})
-          | Ok (Some row) -> enumerate (index+1) (row::rows) rest
-    in enumerate 0 [] catalog
+    let rec enumerate index rows =
+      if index = total then finish rows Complete
+      else match candidate b program template (assignment index) with
+        | Error {kind=Resource_limit;_} ->
+            b.remaining <- 0;
+            finish rows (Partial {next=index;reason=Work_limit})
+        | Error failure -> Error failure
+        | Ok None -> finish rows (Partial {next=index;reason=Ground_size})
+        | Ok (Some row) -> enumerate (index+1) (row::rows)
+    in enumerate 0 []
 end

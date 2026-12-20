@@ -90,10 +90,12 @@ let parse k source =
               fail Name_resolution "Unknown fixed participant" r
           | _ -> ());
           {value;role;span=Source.span_of_range source r}) [first;second] roles in
-      let variables = List.filter_map (fun s ->
-          match s.value with Variable v -> Some v | Fixed _ -> None) slots in
-      if List.length variables <> 1 then
-        fail Syntactic "Expected one free participant" (Source.range ~start_offset:0 ~end_offset:n);
+      let variables = List.fold_left (fun names s ->
+          match s.value with
+          | Variable v when not (List.mem v names) -> v::names
+          | _ -> names) [] slots |> List.rev in
+      if variables = [] then
+        fail Syntactic "Expected a free participant" (Source.range ~start_offset:0 ~end_offset:n);
       Ok {source;head;relation;head_span=Source.span_of_range source (range token);
           positive;slots;variables}
     with

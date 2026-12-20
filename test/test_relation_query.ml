@@ -71,4 +71,56 @@ let () =
       let large = find k variable in
       check (large.coverage = Partial {next=0;reason=Ground_size} && large.rows=[])
         "grounded size failure hidden");
+  test "distinct variables preserve written order in both orientations" (fun () ->
+      List.iter (fun (head,quality) ->
+          let text a b = "±"^a^quality^"("^head^"±"^b^")" in
+          let r = find k (text "?z" "?a") in
+          check (r.template.variables=["?z";"?a"] && r.total=25 && r.coverage=Complete)
+            "wrong product";
+          let catalog = List.combine r.catalog candidates in
+          let expected = List.concat_map (fun (x,a) ->
+              List.map (fun (y,b) -> ["?z",x;"?a",y],text a b) catalog) catalog in
+          List.iter2 (fun (binding,claim) -> check_row k binding claim) expected r.rows)
+        ["Reads","+";"Reads₂₁","+";"Reads","−"];
+      let q = "±?z+(Reads±?a)" in
+      let r = find k q in
+      let last = List.nth r.rows 7 in
+      (* Locate the first allowance that includes the eighth row,
+         without copying the production cost formula into this test. *)
+      let rec threshold lo hi =
+        if lo=hi then lo else
+        let mid = lo + (hi-lo)/2 in
+        match G.find ~max_work:mid k q with
+        | Ok prefix when List.length prefix.rows >= 8 -> threshold lo mid
+        | Ok _ | Error {kind=Resource_limit;_} -> threshold (mid+1) hi
+        | Error f -> failwith f.message
+      in
+      let cost = threshold 1 r.spent in
+      let cut = ok (G.find ~max_work:(cost-1) k q) in
+      check (cut.coverage=Partial {next=7;reason=Work_limit} && cut.total=25
+             && cut.rows=List.filteri (fun i _ -> i<7) r.rows) "wrong interior cutoff";
+      let exact = ok (G.find ~max_work:cost k q) in
+      check (List.nth exact.rows 7=last && exact.coverage=Partial {next=8;reason=Work_limit})
+        "skipped or split the boundary row");
+  test "a repeated variable binds once, aliases can support the same loop" (fun () ->
+      let k = compile "±a*+(R±a*)\n±b*+a*\n±c*−(R±c*)" in
+      let r = find k "±?x+(R₂₁±?x)" in
+      check (r.total=3 && r.template.variables=["?x"] && results r=[Yes;Yes;No])
+        "repeated variable drift";
+      List.iter2 (fun (e:Tfl.Object_catalog.entry) ->
+          let name = fst e.key in
+          check_row k ["?x",e] ("±"^name^"*+(R₂₁±"^name^"*)")) r.catalog r.rows;
+      let pairs = find k "±?x+(R±?y)" in
+      check (List.length pairs.rows=9 && List.nth (results pairs) 1=Yes)
+        "aliased answer names collapsed");
+  test "empty catalog, no known edges and conflict without a row" (fun () ->
+      let q = "±?x+(R±?y)" in
+      let empty = find (compile "@relation R 2") q in
+      check (empty.coverage=Complete && empty.total=0 && empty.rows=[]) "empty names";
+      let conflict = find (compile "@relation R 2\n+A−A") q in
+      check (conflict.rows=[] && match conflict.base.result with Closed _ -> true | _ -> false)
+        "empty product hid a conflict";
+      let names = compile "@relation R 2\n@object a*\n@object b*" in
+      check (results (find names q)=List.init 4 (fun _ -> Open)) "unknown edges treated as absent";
+      check (Result.is_error (G.find (compile "") q)) "unknown head accepted");
   finish "relational queries"

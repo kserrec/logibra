@@ -210,3 +210,19 @@ zero-based index of the first unchecked assignment. The reason is a
 work refusal or an oversized ground claim. Keep the whole remaining
 suffix unchecked. A failure before the base and catalog are available
 is an error. An inconsistent base remains visible even with zero rows.
+
+### Pairs and repeated variables
+
+For `±?reader+(Reads±?book)` bind two independent names. They may
+be the same name or two names for the same individual. For
+`±?x+(Reads±?x)` choose one name and use it twice. This checks
+self-edges. In both queries every slot has its own source position.
+
+Take distinct variables in first written order, before any role
+permutation. The last varies fastest. With Ada, Book and Cal in that
+order the first four pairs are (Ada, Ada), (Ada, Book), (Ada, Cal)
+and (Book, Ada). If the first unchecked index is 3, start the
+remaining suffix with (Book, Ada). The count is nine for two distinct
+variables and three for a repeated one. A declared relation with no
+facts leaves every edge open on an otherwise unconstrained catalog.
+With zero names the product is empty. Read base consistency even then.

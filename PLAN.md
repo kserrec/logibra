@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 20.2](#phase-20--relational-bindings),
-enumerating pairs and repeated variables.** Phases 1–5 shipped
+**Next is [Step 21.1](#phase-21--filters-and-projection),
+specifying conjunction, identity filters and projection.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -632,8 +632,10 @@ an unrelated missing edge. Every displayed participant maps to the right source.
 uses the original orientation and checks the grounded question.
 [Substitution checks](LOG.md#step-201) include explicit negatives.
 
-**20.2** Enumerate two variables and repeated variables. Test self-edges, no edges,
-aliases, unresolved pairs and interrupted enumeration. Preserve deterministic ordering.
+**20.2 · Enumerate pairs and self-edges. ✅ COMPLETE.** The
+[product order](docs/query-variables.md#pairs-and-repeated-variables)
+keeps each row's evidence and represents the unchecked tail by index.
+See [comparisons](LOG.md#step-202).
 
 **Acceptance.** Asking who reads what agrees row for row with the signed ground
 questions. A relation and its converse cannot be interchanged by the planner.

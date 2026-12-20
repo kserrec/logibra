@@ -2496,3 +2496,17 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   115,349 units per call with 3,877 and 3,954 bytes in the local
   unshared Marshal measurement. Tested exact allowance, an interruption
   before the last name and an oversized first claim.
+
+### Step 20.2
+
+- Enumerate one assignment at a time. Multiplication checks for
+  overflow before expansion. Three templates over five names matched
+  all 75 direct checks, including complete ground evidence and replay.
+  [Tests](test/test_relation_query.ml) also cover aliases, self-edges,
+  negative facts, unrelated pairs, no edges, no names, an empty
+  conflicting result and both sides of an interior work cutoff.
+  Seven focused suites passed 63 groups.
+- Per call over the same five names as Step 20.1, two variables
+  completed 25 rows at 526,413 units. A repeated variable completed
+  five at 115,738. A hundred calls took 0.2362 and 0.0503 CPU seconds.
+  Unshared in-process measurements were 17,875 and 3,977 bytes.

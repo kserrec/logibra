@@ -1,6 +1,5 @@
 {
   "3": "Fidelity dataset checks",
-  "4": "Runtime query records",
   "7": "Proof search and refutation",
   "8": "Guarded parsing and inference",
   "12": "Differential test corpus",
@@ -49,7 +48,6 @@
   "119": "Interactive command types",
   "121": "Rules as code",
   "122": "Reference expression parser",
-  "124": "Runtime decision methods",
   "125": "Public decision methods",
   "127": "File failure categories",
   "128": "Source position interface",
@@ -59,7 +57,6 @@
   "141": "Public incompleteness reasons",
   "147": "Controlled natural languages",
   "148": "Legal reasoning formalisms",
-  "151": "Runtime evidence types",
   "152": "Public evidence types",
   "156": "English reading tests",
   "164": "Build and installation checks",
