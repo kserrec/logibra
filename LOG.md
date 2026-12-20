@@ -2592,3 +2592,7 @@ through size two. Neither group had a refusal.
 - Test audit on 7C. 17/21 changes caught initially. Isolated admission checks from shared work exhaustion, corrected a long-label fixture with an extra goal symbol, and moved genuine evidence between rows that differ only on a label. All three actionable survivors now detected. Relaxing 16 to 17 is redundant since 17 × 4 × 131072 already exceeds 8 MiB. Removing the guard entirely was detected separately at machine width. Controls passed and source hashes restored.
 - Security review of local text input, rendering, budgets and typed replay. All 128 invalid single-byte suffixes in comments rejected. 30,500 conjuncts, 16,100 lifts and a 65,536-byte line completed. Canonical expansion refused and subsequent small input succeeded. No command, dependency or file access added.
 - Fresh static review found no blocking issue. Independent enumeration covers bracket-free claims. The lifting checks use explicit examples and share the compiler with replay.
+
+### Step 7D.1
+
+- Passed 2 binary scope, 6 statement scope and 32 legacy relational groups. Checked a chain of two edges without its transitive shortcut. The 7C suite passed all 50 permitted OCaml executables (153.1s after build).

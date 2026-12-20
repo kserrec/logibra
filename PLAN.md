@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7D.1](#phase-7d--quantified-binary-relations),
-specifying quantified binary relations.** Phases 1–5 shipped
+**Next is [Step 7D.2](#phase-7d--quantified-binary-relations),
+proving the admissible two-variable boundary.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -696,11 +696,9 @@ produce a countermodel to the reverse, and explain why it cannot merge the witne
 
 ### Phase 7D — Quantified binary relations
 
-**7D.1** Write a compositional meaning for atomic-headed binary terms on either side of
-a dyad. Include nesting, complements, passive roles, empty objects, class restrictions
-and closed statements. For each proposed transformation state its direction, scope and
-side conditions. Test a two-reader, two-book model separating “each read some book”
-from “some book was read by all”. Never infer transitivity from the verb alone.
+**7D.1 · Specify quantified binary terms. ✅ COMPLETE.** [Semantics](docs/quantified-relations.md) distinguish role, scope, complement
+and vacuity on either side. [Two-reader checks](LOG.md#step-7d1) separate
+common and individual choices.
 
 **7D.2** Prove a sufficient boundary for an exact subset. Start with one free
 individual for a term. For “R some T” at x use ∃y (T(y) ∧ R(x,y)), and for “R every T” use

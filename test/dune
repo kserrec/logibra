@@ -372,3 +372,8 @@
  (name test_statements)
  (modules test_statements)
  (libraries tfl test_support))
+
+(test
+ (name test_binary_scope)
+ (modules test_binary_scope)
+ (libraries tfl test_support))

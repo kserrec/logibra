@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797785124.3371167,
-    "seen": 1797785378.1812258,
-    "ast_hash": "3adbe446e99584b444bc5e380315f6cc",
+    "mtime": 1797785403.8616893,
+    "seen": 1797785466.3632464,
+    "ast_hash": "2a59cd4bce0af29520f33fc5f04d56e8",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797785124.3316836,
-    "seen": 1797785378.1812367,
-    "ast_hash": "88bf5e029b5a5eba65b88df73f25eecf",
+    "mtime": 1797785398.696902,
+    "seen": 1797785466.3632605,
+    "ast_hash": "f3ffabaa42711aee8805c83c6c0e7f28",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1138,6 +1138,18 @@
     "mtime": 1797785310.5543313,
     "seen": 1797785378.181074,
     "ast_hash": "03888f6538200fb85a03cf99c8e0a2aa",
+    "semantic_hash": ""
+  },
+  "test/test_binary_scope.ml": {
+    "mtime": 1797785431.3730588,
+    "seen": 1797785466.3627412,
+    "ast_hash": "c00694bfca7940eda345e22ce6c719af",
+    "semantic_hash": ""
+  },
+  "docs/quantified-relations.md": {
+    "mtime": 1797785431.245057,
+    "seen": 1797785466.3634863,
+    "ast_hash": "fc90093b92dd57a1a5e2bfe34d112d09",
     "semantic_hash": ""
   }
 }
