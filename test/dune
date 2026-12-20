@@ -402,3 +402,8 @@
  (name test_finite_structure)
  (modules test_finite_structure)
  (libraries tfl test_support))
+
+(test
+ (name test_finite)
+ (modules test_finite)
+ (libraries tfl test_support))

@@ -2677,3 +2677,7 @@ through size two. Neither group had a refusal.
 ### Step 7F.7
 
 - 5 structure, 14 scoped and 9 polyadic groups passed. Hand-checked giving, permutation, alias, case A, quantity order, a shared pair and a diagonal. Nine malformed structures refused. Small budget stopped a six-place scan, then a new request succeeded.
+
+### Step 7F.8
+
+- 8 groups passed. Enumerated 1,024 distinct two-name ternary structures and compared 16 questions against independently constructed columns. Checked four explicit size effects, zero interpretations, countermodel and closure corruption, case A, projection in both directions, an inclusive 131,072-case bound, refusals and recovery.

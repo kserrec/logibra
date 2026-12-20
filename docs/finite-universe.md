@@ -79,3 +79,26 @@ indexed slot. Predicate denial applies after evaluating that block.
 An empty universal restriction succeeds without a later witness.
 In the worst case a single block of arity a examines n^a assignments.
 Tests, membership and tuple checks consume the request budget.
+
+## Checking a finite decision
+
+```ocaml
+open Tfl
+let premises = [Scoped.Plain "+A+A"; Scoped.Plain "+B+B"]
+let goal = Scoped.Plain "+A+B"
+let report = Finite.ask ~size:1 ~premises ~goal ()
+let checked = Result.bind report (Finite.verify ~size:1 ~premises ~goal)
+```
+
+The result includes the full argument, the number of interpretations,
+one witness with its zero-based rank for each satisfied obligation,
+and the exclusive upper bound of every closed interval. Verification
+matches the supplied argument and size, reconstructs a witness at its
+rank and evaluates it, or checks every rank in a closed interval.
+The limit of 131,072 applies before the independent work check.
+
+Two separate choices from a singleton must share an object.
+At size two the existential `Scoped.Shared` goal may fail even
+when each edge has a book witness. A [projected existential](polyadic.md#simplification)
+can also be passed as a Plain goal using the printed conclusion.
+Projection witnesses can be anonymous.

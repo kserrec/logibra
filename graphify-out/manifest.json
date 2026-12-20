@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797787141.7335572,
-    "seen": 1797787238.8963895,
-    "ast_hash": "26ac3d2d1ddb8045f52c649bad167cea",
+    "mtime": 1797787254.9245076,
+    "seen": 1797787381.4504588,
+    "ast_hash": "435f3b44894bb76efc4245e5f613a0e0",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797787141.7277396,
-    "seen": 1797787238.896395,
-    "ast_hash": "3e55427af063059866ad7a6acc6136fb",
+    "mtime": 1797787277.5710425,
+    "seen": 1797787381.4504635,
+    "ast_hash": "deee6ca30222660a39251a535f5f03f6",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1243,9 +1243,21 @@
     "semantic_hash": ""
   },
   "docs/finite-universe.md": {
-    "mtime": 1797787141.5925548,
-    "seen": 1797787238.8964615,
-    "ast_hash": "930893496d2a617d3a0922d9ec45c36b",
+    "mtime": 1797787379.50663,
+    "seen": 1797787381.4505184,
+    "ast_hash": "13f4b58fe2a7c345a26b619c1bf0b787",
+    "semantic_hash": ""
+  },
+  "lib/tfl/finite.ml": {
+    "mtime": 1797787341.7173994,
+    "seen": 1797787381.4501843,
+    "ast_hash": "339ccbbfc74b88b4d1162ee348e55496",
+    "semantic_hash": ""
+  },
+  "test/test_finite.ml": {
+    "mtime": 1797787364.0993688,
+    "seen": 1797787381.4503343,
+    "ast_hash": "22432c72d1c52b6860b75ebb924a97cd",
     "semantic_hash": ""
   }
 }

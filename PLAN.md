@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.8](#phase-7f--higher-arity-and-explicit-finite-universes),
-checking entailment across a supplied universe.** Phases 1–5 shipped
+**Next is [Step 7F.8a](#phase-7f--higher-arity-and-explicit-finite-universes),
+projecting named finite answers.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -792,9 +792,13 @@ separate one interpretation, all size-n interpretations and open domains.
 checks all coordinates and interprets scoped and polyadic terms.
 [Tables](LOG.md#step-7f7) cover repeated participants and absent facts.
 
-**7F.8** Implement bounded-universe entailment with checked models or exhaustive
-certificates and explicit resource refusals. Test a question whose answer changes when
-another individual is allowed. Include scoped proterms and projected queries.
+**7F.8 · Decide entailment across every labelled structure of a fixed size. ✅ COMPLETE.** [Finite.ask](docs/finite-universe.md#checking-a-finite-decision) returns
+replayable ranked models or exhaustive intervals. [Checks](LOG.md#step-7f8)
+exercise domain growth, aliasing, scoped witnesses and projection.
+
+**7F.8a** Project named variable answers under that same finite-universe contract.
+Compare every binding with a separately checked ground question. Preserve hidden
+witnesses and distinguish conflicts from a consistent empty answer.
 
 **7F.9** Examine quantified blocks and repeated roles for general entailment. Check
 the required negations and translations. Dropping an unnamed individual can remove a
