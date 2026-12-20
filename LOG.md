@@ -1836,3 +1836,18 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   the line containing a malformed sequence. All three regressions were
   caught on replay, including against Step 6.6a. No tests were removed.
   No executable behavior changed.
+
+### Step 6.7
+
+- Defined [logibra-answer-0.1](docs/database-answers.md) for a checked
+  ground question. Restrict all atoms to the compiled vocabulary. A new
+  individual could remove the empty model. Refusing fresh predicates
+  also makes a misspelled predicate detectable. No existing operation,
+  syntax, argument rule or schema changed.
+- The [policy](lib/tfl/answer_policy.ml) retains evidence and orders the
+  three checks. Four test groups passed, covering every completed pair,
+  a premise conflict with neither side called, 20 interrupted paths and
+  eight cases evaluated independently through their finite bounds. This
+  includes the coupled singleton example. The test oracle evaluates Q
+  itself in each model. Also passed 14 reference, 26 program and 24 runtime
+  checks. No existing inference behavior changed.

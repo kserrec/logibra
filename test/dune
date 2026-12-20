@@ -34,6 +34,11 @@
  (libraries tfl test_support))
 
 (test
+ (name test_answer_policy)
+ (modules test_answer_policy)
+ (libraries tfl test_support))
+
+(test
  (name test_joint)
  (modules test_joint)
  (libraries tfl test_support))

@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 6.7](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-the database answer policy.** Phases 1–5 shipped
+**Next is [Step 6.8](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+the checked ground operation.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -409,18 +409,11 @@ checks both inputs before lookup. It now refuses `[+C²+P]` with a
 located fragment error. An ordinary request on the same program still
 returns `−[+C+P]+A` and its proof. See the [record](LOG.md#step-66a).
 
-**6.7 · Decide the database answer policy before enumerating bindings.** Specify and
-test a table for support of Q and its exact contradictory, per-side completeness,
-inconsistent or undetermined premises, unsupported forms and exhausted work. For a
-consistent classical base K, test both sides under the **same** vocabulary. A model of
-K with ¬Q rules out entailment of Q. A model of K with Q rules out entailment of ¬Q.
-Models on both sides establish an open answer. Closing the first side proves Q and
-closing the second proves ¬Q. Closing both signals a conflict. An interrupted check
-cannot count as a model or a closure. For a classically inconsistent base the first
-database interface should report the conflict with evidence and withhold ordinary
-answers. If consistency is unresolved, withhold definitive database answers.
-Keep argument validity separately available. Specify what new names may occur in
-each operation. Version the change.
+**6.7 · Decide the database answer policy before enumerating bindings. ✅ COMPLETE.**
+The [versioned decision table](docs/database-answers.md) checks K, K with
+¬Q and K with Q in a single vocabulary. A premise conflict blocks both sides.
+Unresolved checks withhold the answer. Argument validity stays available.
+See [tests and evidence](LOG.md#step-67) and the [6.8 workload](docs/database-answers.md#acceptance-workload).
 
 **6.8 · Expose the checked ground operation.** Implement 6.7 on the repaired atomic
 subset using the compiled vocabulary and one shared budget. Exercise positive only,

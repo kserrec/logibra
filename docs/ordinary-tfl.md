@@ -94,7 +94,8 @@ subjects. Use the local domains above. Check a finite vocabulary fixed
 before inference. The [small-model bound](core-language.md#small-model-bound-for-unary-literals)
 is the name count plus required witnesses, including the witness to denial
 of a universal. Atomic consistency and support use P/Z. The checked ground
-operation awaits Steps 6.7–6.8. No bracket, role, quantity or compound
+operation follows the [database answer policy](database-answers.md).
+No bracket, role, quantity or compound
 can be discarded to obtain an atomic answer.
 
 **Proposed signed-terms-0.1.** Extend those terms recursively by signed
