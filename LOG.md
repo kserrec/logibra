@@ -2114,3 +2114,34 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   the dotenv fixture. The 322 earlier file, REPL and engine comparisons
   retained the same bytes and statuses after sharing source charging
   and error construction between the profile adapters.
+
+### Step 7A.3b
+
+- Added explicit signed questions, consistency and comparison to the
+  [commands](docs/command-line.md#signed-class-commands) and
+  [engine](docs/runtime-api.md#signed-answer-records). The existing
+  operations keep their meanings. Compared an isolated source install
+  against the Step 6.9 build on 198 file commands, 16 interactive
+  sessions and 108 engine requests. Bytes and statuses matched on
+  this workload. Help and the command lists now include the new names.
+- From outside the checkout all three interfaces agreed on 17 questions,
+  four consistency checks and five class comparisons. The 17 engine
+  questions took 0.591 seconds together, including startup and one work
+  refusal. Six yes, one no, three open, one conflict, three unsupported,
+  one unknown name, one syntax failure and one work limit. The three
+  roadmap questions used 3,981, 4,239 and 7,132 units and returned
+  902, 827 and 1,011 bytes of compact UTF-8 answer data respectively.
+- An independent process check formed 196 propositions from seven
+  terms over A and B, with both outer signs in each position. Tested
+  every pair with tautologies for A and B to fix the question vocabulary.
+  The 16 possible sets of membership patterns include the empty domain.
+  All 38,416 questions agreed, including 6,664 conflicts. All 38,144
+  comparisons mentioning both atoms agreed. Evaluated all 126,242
+  models against their own obligations. This grid excludes singletons
+  and checks truth, without independently replaying the 51,966 proofs.
+- [Security review](SECURITY.md#audit-history) and
+  [test audit](docs/test-audit-signed.md#command-audit) cover the
+  installed forms, proof output, malformed input, work refusal and
+  recovery. All 39 permitted OCaml executables and 201 Node tests
+  passed, excluding the dotenv fixture. Reran both command suites
+  after strengthening the tests.

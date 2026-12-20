@@ -133,6 +133,13 @@ rerunning the dependency audit and full test gates.
   returned models. A caller may lower the limit. There is no partial
   verdict on exhaustion, even after a proof. The checked operation
   omits the optional cancellation search.
+- The three signed class operations use a shared 8,000,000-unit
+  limit per request for search, evidence and replay. This includes
+  both directions of a comparison. Local choices and joins can grow
+  exponentially. Refutations are flat event arrays so their JSON depth
+  is independent of the number of choices. Even a short request may
+  return a proof larger than a pipe buffer. Clients must read each
+  reply before sending another request.
 - Rewrite equivalence is intentionally incomplete. Exceeding a truth-table
   resource budget can therefore turn a complete comparison into a documented
   rewrite result, never into a false claim of completeness.
@@ -142,6 +149,19 @@ rerunning the dependency audit and full test gates.
   portable filesystem deadline that OCaml 4.14 cannot enforce safely here.
 
 ## Audit history
+
+- **2026-12-20**. Reviewed signed class commands from field validation
+  and file loading through replay and rendering. No new finding.
+  An isolated install rejected 665 malformed UTF-8 cases across the
+  three operations, accepted the valid replacement character and escaped
+  seven terminal controls. Tested line, expression, program, nesting and
+  work limits followed by a valid request. Four names and five disjoint
+  witnesses produced 8,228 proof events. The next three sizes returned
+  only resource diagnostics. Checked 105 installation entries and both
+  manifests. Dependency lock, ignore rules and read-only CI workflow
+  matched the earlier review. Repeated the history scan across 124
+  commits with no matches for the patterns below. This covered the
+  local change and existing protections, without a live service test.
 
 - **2026-12-20**. Reviewed the new `ask` operation from compilation
   through file, interactive and JSON-lines output. The existing file

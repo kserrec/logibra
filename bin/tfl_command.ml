@@ -33,6 +33,9 @@ let usage =
   tfl check [--json] FILE.tfl
   tfl query [--json] FILE.tfl PROPOSITION
   tfl ask [--json] FILE.tfl PROPOSITION
+  tfl signed-ask [--json] FILE.tfl PROPOSITION
+  tfl signed-consistency [--json] FILE.tfl
+  tfl signed-equivalence [--json] LEFT RIGHT
   tfl describe [--json] FILE.tfl TERM
   tfl render [--json] PROPOSITION
   tfl repl [--json] FILE.tfl
@@ -57,6 +60,12 @@ let repl_help =
       Ask whether a ground proposition follows from the loaded program.
   ask PROPOSITION
       Check consistency and both sides using only unary atoms in the program.
+  signed-ask PROPOSITION
+      Check both sides under signed unary class semantics.
+  signed-consistency
+      Check the loaded program under signed unary class semantics.
+  signed-equivalence LEFT <=> RIGHT
+      Compare two unary class propositions independently of the file.
   describe TERM
       List the supported descriptions of a term.
   consistency
@@ -359,38 +368,48 @@ let query_presentation loaded result =
     query_human result,
     file_field loaded :: Runtime_json.query_fields result )
 
-let ask_loaded loaded source =
-  match Tfl.Runtime.ask (Tfl.Source_file.runtime loaded) source with
-  | Error ({ where = Some label; _ } as failure)
+let locate_program_failure loaded = function
+  | Error ({ Tfl.Safe.where = Some label; _ } as failure)
     when String.starts_with ~prefix:"line " label ->
       Error { failure with where = Some (Tfl.Source_file.path loaded) }
   | result -> result
 
-let ask_presentation loaded (result : Tfl.Runtime.ask_result) =
+let model rows =
+  Printf.sprintf "model with %d %s" (List.length rows)
+    (match rows with [ _ ] -> "individual" | _ -> "individuals")
+
+let refutation_at id =
+  Printf.sprintf "refutation at point %d" id
+
+let split_at id cases =
+  Printf.sprintf "%s across %d cases" (refutation_at id) (List.length cases)
+
+let atomic_refutation = function
+  | Tfl.Runtime.Closed id -> refutation_at id
+  | Tfl.Runtime.Split (id, cases) -> split_at id cases
+
+let signed_refutation = function
+  | Tfl.Signed_terms.Impossible (id, _) -> refutation_at id
+  | Tfl.Signed_terms.Join (id, _, cases) -> split_at id cases
+
+let present_question loaded ~refutation ~method_name ~work
+    (question : Tfl.Runtime.proposition) (denial : Tfl.Runtime.proposition) answer fields =
   let open Tfl.Answer_policy in
-  let model rows =
-    Printf.sprintf "model with %d %s" (List.length rows)
-      (match rows with [ _ ] -> "individual" | _ -> "individuals")
-  and refutation = function
-    | Tfl.Runtime.Closed id -> Printf.sprintf "refutation at point %d" id
-    | Tfl.Runtime.Split (id, cases) ->
-        Printf.sprintf "refutation at point %d across %d cases" id (List.length cases)
-  in
   let side = function
     | Model rows -> "does not follow (" ^ model rows ^ ")"
     | Closed tree -> "established (" ^ refutation tree ^ ")"
   in
   let status, outcome =
-    match verdict result.answer with
+    match verdict answer with
     | Yes -> (Command_status.Success, "yes — the query follows")
     | No -> (Command_status.Non_entailment, "no — the contradictory follows")
     | Open -> (Command_status.Non_entailment, "open — neither side follows")
     | Conflict -> (Command_status.Conflict, "conflict — ordinary answer withheld")
   in
-  let question = escape_terminal_field result.question.tfl in
-  let denial = escape_terminal_field result.denial.tfl in
+  let question = escape_terminal_field question.tfl in
+  let denial = escape_terminal_field denial.tfl in
   let checks =
-    match result.answer with
+    match answer with
     | Inconsistent proof ->
         Printf.sprintf "Inconsistent premises (%s). Both sides skipped.\nQuery %s"
           (refutation proof) question
@@ -399,10 +418,53 @@ let ask_presentation loaded (result : Tfl.Runtime.ask_result) =
           (model base) question (side positive) denial (side negative)
   in
   let human =
-    Printf.sprintf "%s\n%s\nP/Z · %s · %d work units"
-      outcome checks Tfl.Runtime.answer_profile result.work
+    Printf.sprintf "%s\n%s\n%s · %d work units" outcome checks method_name work
   in
-  (status, human, file_field loaded :: Runtime_json.ask_fields result)
+  (status, human, file_field loaded :: fields)
+
+let ask_presentation loaded (result : Tfl.Runtime.ask_result) =
+  present_question loaded ~refutation:atomic_refutation
+    ~method_name:("P/Z · " ^ Tfl.Runtime.answer_profile) ~work:result.work
+    result.question result.denial result.answer (Runtime_json.ask_fields result)
+
+module Signed = Tfl.Runtime.Signed
+
+let signed_ask_presentation loaded (report : Signed.question Signed.report) =
+  let q = report.result in
+  present_question loaded ~refutation:signed_refutation
+    ~method_name:report.profile ~work:report.work q.question q.denial q.answer
+    (Runtime_json.signed_ask_fields report)
+
+let signed_consistency_presentation loaded (report : Tfl.Signed_terms.check Signed.report) =
+  let open Tfl.Answer_policy in
+  let outcome, evidence =
+    match report.result with
+    | Model rows -> ("consistent", model rows)
+    | Closed proof -> ("inconsistent", signed_refutation proof)
+  in
+  let human =
+    Printf.sprintf "%s (%s)\n%s · %d work units" outcome evidence report.profile report.work
+  in
+  (Command_status.Success, human, file_field loaded :: Runtime_json.signed_consistency_fields report)
+
+let signed_equivalence left right =
+  Signed.equivalent ~left ~right ()
+  |> Result.map (fun (report : Signed.comparison Signed.report) ->
+         let open Tfl.Answer_policy in
+         let direction = function
+           | Model rows -> "disagree (" ^ model rows ^ ")"
+           | Closed proof -> "established (" ^ signed_refutation proof ^ ")"
+         in
+         let status, outcome =
+           if Signed.is_equivalent report.result then (Command_status.Success, "equivalent")
+           else (Command_status.Non_entailment, "not equivalent")
+         in
+         let human =
+           Printf.sprintf "%s\nLeft implies right — %s\nRight implies left — %s\n%s · %d work units"
+             outcome (direction report.result.forward) (direction report.result.reverse)
+             report.profile report.work
+         in
+         (status, human, Runtime_json.signed_equivalence_fields report))
 
 let describe_human (result : Tfl.Runtime.term_result) =
   let answers =
@@ -432,18 +494,33 @@ let describe_presentation loaded result =
     describe_human result,
     file_field loaded :: Runtime_json.describe_fields result )
 
-type request = Query of string | Ask of string | Describe of string
+type request =
+  | Query of string
+  | Ask of string
+  | Signed_ask of string
+  | Signed_consistency
+  | Describe of string
 
 let request_labels = function
   | Query _ -> ("query", "query")
   | Ask _ -> ("ask", "query")
+  | Signed_ask _ -> ("signed-ask", "query")
+  | Signed_consistency -> ("signed-consistency", "program")
   | Describe _ -> ("describe", "term")
 
 let evaluate loaded = function
   | Query source ->
       Tfl.Runtime.query (Tfl.Source_file.runtime loaded) source
       |> Result.map (query_presentation loaded)
-  | Ask source -> ask_loaded loaded source |> Result.map (ask_presentation loaded)
+  | Ask source ->
+      Tfl.Runtime.ask (Tfl.Source_file.runtime loaded) source
+      |> locate_program_failure loaded |> Result.map (ask_presentation loaded)
+  | Signed_ask source ->
+      Signed.ask (Tfl.Source_file.runtime loaded) source
+      |> locate_program_failure loaded |> Result.map (signed_ask_presentation loaded)
+  | Signed_consistency ->
+      Signed.consistency (Tfl.Source_file.runtime loaded)
+      |> locate_program_failure loaded |> Result.map (signed_consistency_presentation loaded)
   | Describe source ->
       Tfl.Runtime.describe (Tfl.Source_file.runtime loaded) source
       |> Result.map (describe_presentation loaded)
@@ -482,6 +559,7 @@ type repl_command =
   | Repl_request of request
   | Repl_consistency
   | Repl_equivalence of string * string
+  | Repl_signed_equivalence of string * string
   | Repl_reload
   | Repl_help
   | Repl_quit
@@ -575,7 +653,7 @@ let find_equivalence_delimiter text =
   in
   scan Outside_name None 0
 
-let split_equivalence_pair source =
+let split_equivalence_pair command source =
   let delimiter = "<=>" in
   let split position =
     let left = String.sub source 0 position |> String.trim in
@@ -587,14 +665,14 @@ let split_equivalence_pair source =
     (left, right)
   in
   match find_equivalence_delimiter source with
-  | Missing_delimiter -> Error "equivalence requires LEFT <=> RIGHT"
+  | Missing_delimiter -> Error (command ^ " requires LEFT <=> RIGHT")
   | Unique_delimiter position ->
       let left, right = split position in
       if left = "" || right = "" then
-        Error "equivalence requires a proposition on both sides of <=>"
+        Error (command ^ " requires a proposition on both sides of <=>")
       else Ok (left, right)
   | Many_delimiters ->
-      Error "equivalence contains more than one possible <=> delimiter"
+      Error (command ^ " contains more than one possible <=> delimiter")
 
 let parse_repl_command line =
   let command, argument = command_and_argument line in
@@ -611,12 +689,14 @@ let parse_repl_command line =
   | "ask" -> request (fun source -> Ask source)
   | "describe" -> request (fun source -> Describe source)
   | "consistency" -> takes_no_argument Repl_consistency
-  | "equivalence" ->
-      if argument = "" then Error "equivalence requires LEFT <=> RIGHT"
-      else
-        Result.map
-          (fun (left, right) -> Repl_equivalence (left, right))
-          (split_equivalence_pair argument)
+  | "signed-ask" -> request (fun source -> Signed_ask source)
+  | "signed-consistency" -> takes_no_argument (Repl_request Signed_consistency)
+  | "equivalence" | "signed-equivalence" ->
+      Result.map
+        (fun (left, right) ->
+          if command = "equivalence" then Repl_equivalence (left, right)
+          else Repl_signed_equivalence (left, right))
+        (split_equivalence_pair command argument)
   | "reload" -> takes_no_argument Repl_reload
   | "help" -> takes_no_argument Repl_help
   | "quit" -> takes_no_argument Repl_quit
@@ -788,6 +868,10 @@ let run_repl ~json path =
         | Ok Repl_consistency ->
             run_repl_consistency ~json loaded;
             loop loaded
+        | Ok (Repl_signed_equivalence (left, right)) ->
+            signed_equivalence left right
+            |> emit_repl_operation ~json ~operation:"signed-equivalence" ~input_label:"equivalence";
+            loop loaded
         | Ok (Repl_equivalence (left, right)) ->
             run_repl_equivalence ~json loaded left right;
             loop loaded)
@@ -836,6 +920,16 @@ let main () =
   | Ok (json, [ "check"; path ]) -> run_check ~json path
   | Ok (json, [ "query"; path; source ]) -> run_request ~json path (Query source)
   | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)
+  | Ok (json, [ "signed-ask"; path; source ]) ->
+      run_request ~json path (Signed_ask source)
+  | Ok (json, [ "signed-consistency"; path ]) ->
+      run_request ~json path Signed_consistency
+  | Ok (json, [ "signed-equivalence"; left; right ]) ->
+      let operation = "signed-equivalence" in
+      let status, human, fields =
+        signed_equivalence left right |> safe_or_fail ~json ~operation ~input_label:"equivalence"
+      in
+      emit_result ~json operation status human fields
   | Ok (json, [ "describe"; path; source ]) -> run_request ~json path (Describe source)
   | Ok (json, [ "render"; proposition ]) -> run_render ~json proposition
   | Ok (json, [ "repl"; path ]) -> run_repl ~json path

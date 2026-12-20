@@ -1,6 +1,6 @@
 # Test audit of signed evidence
 
-Term Logibra · Step 7A.3a · 2026-12-20
+Term Logibra · Steps 7A.3a and 7A.3b · 2026-12-20
 
 The [project standard](../CLAUDE.md#engineering-principles) says “Tests
 protect concrete threats: a wrong verdict, hidden incompleteness, changed
@@ -73,3 +73,45 @@ configuration. No flakiness, misplaced assertion, vacuous test or redundant
 same-layer test was established beyond the weaknesses described above.
 The [verification record](../LOG.md#step-7a3a) distinguishes additional
 generated comparisons and integration checks from this focused review.
+
+## Command audit
+
+The [engine tests](../test/test_cli.ml) and [file and session tests](../test/test_tfl_command.ml)
+caught 16 of 23 deliberate changes on the first pass. The test comparing
+a file or REPL result with the typed serializer checks transport parity.
+A serializer error can affect both sides equally. The engine tests need
+independent expectations for what a client receives.
+
+| Change that escaped | Consequence | Additional check |
+|---|---|---|
+| At a join emit the child trees in reverse order while keeping the owners in order, or add one to every joining point | A complete-looking proof can apply to another individual. | Decode every event and independently verify the proof against the original program, including the owner assigned in each branch. |
+| Send every input ID as zero, or reverse the input array | Premise citations lose their meanings. | Check the ordered IDs, original text and Unicode positions across two lines. |
+| Erase the goal text, or return null for the displayed query | A consumer loses either the original statement or the parsed question. | Compare a padded goal with its exact original text, span and printed proposition. |
+| Exchange forward and reverse summaries in the terminal | A one-way implication appears to hold in the wrong direction. | Compare inclusion in an intersection with inclusion in one component and check both displayed outcomes. |
+
+The first run already detected changes to the nested schema, local
+case order, owner IDs, omitted children, reverse result, requirement for
+two closures, denial, consistency evidence, command selection, operation
+name, partial replies on refusal, conflict status, file location,
+comparison exit, argument count and command availability. A trial that
+failed compilation because it left a handler unused was excluded and
+repeated with a compilable change to dispatch.
+
+All 23 changes failed the strengthened tests. A fresh review then
+identified a real premise cited too early. The first version checked
+that citations belonged to the branch. It accepted a substitution of
+`Fails 1` for every local proof at a join. It also accepted a redundant
+split on an already assigned atom. Both corruptions can leave the
+shape of the tree valid while breaking its reasoning.
+
+The test now decodes the entire proof from the process reply and
+calls [the signed verifier](../lib/tfl/signed_replay.ml) on it with
+the original input. Both additional faults fail the replay assertion.
+The final run caught all 25 alterations.
+Each alteration was made alone in a separate source copy. After testing
+each change, the driver restored the source, verified its hash and reran
+the passing control. The command baseline ran three times in 3.5, 3.1
+and 3.1 seconds. The final 102 engine checks and 33 command tests passed
+in 3.5, 3.5 and 3.8 seconds. The timings
+include concurrent verification work. No test was removed. This pass
+did not alter the solver or repeat the typed mutations above.

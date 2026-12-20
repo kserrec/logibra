@@ -23,7 +23,7 @@ compiled statements, file-backed entries, and query failures now carry half-open
 code-point spans; human diagnostics show the offending source and caret range, while JSON
 retains the same structured span and failure class.
 
-Phase 6 addresses [known inference errors](PLAN.md#findings-at-the-review-commit).
+Phase 6 addressed [known inference errors](PLAN.md#findings-at-the-review-commit).
 The [source and capability table](docs/ordinary-tfl.md) records the
 meaning and limits of each operation. The level-zero categorical checker now
 [checks joint assignments](docs/core-language.md#81-atomic-categorical-pz-decision)
@@ -36,7 +36,10 @@ It returns a conflict on inconsistent premises and keeps both sides'
 evidence for a consistent program. Every atom must occur in the program.
 Machine output includes the source statements used as premises.
 OCaml callers can [check the evidence](docs/database-answers.md#replaying-an-atomic-answer)
-against a fresh compilation.
+against a fresh compilation. For intersections and complements, use
+[`signed-ask`](docs/command-line.md#signed-class-commands). The signed
+commands also check whole programs for contradictions and compare two
+propositions under the same class interpretation.
 The [roadmap](PLAN.md) then prioritizes a
 usable logic database with evidence for each answer. The former regulatory-verification
 product and proposed human study remain retired.
@@ -135,13 +138,14 @@ The human command works from any directory after installation:
 ```bash
 tfl check knowledge.tfl
 tfl ask knowledge.tfl '±Socrates*+Mortal'
+tfl signed-ask knowledge.tfl '±Socrates*+(+Man+Mortal)'
 tfl query knowledge.tfl '±Socrates*+Mortal'
 tfl describe knowledge.tfl 'Socrates*'
 tfl render '−Man+Mortal'
 tfl repl knowledge.tfl
 ```
 
-`ask` exits 0 for yes, 1 for no or open, and 5 for conflict. See
+`ask` and `signed-ask` exit 0 for yes, 1 for no or open, and 5 for conflict. See
 [input failures and other statuses](docs/command-line.md#exit-statuses).
 Add `--json` to a one-shot command to request a stable `tfl-cli-0.1` machine record.
 `tfl repl --json FILE.tfl` instead emits a `tfl-repl-0.1` JSON-lines session stream. The

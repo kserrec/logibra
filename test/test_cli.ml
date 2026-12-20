@@ -95,7 +95,177 @@ let evidence_kinds json =
       | `String k -> k
       | _ -> "<missing>")
 
+let occurrence json id text line column offset last =
+  let open Yojson.Safe.Util in
+  let span = member "span" json in
+  let at key c i =
+    let point = member key span in
+    member "line" point = `Int line && member "column" point = `Int c
+    && member "codepoint_offset" point = `Int i
+  in
+  member "id" json = `Int id && member "text" json = `String text
+  && at "start" column offset && at "end" (column + last - offset) last
+
+let signed_commands () =
+  let open Yojson.Safe.Util in
+  let cmd name fields = Yojson.Safe.to_string (`Assoc (("cmd", `String name) :: fields)) in
+  let ask program query =
+    cmd "signed-ask" [ ("program", `String program); ("query", `String query) ]
+  and consistent program = cmd "signed-consistency" [ ("program", `String program) ]
+  and compare left right =
+    cmd "signed-equivalence" [ ("left", `String left); ("right", `String right) ]
+  in
+  (* n owners, n+1 witnesses forced into disjoint classes. At four
+     owners the reply exceeds a typical pipe, at five search runs out. *)
+  let crowded n =
+    let names = List.init n (Printf.sprintf "−s%d*") |> String.concat "" in
+    let witness i =
+      let bit j = Printf.sprintf "%sX%d" (if i land (1 lsl j) = 0 then "−" else "+") j in
+      "+A+(" ^ String.concat "" (List.init 3 bit) ^ ")"
+    in
+    String.concat "\n" (("−(" ^ names ^ ")+(+A−A)") :: List.init (n + 1) witness)
+  in
+  let refusals =
+    [ (ask "−A+(+B+(R+C))" "−A+B", "outside_fragment");
+      (consistent "−A+(+B+[+Y+Z])", "outside_fragment");
+      (compare "+A+B" "+C¹+D", "outside_fragment");
+      (ask "−A+(+B−C)" "+A+Z", "name_resolution");
+      (compare "+A+\"\xff\"" "+A+\"�\"", "lexical");
+      (consistent (crowded 5), "resource_limit");
+      (ask (crowded 5) "+A+A", "resource_limit") ]
+  in
+  let queries =
+    [ ask "−X+(+Y+Z)" "  −X+Y ";
+      ask "−X−(+Y+Z)" "−X−Y";
+      ask "+A+B\n+A+C" "+A+(+B+C)";
+      ask "±Ada*+(+Reader−Staff)" "±Ada*+Staff";
+      ask "±Ada*+(+Reader−Staff)\n±Ada*+Staff" "±Ada*+Reader";
+      consistent "±Ada*+(+Reader−Staff)\n±Ada*+Staff";
+      compare "+a+a" "−(−a)+a";
+      compare "−D+(+A+(+B−C))" "−D+(+A+B−C)";
+      consistent (crowded 4);
+      consistent "";
+      compare "−A+(+B+C)" "−A+B" ]
+  in
+  let invalid =
+    [ cmd "signed-ask" [ ("program", `String "") ];
+      cmd "signed-consistency" [ ("program", `Bool false) ];
+      cmd "signed-equivalence" [ ("left", `String "+A+B") ] ]
+  in
+  let requests = invalid @ List.map fst refusals @ queries in
+  let replies = run requests |> List.map Yojson.Safe.from_string |> Array.of_list in
+  check "one reply per line including large signed proofs" (Array.length replies = List.length requests);
+  let no_answer r = not (List.mem_assoc "answer" (to_assoc r)) in
+  List.iteri (fun i _ ->
+      let reply = replies.(i) in
+      check "refuse malformed signed requests"
+        (to_string (member "error" reply) <> "" && no_answer reply)) invalid;
+  List.iteri (fun i (_, kind) ->
+      let r = replies.(List.length invalid + i) in
+      check ("no partial signed answer on " ^ kind)
+        (member "ok" r = `Bool false && no_answer r &&
+         member "class" (index 0 (member "errors" r)) = `String kind)) refusals;
+  let results =
+    List.mapi (fun i request ->
+        let r = replies.(List.length invalid + List.length refusals + i) in
+        let a = member "answer" r in
+        check "explicit profile and schema survive the process boundary"
+          (member "ok" r = `Bool true && member "schema" r = `String "logibra-runtime-0.1"
+           && member "operation" r = member "cmd" (Yojson.Safe.from_string request)
+           && member "schema" a = `String "logibra-signed-0.1"
+           && member "profile" a = `String "signed-terms-0.1"
+           && to_int (member "work" a) > 0);
+        a) queries |> Array.of_list
+  in
+  let side i name status key evidence =
+    let r = member name results.(i) in
+    member "complete" r = `Bool true && member "status" r = `String status
+    && member key r = Yojson.Safe.from_string evidence && List.length (to_assoc r) = 3
+  in
+  let verdict i v = member "verdict" results.(i) = `String v in
+  let yes = results.(0) in
+  check "ordered case proof, source IDs, denial and dictionary"
+    (verdict 0 "yes" && occurrence (member "goal" yes) 0 "  −X+Y " 1 3 2 6
+     && occurrence (index 0 (member "inputs" yes)) 1 "−X+(+Y+Z)" 1 1 0 9
+     && member "tfl" (member "query" yes) = `String "−X+Y"
+     && member "tfl" (member "denial" yes) = `String "+X−Y"
+     && List.map (member "name") (to_list (member "vocabulary" yes))
+        = [ `String "X"; `String "Y"; `String "Z" ]
+     && side 0 "positive" "established" "refutation"
+          {|[{"impossible":4},{"test":1},{"fails":0},{"test":2},{"fails":1},{"fails":0}]|}
+     && side 0 "negative" "not-entailed" "model" "[]");
+  check "negative group and separate witnesses remain open"
+    (List.map (member "id") (to_list (member "inputs" results.(2))) = [ `Int 1; `Int 2 ]
+     && occurrence (index 1 (member "inputs" results.(2))) 2 "+A+C" 2 1 5 9
+     && verdict 1 "open" && side 1 "positive" "not-entailed" "model" "[[1,2]]"
+     && verdict 2 "open" && side 2 "positive" "not-entailed" "model" "[[1,2],[1,3]]");
+  check "no has a proof of the denial"
+    (verdict 3 "no" && side 3 "negative" "established" "refutation"
+      {|[{"impossible":1},{"test":3},{"fails":0},{"fails":1}]|});
+  check "conflict skips both sides and retains the standalone check"
+    (verdict 4 "conflict" && List.assoc "positive" (to_assoc results.(4)) = `Null
+     && List.assoc "negative" (to_assoc results.(4)) = `Null
+     && member "consistency" results.(4) = member "consistency" results.(5)
+     && side 5 "consistency" "inconsistent" "refutation"
+          {|[{"impossible":1},{"test":3},{"fails":2},{"fails":1}]|});
+  check "class comparison uses two directional checks"
+    (member "equivalent" results.(6) = `Bool false
+     && side 6 "forward" "countermodel" "model" "[[1],[]]"
+     && side 6 "reverse" "countermodel" "model" "[]"
+     && member "equivalent" results.(7) = `Bool true
+     && List.for_all (fun name ->
+         let r = member name results.(7) in
+         member "status" r = `String "established" && member "complete" r = `Bool true
+         && to_list (member "refutation" r) <> []) [ "forward"; "reverse" ]
+     && member "equivalent" results.(10) = `Bool false
+     && member "forward" results.(10) = member "positive" yes
+     && side 10 "reverse" "countermodel" "model" "[[1,2]]");
+  check "the unqualified legacy operation still uses the one-world table"
+    (match run [ {|{"cmd":"equivalence","left":"+a+a","right":"−(−a)+a"}|} ] with
+     | [ line ] ->
+         let r = Yojson.Safe.from_string line in
+         member "method" r = `String "dnf" && member "equivalent" r = `Bool true && no_answer r
+     | _ -> false);
+  let events = member "consistency" results.(8) |> member "refutation" |> to_list in
+  (* Reconstruct the proof solely from the wire events. A well-shaped
+     tree can still put a child under the wrong owner or cite a premise
+     before that premise has actually failed in this branch. *)
+  let open Tfl.Signed_terms in
+  let rec local = function
+    | `Assoc [ ("test", `Int id) ] :: rest ->
+        let no, rest = local rest in
+        let yes, rest = local rest in
+        (Cases (id, no, yes), rest)
+    | `Assoc [ ("fails", `Int id) ] :: rest -> (Fails id, rest)
+    | _ -> failwith "invalid local proof event"
+  in
+  let rec tree = function
+    | `Assoc [ ("impossible", `Int point) ] :: rest ->
+        let reason, rest = local rest in
+        (Impossible (point, reason), rest)
+    | (`Assoc fields as join) :: rest when List.length fields = 2 ->
+        let point = to_int (member "join" join) in
+        let owners = to_list (member "owners" join) |> List.map to_int in
+        let reason, rest = local rest in
+        let rest, children =
+          List.fold_left_map (fun remaining owner ->
+              let child, rest = tree remaining in
+              (rest, (owner, child))) rest owners
+        in
+        (Join (point, reason, children), rest)
+    | _ -> failwith "invalid join event"
+  in
+  let proof, remaining = tree events in
+  let module S = Tfl.Runtime.Signed in
+  let k = Tfl.Runtime.compile (crowded 4) |> Result.get_ok in
+  let report = S.consistency k |> Result.get_ok in
+  check "one complete signed proof replays on the original program"
+    (remaining = [] &&
+     S.verify_consistency k { report with result = Tfl.Answer_policy.Closed proof } = Ok true);
+  check "next model is empty" (side 9 "consistency" "consistent" "model" "[]")
+
 let () =
+  signed_commands ();
   (match
      run
        [
@@ -529,17 +699,6 @@ let () =
      && get "refutation" (field "positive" yes) = Some (`Assoc [ ("closed", `Int 1) ])
      && get "model" (field "positive" yes) = None
      && model yes "negative" "not-entailed" "[[1,2,3]]");
-  let occurrence json id text line column offset last =
-    let open Yojson.Safe.Util in
-    let span = member "span" json in
-    let at key c i =
-      let point = member key span in
-      member "line" point = `Int line && member "column" point = `Int c
-      && member "codepoint_offset" point = `Int i
-    in
-    member "id" json = `Int id && member "text" json = `String text
-    && at "start" column offset && at "end" (column + last - offset) last
-  in
   check "evidence refers to ordered source occurrences, including duplicates"
     (match run
        [ {|{"cmd":"ask","program":"-- 𐐀\n  −A+B -- omit\n\n−A+B\n±a*+A","query":"  ±a*+B "}|} ]

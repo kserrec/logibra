@@ -6,7 +6,8 @@ A profile fixes the grammar, interpretation, permitted mixtures and available
 procedures for a language version. Today the only executable language is
 [core-0.1](core-language.md). Its [runtime schema](runtime-api.md) separately
 versions the transport. The checked `ask` operation selects `atomic-0.1`.
-The profile selections below specify future explicit choices.
+The [signed commands](command-line.md#signed-class-commands) select
+`signed-terms-0.1` for an individual request over the same syntax.
 There is no profile directive, option or general binder in the current parser.
 
 ## What the sources establish
@@ -115,7 +116,11 @@ source and admission records before use.
 ## Selecting a profile
 
 Today files have no profile fields. An existing file and an unqualified
-legacy operation keep core-0.1. The following agreement rules apply to a
+legacy operation keep core-0.1. `signed-ask` and `signed-consistency`
+validate the entire program, including unrelated premises.
+`signed-equivalence` compares its two inputs without a program. These
+selections last for one operation, including inside a REPL.
+The following agreement rules apply to a
 future profile-aware interface, before inference or any reload takes effect.
 
 | File declaration | Caller request | Result |
@@ -141,7 +146,9 @@ before using a truth table. Each atom is a Boolean variable. For `+a+a`
 and `−(−a)+a`, both formulas have just the satisfying row `+a`.
 In class semantics take two individuals and interpret a as {1}. The first
 holds and the second fails at 2. Never use the statement equivalence as a
-class rewrite. If class equivalence is unavailable, refuse the request.
+class rewrite. `signed-equivalence` reports a model of disagreement
+in **each** direction for this pair. If class equivalence is unavailable,
+refuse the request.
 
 Legacy `equivalence` still selects the one-world interpretation automatically
 when there are no relations, all names begin with ASCII a–z and no

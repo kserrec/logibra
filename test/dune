@@ -295,7 +295,7 @@
 (test
  (name test_cli)
  (modules test_cli)
- (libraries yojson unix)
+ (libraries tfl yojson unix)
  (deps ../bin/tfl_cli.exe))
 
 ; Phase 3 file loading plus Phase 5 half-open source spans, original-line

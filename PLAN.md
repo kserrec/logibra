@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7A.3b](#phase-7a--signed-dyads-compound-terms-and-singulars),
-connecting signed results to the commands.** Step 7A.1 has
+**Next is [Step 7A.4](#phase-7a--signed-dyads-compound-terms-and-singulars),
+checking individual proof steps for signed terms.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -486,11 +486,12 @@ limit. Replay binds profile and source occurrences, checking both sides
 of each case without invoking search. See the [audit](docs/test-audit-signed.md)
 and [verification record](LOG.md#step-7a3a).
 
-**7A.3b · Connect the signed profile to the commands.** Make signed questions
-explicit in the engine, file command and REPL. Keep unqualified dispatch
-and the one-world operation as specified in the [profile contract](docs/ordinary-tfl.md#selecting-a-profile).
-Check the three arguments, conflicts, class equivalence and rejected
-mixtures at the public boundary. Document and test the installed forms.
+**7A.3b · Connect the signed profile to the commands. ✅ COMPLETE.**
+The [file and REPL commands](docs/command-line.md#signed-class-commands)
+and [engine requests](docs/runtime-api.md#signed-answer-records)
+select the class interpretation explicitly. The [installed checks](LOG.md#step-7a3b)
+cover the three arguments, conflict, class equivalence, unsupported
+mixtures and the legacy one-world comparison.
 
 **7A.4 · Complete the first proof path.** Replay compound introduction, elimination,
 complement and identity substitution with their side conditions. Check the same examples

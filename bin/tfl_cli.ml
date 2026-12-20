@@ -134,16 +134,33 @@ let cmd_ask =
 
 let cmd_describe = program_request "describe" "term" Tfl.Runtime.describe describe_fields
 
-let cmd_consistency json =
+let consistency_request operation run fields json =
   with_string_field "program" json (fun source ->
       with_compiled_program source (fun program ->
-          Tfl.Runtime.check_consistency program
-          |> runtime_response "consistency" consistency_fields))
+          run program |> runtime_response operation fields))
 
-let cmd_equivalence json =
+let equivalence_request operation run fields json =
   with_string_fields "left" "right" json (fun left right ->
-      Tfl.Runtime.equivalent ~left ~right
-      |> runtime_response "equivalence" equivalence_fields)
+      run ~left ~right |> runtime_response operation fields)
+
+let cmd_consistency =
+  consistency_request "consistency" Tfl.Runtime.check_consistency consistency_fields
+
+let cmd_equivalence =
+  equivalence_request "equivalence" Tfl.Runtime.equivalent equivalence_fields
+
+let cmd_signed_ask =
+  program_request "signed-ask" "query"
+    (fun p q -> Tfl.Runtime.Signed.ask p q) signed_ask_fields
+
+let cmd_signed_consistency =
+  consistency_request "signed-consistency"
+    (fun p -> Tfl.Runtime.Signed.consistency p) signed_consistency_fields
+
+let cmd_signed_equivalence =
+  equivalence_request "signed-equivalence"
+    (fun ~left ~right -> Tfl.Runtime.Signed.equivalent ~left ~right ())
+    signed_equivalence_fields
 
 let cmd_check json =
   match (string_list_field "premises" json, string_field "conclusion" json) with
@@ -190,6 +207,9 @@ let commands =
     ("describe", cmd_describe);
     ("consistency", cmd_consistency);
     ("equivalence", cmd_equivalence);
+    ("signed-ask", cmd_signed_ask);
+    ("signed-consistency", cmd_signed_consistency);
+    ("signed-equivalence", cmd_signed_equivalence);
   ]
 
 let handle (line : string) : Yojson.Safe.t =
@@ -232,6 +252,9 @@ let usage program_name =
   {"cmd":"describe","program":"+-Socrates*+Man\n-Man+Mortal","term":"Socrates*"}
   {"cmd":"consistency","program":"+-Socrates*+Man\n+-Socrates*-Man"}
   {"cmd":"equivalence","left":"-Dog+Mammal","right":"-(−Mammal)+(−Dog)"}
+  {"cmd":"signed-ask","program":"−X+(+Y+Z)","query":"−X+Y"}
+  {"cmd":"signed-consistency","program":"±Ada*+(+Reader−Staff)"}
+  {"cmd":"signed-equivalence","left":"+a+a","right":"−(−a)+a"}
 
 Every reply is one JSON object. Protocol failures carry an "error" field.
 Runtime compile or operation failures carry "ok":false, schema

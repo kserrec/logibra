@@ -437,6 +437,96 @@ let () =
           ("−A+B\n±a*+B", "±a*+A", "open", 1);
           ("±a*+A\n±a*−A\n−Z+Z", "+Z+Z", "conflict", 5);
           ("−(−a*)+b*\n+X+Y\n+X−Y", "−(−X)+X", "yes", 0) ]);
+  test "file and REPL signed operations preserve the complete checked reports"
+    (fun () ->
+      let module S = Tfl.Runtime.Signed in
+      let exercise ?(summaries = []) path command args interactive code first expected =
+        let dir = Filename.dirname path in
+        let validate field record =
+          check (bool_field "ok" record && int_field field record = code) command;
+          check_eq (string_field "operation" record) command;
+          check_json_fields command record expected
+        in
+        let status, text, err = run_from_streams dir (command :: args) in
+        check (status = code && err = "" && String.starts_with ~prefix:first text &&
+               contains text "signed-terms-0.1") ("human " ^ command);
+        List.iter (fun summary -> check (contains text summary) summary) summaries;
+        let status, output, err = run_from_streams dir ("--json" :: command :: args) in
+        check (status = code && err = "") ("file " ^ command);
+        validate "exit_status" (json output);
+        let status, output, err =
+          run_from_input_streams dir [ "repl"; path; "--json" ]
+            ("signed-ask +Missing+Missing\n" ^ command ^ interactive ^ "\nquit\n")
+        in
+        check (status = 0 && err = "") "REPL exit";
+        match json_records output with
+        | [ _; refused; answer; _ ] ->
+            check (int_field "command_exit_status" refused = 2 &&
+                   not (List.mem_assoc "answer" (Yojson.Safe.Util.to_assoc refused)))
+              "unknown atom gave an answer";
+            validate "command_exit_status" answer
+        | _ -> failwith ("missing signed reply for " ^ command)
+      in
+      List.iter (fun (source, q, code, verdict) ->
+          with_temp source (fun path ->
+              let k = result_or_fail "compile" (Tfl.Runtime.compile source) in
+              exercise path "signed-ask" [ path; q ] (" " ^ q) code verdict
+                (S.ask k q |> result_or_fail "ask" |> Runtime_json.signed_ask_fields);
+              exercise path "signed-consistency" [ path ] "" 0
+                (if code = 5 then "inconsistent" else "consistent")
+                (S.consistency k |> result_or_fail "consistency"
+                 |> Runtime_json.signed_consistency_fields)))
+        [ ("−X+(+Y+Z)", "−X+Y", 0, "yes");
+          ("−X−(+Y+Z)", "−X−Y", 1, "open");
+          ("+A+B\n+A+C", "+A+(+B+C)", 1, "open");
+          ("±Ada*+(+Reader−Staff)", "±Ada*+Staff", 1, "no");
+          ("±Ada*+(+Reader−Staff)\n±Ada*+Staff", "±Ada*+Reader", 5, "conflict") ];
+      (* Comparison is independent even when the loaded file is outside
+         the signed fragment. A quoted delimiter is part of a name. *)
+      with_temp "+A¹+B" (fun path ->
+          let left = "−A+(+B+C)" and right = "−A+B" in
+          exercise ~summaries:[ "Left implies right — established";
+                                "Right implies left — disagree (model with 1 individual)" ]
+            path "signed-equivalence" [ left; right ] (" " ^ left ^ " <=> " ^ right)
+            1 "not equivalent"
+            (S.equivalent ~left ~right () |> result_or_fail "comparison"
+             |> Runtime_json.signed_equivalence_fields);
+          List.iter (fun (left, right, code) ->
+              exercise path "signed-equivalence" [ left; right ] (" " ^ left ^ " <=> " ^ right)
+                code (if code = 0 then "equivalent" else "not equivalent")
+                (S.equivalent ~left ~right () |> result_or_fail "comparison"
+                 |> Runtime_json.signed_equivalence_fields))
+            [ ("+a+a", "−(−a)+a", 1);
+              ("−D+(+A+(+B−C))", "−D+(+A+B−C)", 0);
+              ("−\"a<=>b\"+C", "−\"a<=>b\"+C", 0) ]));
+  test "signed input errors retain their source and allow another command"
+    (fun () ->
+      with_temp "−A+B\n\n  −A+(+B+(R+C))" (fun path ->
+          let dir = Filename.dirname path in
+          let status, out, err =
+            run_from_input_streams dir [ "--json"; "repl"; path ]
+              "signed-ask −A+B\nsigned-consistency\nsigned-consistency A\nsigned-ask\nsigned-equivalence +A+A <=>\nsigned-equivalence +A+A <=> +A+\nsigned-equivalence +A+A <=> +A+A\nquit\n"
+          in
+          check (status = 0 && err = "") "signed error ended session";
+          let refused kind r =
+            let open Yojson.Safe.Util in
+            check (int_field "command_exit_status" r = 2 && not (bool_field "ok" r)
+                   && not (List.mem_assoc "answer" (to_assoc r))) "partial answer";
+            let e = member "errors" r |> index 0 in
+            check_eq (string_field "class" e) kind;
+            e
+          in
+          match json_records out with
+          | [ _; ask; consistency; extra; missing; partial; right; valid; _ ] ->
+              List.iter (fun r ->
+                  let e = refused "outside_fragment" r in
+                  check_eq (string_field "source" e) path;
+                  check (int_field "line" e = 3 && int_field "column" e = 3)
+                    "wrong offending premise") [ ask; consistency ];
+              List.iter (fun r -> ignore (refused "usage" r)) [ extra; missing; partial ];
+              check_eq (string_field "source" (refused "syntactic" right)) "right";
+              check (int_field "command_exit_status" valid = 0) "lost next comparison"
+          | _ -> failwith "lost signed REPL reply"));
   test "a proof before exhaustion never leaks a verdict and the next ask works"
     (fun () ->
       (* For 110 predicates the base model and a local refutation fit.

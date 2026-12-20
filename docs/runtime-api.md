@@ -7,6 +7,7 @@
 | Product and schema identity updated | 2026-12-19 |
 | Source-span fields added | 2026-08-11 |
 | Checked answer added | 2026-12-20 · `logibra-answer-0.1` |
+| Signed class records added | 2026-12-20 · `logibra-signed-0.1` |
 | OCaml module | `Tfl.Runtime` |
 | Process | `logibra-engine` (`bin/tfl_cli.exe` in the source tree) |
 | Human command | `tfl`, specified separately in [command-line.md](command-line.md) |
@@ -253,7 +254,7 @@ typed request fields remain protocol errors rather than runtime records.
 
 The public diagnostic vocabulary keeps `lexical`, `syntactic`, `name_resolution`,
 `outside_fragment`, `incomplete_search`, `resource_limit`, and `internal` distinct.
-`name_resolution` identifies an unknown atom in `ask`. Phase 17 must use
+`name_resolution` identifies an unknown atom in `ask` or `signed-ask`. Phase 17 must use
 the shared source-span type when it adds declarations. A legacy query that completes its
 work budget but reaches an incomplete logical bound reports that abstention through the
 result's `completeness` record. Exceeding the inference work budget is instead a
@@ -305,3 +306,47 @@ evidence. For the request above the positive check has
 The individual belongs to A and B and denotes a*. See
 [model rows and proof points](database-answers.md#reading-the-evidence).
 A premise conflict still has `ok:true`. Always inspect the verdict.
+
+### Signed answer records
+
+```json
+{"cmd":"signed-ask","program":"±Ada*+(+Reader−Staff)","query":"±Ada*+Reader"}
+{"cmd":"signed-consistency","program":"±Ada*+(+Reader−Staff)"}
+{"cmd":"signed-equivalence","left":"−A+(+B+C)","right":"−A+B"}
+```
+
+Successful `logibra-runtime-0.1` replies put the command name in
+`operation`. Runtime failures omit both `operation` and `answer`. The
+`answer` object has schema `logibra-signed-0.1`, profile `signed-terms-0.1`,
+integer `work`, ordered `inputs` with occurrence IDs,
+text and spans, and the ordered `vocabulary`. Models use the same row
+and dictionary format as the atomic operation.
+The [command line](command-line.md#signed-class-commands) and REPL use
+their own envelopes around the same answer.
+
+| Operation | Additional fields inside `answer` |
+|---|---|
+| `signed-ask` | `goal`, `query`, `denial`, `verdict`, `consistency`, `positive` and `negative` as in the atomic operation, with signed refutations. The premises are in `inputs`. |
+| `signed-consistency` | `consistency` with status `consistent` or `inconsistent`. The premises are in `inputs`. |
+| `signed-equivalence` | `inputs` holds left then right. Boolean `equivalent` is true exactly when both `forward` and `reverse` are established. A directional check carries `established` with a refutation or `countermodel` with a model. |
+
+The comparison above establishes the forward direction. In reverse the
+model `[[1,2]]` has one individual in A and B outside C. It satisfies
+the right proposition and falsifies the left.
+
+Every completed check has `status`, `complete:true` and exactly one
+of `model` and `refutation`. The signed refutation is a flat array of
+events in prefix order. Decode one tree and require the end of the array.
+
+| Event | What follows it |
+|---|---|
+| `{"impossible":p}` | A local proof that point p fails with other names free. |
+| `{"join":p,"owners":[i,j]}` | A local proof that p fails separately, then one tree per listed owner in order. The array lists every possible target. |
+| `{"test":a}` | Two local proofs, first with atom a false and then with a true. |
+| `{"fails":i}` | A leaf citing the violated occurrence. Zero denotes the added assumption. |
+
+For the Ada question the positive check contains
+`[{"impossible":1},{"test":2},{"fails":1},{"fails":0}]`.
+If Ada is outside Reader, premise 1 fails. Otherwise the denial fails.
+See [point numbering and directional assumptions](signed-terms.md#questions-equivalence-and-evidence)
+and [independent replay](signed-terms.md#independent-replay).

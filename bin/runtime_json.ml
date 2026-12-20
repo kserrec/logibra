@@ -254,52 +254,109 @@ let query_fields (result : Tfl.Runtime.query_result) =
     ("support", query_support_json result.support);
   ]
 
-let ask_fields (result : Tfl.Runtime.ask_result) =
+let occurrence_json (origin : Tfl.Runtime.occurrence) =
+  `Assoc [ ("id", `Int origin.id); ("text", `String origin.text);
+           ("span", source_span_json origin.span) ]
+
+let atom_json (name, singular) =
+  `Assoc [ ("name", `String name); ("singular", `Bool singular) ]
+
+let ids_json ids = `List (List.map (fun id -> `Int id) ids)
+
+let check_json proof_json ~model ~closed evidence =
   let open Tfl.Answer_policy in
-  let occurrence (origin : Tfl.Runtime.occurrence) =
-    `Assoc [ ("id", `Int origin.id); ("text", `String origin.text);
-             ("span", source_span_json origin.span) ]
-  in
-  let atom (name, singular) =
-    `Assoc [ ("name", `String name); ("singular", `Bool singular) ]
-  in
-  let row ids = `List (List.map (fun id -> `Int id) ids) in
-  let check status evidence =
-    let field =
-      match evidence with
-      | Model rows -> ("model", `List (List.map row rows))
-      | Closed tree -> ("refutation", singleton_json tree)
-    in
-    `Assoc [ ("status", `String status); ("complete", `Bool true); field ]
-  in
-  let side evidence =
+  let status, field =
     match evidence with
-    | Model _ -> check "not-entailed" evidence
-    | Closed _ -> check "established" evidence
+    | Model rows -> (model, ("model", `List (List.map ids_json rows)))
+    | Closed tree -> (closed, ("refutation", proof_json tree))
   in
+  `Assoc [ ("status", `String status); ("complete", `Bool true); field ]
+
+let consistency_json proof_json =
+  check_json proof_json ~model:"consistent" ~closed:"inconsistent"
+
+let sides_json proof_json answer =
+  let open Tfl.Answer_policy in
+  let side = check_json proof_json ~model:"not-entailed" ~closed:"established" in
+  let base = consistency_json proof_json in
   let consistency, positive, negative =
-    match result.answer with
-    | Inconsistent proof -> (check "inconsistent" (Closed proof), `Null, `Null)
-    | Compared { base; positive; negative } ->
-        (check "consistent" (Model base), side positive, side negative)
+    match answer with
+    | Inconsistent proof -> (base (Closed proof), `Null, `Null)
+    | Compared { base = rows; positive; negative } ->
+        (base (Model rows), side positive, side negative)
   in
-  let answer =
-    `Assoc
-      [ ("schema", `String Tfl.Runtime.answer_schema);
-        ("profile", `String Tfl.Runtime.answer_profile);
-        ("method", `String (Tfl.Runtime.method_name PZ));
-        ("work", `Int result.work);
-        ("verdict", `String (Tfl.Runtime.answer_verdict_name (verdict result.answer)));
-        ("premises", `List (List.map occurrence result.premises));
-        ("goal", occurrence result.goal);
-        ("vocabulary", `List (List.map atom result.vocabulary));
-        ("query", proposition_json result.question);
-        ("denial", proposition_json result.denial);
-        ("consistency", consistency);
-        ("positive", positive);
-        ("negative", negative) ]
+  [ ("consistency", consistency); ("positive", positive); ("negative", negative) ]
+
+let verdict_json answer =
+  `String (Tfl.Runtime.answer_verdict_name (Tfl.Answer_policy.verdict answer))
+
+let answer_fields fields = [ ("answer", `Assoc fields) ]
+
+let ask_fields (result : Tfl.Runtime.ask_result) =
+  answer_fields
+    ([ ("schema", `String Tfl.Runtime.answer_schema);
+       ("profile", `String Tfl.Runtime.answer_profile);
+       ("method", `String (Tfl.Runtime.method_name PZ));
+       ("work", `Int result.work);
+       ("verdict", verdict_json result.answer);
+       ("premises", `List (List.map occurrence_json result.premises));
+       ("goal", occurrence_json result.goal);
+       ("vocabulary", `List (List.map atom_json result.vocabulary));
+       ("query", proposition_json result.question);
+       ("denial", proposition_json result.denial) ]
+     @ sides_json singleton_json result.answer)
+
+(* Keep the JSON depth constant even for large case trees. Emit each
+   decision before its children, with the false branch first. *)
+let signed_proof_json root =
+  let open Tfl.Signed_terms in
+  let rec local acc = function
+    | Fails id -> `Assoc [ ("fails", `Int id) ] :: acc
+    | Cases (atom, no, yes) ->
+        let test = `Assoc [ ("test", `Int atom) ] in
+        local (local (test :: acc) no) yes
   in
-  [ ("answer", answer) ]
+  let rec proof acc = function
+    | Impossible (point, reason) ->
+        local (`Assoc [ ("impossible", `Int point) ] :: acc) reason
+    | Join (point, reason, branches) ->
+        let join =
+          `Assoc [ ("join", `Int point); ("owners", ids_json (List.map fst branches)) ]
+        in
+        List.fold_left (fun acc (_, child) -> proof acc child)
+          (local (join :: acc) reason) branches
+  in
+  `List (List.rev (proof [] root))
+
+module Signed = Tfl.Runtime.Signed
+
+let signed_fields (report : _ Signed.report) fields =
+  answer_fields
+    ([ ("schema", `String "logibra-signed-0.1");
+       ("profile", `String report.profile);
+       ("work", `Int report.work);
+       ("inputs", `List (List.map occurrence_json report.inputs));
+       ("vocabulary", `List (List.map atom_json report.vocabulary)) ]
+     @ fields)
+
+let signed_ask_fields (report : Signed.question Signed.report) =
+  let q = report.result in
+  signed_fields report
+    ([ ("verdict", verdict_json q.answer);
+       ("goal", occurrence_json q.goal);
+       ("query", proposition_json q.question);
+       ("denial", proposition_json q.denial) ]
+     @ sides_json signed_proof_json q.answer)
+
+let signed_consistency_fields (report : Tfl.Signed_terms.check Signed.report) =
+  signed_fields report [ ("consistency", consistency_json signed_proof_json report.result) ]
+
+let signed_equivalence_fields (report : Signed.comparison Signed.report) =
+  let side = check_json signed_proof_json ~model:"countermodel" ~closed:"established" in
+  signed_fields report
+    [ ("equivalent", `Bool (Signed.is_equivalent report.result));
+      ("forward", side report.result.forward);
+      ("reverse", side report.result.reverse) ]
 
 let describe_fields (result : Tfl.Runtime.term_result) =
   [

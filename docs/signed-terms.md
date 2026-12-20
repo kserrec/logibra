@@ -6,7 +6,9 @@ This profile decides consistency, ground questions and equivalence of
 two propositions under the same class interpretation. The
 [solver](../lib/tfl/signed_terms.ml) takes checked syntax. The
 [typed operations](runtime-api.md#signed-class-operations) verify every
-result before returning it. Existing commands retain their
+result before returning it. Use [the three signed commands](command-line.md#signed-class-commands)
+or their [JSON-lines forms](runtime-api.md#signed-answer-records).
+Existing commands retain their
 [profile selection](ordinary-tfl.md#selecting-a-profile).
 
 ## What a term means

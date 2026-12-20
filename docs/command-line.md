@@ -6,6 +6,7 @@
 | Machine-output schema | `tfl-cli-0.1` |
 | Interactive-stream schema | `tfl-repl-0.1` |
 | Checked answer schema | `logibra-answer-0.1` |
+| Signed class answer schema | `logibra-signed-0.1` |
 | Introduced | 2026-08-10 |
 | Source-span fields added | 2026-08-11 |
 | Language contract | `core-0.1` |
@@ -71,13 +72,16 @@ text intended for a terminal.
 tfl check [--json] FILE.tfl
 tfl query [--json] FILE.tfl PROPOSITION
 tfl ask [--json] FILE.tfl PROPOSITION
+tfl signed-ask [--json] FILE.tfl PROPOSITION
+tfl signed-consistency [--json] FILE.tfl
+tfl signed-equivalence [--json] LEFT RIGHT
 tfl describe [--json] FILE.tfl TERM
 tfl render [--json] PROPOSITION
 tfl repl [--json] FILE.tfl
 tfl [--json] --help
 ```
 
-`PROPOSITION` and `TERM` are each one operating-system argument. Shell users must quote an
+`PROPOSITION`, `TERM`, `LEFT` and `RIGHT` are each one operating-system argument. Shell users must quote an
 expression when it contains spaces or shell-significant characters.
 
 `--help` and `-h` print the command reference and exit successfully. With `--json`, help is
@@ -138,6 +142,36 @@ The human summary identifies the checks and the model sizes or closing
 points. With `--json` the [answer object](runtime-api.md#checked-answer-records)
 includes the models and refutations themselves.
 
+### Signed class commands
+
+Use [signed unary classes](signed-terms.md) when a description contains
+intersections or complements. For a file called `library.tfl` with the
+single fact `±Ada*+(+Reader−Staff)`, both questions below return yes.
+
+```bash
+tfl signed-ask library.tfl '±Ada*+Reader'
+tfl signed-ask library.tfl '±Ada*−Staff'
+tfl signed-consistency --json library.tfl
+tfl signed-equivalence '+a+a' '−(−a)+a'
+```
+
+- `signed-ask` uses the same verdicts and exit statuses as `ask`.
+  Every atom must occur in the file, with the same star flag.
+- `signed-consistency` returns `consistent` or `inconsistent`. Both
+  completed checks exit 0. Inspect `answer.consistency.status` in JSON.
+- `signed-equivalence` takes two propositions without a file. It exits
+  0 if each implies the other and 1 on disagreement. The example exits
+  1. With a single member of a two-person domain in class a, the first
+  proposition holds and the second fails. In an empty domain the reverse
+  holds. See [one-world equivalence](ordinary-tfl.md#statement-semantics-must-be-explicit)
+  for the different reading available through the legacy operation.
+
+The first two operations check the whole program. An embedded relation,
+a proposition in term position or a nonzero level anywhere in a premise
+prevents a signed decision. An input refusal or work limit exits 2
+without an answer. Use `--json` for the complete
+[signed evidence](runtime-api.md#signed-answer-records).
+
 ### `describe`
 
 `describe` asks what follows about one term. Every displayed answer has a derivation, but
@@ -161,6 +195,9 @@ physical input line:
 ```text
 query PROPOSITION
 ask PROPOSITION
+signed-ask PROPOSITION
+signed-consistency
+signed-equivalence LEFT <=> RIGHT
 describe TERM
 consistency
 equivalence LEFT <=> RIGHT
@@ -170,8 +207,9 @@ quit
 ```
 
 `query`, `ask`, `describe`, `consistency`, and `equivalence` call the corresponding
-`Tfl.Runtime` operation directly. `<=>` is REPL command syntax, not TFL syntax; it separates
-the two complete propositions supplied to `equivalence`. `reload` reads the original path
+`Tfl.Runtime` operation directly. The signed commands use `Tfl.Runtime.Signed`.
+Both comparisons use `<=>` outside quoted names to separate two propositions.
+They are independent of the loaded program. `reload` reads the original path
 again and replaces the session program only after the entire new file loads and compiles.
 A failed reload reports every diagnostic and retains the last valid compiled program.
 
@@ -221,11 +259,11 @@ failure record, and exits with status `2` or `4`.
 | Status | Name | Meaning |
 |---:|---|---|
 | `0` | `success` | The file checked, rendering succeeded, or a query received positive support. |
-| `1` | `logical-non-entailment` | A complete query method established the contradictory or found support for neither side. |
+| `1` | `logical-non-entailment` | A complete query method established the contradictory or found support for neither side, or the compared propositions disagree. |
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, or proposition input failed. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
-| `5` | `conflict` | `ask` found inconsistent premises or conflicting evidence and withheld ordinary support. |
+| `5` | `conflict` | `ask` or `signed-ask` found inconsistent premises or conflicting evidence and withheld ordinary support. |
 
 An operation can produce useful output with a nonzero status. In particular, `describe`
 can return supported answers with status `3`, and `query` can return an exact open-world
@@ -270,7 +308,7 @@ Failures set `ok` to `false` and contain an `errors` array. Each error has `clas
 only when it does not apply. `line` and `column` duplicate `span.start` for compatibility.
 The classes `lexical`, `syntactic`, `name_resolution`, `outside_fragment`,
 `incomplete_search`, `resource_limit`, and `internal` remain distinct. An atom
-outside the vocabulary in `ask` gives `name_resolution`. After input size checks,
+outside the vocabulary in `ask` or `signed-ask` gives `name_resolution`. After input size checks,
 the decoder reports malformed UTF-8 in an argument or interactive formula as
 `lexical`, including inside a quoted name.
 A legacy query that finishes inside the 8,000,000-term-node inference work budget but exhausts an incomplete
