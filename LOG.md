@@ -1996,3 +1996,22 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   bound and 956 over the additional cap. Of 3,912 indirect proofs, 3,670
   were exhaustive through size three and 242 sampled. The 3,642 two-object
   proofs were exhaustive through size two. Neither proof suite refused.
+
+### Step 7A.1
+
+- Added the [signed notation map](docs/signed-dyads.md). Checked the
+  publisher's contents and the categorical and singular notation in
+  Castro-Manzano and Reyes-Cárdenas. The previously identified full
+  scan was unavailable. The page-level comparison remains open in the
+  plan. No production code, source spelling or inference rule changed.
+- Tested nested and flat parser trees and their printed forms. On all
+  73 interpretations of three classes through size two, the positive
+  association, double complement and inclusive union agreed with the
+  set operations. Distributing a negative group into two exclusions
+  changed the result in 30. Checked 16 assignments of a class and two
+  names at size two, including identity and distinct denotations.
+  Pinned all three satisfying rows of the statement implication example.
+- Passed notation (69 unit tests and 20,000 generated round trips),
+  inference (20), program (26), conformance (26), runtime (24), checked
+  answers (9), replay (11) and model semantics (9 anchors and four
+  differential properties).

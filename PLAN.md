@@ -6,8 +6,9 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7A.1](#phase-7a--signed-dyads-compound-terms-and-singulars),
-mapping signed and compound notation to its sources.** Phases 1–5 shipped
+**Next is [Step 7A.2](#phase-7a--signed-dyads-compound-terms-and-singulars),
+extending the independent class model to compound terms.** Step 7A.1 has
+an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -445,13 +446,15 @@ authorize an unrelated database answer. No new answer generator precedes this ga
 
 ### Phase 7A — Signed dyads, compound terms and singulars
 
-**7A.1 · Map the existing notation to the book.** Cover the four categorical forms,
-term vs statement negation, double negation, nested signed intersections, singular
-subjects and predicates and identity by co-denotation. Write round trips for a nested
-dyadic form and a flattened positive equivalent. Include a negative group where
-flattening changes the meaning. Verify whether “A or B” can be expressed by complementing
-the intersection of non-A and non-B. Distinguish the book's dyadic normal form from
-the truth-table operation's disjunctive normal form.
+**7A.1 · Map the existing notation to the book. Local checks complete.
+Exact transcription blocked on source access.** The [source map](docs/signed-dyads.md)
+and [tests](LOG.md#step-7a1) cover all four forms, term and statement negation,
+double complement, nested and flattened signed terms, singulars on either side,
+co-denotation, inclusive union and the two meanings of normal form. The available
+preview establishes the locations. Compare the identified edition on pp. 67–68,
+73–76 and 92 for the signs, permitted associations, unique denotation and union
+before attributing these spellings to the book. Step 7A.2 uses the specified
+class interpretation and needs no new source convention.
 
 **7A.2 · Check the meaning of compound terms.** Extend the model argument and independent
 reference in 6.3 to Boolean combinations of unary terms. Check the existing compound

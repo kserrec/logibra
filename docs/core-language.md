@@ -136,7 +136,8 @@ group `(±T)` is illegal.
 `(+White+Horse)` is a compound term. A `+` element contributes the named term; a `−`
 element contributes its complement. A compound is one term, not a list of separate
 individuals. Wild compound elements and quantity levels inside compounds are outside the
-current inference fragment.
+current inference fragment. See [signed pairs and compound terms](signed-dyads.md)
+for grouping, inclusive union and the scope of a minus sign.
 
 ### 3.3 Relational terms
 

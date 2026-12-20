@@ -22,6 +22,68 @@ let () =
       check (eq_up_to "−(−(−S))+P" "−(−(−(−(−S))))+P") "DN");
   test "compounds commute and associate" (fun () ->
       check (eq_up_to "−(+A+(+B+C))+D" "−(+C+(+B+A))+D") "Com/Assoc");
+  test "association respects the scope of each sign" (fun () ->
+      let canonical src =
+        let parsed = p src in
+        validate_prop parsed;
+        print_proposition (canon_prop parsed)
+      in
+      check_eq (canonical "−D+(+A+(+B−C))") "−D+(+A+B−C)";
+      check_eq (canonical "−D+(+A−(+B+C))") "−D+(+A−(+B+C))";
+      check (not (eq_up_to "−D+(+A−(+B+C))" "−D+(+A−B−C)"))
+        "negating a group is different from negating each member");
+  test "term operations agree with sets on domains through size two" (fun () ->
+      let nested = parse_term "(+A+(+B−C))" in
+      let flat = parse_term "(+A+B−C)" in
+      let grouped = parse_term "(+A−(+B+C))" in
+      let distributed = parse_term "(+A−B−C)" in
+      let union = parse_term "(−(−A−B))" and twice = parse_term "(−(−A))" in
+      let differences = ref 0 in
+      for n = 0 to 2 do
+        let full = (1 lsl n) - 1 in
+        for a = 0 to full do
+          for b = 0 to full do
+            for c = 0 to full do
+              let m : Semantics.model =
+                { n; full; unary = [ ("A", a); ("B", b); ("C", c) ];
+                  singular = []; rels = [] }
+              in
+              let eval t = Semantics.eval_term t m in
+              check (eval union = a lor b) "inclusive union";
+              check (eval twice = a) "double complement";
+              check (eval nested = a land b land lnot c && eval flat = eval nested)
+                "positive flattening changed membership";
+              check (eval grouped = a land lnot (b land c)) "negative group";
+              check (eval distributed = a land lnot (b lor c)) "two exclusions";
+              if eval grouped <> eval distributed then incr differences
+            done
+          done
+        done
+      done;
+      (* At a point the two terms differ for exactly two of the eight
+         assignments. At size two, 6 × 6 assignments agree everywhere. *)
+      check (!differences = 2 + (64 - (6 * 6)))
+        "wrong counterexamples to negative flattening");
+  test "singleton predicates can express identity or constrain a class"
+    (fun () ->
+      let member = p "±Ada*+A" and identity = p "±Ada*+Bea*" in
+      let some = p "+A+Ada*" and every = p "−A+Ada*" in
+      for ada = 0 to 1 do
+        for bea = 0 to 1 do
+          for a = 0 to 3 do
+            let m : Semantics.model =
+              { n = 2; full = 3; unary = [ ("A", a) ];
+                singular = [ ("Ada", ada); ("Bea", bea) ]; rels = [] }
+            in
+            let holds formula = Semantics.eval_prop formula m in
+            check (holds identity = (ada = bea)) "identity";
+            check (holds (contradictory identity) = (ada <> bea)) "difference";
+            check (holds member = (a land (1 lsl ada) <> 0)) "membership";
+            check (holds some = holds member) "particular with singleton predicate";
+            check (holds every = (a = 0 || a = 1 lsl ada)) "singleton upper bound"
+          done
+        done
+      done);
   test "singular quantity is wild in equality" (fun () ->
       check (eq_up_to "+Socrates*+Wise" "−Socrates*+Wise") "+ vs −";
       check (eq_up_to "±Socrates*+Wise" "+Socrates*+Wise") "± vs +");

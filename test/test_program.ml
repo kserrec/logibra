@@ -196,7 +196,9 @@ let () =
       match r.dnf with
       | Some rows ->
           check (not (List.mem "+p−q" rows)) "excluded world";
-          check (List.length rows = 3) "three worlds"
+          check (List.length rows = 3) "three worlds";
+          check (List.sort String.compare rows = [ "+p+q"; "+q−p"; "−p−q" ])
+            "DNF must include exactly the three satisfying valuations"
       | None -> failwith "no dnf");
   test "?= DNF catches an equivalence the immediate rules miss" (fun () ->
       let a = p "+p+p" and b = p "−(−p)+p" in

@@ -229,6 +229,23 @@ let run_unit_tests () =
   test "compound may mix signs" (fun () ->
       term_to "(+Rich−Happy)"
         (Compound [ st Plus (atom "Rich"); st Minus (atom "Happy") ]));
+  test "dyadic and flat terms preserve their own grouping on round trip"
+    (fun () ->
+      let a = st Plus (atom "A") and b = st Plus (atom "B") in
+      let c = st Minus (atom "C") in
+      let pair sign x y = st sign (Compound [ x; y ]) in
+      List.iter
+        (fun (src, predicate) ->
+          let expected = prop (st Minus (atom "D")) predicate in
+          prop_to src expected;
+          check_eq (print_proposition expected) src)
+        [
+          ("−D+(+A+(+B−C))", pair Plus a (pair Plus b c));
+          ("−D+(+A+B−C)", st Plus (Compound [ a; b; c ]));
+          ("−D+(+A−(+B+C))", pair Plus a (pair Minus b (st Plus (atom "C"))));
+          ("−D+(−(−A−B))",
+           st Plus (Neg (Compound [ st Minus (atom "A"); st Minus (atom "B") ])));
+        ]);
   test "bare wild group is an error" (fun () ->
       fails_with "−X+(±Y)" "wild sign");
 
