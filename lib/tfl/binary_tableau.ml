@@ -85,6 +85,8 @@ let step b vocab state =
                   let n=List.length ts in
                   Branch (Complement i,n,fun k ->
                       pay (k+1); put (Demand (i,List.nth ts k,false)))
+              | Demand (i,Diagonal v,want) ->
+                  next (put (Literal (Edge (v.base,i,i),want)))
               | Demand (i,Related (v,every,t),want) ->
                   pay s.n;
                   next (add_binder s every {guard=t;body=Object (i,v);want})

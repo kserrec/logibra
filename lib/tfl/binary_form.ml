@@ -5,6 +5,7 @@ type term =
   | Member of Atomic.atom
   | Not of term
   | All of term list
+  | Diagonal of verb
   | Related of verb list * bool * term
 type claim = { every : bool; subject : term; predicate : term }
 let profile = "binary-0.1"
@@ -57,6 +58,7 @@ let vocabulary b claims =
         Derive.consume_work b (String.length name); atoms:=a:: !atoms
     | Not t -> visit t
     | All ts -> List.iter visit ts
+    | Diagonal v -> verbs:=v.base:: !verbs
     | Related (matrix,_,t) ->
         incr objects;
         List.iter (fun v -> Derive.consume_work b (String.length v.base);
@@ -112,6 +114,7 @@ let satisfies b vocab claims m =
         | Member a -> Facts.mem (Class (a,i)) facts
         | Not t -> not (holds i t)
         | All ts -> List.for_all (holds i) ts
+        | Diagonal v -> Facts.mem (Edge (v.base,i,i)) facts
         | Related (matrix,every,t) ->
             quantify every (fun j -> holds j t) (fun j ->
                 List.for_all (fun v -> pay 4; Facts.mem (Edge (edge v i j)) facts) matrix)

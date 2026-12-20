@@ -85,3 +85,15 @@ The combined tree and evidence share the binary solver bounds.
 A typed source includes its field spans. The checked model contains
 only actual names and extensions. The local letters never become
 candidate names.
+
+## The local diagonal
+
+`Self {binder="s"; body="+Barber+(Shaves±s')"}` asserts existence
+of a barber x with Shaves(x,x). Replace the first plus by minus
+for every barber. Internal pronoun elimination identifies the two
+participants and therefore checks the loop, never a new witness.
+For instance, inclusion of barbers among philosophers transfers the
+existential self-test to philosophers. A self-shaving philosopher
+and no barbers refute the reverse. With no barbers the universal
+holds vacuously. Two distinct barbers can each shave only themselves
+without sharing a person they both shave.

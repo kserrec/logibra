@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797786297.6835601,
-    "seen": 1797786401.2370558,
-    "ast_hash": "f62c1e060635cfa40c3cf705fb92e619",
+    "mtime": 1797786410.1409407,
+    "seen": 1797786448.262277,
+    "ast_hash": "912f886fa103e6efc649bdd5286388ff",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797786297.6726594,
-    "seen": 1797786401.2370641,
-    "ast_hash": "78919ce3617debf9351322b650c95985",
+    "mtime": 1797786410.1329403,
+    "seen": 1797786448.2622817,
+    "ast_hash": "2f91b4c1bc3b8f09b28007a45d474798",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1159,15 +1159,15 @@
     "semantic_hash": ""
   },
   "lib/tfl/binary_form.ml": {
-    "mtime": 1797786317.0040329,
-    "seen": 1797786401.2363935,
-    "ast_hash": "d568e8cf8854a7bf2c27f22d3af54544",
+    "mtime": 1797786429.7683074,
+    "seen": 1797786448.2617464,
+    "ast_hash": "c62dcb51dfac98215ea9f3054c5c71a5",
     "semantic_hash": ""
   },
   "lib/tfl/binary_tableau.ml": {
-    "mtime": 1797786317.1502774,
-    "seen": 1797786401.2364073,
-    "ast_hash": "5e5a5e03e9c48ef4e7123b29d3f6afd0",
+    "mtime": 1797786429.9068246,
+    "seen": 1797786448.2617605,
+    "ast_hash": "ec6389d1799669aad17a71dc6eb320d2",
     "semantic_hash": ""
   },
   "test/test_binary.ml": {
@@ -1183,21 +1183,21 @@
     "semantic_hash": ""
   },
   "lib/tfl/scoped.ml": {
-    "mtime": 1797786360.5443811,
-    "seen": 1797786401.236575,
-    "ast_hash": "0fc7e42e85fb5bc41353094a5a3953ba",
+    "mtime": 1797786430.0477977,
+    "seen": 1797786448.2619348,
+    "ast_hash": "4814cbc53f0483bec83f884486083e57",
     "semantic_hash": ""
   },
   "test/test_scoped.ml": {
-    "mtime": 1797786382.6443694,
-    "seen": 1797786401.2369318,
-    "ast_hash": "68322cc8a6b5028d22081e2a5b18ab3d",
+    "mtime": 1797786430.1870623,
+    "seen": 1797786448.2622,
+    "ast_hash": "5943d1180f0510a82ff022aa75220d17",
     "semantic_hash": ""
   },
   "docs/scoped-proterms.md": {
-    "mtime": 1797786399.822727,
-    "seen": 1797786401.2372427,
-    "ast_hash": "5d0c7d4831a2d9bccfb5845277a6115e",
+    "mtime": 1797786446.6196883,
+    "seen": 1797786448.2623713,
+    "ast_hash": "2e3317ed433b8f6ee2df6047622be71b",
     "semantic_hash": ""
   }
 }

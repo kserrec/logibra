@@ -4,7 +4,7 @@ open Ast
 open Binary_form
 let profile = "scoped-0.1"
 type shared = { binder:string; target:string; body:string }
-type t = Plain of string | Shared of shared
+type t = Plain of string | Shared of shared | Self of {binder:string;body:string}
 type source = { written:t; spans:(string * Source.span) list; claim:claim }
 type report = {
   profile:string; premises:source list; goal:source;
@@ -51,6 +51,7 @@ let shared name (every,target) (p:Ast.prop) =
 
 let fields = function
   | Plain text -> ["body",text]
+  | Self s -> ["binder",s.binder;"body",s.body]
   | Shared s -> ["binder",s.binder;"target",s.target;"body",s.body]
 
 let parse ~where written =
@@ -70,6 +71,12 @@ let parse ~where written =
   try
     let claim=match written with
       | Plain s -> dyad s compile
+      | Self {binder=key;body} ->
+          let name=binder key in
+          dyad body (fun p ->
+              let every,subject=restriction p.subject in
+              let v=object_ name {p.predicate with sign=Plus} in
+              {every;subject;predicate=sign p.predicate (Diagonal v)})
       | Shared {binder=key;target;body} ->
           let name=binder key in
           let target=field "target" target Statement.tokens (function

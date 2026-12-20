@@ -17,7 +17,6 @@
   "33": "Randomized soundness checks",
   "36": "Public runtime operations",
   "37": "Environment variable loading",
-  "42": "Runtime operation tests",
   "51": "Unicode source positions",
   "53": "Relational inference tests",
   "65": "Verification round trips",

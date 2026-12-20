@@ -2632,3 +2632,7 @@ through size two. Neither group had a refusal.
 ### Step 7E.2
 
 - 4 scoped and 16 binary groups passed. Tested both directions of the inverse-role expansion, all four truth combinations, one returned owner and two distinct object choices, wrong names, capture and role quantities.
+
+### Step 7E.3
+
+- 6 scoped and 16 binary groups passed. Distinguished shaving oneself from a second barber, shaving one fixed individual and a vacuous universal. Legacy suffix parsing unchanged.

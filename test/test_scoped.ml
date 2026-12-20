@@ -44,4 +44,20 @@ let () =
         ["+X+(+(C±b')+(K±z'))";"+b'+(+(C±b')+(K±b'))";
          "+X+(+(C±b')+(K+b'))";"+X+(+(C±b')+(K±b*))"];
       decide [Plain "±b'+P"] (Plain "±b'+P") Yes);
+  let self subject=Self {binder="s";body=subject^"+(Shaves±s')"} in
+  test "p. 156 barber inference and its false converse" (fun () ->
+      let premise=Plain "-Barber+Philosopher" in
+      decide [premise;self "+Barber"] (self "+Philosopher") Yes;
+      decide [premise;self "+Philosopher"] (self "+Barber") Open;
+      decide [Plain "-Barber-Barber"] (self "-Barber") Yes;
+      decide [Plain "-Barber-Barber"] (self "+Barber") No);
+  test "a different barber, a common person and the diagonal" (fun () ->
+      let ps=List.map (fun s -> Plain s)
+        ["±a*+Barber";"±b*+Barber";"±a*-b*";"±a*+(Shaves±b*)";"±a*-(Shaves±a*)"] in
+      decide ps (self "-Barber") No;
+      decide (Plain "-Barber+(Shaves±b*)"::ps) (self "+Barber") Yes;
+      decide [self "-Barber";Plain "±a*+Barber"] (Plain "±a*+(Shaves±a*)") Yes;
+      decide [self "-Barber";Plain "±a*+Barber"] (Plain "-Barber+(Shaves±a*)") Open;
+      decide [self "+Barber"] (Plain "+Barber+(Shaves+Barber)") Yes;
+      refuse (Self {binder="s";body="+Barber+(Shaves±x')"}));
   finish "scoped"

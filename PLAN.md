@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7E.3](#phase-7e--proterms-as-part-of-the-language),
-checking local reflexives.** Phases 1–5 shipped
+**Next is [Step 7E.4](#phase-7e--proterms-as-part-of-the-language),
+implementing distributed references.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -738,11 +738,9 @@ explicit roles, a marked binding site and capture-free expansion.
 local key and checks all verbs at the same pair, including under denial.
 [Checks](LOG.md#step-7e2) separate the weaker two-book reading.
 
-**7E.3** Implement local reflexives with the same participant in two slots, following
-the source rule for internal pronoun elimination where applicable. Test some/every
-barber shaving himself, the difference from shaving another barber and from everyone
-shaving one fixed person. Require the p. 156 inference from barber to philosopher and
-a false converse. Verify the empty-barber case.
+**7E.3 · Eliminate a local reflexive into a diagonal. ✅ COMPLETE.** [Self](docs/scoped-proterms.md#the-local-diagonal) tests a loop at the
+current participant. [Checks](LOG.md#step-7e3) include p. 156, the false
+converse and empty barbers.
 
 **7E.4** Admit distributed proterms whose referents vary under a quantifier. Check a
 conditional about any student who cheats and its unary paraphrase. Test renaming and
