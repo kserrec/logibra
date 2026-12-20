@@ -182,6 +182,15 @@ module Signed : sig
   val ask : ?max_work:int -> program -> string -> (question report, Safe.failure) result
   val verify_answer :
     ?max_work:int -> program -> string -> question report -> (bool, Safe.failure) result
+
+  (** Replay a positive answer and check the supplied derivation of
+      that question under one allowance. Steps cite one-based inputs
+      or earlier steps. Each string states the conclusion of its rule.
+      A wrong rule, unused step or non-positive report gives [Ok false]. *)
+  val verify_derivation :
+    ?max_work:int -> program -> string -> question report ->
+    (Signed_derivation.rule * string) list -> (bool, Safe.failure) result
+
   val consistency :
     ?max_work:int -> program -> (Signed_terms.check report, Safe.failure) result
   val verify_consistency :

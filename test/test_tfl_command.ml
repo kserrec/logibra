@@ -479,6 +479,11 @@ let () =
         [ ("−X+(+Y+Z)", "−X+Y", 0, "yes");
           ("−X−(+Y+Z)", "−X−Y", 1, "open");
           ("+A+B\n+A+C", "+A+(+B+C)", 1, "open");
+          ("+A+B\n−A+C", "+A+(+B+C)", 0, "yes");
+          ("±Ada*+(+Reader−Staff)", "±Ada*+Reader", 0, "yes");
+          ("±Ada*+(+Reader−Staff)", "±Ada*−Staff", 0, "yes");
+          ("±s*+t*\n−D+(+A−s*)", "−D+(+A−t*)", 0, "yes");
+          ("±s*+A\n±t*+A", "±s*+t*", 1, "open");
           ("±Ada*+(+Reader−Staff)", "±Ada*+Staff", 1, "no");
           ("±Ada*+(+Reader−Staff)\n±Ada*+Staff", "±Ada*+Reader", 5, "conflict") ];
       (* Comparison is independent even when the loaded file is outside

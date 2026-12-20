@@ -172,6 +172,39 @@ to 8,000,000. A limit, unsupported input or missing name returns a
 classified failure without a logical answer. Replay gets a fresh
 allowance. It does not require the original solver session.
 
+### Direct signed derivations
+
+`Tfl.Runtime.Signed.verify_derivation ?max_work program source report steps`
+checks a caller-supplied direct derivation of a signed **yes** answer.
+It first verifies the semantic evidence for that program and question.
+It then checks the rule, parents and conclusion of each step and the final
+conclusion against the original question. There is no second search.
+See [the four rules and their conditions](signed-terms.md#direct-rule-replay).
+
+```ocaml
+let () =
+  let open Tfl.Signed_derivation in
+  let module S = Tfl.Runtime.Signed in
+  let k = Tfl.Runtime.compile "±Ada*+(+Reader−Staff)" |> Result.get_ok in
+  let goal = "±Ada*−Staff" in
+  let report = S.ask k goal |> Result.get_ok in
+  let steps =
+    [ Simp (Premise 1, (Tfl.Infer.On_predicate, []), 0), "±Ada*+(−Staff)";
+      IN (Line 1), goal ]
+  in
+  assert (S.verify_derivation k goal report steps = Ok true)
+```
+
+`Ok false` rejects the supplied proof or report. It says nothing about
+whether another proof exists. An unsupported claim or malformed expression
+produces a classified failure with a one-based derivation line location.
+For a non-positive report or a failed answer replay, the checker stops
+before parsing claims. The proof has at most 1,024 steps, 65,536 bytes
+per conclusion and 1,048,576 bytes across conclusions. The answer replay,
+line parsing and rule checks share a single allowance, capped at 8,000,000.
+This OCaml operation takes an explicit proof. The signed commands continue
+to issue the semantic evidence described below.
+
 ## Completeness
 
 Every inherited logical result carries `{ complete; reason }`. This describes

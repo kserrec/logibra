@@ -31,12 +31,10 @@
   "75": "Translation classification tests",
   "76": "Logibra language roadmap",
   "81": "Regulatory text decoding",
-  "82": "Interactive command parsing",
   "84": "OCaml inference mechanics",
   "85": "Translation review tests",
   "88": "Relational transformations",
   "89": "Translation outcome indexing",
-  "90": "Engine safety boundaries",
   "91": "Verification case tests",
   "92": "Regulatory sampling protocols",
   "93": "Fidelity evaluation history",
@@ -73,10 +71,7 @@
   "169": "Public consistency results",
   "170": "Public query verdicts",
   "172": "Graph connection analysis",
-  "173": "Fidelity sentence normalization",
   "174": "Model budget configuration",
   "176": "Prompt overlap checks",
-  "180": "Fidelity dataset splits",
-  "184": "Graphify project workflow",
-  "188": "Fidelity formula parsing"
+  "184": "Graphify project workflow"
 }

@@ -148,6 +148,64 @@ the proof's local occurrence 1 is the proposition assumed true and 0
 is the denial of the other proposition. Thus the reverse direction
 uses the right input as its premise.
 
+## Direct rule replay
+
+Term Logibra supports a [typed check of direct derivations](runtime-api.md#direct-signed-derivations)
+in addition to the semantic certificate. A derivation lists a rule and
+the text of its conclusion on every line. `Premise n` cites the original
+occurrence n and its source span in the verified report. `Line n` cites
+an earlier conclusion. Both start at one. No temporary assumption is
+available. Every line must lead to the final question. Check each claim
+and the goal using structural equality after the existing level-zero
+[canonicalization](core-language.md#6-printing-and-canonical-identity).
+
+An address starts at `On_subject` or `On_predicate`. Follow `Occ_neg`
+through a whole complement and `Occ_at i` into compound member i.
+Member indices start at zero in **written** order, before normalization.
+The empty path selects the whole term. A missing address fails.
+
+| Rule | Required evidence and inference |
+|---|---|
+| `Add (a, b)` | Both predicates are affirmative and the subjects have the same canonical term. Parent b is universal or its subject is a fixed name. Keep the quantity of a and intersect the two predicates. |
+| `Simp (a, position, i)` | Delete member i of a compound at a positive occurrence in a. A minus at the root gives negative polarity. Every complement and negative member flips polarity. A lone remaining negative member becomes a whole complement. |
+| `IN a` | Keep the subject and quantity, reverse predicate quality and complement the **entire** predicate. |
+| `Identity (equality, host, position)` | An affirmative statement between two distinct fixed names proves co-denotation. Replace one specified occurrence of either name by the other in the host. This includes negative occurrences. |
+
+For **introduction**, a witness to `+A+B` must satisfy `−A+C` at that
+same individual. Thus `+A+(+B+C)` follows. With a second particular
+`+A+C`, the two witnesses may differ. Two assertions about a fixed name
+share its unique denotation. To use a negative predicate as a positive
+term first apply `IN`, as in `−A−B` to `−A+(−B)`.
+
+For **elimination**, deleting a conjunct enlarges an intersection.
+Positive occurrences preserve that implication. At a negative occurrence
+the implication runs backward. From `±Ada*+(+Reader−Staff)`, deleting
+member 1 gives `±Ada*+Reader`. Deleting member 0 gives
+`±Ada*+(−Staff)`. Applying `IN` yields `±Ada*−Staff` by double
+complement. Excluding an intersection does not exclude each conjunct.
+
+For **identity**, `±s*+t*` puts the unique s in the singleton t. These
+two singletons have the same members, so replacing one by the other
+preserves truth even under complement. With `−D+(+A−s*)` this gives
+`−D+(+A−t*)`. The two premises `±s*+A`, `±t*+A` instead allow distinct
+individuals in A. Both a common denotation and two denotations are
+possible. An affirmative statement between general terms does not
+supply identity.
+
+The [checker](../lib/tfl/signed_derivation.ml) visits the supplied lines
+in order and rebuilds one result per rule. Parent indices must decrease
+backwards, and every line except the last must be cited. These conditions
+exclude cycles and unused branches. Each use of a parent is charged
+before rebuilding and canonicalizing the claim. The checker establishes
+the supplied derivation only. It makes no completeness claim for the
+four rules or for the legacy proof search.
+
+The [inclusive union example](signed-dyads.md#what-can-be-flattened)
+uses existing signs and complements. The printed source convention for
+disjunctive and implicational terms remains unverified. This profile
+adds no such connective or derived rule. A new operation needs its own
+source check, equivalence argument and roadmap step.
+
 ## Acceptance examples
 
 | Premises | Q | Outcome and evidence |

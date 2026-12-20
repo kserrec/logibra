@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7A.4](#phase-7a--signed-dyads-compound-terms-and-singulars),
-checking individual proof steps for signed terms.** Step 7A.1 has
+**Next is [Step 17.1](#phase-17--the-named-answer-catalog),
+collecting the named objects in a compiled program.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -493,11 +493,15 @@ select the class interpretation explicitly. The [installed checks](LOG.md#step-7
 cover the three arguments, conflict, class equivalence, unsupported
 mixtures and the legacy one-world comparison.
 
-**7A.4 · Complete the first proof path.** Replay compound introduction, elimination,
-complement and identity substitution with their side conditions. Check the same examples
-at the public boundary. Record disjunctive or implicational terms as derived only if
-their source meaning and equivalence are established. Add a separate step per genuinely
-new operation before enabling it.
+**7A.4 · Complete the first proof path. ✅ COMPLETE.** The
+[typed checker](docs/runtime-api.md#direct-signed-derivations) verifies
+compound introduction, elimination, complement and identity substitution
+alongside the semantic evidence. The [rule conditions](docs/signed-terms.md#direct-rule-replay)
+and [public examples](LOG.md#step-7a4) use the local class interpretation.
+Disjunctive and implicational operations remain outside the profile.
+Before enabling either, add a separate step that establishes source
+meaning and equivalence. The open book comparison in 7A.1 does not
+affect collecting already parsed fixed names in 17.1.
 
 **Acceptance.** `±Ada*+(+Reader−Staff)` supports Ada being a reader and not staff.
 Separate facts that some reader is present and some non-staff member is present do not

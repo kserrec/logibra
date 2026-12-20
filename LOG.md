@@ -2145,3 +2145,34 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   recovery. All 39 permitted OCaml executables and 201 Node tests
   passed, excluding the dotenv fixture. Reran both command suites
   after strengthening the tests.
+
+### Step 7A.4
+
+- Added the [direct proof checker](docs/signed-terms.md#direct-rule-replay).
+  It replays the signed yes report, then checks one addressed rewrite
+  at a time from the cited source occurrences and prior lines. No new
+  syntax or command. The printed conventions for disjunctive and
+  implicational terms remain outside the verified source material.
+- The [rule grid](test/test_signed_derivation.ml) checked 356 candidate
+  steps on 68,492 interpretations through the independent Boolean bound.
+  All 222 accepted steps preserved truth. Of the 134 rejected steps,
+  100 had countermodels and 34 were valid implications without the stated
+  rule's side conditions. No case was unmodeled, capped or sampled.
+- The isolated installation verified both Ada projections, a mixed
+  particular and universal introduction, a nested elimination under
+  two minuses and three identity substitutions. Compiled and ran the
+  [API example](docs/runtime-api.md#direct-signed-derivations) verbatim.
+  All three installed interfaces agreed on the previous 26 signed
+  cases. The 322 legacy comparisons retained the same output and status.
+  [Test audit](docs/test-audit-signed.md#direct-derivation-audit) caught
+  16 of 25 deliberate faults initially. Fresh review identified three
+  additional gaps. The final pass detected all 28.
+- The additional comparison against the frozen reference started
+  on the command build before this typed extension. All 18 groups
+  passed on 884,000 generated inputs (seed 500183164) and 604 distinct
+  strings with 2,374 corpus checks. It replayed two generated witness
+  scope differences and confirmed five joint singleton proofs.
+  The existing rendering, numerical and normalization differences
+  remained separately counted.
+- All 40 permitted OCaml test executables passed (128.7 seconds),
+  excluding the dotenv fixture. All 201 Node tests passed (52.4 seconds).

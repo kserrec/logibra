@@ -1,6 +1,6 @@
 # Test audit of signed evidence
 
-Term Logibra · Steps 7A.3a and 7A.3b · 2026-12-20
+Term Logibra · Steps 7A.3a, 7A.3b and 7A.4 · 2026-12-20
 
 The [project standard](../CLAUDE.md#engineering-principles) says “Tests
 protect concrete threats: a wrong verdict, hidden incompleteness, changed
@@ -115,3 +115,43 @@ and 3.1 seconds. The final 102 engine checks and 33 command tests passed
 in 3.5, 3.5 and 3.8 seconds. The timings
 include concurrent verification work. No test was removed. This pass
 did not alter the solver or repeat the typed mutations above.
+
+## Direct derivation audit
+
+The [direct proof tests](../test/test_signed_derivation.ml) initially
+caught 16 of 25 deliberate changes. Nine gaps came from tests that
+could fail on a different condition first. Each correction keeps the
+claimed conclusion true and varies the reason given for it.
+
+| Changes that escaped | Discriminating case |
+|---|---|
+| Drop the affirmative-predicate requirement on either parent of `Add`. | Keep a minus **inside** the claimed intersection. The conclusion then follows, but this rule application requires a prior obversion. |
+| Allow a general term on either side of an identity, or accept a reflexive exchange. | Address the exact atom the invalid substitution would replace. Preserve the original universal quantity when substituting a general term. Check an unchanged statement against an attempted exchange of a name with itself. |
+| Allow the current line or any later line as a parent. | Use reflexivity as the host and the desired identity itself as the supposed justification. Test both a loop of length one and a two-line cycle. |
+| Stop charging for parent reads, or give rule replay a fresh allowance. | A chain of 100 obversions and two final steps costs 13,457 units for answer replay and step preparation and 16,761 for the derivation. Require refusal at 27,000 and success at 34,000. |
+
+Other changes already failed the suite. They removed subject agreement,
+reusability, polarity, complement handling, identity quality, ancestry,
+final goal or intermediate conclusion checks, answer replay, the
+positive verdict requirement or the limits on line count and total bytes.
+The strengthened suite caught all 25. Each experiment changed one
+condition in a separate source copy, verified the restored file hash and
+reran the passing control. A first test for a general right-hand term
+still failed on quantity because a wild subject became a particular.
+Using the same universal quantity on both sides isolated the intended check.
+
+The direct, typed, decision and reference suites passed together three
+times before the changes (0.9, 0.4 and 0.5 seconds) and three times
+afterward (0.9, 0.6 and 0.7 seconds). The new suite runs deterministically
+with no network or files. The other three suites were rerun as controls.
+No persistent product change or test removal resulted from the audit.
+
+Fresh review identified three more changes that passed the suite.
+Without the path or deletion bounds in `Simp`, an absent position
+could leave the proposition unchanged. Earlier tests expected a
+different result, masking the error. Both checks now use the original
+statement as the claimed result. Parsing a malformed step on a rejected
+report also passed. The same malformed claim now requires a syntax
+failure for a valid yes report and immediate rejection for altered
+evidence, conflict or a negative answer. The final pass caught all
+28 changes with passing restored controls.

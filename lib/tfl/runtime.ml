@@ -687,7 +687,7 @@ module Signed = struct
               r.goal = goal && r.question = question && r.denial = denial
               && Signed_replay.answer b v program.compiled_props query r.answer
             in
-            finish b program.origins v search verify)
+            finish query b program.origins v search verify)
 
   let check_program max_work program finish =
     let where = "consistency" in
@@ -724,9 +724,43 @@ module Signed = struct
     | { forward = Closed _; reverse = Closed _ } -> true
     | _ -> false
 
-  let ask ?(max_work = ceiling) program source = question max_work program source issue
+  let ask ?(max_work = ceiling) program source =
+    question max_work program source (fun _ -> issue)
   let verify_answer ?(max_work = ceiling) program source report =
-    question max_work program source (replay report)
+    question max_work program source (fun _ -> replay report)
+
+  let parse_derivation b steps =
+    let rec loop n remaining acc = function
+      | [] -> Ok (List.rev acc)
+      | (rule, text) :: rest ->
+          let where = Printf.sprintf "derivation line %d" n in
+          if n > Safe.max_program_propositions || String.length text > remaining then
+            Error (Safe.resource_failure ~where "Derivation exceeds the program limits")
+          else
+            let* () =
+              Safe.guard ~where (fun () -> Derive.consume_work b (64 + String.length text))
+            in
+            let* located, _ = parse where n text in
+            loop (n + 1) (remaining - String.length text)
+              ((rule, located.value) :: acc) rest
+    in
+    loop 1 Safe.max_program_bytes [] steps
+
+  let verify_derivation ?(max_work = ceiling) program source report steps =
+    let* ready =
+      question max_work program source (fun query b inputs v search verify ->
+          if Answer_policy.verdict report.result.answer = Yes &&
+             replay report b inputs v search verify
+          then Some (b, query)
+          else None)
+    in
+    match ready with
+    | None -> Ok false
+    | Some (b, query) ->
+        let* lines = parse_derivation b steps in
+        Safe.guard ~where:"derivation" (fun () ->
+            Signed_derivation.verify b program.compiled_props query lines)
+
   let consistency ?(max_work = ceiling) program = check_program max_work program issue
   let verify_consistency ?(max_work = ceiling) program report =
     check_program max_work program (replay report)
