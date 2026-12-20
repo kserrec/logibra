@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797787737.657635,
-    "seen": 1797787762.0476797,
-    "ast_hash": "a48d4d2ea500c6c7a949c808cf0bec7c",
+    "mtime": 1797787769.86917,
+    "seen": 1797787853.4151382,
+    "ast_hash": "1f4f379e03872b9daea36381bd30f2c2",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -1207,9 +1207,9 @@
     "semantic_hash": ""
   },
   "test/test_polyadic.ml": {
-    "mtime": 1797787600.7736967,
-    "seen": 1797787657.5566804,
-    "ast_hash": "effe817d49bd4424cae065f5d0f2e7f4",
+    "mtime": 1797787770.473423,
+    "seen": 1797787853.414988,
+    "ast_hash": "0c893a70c4c29d6775e1ef0b6a55957d",
     "semantic_hash": ""
   },
   "docs/polyadic.md": {
@@ -1237,9 +1237,9 @@
     "semantic_hash": ""
   },
   "test/test_finite_structure.ml": {
-    "mtime": 1797787221.7080755,
-    "seen": 1797787238.8962407,
-    "ast_hash": "3eb20f2c55f499d658f9d4169b48108f",
+    "mtime": 1797787835.3569949,
+    "seen": 1797787853.4149475,
+    "ast_hash": "5c1bc4635db49e6a512608070f88e189",
     "semantic_hash": ""
   },
   "docs/finite-universe.md": {

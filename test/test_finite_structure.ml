@@ -52,4 +52,30 @@ let () =
       (match evaluate ~limit:500 ~structure ~premises:[] ~goal:(p "+X+(R+X+X+X+X+X)") () with
       | Error {kind=Resource_limit;_} -> () | _ -> failwith "work cap");
       check (get (evaluate ~structure ~premises:[] ~goal:(p "+X+X") ())).goal_holds "recovery");
+  test "reader acceptance census over 256 independently assigned choices" (fun () ->
+      let open Tfl.Scoped in
+      let rule=Each {binder="r";guard="+Reader-Staff";
+        effect=Same {binder="b";target="+Book";body="±r'+(+(C±b')+(K±b'))"}} in
+      let weak=p "-(+Reader-Staff)+(+(C+Book)+(K+Book))" in
+      let goal=Shared {binder="b";target="+Book";body="±Ada*+(+(K±b')+(C±b'))"} in
+      let accepted=ref 0 and separate=ref 0 in
+      for code=0 to 255 do
+        let bits i=code lsr (2*i) land 3 in
+        let tuples=ref [] in
+        for i=0 to 3 do for book=0 to 1 do
+          if bits i land (1 lsl book)<>0 then
+            let verb=if i mod 2=0 then "C" else "K" in
+            tuples:=((verb,2),[i/2;book+2]):: !tuples
+        done done;
+        let structure={size=4;owners=[("Ada",true),0];tuples= !tuples;
+          members=[("Reader",false),0;("Reader",false),1;("Book",false),2;("Book",false),3]} in
+        let r=get (evaluate ~structure ~premises:[rule;weak] ~goal ()) in
+        let ada=bits 0 land bits 1<>0 in
+        let both=ada && bits 2 land bits 3<>0 in
+        let independent=List.for_all (fun i -> bits i<>0) [0;1;2;3] in
+        check (r.premises_hold=[both;independent] && r.goal_holds=ada) "witness identity";
+        if both then incr accepted;
+        if independent then incr separate
+      done;
+      check (!accepted=49 && !separate=81) "wrong census");
   finish "finite_structure"

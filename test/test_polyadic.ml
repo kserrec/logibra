@@ -115,4 +115,32 @@ let () =
       let move n=associate ~paired:1 ("+"^nest n^"+(R+Y)") in
       ignore (get (move 63)); over (move 64);
       over (parse ("+X+(R+(" ^ String.concat "" (List.init 16390 (fun _ -> "-Y")) ^ "))")));
+  test "removing the unnamed successor destroys a universal" (fun () ->
+      let source=p "-D+(R+D)" and fixed=p "±s*+D" in
+      let whole:Semantics.model={n=2;full=3;singular=["s",0];unary=["D",3];
+                                 rels=["R/2",[[|0;1|];[|1;0|]]]} in
+      let reduced={whole with n=1;full=1;unary=["D",1];rels=["R/2",[]]} in
+      check (Semantics.eval_prop fixed whole && Semantics.eval_prop fixed reduced &&
+             Semantics.eval_prop source whole && not (Semantics.eval_prop source reduced))
+        "unary restriction is not a relational bound";
+      let r=get (Tfl.Binary.ask ~premises:["±s*+D";"-D+(R+D)"] ~goal:"±s*+(R±s*)" ()) in
+      check (Tfl.Answer_policy.verdict r.answer=Open) "silently used a one-point universe");
+  test "whole-block denial and a repeated position, checked independently" (fun () ->
+      let cases=["+S+(G-C+T)","-S-(G-C+T)";"-S+(G+C-T)","+S-(G+C-T)";
+                 "±a*+(G±a*-T)","±a*-(G±a*-T)"] in
+      let tuples=Semantics.all_tuples 2 3 in
+      List.iter (fun (s,d) ->
+          let original=p s and denial=p d in
+          for mask=0 to 255 do
+            for sets=0 to 63 do
+              let m:Semantics.model={n=2;full=3;singular=["a",0];
+                unary=["S",sets land 3;"C",(sets lsr 2) land 3;"T",sets lsr 4];
+                rels=["G/3",Semantics.subset tuples mask]} in
+              check (Semantics.eval_prop original m<>Semantics.eval_prop denial m)
+                "not exact complements"
+            done
+          done;
+          match Tfl.Poly_ground.ask ~premises:[s] ~goal:s () with
+          | Error {kind=Outside_fragment;span=Some _;_} -> ()
+          | _ -> failwith "quantified block promoted to open tuple") cases);
   finish "polyadic"

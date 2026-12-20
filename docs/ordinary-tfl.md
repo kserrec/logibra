@@ -1,10 +1,10 @@
 # Ordinary TFL profiles and capabilities
 
-**Revision 0.1 · 2026-12-20 · Step 6.6**
+**Revision 0.2 · 2026-12-20 · Steps 6.6–7F.9**
 
 A profile fixes the grammar, interpretation, permitted mixtures and available
-procedures for a language version. Today the only executable language is
-[core-0.1](core-language.md). Its [runtime schema](runtime-api.md) separately
+procedures for a language version. [Core-0.1](core-language.md) remains
+the program language. Its [runtime schema](runtime-api.md) separately
 versions the transport. The checked `ask` operation selects `atomic-0.1`.
 The [signed commands](command-line.md#signed-class-commands) select
 `signed-terms-0.1` for an individual request over the same syntax.
@@ -48,7 +48,7 @@ even if the parser accepts a similar string.
 | Domain and import · local, compare T p. 32 n. 2 | T omits moods requiring existential import. The empty-domain policy is local. | A model has an arbitrary domain, possibly empty. Every general atom denotes a subset. Universals add no witness. Particulars and names require one. | The empty domain satisfies `−A+B` and falsifies `+A+B`. On `−A−A` and `−(−A)+A` it is the only possible domain. Adding a name changes the problem. |
 | Complement · S ch. 3 §§3–6 pp. 50–52, T p. 33 | T writes a negative term inside parentheses. | `(−A)` is the complement of A relative to the domain. Negating twice restores A. A predicate minus excludes the entire following term. | `−S−P` permits empty S. `+S−P` requires a witness. `−S−(−P)` means every S is P. |
 | Singular and identity · S ch. 3 §§22–23 pp. 73–76, ch. 5 §§8–10 pp. 129–132, T Table 4 | S uses a star and allows wild quantity for a definite subject. T uses a lowercase singular such as `s`. | Use `s*`. Each fixed name denotes exactly one individual. Distinct names may coincide. On a singleton, `±` admits either quantity. A singleton predicate tests identity by membership. | `±a*+b*` and `±a*+M` yield `±b*+M`. A one-person model refutes the assumption `±a*−b*`. That explicit difference itself requires two individuals. |
-| Proterms and explicit anchors · S ch. 4 §17 pp. 99–101, ch. 6 §§8–9 pp. 151–162, ch. 8 §8 pp. 227–228 | Earlier review distinguishes reference from role and unique denotation. Binder rules unavailable. | `Boy'` is a fixed name. `±Boy'+Boy` explicitly puts its individual in Boy. A fresh indirect-proof anchor is local to its branch. | In a one-person model with Boy empty the name still denotes. Adding the anchor entails `+Boy+Boy`. No automatic pronoun resolution. |
+| Proterms and explicit anchors · S ch. 4 §17 pp. 99–101, ch. 6 §§8–9 pp. 151–162, ch. 8 §8 pp. 227–228 | The [scope comparison](scoped-proterms.md#source-distinctions) distinguishes fixed names from locally bound references. | `Boy'` is a fixed name. `±Boy'+Boy` explicitly puts its individual in Boy. A fresh indirect-proof anchor is local to its branch. | In a one-person model with Boy empty the name still denotes. Adding the anchor entails `+Boy+Boy`. No automatic pronoun resolution. |
 | Signed compound term · S ch. 3 §§18–19 pp. 67–68 and ch. 4 §11 p. 92 | See the [source map and local dyads](signed-dyads.md). The printed all-positive association preserves a single witness. | `(+Red−Tall)` intersects Red with the complement of Tall for **one** individual. Positive nested intersections can flatten. Preserve the scope of a negative group. | `−X+(+Y+Z)` yields `−X+Y` by Simp. With X = Y = {1}, Z = {2}, `−X−(+Y+Z)` holds and `−X−Y` fails. |
 | Role order · S ch. 4 §§8–16 pp. 88–98, ch. 8 §7 pp. 224–226, T Tables 3, 6–7 | T uses indexed participants and heads such as `T₁₂`. | `±p*+(Teach±a*)` has tuple (p,a). `±a*+(Teach₂₁±p*)` keeps that tuple by exchanging the roles. Object quantifiers scope left to right. | Pass proves the second. Teach = {(p,a)} with p distinct from a refutes the unmarked reversal. Only permutations through arity nine participate in Pass. `R₁₁` is a name. Repeated roles, new arity bridges and general associative shifts are unavailable. |
 | Brackets · S ch. 4 §§1–7 pp. 77–87, ch. 7 §§1–9 pp. 163–177 and §§16–17 pp. 201, 209, T Table 5 | T has `−[s]+[p]` and a one-sided assertion. | `−[p]+[q]` and `+[p]+[p]` yield `+[q]+[q]` by DON and Simp. The parser requires a second side. A bracketed proposition is opaque to ordinary term substitution. | `+[p]` alone gives a syntax error. In the finite test interpretation a true enclosed proposition denotes the whole domain and a false one the empty set. This gives no general decision for statements. |
@@ -113,6 +113,27 @@ search may still derive a compound consequence when explicitly requested.
 Do not offer its bounded misses as decisions. Other systems need their own
 source and admission records before use.
 
+## Explicit OCaml operations
+
+Term Logibra offers additional profiles by calling a specific
+OCaml operation. The versioned command and JSON-lines operations
+keep their own admission rules.
+
+| Question | Operation | Guarantee |
+|---|---|---|
+| Which fixed names satisfy a binary fact or a join? | [Runtime.Ground](runtime-api.md#named-ground-relations) | Checked ground evidence over the catalog, with separate binding coverage |
+| Is a compound statement forced? | [Statements.ask](statements.md) | Shared class model or checked truth-table closure, including the documented class lift |
+| Does a quantified relation follow? | [Binary.ask, Binary_query.find, Binary.Statements.ask](quantified-relations.md) | Joint tableau or model over the admitted two-variable fragment |
+| Does the object have to be the same? | [Scoped.ask, Scoped.project](scoped-proterms.md#reader-argument) | Local binding and a separate question at each candidate name |
+| Who gave what to whom? | [Poly_ground.find](polyadic.md#fixed-tuples) | Unrestricted domain with fixed participants at arities two through nine |
+| Is the claim true in one supplied structure? | [Finite_structure.evaluate](finite-universe.md#evaluating-a-given-model) | Direct evaluation with total extensions |
+| Is it forced on a supplied carrier? | [Finite.ask, Finite.find](finite-universe.md#checking-a-finite-decision) | All interpretations of that exact size, including aliases |
+
+Each operation checks its own admission limits. Unsupported
+mixtures and exhausted work do not establish a verdict.
+[General entailment limits](polyadic.md#general-entailment-boundary)
+explain why the finite answers cannot be promoted automatically.
+
 ## Selecting a profile
 
 Today files have no profile fields. An existing file and an unqualified
@@ -162,7 +183,7 @@ report the limit.
 
 ## Reader acceptance check
 
-The following is a meaning test for future syntax. Take Ada to be a reader
+The [scoped operation](scoped-proterms.md#reader-argument) implements this test. Take Ada to be a reader
 outside the staff. Each such reader chose a book and kept that same book.
 
 ```text
@@ -182,11 +203,11 @@ inside the reader's scope and covers both relations.
   Both are readers outside the staff. The rule holds. No common book works
   for both, and Ada need not keep every book she chose.
 
-**First unsupported input.** The rule's repeated, locally bound object y
-already exceeds the ordinary signed unary profile. Neither two independent
-`+Book` objects nor a fixed `Book'` expresses that dependency. A further rule
-about giving a book to someone and having that person return it would also
-keep three participants live. Neither construction gains syntax here.
+**Admission boundary.** The shared y requires an explicit binding.
+Neither two independent `+Book` objects nor a fixed `Book'` expresses
+that dependency. A rule about giving a book to someone and having
+that person return it would keep three participants live. The scoped
+operation refuses that further dependency.
 
 For a reproducible finite check, give each of the two eligible readers an
 arbitrary chosen subset and an arbitrary kept subset of the two books.

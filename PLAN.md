@@ -6,8 +6,15 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.9](#phase-7f--higher-arity-and-explicit-finite-universes),
-checking the last general-entailment boundary of Phase 7.** Phases 1–5 shipped
+**Phase 7 is complete through Step 7F.9.** Work stopped here.
+The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
+links to the typed APIs and the [final checks](LOG.md#step-7f9).
+Phases 17–21 are also complete as the intervening database milestones.
+
+**Next is [Step 22.1](#phase-22--determine-what-actually-needs-a-rule),
+the first unstarted step in document order.** Phase 8 remains unstarted.
+
+Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -804,11 +811,11 @@ ground decision and groups supported assignments with their witnesses.
 [security and test review](LOG.md#step-7f8b) checked the new typed operations,
 including byte and nesting growth after printing or applying a rule.
 
-**7F.9** Examine quantified blocks and repeated roles for general entailment. Check
-the required negations and translations. Dropping an unnamed individual can remove a
-required successor, so the unary bound cannot justify this case. Record the first
-unsupported interaction, the reason, and the strongest available alternative.
-Give each further justified extension its own implementation step.
+**7F.9 · Establish the general-entailment boundary. ✅ COMPLETE.** [Quantified blocks and repeated roles](docs/polyadic.md#general-entailment-boundary)
+keep their actual quantifier order under denial. The [final checks](LOG.md#step-7f9)
+distinguish a checked open-domain result from a result at a supplied size.
+The unary bound cannot justify deleting an anonymous successor. No further
+extension is licensed here.
 
 **Acceptance.** A user can ask who gave what to whom, inspect a proof and distinguish
 a general entailment from one dependent on a supplied universe. Every admitted arity

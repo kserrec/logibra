@@ -45,9 +45,17 @@ anything about them. With `@object Ada*` and `@term Reader` on separate
 lines, asking `±Ada*+Reader` gives `open`. Adding `±Ada*−Reader` gives `no`.
 The [typed ground operation](docs/runtime-api.md#named-ground-relations)
 also checks fixed binary facts, aliases, explicit negative tuples and
-[queries over several conditions](docs/filters.md). See the [roadmap](PLAN.md)
-for more expressive programs. The former regulatory-verification product and
-proposed human study remain retired.
+[queries over several conditions](docs/filters.md).
+
+Phase 7 adds [explicit OCaml operations](docs/ordinary-tfl.md#explicit-ocaml-operations)
+for compound statements, quantified relations and local references.
+The [reader argument](docs/scoped-proterms.md#reader-argument) shows
+why Ada must have kept a book she chose even when no book can be named.
+For giving, [query fixed participants](docs/polyadic.md#fixed-tuples)
+or [specify a finite universe](docs/finite-universe.md). The result
+records which interpretation applies. These operations are library APIs.
+See the [roadmap](PLAN.md) for the limits and remaining work.
+The former regulatory-verification product and proposed human study remain retired.
 
 ## Ask which named people are Readers
 

@@ -122,3 +122,51 @@ preempts enumeration. With k distinct variables and d named
 candidates the search takes d^k ground checks, subject to one
 shared work budget including consistency and replay. Ordinary
 Ground operations keep their binary contract.
+
+## General entailment boundary
+
+For any admitted block evaluate the ordered coordinates in the
+matrix M. Bind a positive participant by existential conjunction
+with its restriction and a negative participant by universal
+implication. With all names fixed, aliases do not invalidate this
+translation. For varying objects, keep the written order even if
+the role numbers are permuted. In the sailor example the formula
+and its denial are
+
+```text
+∃s (S(s) ∧ ∀c (C(c) → ∃t (T(t) ∧ G(s,c,t))))
+∀s (S(s) → ∃c (C(c) ∧ ∀t (T(t) → ¬G(s,c,t))))
+```
+
+Equivalently, deny the entire predicate block and flip the outer
+subject quantity, giving `−S−(G−C+T)`. No internal sign changes
+are needed in this spelling. A fixed wild subject keeps its sign.
+For example the failure of `±a*+(G±a*−T)` needs a T lacking
+G(a,a,t). The two a positions still have one owner.
+
+| Form | Strongest established operation |
+|---|---|
+| Fixed participants in all roles, possibly repeated or aliased | Open-domain tuple decision with unary restrictions and checked separations |
+| One or two live participants in the admitted binary grammar | [Binary](quantified-relations.md) and [scoped](scoped-proterms.md) decisions, including a diagonal or a shared edge conjunction |
+| Fixed names repeated alongside quantified classes in a larger block | [Explicit structure or finite universe](finite-universe.md) with the same owner at every occurrence |
+| General quantified giving | The same finite options. A licensed positive association or projection proves just its stated direction. No complete open-domain procedure here |
+| A locally varying subject reused as a third role, or a cross-clause link from receiver to giver | Located refusal of this binding syntax. A concrete instance can use fixed names. A common name cannot stand in for a varying participant |
+
+The first unrestricted giving matrix G(s,c,t) simultaneously reads
+three points. Reusing the variable for s while binding t would
+turn G(s,c,t) into a different condition such as G(t,c,t).
+Repeated coordinates reduce the number of live points in some
+individual atoms, but sharing tuples between a diagonal and another
+use of the same verb needs a joint translation. Assigning independent
+binary extensions to different slices would lose their agreement on
+overlapping tuples. The present bound proves neither such a reduction
+nor a rule for arbitrary higher-arity programs. No additional general
+extension is licensed by this check.
+
+The unary witness bound already fails on a simpler example. Keep
+a named point s and an unnamed point t in D, with exactly the R
+edges (s,t) and (t,s). Then `±s*+D` and `−D+(R+D)` both hold.
+Restricting to the named point drops its successor, falsifies the
+universal and would wrongly suggest that `±s*+(R±s*)` follows.
+The checked binary answer is open. A size-one answer cannot certify
+the unrestricted implication.
