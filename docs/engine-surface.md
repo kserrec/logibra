@@ -43,10 +43,13 @@ reclassify anything. `Outside_fragment` is the semantic routing signal:
 it is the engine saying *I understood you and I still will not answer*, which is the
 signal an FOL pipeline cannot produce.
 
-`Outside_fragment` is **not** the same as the `Unknown` verdict. `Unknown` means the
-argument was accepted, searched within fuel, and neither proved nor refuted (port-spec
-§12). `Outside_fragment` means it was never searched. `Resource_limit` instead says the
-public boundary deliberately did not attempt the work. Current runtime queries carry
+An argument verdict of `Unknown` means an accepted numerical check or
+bounded search failed to establish a conclusion. A complete ground
+query can separately establish that neither side follows. Read the
+[operation and procedure](ordinary-tfl.md#procedures-and-guarantees)
+before interpreting the verdict. `Outside_fragment` reports a construction
+the procedure cannot handle. `Resource_limit` may occur before inference
+or during search. Neither supplies a verdict. Current runtime queries carry
 incomplete search in their result's `completeness` record and the command status rather
 than returning a `Safe.failure`; the separate `Incomplete_search` kind prevents a future
 failure-returning operation from collapsing it into another class. Collapsing any of these
@@ -113,7 +116,7 @@ second is a guard on a specific decision procedure.
 | `quantity levels are supported only in categorical (atomic) syllogisms` | `Decide.check_argument`, when a level rides a non-categorical argument |
 | `a wild ± subject has no quantity-level reading; use + (particular) or − (universal)` | the numerical decision |
 | `numerical sides must be atomic` | the numerical decision's side coefficients |
-| `the inconsistency check requires an atomic-categorical set` | `Decide.check_inconsistent` |
+| `the inconsistency check requires a level-zero atomic-categorical set` | `Decide.check_closure` |
 | `"what is …?" saturation is a level-0 query; ask a numerical syllogism as an argument (premises ⊢ conclusion) instead` | `Program.query_term` |
 | `the immediate rules (obversion, contraposition) are defined at level 0; a numerical quantifier has no equivalence neighbourhood here` | `Program.equivalents` |
 | `equivalence is decided at level 0; numerical quantifiers are compared only through the decision method` | `Program.decide_equivalence` |
@@ -130,7 +133,9 @@ compound predicate. Both engines raise it identically.
 | one argument | 1,024 premises and 1,048,576 combined source bytes |
 | one program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed propositions |
 | one JSON-lines request | 1,048,576 bytes |
-| one saturation search | 8,000,000 term-node work units; one non-atomic argument shares this budget across its direct, indirect, and contradictory-side searches |
+| atomic inference | 8,000,000 work units shared across both query directions or closure and a follow-up consistency proof |
+| non-atomic argument | 8,000,000 term-node work units shared across direct, indirect and opposing searches |
+| term description | 8,000,000 term-node work units shared across saturation and answer comparisons |
 
 Truth-table equivalence also falls back to bounded rewrite search before an estimated DNF
 or AST-evaluation cost can exceed 8,388,608 units. Because fallback is a supported
@@ -164,7 +169,9 @@ measured ×4 growth per premise, 1.9s at 11 universals and ~days at 20 — LOG 2
 audit). It now carries a 500,000-node budget, shared across the whole call, and reports no
 cancellation when the budget runs out. That is verdict-safe by construction: the closure
 decides the verdict *before* the search runs, and the cancellation only decorates the
-certificate. The search stays complete through 9 re-usable universals. **This is a
+certificate. A full traversal for nine universals costs 349,525 nodes.
+Multiple particulars or wild readings share that budget, so even at
+nine universals later attempts may receive no time. **This is a
 deliberate behavioural deviation of the OCaml engine from the frozen JS reference**, which
 is uncapped (dev-only there, never exposed). The differential gates never reach the budget —
 their generated sets are far too small — so the divergence is real but unobserved by them;
@@ -173,8 +180,9 @@ their generated sets are far too small — so the divergence is real but unobser
 Logical saturation has a separate deterministic 8,000,000-unit budget. It
 charges term-node work while candidates and rule outputs are constructed, with
 wide compounds charged quadratically because `Simp` copies the remaining
-elements once per removal. The 400-line board bounds retained propositions but
-cannot bound rejected candidate construction by itself. A non-atomic argument
+elements once per removal. The 400-line threshold controls expansion
+between batches. It cannot bound seeding or work within a batch.
+A non-atomic argument
 shares one budget across the direct proof, indirect proof, contradictory proof,
 and contradictory indirect proof attempts. Exhaustion raises no verdict: the
 total boundary returns `Resource_limit`, attributed to the argument or runtime

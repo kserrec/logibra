@@ -149,8 +149,9 @@ Levels 0–3 mean: 0 some/every (classical), 1 many, 2 most, 3 few/predominant
 ## 6. Canonical form
 
 `canonTerm` / `canonProp` implement equality up to Com (conversion), Assoc, DN, and wild
-quantity. All inference-facing functions push everything through canonical form; **the
-canonical printed string is the identity key everywhere** (`propKey`, `termKey`).
+quantity. The proof board uses canonical printed strings for identity
+(`propKey`, `termKey`). P/Z and numerical coefficients keep the atom's
+name and singular flag separate. Numerical dispatch precedes canonicalization.
 
 **Canonical form is level-less** (verified 2026-07-30): every signed term is rebuilt
 through the 2-arg `ST(sign, term)`, whose level defaults to 0 — so canonicalization
@@ -516,10 +517,14 @@ Throws EngineError if the program carries any nonzero level. Saturates on rules
 max(program propNodes, nodeCount term) + slack (default 6), seeded with program facts +
 It lines. Collects lines "about" the term: skip `It`-rule lines; find an orientation whose
 subject termKey matches; drop the term's own tautology and its obverse; dedupe by propKey.
-Then keeps only the **strongest**: drop any candidate an already-kept answer entails by the
+Then filter by bounded implication. Drop any candidate an already-kept answer entails by the
 unary rules alone (`implies`: tiny saturate, rules {IN, Contrap, Simp}, maxLines 60,
 sizeCap max nodes+2), and evict kept answers the new candidate subsumes. Sort: `propNodes`
-descending, then printed form ascending. Returns `[{prop, text}]`.
+descending, then printed form ascending. The low-level projection returns
+`[{prop, text}]`. `query_term_detailed` also extracts each proof and the
+runtime marks the list incomplete. Seeding can exceed the line threshold.
+All implication searches and the initial saturation share a work budget.
+See [the input restriction](core-language.md#102-term-description-query).
 
 ### `queryProp program query opts` — three-way verdict
 
@@ -653,9 +658,10 @@ are deferred with it.
    term-query order use byte-wise UTF-8 string comparison. This differs from the frozen
    JavaScript reference only on some non-BMP ordering cases and affects canonical spelling,
    not verdicts.
-2. **Iteration order is observable.** Proof line order, tautology seeding, point
-   construction, and answer order preserve first-seen insertion order. Implementations
-   must use ordered structures or explicit order wherever those values become output.
+2. **Iteration order is observable.** Proof lines, tautology seeds and
+   initial points preserve their specified insertion order. The description
+   filter visits candidates in discovery order, then sorts the survivors
+   by decreasing size and ascending printed form.
 3. **Quantity numbers saturate during tokenization.** Digit accumulation saturates at
    1,000,000,000 rather than overflowing. Validation accepts only levels 0 through 3.
 4. **Names and case are ASCII at the bare-name boundary.** Fixed non-ASCII notation

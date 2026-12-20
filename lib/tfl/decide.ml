@@ -74,8 +74,8 @@ exception Budget_exhausted
    decides the verdict before this runs and the cancellation only decorates the
    certificate, so giving up and reporting none is verdict-safe by
    construction. The budget is shared across the whole call (every wild reading
-   and every particular), and leaves the search complete through 9 re-usable
-   universals. *)
+   and every particular). One traversal for nine universals fits, but
+   multiple attempts can exhaust the budget even at that size. *)
 let cancellation_node_budget = 500_000
 
 let find_cancellation (canon_props : prop list) : cancellation option =

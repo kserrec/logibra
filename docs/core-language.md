@@ -19,6 +19,9 @@ not to either implementation. The executable examples are
 these three artifacts is a contract defect to resolve explicitly; the current OCaml code
 does not win merely because it is current.
 
+The [ordinary TFL table](ordinary-tfl.md) records source readings,
+operation guarantees and proposals for later profiles.
+
 ## 1. Scope and layers
 
 The `core-0.1` language consists of:
@@ -250,7 +253,8 @@ Current validation restrictions are exact:
 - a wild subject must be fixed;
 - the numerical procedure additionally requires atomic categorical sides and forbids wild
   subjects;
-- the term-description and equivalence operations reject every nonzero level.
+- term description and equivalence require level zero throughout. See
+  [the description input gap](#102-term-description-query).
 
 ## 6. Printing and canonical identity
 
@@ -318,8 +322,9 @@ The mechanics appendix fixes occurrence polarity, substitutions, rule outputs, p
 role permutations, and pronominalization exactly. Relation heads and proposition-term
 interiors are opaque to `DON` and `Simp` substitution.
 
-Direct and indirect search use deterministic forward saturation. The default board limit
-is 400 lines. A derived proposition is also refused when its term-node size exceeds the
+Direct and indirect search use deterministic forward saturation. Expansion
+checks the default 400-line threshold between batches. Seeding or one
+batch can cross it. A derived proposition is refused when its term-node size exceeds the
 largest input by the search slack, normally 8. Direct search tries the requested goal.
 Indirect search adds its contradictory as a `counterclaim`, introduces explicit witnesses,
 and refutes the set. Search order and proof ancestry are part of the reproducible proof
@@ -327,7 +332,11 @@ shape. Candidate generation also carries a deterministic 8,000,000-term-node wor
 shared across all four direct/indirect attempts for one non-atomic argument. Exceeding it is
 a classified `resource_limit`, not an `unknown` or a logical verdict.
 
-## 8. Exact decision procedures
+## 8. Inference procedures
+
+The argument checker inspects the whole input for levels first (§8.3).
+At level zero it tries the atomic procedure (§8.1) if eligible and
+bounded proof search (§8.2) otherwise.
 
 ### 8.1 Atomic-categorical P/Z decision
 
@@ -426,7 +435,8 @@ k + e by default.
 
 ### 8.2 Non-atomic proof search
 
-Outside the atomic-categorical fragment, the runtime tries in this order:
+For level-zero inputs outside the atomic-categorical fragment the runtime
+tries the following searches in order.
 
 1. direct derivation of the conclusion;
 2. indirect refutation of its counterclaim;
@@ -480,9 +490,10 @@ trustworthy. P/Z decides level-zero atomic inputs within its work limit.
 Numerical and non-atomic procedures are incomplete even when they return
 a sound positive proof.
 
-The low-level `Decide.result` does not expose a `complete` field. The production
-`Tfl.Runtime` record exposes both the method and explicit `{ complete; reason }` metadata;
-callers of lower-level trusted modules must inspect both method and verdict.
+The low-level `Decide.result` and the legacy JSON `check` response omit
+`complete`. The production `Tfl.Runtime` query record exposes the method
+and explicit completeness metadata.
+Callers of lower-level trusted modules must inspect both method and verdict.
 
 ## 10. Program operations
 
@@ -513,13 +524,20 @@ or a level inside a bracketed proposition still causes a fragment error.
 
 ### 10.2 Term-description query
 
-“What is T?” saturates the program with `IN`, `Contrap`, `Simp`, and `DON`, but not `Add`
-or `Pass`. It omits tautologies, keeps only answers about T, removes answers entailed by a
-stronger retained answer under the unary rules, then sorts by descending term-node size
-and canonical text. The default board limit is 300 lines, with size slack 6. The operation
-rejects levels. The production runtime attaches the extracted derivation to every returned
-answer and marks the whole answer set incomplete with reason `bounded-term-saturation`; it
-must not be advertised as complete beyond what its bounded rule set establishes.
+“What is T?” saturates the program with `IN`, `Contrap`, `Simp` and `DON`.
+It omits tautologies, keeps answers about T, filters by bounded unary
+implication and sorts by descending term-node size and printed form.
+Expansion uses a 300-line threshold and size slack 6. A 60-line search
+compares candidate answers. Both stages share one work budget.
+The runtime attaches an extracted derivation to every answer and marks
+the list incomplete with reason `bounded-term-saturation`. It makes no
+claim to enumerate all possible bindings.
+
+**Known input gap at Step 6.6.** The program must have level zero. A level
+inside the requested term can still disappear during lookup. For instance,
+on `−[+C+P]+A` a request for `[+C²+P]` incorrectly returns the level-zero
+fact. That answer does not concern the requested term. Step 6.6a will
+enforce the same restriction on both inputs.
 
 ### 10.3 Consistency
 
@@ -538,12 +556,17 @@ as `undetermined` instead of `consistent`.
 
 ### 10.4 Equivalence
 
-For two eligible purely propositional forms whose combined union contains one through
-sixteen lowercase ASCII atoms, equivalence is decided completely by a truth table only
+For two eligible propositional forms with one through sixteen distinct
+atoms in total, each name must start with an ASCII letter a–z and have
+its singular flag clear. Equivalence is decided completely by a truth table only
 when its estimated DNF is at most 8,388,608 bytes and evaluation is at most 8,388,608
 AST-node visits. The result method is `dnf`, and its rows record the satisfying
 assignments of the left input. Inputs that exceed the atom, output, or evaluation budget
 use the bounded rewrite method instead.
+
+This legacy selection is automatic. See the [two-person counterexample](ordinary-tfl.md#statement-semantics-must-be-explicit)
+before using a result outside statement semantics. A future profile-aware
+caller must request statement semantics explicitly.
 
 All other level-0 forms use a breadth-first closure of the left proposition under
 obversion and contraposition, with conversion and double negation absorbed by canonical
@@ -577,11 +600,11 @@ These are implementation or procedure limits, not language truths:
 | Area | Current limit | Required interpretation |
 |---|---|---|
 | Atomic inference | 8,000,000 work units including both support attempts | Exhaustion is `resource_limit` with no verdict. |
-| Non-atomic inference | 400-line board, node-size slack, and 8,000,000 term-node work units shared across one argument | A completed miss is `unknown`, never `invalid`; work exhaustion is `resource_limit` with no verdict. |
+| Non-atomic inference | 400-line expansion threshold, node-size slack and 8,000,000 term-node work units shared across one argument | A completed miss is `unknown`. Work exhaustion is `resource_limit` with no verdict. |
 | Numerical inference | Three sufficient conditions only | A failed condition is `unknown`; invalidity is undecided. |
 | Numerical consistency | Not implemented | `consistent=true, complete=false, numerical=true` is an abstention. |
 | Contradictory support | Argument checker returns the first supported side | No `both` result exists yet; check consistency separately and do not claim four-state behavior. |
-| Term query | Restricted rules, 300 lines, no proof/completeness record | Returned descriptions are supported but not advertised exhaustive. |
+| Term query | Restricted rules, 300-line expansion threshold, 60 for comparisons | Per-answer proof and incomplete set with reason `bounded-term-saturation`. |
 | Truth-table equivalence | At most 16 atoms, 8,388,608 estimated DNF bytes, and 8,388,608 estimated AST-node visits | Any exceeded budget falls back to incomplete bounded rewrite search. |
 | Rewrite equivalence | Immediate-rule closure, 64 nodes | A path proves equivalence; no path does not prove non-equivalence. |
 | Relation passives | At most nine participants; guarded scope swaps | Unsupported transformations are not converse rules. |

@@ -23,11 +23,14 @@ compiled statements, file-backed entries, and query failures now carry half-open
 code-point spans; human diagnostics show the offending source and caret range, while JSON
 retains the same structured span and failure class.
 
-Phase 6 addresses [known inference errors](PLAN.md#findings-at-the-review-commit)
-and defines the first semantic contract. The level-zero categorical checker now
+Phase 6 addresses [known inference errors](PLAN.md#findings-at-the-review-commit).
+The [source and capability table](docs/ordinary-tfl.md) records the
+meaning and limits of each operation. The level-zero categorical checker now
 [checks joint assignments](docs/core-language.md#81-atomic-categorical-pz-decision)
 when several witnesses must choose among the same named individuals.
 It reports a resource error if the search exceeds its work limit.
+The current ground query stops at the first proof. Check program consistency
+separately. A contradiction can support an unrelated conclusion.
 The [roadmap](PLAN.md) then prioritizes a
 usable logic database with evidence for each answer. The former regulatory-verification
 product and proposed human study remain retired.

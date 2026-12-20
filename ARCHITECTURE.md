@@ -6,6 +6,8 @@ verdict. It complements — does not repeat — the normative contracts:
 
 - [`README.md`](README.md) — what Logibra is, how to build and run it.
 - [`PLAN.md`](PLAN.md) — the authoritative roadmap and current phase.
+- [`docs/ordinary-tfl.md`](docs/ordinary-tfl.md) — source readings, current
+  operation guarantees and admission criteria for new profiles.
 - [`docs/core-language.md`](docs/core-language.md) — the normative `core-0.1`
   language reference; [`docs/port-spec.md`](docs/port-spec.md) is its mechanics
   appendix.
@@ -23,11 +25,12 @@ Logibra is a proof-producing logic programming language based on **Term Functor
 Logic (TFL)** — a term logic written in a plus/minus notation where, for
 example, `−Man+Mortal` reads "every man is mortal". A TFL *program* states
 facts, classifications, exclusions, and relations; a *query* asks what those
-statements support. The engine answers with a verdict **and** the formal proof
-or certificate that backs it. It is open-world: failure to prove something is
-not proof of its negation, so results distinguish positive support, negative
-support, both, neither, and an incomplete search. The implementation is OCaml;
-a frozen JavaScript engine under `engine/` is kept only as a regression oracle
+statements support. The current ground query returns `yes`, `no` or
+`unknown`, with a method and completeness record. It stops at the first
+proof and returns at most one supporting claim. An inconsistent program
+can therefore support unrelated conclusions. The planned database operation
+will check for conflicts before giving ordinary answers. The implementation is OCaml.
+A frozen JavaScript engine under `engine/` is kept only as a regression oracle
 (see "The frozen reference" below).
 
 The guiding constraint, from the README and CLAUDE.md: **never quietly turn TFL
@@ -87,7 +90,7 @@ was ported from.
 
 - **`infer.ml`** — canonical form (equality up to commutativity, associativity,
   double negation, and wild quantity), fragment validation, identity keys, node
-  counts, the immediate inferences (obversion `EN`/`IN`, contraposition, the
+  counts, the contradictory `EN` and immediate inferences (obversion `IN`, contraposition, the
   `It` tautology), and net-sign occurrence analysis. Canonical form is
   level-less: quantity levels live only on raw propositions.
 - **`rules.ml`** — the mediate rewrite rules: term substitution at an occurrence
@@ -99,20 +102,19 @@ was ported from.
 **Search and decision (1.5, 1.8)**
 
 - **`derive.ml`** — proof search. `saturate` is the shared forward-chaining core:
-  it seeds a board with facts and tautologies, applies the unary and binary
-  rules to a fixed line/size cap, and extracts ancestry into a proof. Line order
-  is deterministic and mirrors the JS engine exactly (the differential harness
-  compares whole proofs). It carries a **deterministic work budget** measured in
+  it seeds a board with facts and tautologies, applies unary and binary
+  rules with line thresholds and a formula size cap, and extracts ancestry
+  into a proof. Line order
+  is deterministic. The differential harness compares whole proofs and
+  checks intentional witness-scope differences separately. Search uses a work budget measured in
   term-node visits (`consume_work` / `Work_limit_exceeded`) so a wide-compound
   input cannot make candidate construction run unbounded between lines.
-- **`decide.ml`** — the argument checker. For the atomic-categorical fragment it
-  runs the **P/Z inconsistency closure** and checks whether points can be
-  realized independently. Otherwise it joins witnesses to possible owners
-  of names, returning a model or a tree of closed choices within budget.
-  For leveled inputs it
-  runs the numerical decision (`TFL⁺`, which can certify validity but not
-  general invalidity); otherwise it runs direct and indirect derivation. One
-  shared work budget spans the four searches for a single argument.
+- **`decide.ml`** — the argument checker. A nonzero level anywhere first
+  selects the numerical procedure, which can certify validity and abstain.
+  For level-zero atomic arguments the P/Z closure checks for a clash or
+  a model, joining witnesses to possible owners of names when necessary.
+  Other arguments go through direct and indirect derivation, first for
+  the goal and then for its denial. All four attempts share a work budget.
 
 **Programs and rendering (1.7, 1.9)**
 
@@ -135,10 +137,11 @@ was ported from.
   `docs/engine-surface.md`. Failure *class* comes from *where* the exception was
   raised, never from message text.
 - **`runtime.ml`** *(has `.mli`)* — the stable production API (`Tfl.Runtime`).
-  It compiles a whole program into stable records, attaches completeness
-  metadata and proof support to every operation (`query`, `describe`,
-  `check_consistency`, `equivalent`), and guards each engine call through
-  `Safe.guard`. This is the layer a caller programs against.
+  It compiles a whole program, guards engine calls through `Safe.guard`
+  and attaches method and completeness records to logical results.
+  Queries can lack support. An atomic consistency result can rely on
+  an internal model without returning it. See the
+  [evidence table](docs/ordinary-tfl.md#procedures-and-guarantees).
 
 **File loading**
 
@@ -189,11 +192,11 @@ was ported from.
    `Runtime.program` with per-statement source spans.
 3. `Runtime.query program source` parses the query proposition through
    `Safe.parse_located`, then runs `Program.query_prop`, which calls
-   `Decide.check_argument`. `check_argument` picks a method — P/Z closure for the
-   atomic-categorical fragment, else `Derive.derive` / `Derive.indirect_proof`
-   under a shared work budget — and returns a verdict with its proof.
+   `Decide.check_argument`. For this level-zero atomic query P/Z looks for
+   an inconsistency with the denial. If that fails, the program checks
+   the opposite direction with the remaining budget.
 4. `Runtime` wraps the result with a verdict, method name, completeness, and
-   support proof; `tfl_command` prints it as human text (with `Render`'s English)
+   any supporting evidence. `tfl_command` prints it as human text (with `Render`'s English)
    or a `tfl-cli-0.1` JSON record, and exits with the status code for the
    verdict.
 
@@ -203,7 +206,7 @@ was ported from.
 command table, and calls the same `Runtime.query`. The difference from flow 1 is
 only the boundary: input is a JSON field rather than a file, output is a single
 JSON reply, and a malformed line becomes an `error` reply instead of a crash.
-The engine path (`Runtime → Program → Decide → Derive`) is identical.
+Both interfaces use the same decision procedure for the same inputs.
 
 ### 3. The hostile-input path
 

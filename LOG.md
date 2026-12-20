@@ -1765,3 +1765,31 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   `test/test_differential.exe -mass` runs passed (seeds `147816653`,
   `321345503`, `4699740`). Each confirmed six generated joint proofs
   and replayed respectively five, three and three scope differences.
+
+### Step 6.6
+
+- Added [versioned source and capability tables](docs/ordinary-tfl.md).
+  Verified the edition's printed section map against the publisher
+  preview, checked two primary articles and marked the unavailable full
+  book chapters explicitly. Proposed profile selection adds no parser
+  syntax, command options or dependencies.
+- Probed 41 cases against the Step 6.5 temporary installation. The
+  one-world table gives the row `+a` for both `+a+a` and `−(−a)+a`,
+  while the class argument is invalid. Confirmed the guarded role swap,
+  explicit anchor, whole-statement example, compound projection and
+  two resource refusals. Reconciled descriptions of operation order,
+  first support, evidence, incompleteness and refusals.
+- Enumerated all 256 choices for two readers and two books independently
+  of the engine. Separate claims held in 81 cases, a shared witness per
+  reader in 49, a global witness in 31 and keeping every chosen book
+  with nonempty choices in 25. The intended rule entails a shared book
+  for Ada in all 49 cases and either particular named book in only 28.
+- Two more equivalence probes confirmed that quoted `"a*"` and `"aö"`
+  pass the legacy truth-table test. On nine copies of `−A−B` with
+  `+X+Y`, `+U+V`, `+A+B` the closure found the clash but exhausted
+  the optional cancellation budget. Moving `+A+B` first produced a
+  cancellation with the same verdict. Corrected the shared-budget
+  description in the reference and source comment.
+- The description check also exposed a level being lost inside a requested
+  term. Recorded Step 6.6a before changing any inference code. This pass
+  changed documentation and one source comment only.

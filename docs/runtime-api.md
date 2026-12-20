@@ -65,9 +65,17 @@ The API exposes all operations implemented by the inherited program kernel:
 |---|---|---|
 | Compile | `compile source` | abstract program plus stable statement views |
 | Ground proposition query | `query program source` | `yes`, `no`, or `unknown`; method, completeness, and support |
-| Term description | `describe program source` | deterministic strongest answers, each with its derivation |
+| Term description | `describe program source` | bounded list filtered by unary implication, with a derivation for each answer |
 | Consistency | `check_consistency program` | `consistent`, `inconsistent`, or `undetermined`; method, completeness, and evidence |
-| Equivalence | `equivalent ~left ~right` | Boolean result, method, completeness, and truth-table or rewrite evidence |
+| Equivalence | `equivalent ~left ~right` | Boolean result, method, completeness, and truth-table or available rewrite evidence |
+
+Ground queries stop at the first proof. The record cannot distinguish
+two-sided support from a single positive proof. An inconsistent program
+can support unrelated propositions. The [operation table](ordinary-tfl.md#procedures-and-guarantees)
+distinguishes this legacy behavior from the planned checked operation.
+Description requires level zero on both inputs. See [the restriction](core-language.md#102-term-description-query).
+Legacy equivalence automatically chooses [one-world semantics](ordinary-tfl.md#statement-semantics-must-be-explicit)
+on eligible inputs. That result cannot justify an arbitrary class rewrite.
 
 A proposition view always contains three distinct fields:
 

@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 6.6](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-the ordinary TFL source and capability table.** Phases 1–5 shipped
+**Next is [Step 6.6a](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+checking levels on the requested term in `describe`.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -145,11 +145,11 @@ Random categorical cases do not guarantee the coverage pattern in B.
   lowercase atoms over a single individual. In a two-person class model with only
   one member of a, existence holds and universal coverage fails. Both results fit
   their respective meanings. Using one as a rewrite in the other would be unsound.
-- **Documentation.** Treat four-state wording in [ARCHITECTURE.md](ARCHITECTURE.md)
-  as a target. The ground-query code short-circuits even for P/Z. The runtime already
-  returns proofs and incompleteness for `describe` despite the core limits table.
-  Resolve these discrepancies with their owning steps. The [archive](PLAN-ARCHIVE.md)
-  records delivery, not a claim that subsequent review cannot find defects.
+- **Documentation.** Step 6.6 reconciled [the architecture](ARCHITECTURE.md)
+  and [the language reference](docs/core-language.md). The ground query
+  stops at the first proof, including P/Z. The runtime returns a proof for
+  each description and marks the list incomplete. The
+  [archive](PLAN-ARCHIVE.md) preserves earlier delivery records.
 
 ## What counts as TFL coverage
 
@@ -395,19 +395,22 @@ Nested levels and original wild subjects remain outside the numerical
 fragment. See the [contract](docs/core-language.md#101-ground-proposition-query)
 and [verification record](LOG.md#step-65).
 
-**6.6 · Lock the ordinary TFL source and capability table.** Expand the source map above
-into versioned rows under rule 7 for the existing calculus and the next signed-term
-fragment. Include empty domains, existential import, complements, singular denotation,
-identity, explicit anchors, role order and brackets. Mark unverified rows unavailable.
-Define how a file and caller agree on a profile, how a conflict is located, and how
-legacy inputs default. Give argument, consistency, query, description and equivalence
-separate rows. A bounded list of descriptions cannot stand in for answer enumeration.
-Require explicit statement semantics for the one-world equivalence example above.
-Add source rows for later systems at their own first step.
-Reconcile the four-state, term-description, completeness and execution-order wording in
-the surrounding docs with the delivered behavior. Keep one worked example of the
-reader rule with its scope, a two-book countermodel and the first unsupported input.
-Use it as a design check before extending syntax, without building a general binder yet.
+**6.6 · Lock the ordinary TFL source and capability table. ✅ COMPLETE.**
+The [table](docs/ordinary-tfl.md) distinguishes source evidence, local
+interpretations, current operation guarantees and proposed profiles.
+It fixes file and caller agreement, explicit statement semantics for future
+operations and the [shared-book check](docs/ordinary-tfl.md#reader-acceptance-check).
+Full chapter access was unavailable during this pass. Add verified rows
+for later systems at their own first step. See the [record](LOG.md#step-66).
+
+**6.6a · Check quantity levels on the term passed to describe.**
+The 6.6 comparison reproduced an error on `−[+C+P]+A` queried with
+`[+C²+P]`. The level-zero fact was returned about a different term.
+Before any canonical lookup, enforce the existing level-zero contract on
+the requested term as well as the program. Cover levels inside brackets
+and larger terms, an ordinary answer with evidence and recovery after
+refusal. Count the disagreement with the frozen engine. Keep the syntax,
+the numerical procedure and the level-zero description rules intact.
 
 **6.7 · Decide the database answer policy before enumerating bindings.** Specify and
 test a table for support of Q and its exact contradictory, per-side completeness,
