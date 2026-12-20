@@ -129,6 +129,9 @@ Numbers in parentheses refer to the original port steps.
   reachability and checks model rows against the source formulas.
   [Replay](docs/database-answers.md#replaying-an-atomic-answer) uses
   the compiled occurrence list and its own budget.
+- **`signed_terms.ml`** decides [Boolean unary constraints](docs/signed-terms.md)
+  by partial assignment at each required individual and joins of name
+  owners. The two directions of class equivalence share the vocabulary.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

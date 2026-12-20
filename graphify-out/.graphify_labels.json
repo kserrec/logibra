@@ -1,5 +1,4 @@
 {
-  "2": "Interactive line editing",
   "3": "Fidelity dataset checks",
   "4": "Runtime query records",
   "7": "Proof search and refutation",
@@ -78,8 +77,6 @@
   "151": "Runtime evidence types",
   "152": "Public evidence types",
   "156": "English reading tests",
-  "159": "Translation requests",
-  "163": "Equivalence delimiter counts",
   "164": "Build and installation checks",
   "167": "Runtime consistency results",
   "168": "Runtime query verdicts",

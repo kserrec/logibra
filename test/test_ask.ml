@@ -19,35 +19,6 @@ let refused kind = function
 
 let ask program query = accepted (R.ask program query)
 
-(* Interpret the public sparse rows as subsets in the independent evaluator. *)
-let model_of_rows vocabulary rows : Ref.model =
-  let assignments =
-    List.mapi
-      (fun i (name, singular) ->
-        let key = Tfl.Ast.Atom { name; singular } in
-        let points =
-          List.mapi (fun j row -> if List.mem (i + 1) row then Some j else None) rows
-          |> List.filter_map Fun.id
-        in
-        (key, points))
-      vocabulary
-  in
-  let names, predicates = List.partition (fun (a, _) -> Ref.fixed a) assignments in
-  let singleton = function
-    | a, [ i ] -> (a, i)
-    | _ -> failwith "name does not denote exactly once"
-  and bits (a, ps) =
-    (a, List.fold_left (fun mask i -> mask lor (1 lsl i)) 0 ps)
-  in
-  List.iter
-    (fun row ->
-      check (row = List.sort_uniq compare row &&
-             List.for_all (fun i -> i > 0 && i <= List.length vocabulary) row)
-        "malformed model row")
-    rows;
-  { size = List.length rows; names = List.map singleton names;
-    predicates = List.map bits predicates }
-
 let compare_models sources question =
   let program = compile (String.concat "\n" sources) in
   let premises = List.map p sources and query = p question in
@@ -62,7 +33,7 @@ let compare_models sources question =
     | Ok report -> report.satisfying > 0
   in
   let model rows =
-    let m = model_of_rows r.vocabulary rows in
+    let m = Ref.model_of_rows r.vocabulary rows in
     check (List.for_all (Ref.holds m) premises) "model falsifies a premise";
     let truth = Ref.holds m query in
     check (truth <> Ref.holds m (p r.denial.tfl)) "denial agrees with the question";

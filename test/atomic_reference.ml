@@ -47,6 +47,35 @@ let fixed = function
   | Atom { name; singular } -> singular || String.ends_with ~suffix:"'" name
   | _ -> false
 
+(* Interpret the public sparse rows as subsets in the independent evaluator. *)
+let model_of_rows vocabulary rows : model =
+  let assignments =
+    List.mapi
+      (fun i (name, singular) ->
+        let key = Tfl.Ast.Atom { name; singular } in
+        let points =
+          List.mapi (fun j row -> if List.mem (i + 1) row then Some j else None) rows
+          |> List.filter_map Fun.id
+        in
+        (key, points))
+      vocabulary
+  in
+  let names, predicates = List.partition (fun (a, _) -> fixed a) assignments in
+  let singleton = function
+    | a, [ i ] -> (a, i)
+    | _ -> failwith "name does not denote exactly once"
+  and bits (a, ps) =
+    (a, List.fold_left (fun mask i -> mask lor (1 lsl i)) 0 ps)
+  in
+  List.iter
+    (fun row ->
+      Harness.check (row = List.sort_uniq compare row &&
+             List.for_all (fun i -> i > 0 && i <= List.length vocabulary) row)
+        "malformed model row")
+    rows;
+  { size = List.length rows; names = List.map singleton names;
+    predicates = List.map bits predicates }
+
 let symbols_in fragment p =
   if p.subject.level <> 0 || p.predicate.level <> 0
      || p.predicate.sign = Wild

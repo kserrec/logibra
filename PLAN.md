@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7A.3](#phase-7a--signed-dyads-compound-terms-and-singulars),
-deciding questions about compound unary terms.** Step 7A.1 has
+**Next is [Step 7A.3a](#phase-7a--signed-dyads-compound-terms-and-singulars),
+checking signed evidence and exposing typed results.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -473,11 +473,23 @@ below follow from the class interpretation. Exhaustion gives no verdict.
 | `−X−(+Y+Z)` | `−X−Y` | Countermodel with X = Y = {1} and Z = {2}. |
 | `+A+B`, `+A+C` | `+A+(+B+C)` | Countermodel with A = {1, 2}, B = {1}, C = {2}. |
 
-**7A.3 · Decide Boolean unary descriptions.** Extend 6.4 to consistency and ground queries
-on the forms covered by 7A.2. Compare to the reference. Avoid eagerly expanding formulas
-into every disjunct. Distinguish an unsupported form from exhaustion on an admitted one.
-Decide all three examples at ordinary limits without raising the budget. Test semantic
-equivalence by ruling out both directions of disagreement in the same class models.
+**7A.3 · Decide Boolean unary descriptions. ✅ COMPLETE.** The
+[signed-terms-0.1 procedure](docs/signed-terms.md) decides consistency,
+ground questions and disagreement in each direction using the same
+vocabulary. The [model comparisons](LOG.md#step-7a3) confirm all three
+examples at ordinary limits. The existing commands retain their dispatch.
+
+**7A.3a · Check the evidence and expose the typed operation.** Bind signed
+answers to the program and question, check the original formulas on every
+model, and replay every case of a supplied refutation independently of search.
+Carry source locations, profile, limits and classified failures through
+the runtime. Test altered proofs, answers, hidden names, exhaustion and recovery.
+
+**7A.3b · Connect the signed profile to the commands.** Make signed questions
+explicit in the engine, file command and REPL. Keep unqualified dispatch
+and the one-world operation as specified in the [profile contract](docs/ordinary-tfl.md#selecting-a-profile).
+Check the three arguments, conflicts, class equivalence and rejected
+mixtures at the public boundary. Document and test the installed forms.
 
 **7A.4 · Complete the first proof path.** Replay compound introduction, elimination,
 complement and identity substitution with their side conditions. Check the same examples

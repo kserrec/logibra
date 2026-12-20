@@ -2057,3 +2057,35 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   diagnostic bytes and all exit codes matched, including invalid input,
   conflicts, missing files and reload. The 14-request checked workload
   and malformed UTF-8 checks passed again. No inference or test changes.
+
+### Step 7A.3
+
+- Split the new decision procedure, typed evidence checking and public
+  adapters into separate passes before implementation. Reproduced the
+  existing `check` proof and two work refusals. All three `ask` requests
+  were outside the atomic profile. The [new procedure](docs/signed-terms.md)
+  returns yes, open, open with models or refutations, consuming 962, 1,085
+  and 3,619 units including indexing. No changes to legacy inference or
+  public command selection.
+- Compared every result in a 1,632-question grid and all 64 triples of
+  witnesses under two-name coverage with exact enumeration. Checked
+  returned models on the original inputs. The 24 triples with all three
+  witness types distinct required joint refutations.
+- Two runs of seed 73911 with 20,000 signed questions and 2,000 two-way
+  class comparisons each agreed with enumeration. Per run, 169,870,493
+  interpretations, 34,517 returned question models checked, 3,061 yes,
+  3,129 no, 7,379 open, 6,431 conflict, no resource or census refusals.
+- An early branch choice replaced the witness requirement with the last
+  undecided atom, expanding a single split to 4,095 on a direct contradiction
+  with eleven unrelated tautologies. Prioritizing required literals restores
+  one split. A projection with 20 unions previously exhausted 8,000,000
+  units. It now uses 28,564. At 320 unions it used 3,323,904 units, and
+  at 640 it refused. No ceiling change.
+- Independent review found reversing particulars did not change which
+  requirement the solver visited first. A version always taking the
+  first unresolved atom passed until fixed-name pairs exercised both
+  universal orders. The final tests caught that mutation, always choosing
+  the last atom, dropping joins, ignoring a member sign and denying only
+  one outer sign. Restored controls passed. The build, 38 permitted OCaml
+  executables and 201 Node tests passed on OCaml 4.14.5, excluding the
+  dotenv fixture. Reran the focused suite after strengthening the test.
