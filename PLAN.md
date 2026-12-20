@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.4](#phase-7f--higher-arity-and-explicit-finite-universes),
-checking simplification by existential projection.** Phases 1–5 shipped
+**Next is [Step 7F.5](#phase-7f--higher-arity-and-explicit-finite-universes),
+generalizing fixed tuples and bindings.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -776,10 +776,9 @@ one interpretation on both sides of every exchange.
 through both directions. [Tests](LOG.md#step-7f3) reject an unrelated
 pairing or a change of quantity.
 
-**7F.4** Verify polyadic simplification. Implement the licensed projection and
-identify the existential position removed. Reject an inverse that invents a specific
-participant. Never equate a projection with an independently named predicate without
-a defining rule.
+**7F.4 · Project existential roles by simplification. ✅ COMPLETE.** [Simplification](docs/polyadic.md#simplification) keeps the arity and
+records hidden coordinates. [Checks](LOG.md#step-7f4) reject an inverse
+and an independently named predicate.
 
 **7F.5** Generalize the ground tuple procedure from 7B to fixed individuals in
 arbitrary admitted arities. Check positive and negative tuples after possible name

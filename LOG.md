@@ -2661,3 +2661,7 @@ through size two. Neither group had a refusal.
 ### Step 7F.3
 
 - 7 groups passed. Checked both implications at 2 role orders × 256 two-point structures, round trips and 5 unlicensed forms. Source correspondence on pp. 95 and 97.
+
+### Step 7F.4
+
+- 9 groups passed. All 256 two-point ternary extensions preserved forward projection. Found a reverse counterexample. Checked five inadmissible role lists or contexts.

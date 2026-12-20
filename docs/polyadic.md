@@ -61,3 +61,22 @@ A and B have no shared role of their own. In particular moving
 them into a common intersection can force x=y. An A-only point
 related to a B-only point disproves that shift. The API admits
 only this binary, positive, existential regrouping.
+
+## Simplification
+
+The examples on pp. 98–99 detach a positive paired dyad. The
+truck example retains the same sale relation while forgetting
+the seller and then the other participant. Here
+`Polyadic.project ~hide:[1;2] "+Toy+(G₃₁₂+Sailor+Child)"` leaves
+the toy at role 3. Every source witness tuple supplies an extension
+of this visible participant. Encode each hidden role by existential
+quantification over the whole domain, written as the complement of
+U intersected with its complement. U has no special interpretation.
+The original arity, role order and verb remain in the conclusion.
+
+This is a forward rule on positive blocks of existential or fixed
+participants. The rule checker `licenses` accepts exactly the
+resulting conclusion. A tuple whose giver is outside Sailor can
+satisfy the projection alone. Neither the original restrictions
+nor any particular name for a hidden role follows. An unrelated
+unary predicate such as Given has no defining connection to G.

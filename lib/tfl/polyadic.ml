@@ -61,3 +61,38 @@ let associate ~paired text =
             else {subject=exchanged.predicate;predicate=exchanged.subject} in
           {original=p;shifted;paired;span=Source.span_of_range text range})
       |> Result.map_error (Safe.locate text range))
+
+type projection = {
+  premise:source;
+  hidden:int list;
+  visible:slot list;
+  conclusion:prop;
+}
+
+let project ~hide text =
+  Result.bind (parse text) (fun premise ->
+      let t=premise.term in
+      let rec positions rev = function
+        | [] -> Some (List.rev rev)
+        | i::is when i>=1 && i<=List.length t.slots && not (List.mem i rev) ->
+            positions (i::rev) is
+        | _ -> None in
+      match positions [] hide with
+      | Some (_::_ as hidden) when List.length hidden<List.length t.slots &&
+          t.quality=Plus && List.for_all (fun s ->
+              s.participant.sign=Plus || Infer.is_fixed_ref s.participant.term) t.slots ->
+          let kept s = not (List.mem s.role hidden) in
+          let visible=List.filter kept t.slots in
+          (* A projected slot ranges over the whole domain, using the
+             complement of an empty class. The relation stays r-ary. *)
+          let u=Atom {name="U";singular=false} in
+          let any=Infer.st Plus (Neg (Compound [Infer.st Plus u;Infer.st Minus u])) in
+          let slots=List.map (fun s -> if kept s then s else {s with participant=any}) t.slots in
+          Ok {premise;hidden;visible;conclusion=prop {t with slots}}
+      | _ ->
+          Error {(Safe.resource_failure "Expected distinct existing roles in a positive existential dyad")
+                 with kind=Outside_fragment;span=Some premise.span;source_line=Some text})
+
+let licenses ~hide text conclusion =
+  Result.bind (project ~hide text) (fun p ->
+      Result.map (Ast.prop_eq p.conclusion) (Safe.parse conclusion))

@@ -78,4 +78,28 @@ let () =
       List.iter (fun s -> match associate ~paired:2 s with
           | Error {kind=Outside_fragment;span=Some _;_} -> () | _ -> failwith s)
         ["+A+(R+B)";"+A+(R₂₁-B)";"+A+(+C+B)";"+A+(R+B+C)";"-(R+A)+B"]);
+  test "forget the giver and recipient by role without renaming the relation" (fun () ->
+      let text="+Toy+(G₃₁₂+Sailor+Child)" in
+      let projection=get (project ~hide:[1;2] text) in
+      let print=Tfl.Notation.print_proposition in
+      check (List.map (fun s -> s.role) projection.visible=[3]) "wrong projection";
+      check_eq (print projection.conclusion) "+Toy+(G₃₁₂+(−(+U−U))+(−(+U−U)))";
+      check (get (licenses ~hide:[1;2] text (print projection.conclusion))) "forward";
+      check (not (get (licenses ~hide:[1;2] (print projection.conclusion) text))) "inverse";
+      check (not (get (licenses ~hide:[1;2] text "+Toy+Given"))) "invented predicate";
+      let seen=ref false in
+      for mask=0 to 255 do
+        let m:Semantics.model={n=2;full=3;singular=[];
+          unary=["Toy",2;"Sailor",1;"Child",1;"U",mask land 3];
+          rels=["G/3",Semantics.subset (Semantics.all_tuples 2 3) mask]} in
+        let before=Semantics.eval_prop (p text) m
+        and after=Semantics.eval_prop projection.conclusion m in
+        check (not before || after) "lost tuple";
+        if after && not before then seen:=true
+      done; check !seen "inverse did not fail");
+  test "projection refuses bad indices, negative contexts and varying universals" (fun () ->
+      List.iter (fun (hide,s) ->
+          match project ~hide s with Error {kind=Outside_fragment;_} -> () | _ -> failwith s)
+        [[1;1],"+A+(R+B)";[0],"+A+(R+B)";[1;2],"+A+(R+B)";[2],"+A-(R+B)";
+         [1],"+S+(G-C+T)"]);
   finish "polyadic"
