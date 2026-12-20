@@ -1851,3 +1851,59 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   includes the coupled singleton example. The test oracle evaluates Q
   itself in each model. Also passed 14 reference, 26 program and 24 runtime
   checks. No existing inference behavior changed.
+
+### Step 6.8
+
+- Split the runtime from the command work in 6.8a before implementation.
+  [Runtime.ask](docs/runtime-api.md#checked-ground-questions) fixes all
+  atom identities at compile time. It rejects new symbols and unsupported
+  mixtures. It shares P/Z search with the inherited operations, keeps
+  the closing point number and skips the legacy cancellation display.
+  [Atomic](lib/tfl/atomic.ml) evaluates the original formulas on every
+  returned model. The checked answer has its own version. Existing commands
+  and the legacy query still have their original contracts.
+- Seven [runtime test groups](test/test_ask.ml) passed, including three
+  exhaustive 36 × 36 grids of signed premises and questions. Independent
+  checks cover decisions, the actual models, empty rows, identity, quoting,
+  primed names, complement, statement spans, work and recovery. Separate
+  probes accepted a 65,536-byte question and 64 nested complements. One
+  byte or level more was refused. A 1,024-statement case exhausted search
+  and 1,025 statements exceeded the compiler limit.
+- In a separate seeded comparison (`680912`), picked one to four premises
+  and a question using only their atoms, with up to three nested complements,
+  starred and primed names, quoted stars and Unicode. The reference initially
+  refused 325 checks at 100,000 interpretations. Replaying all inputs with
+  only the reference ceiling raised to 1,200,000 gave 193,366,726
+  interpretations across 20,000 cases. All agreed through their bounds,
+  with 4,212 yes, 4,197 no, 6,060 open and 5,531 conflicts. No sampled
+  models or refusals on replay. No relation, compound or level is covered.
+- [Workload](docs/database-answers.md#acceptance-workload) in source order,
+  on OCaml 4.14.5. CPU times are means of 500 calls on an already compiled
+  program. Evidence counts use model rows or refutation nodes for K,
+  then the positive and negative checks. The three invalid inputs returned
+  the expected diagnostics without evidence in 1.3–2.0 µs. On case 1
+  the budget used 2,642 units of preparation, then 221, 36 and 242.
+  Stopping at 2,642, 2,863, 2,899 or 3,140 yielded only `resource_limit`.
+  The original result returned on retry. These are development measurements.
+
+| Case | Answer | Evidence | Work | CPU µs |
+|---:|---|---|---:|---:|
+| 1 | yes | 1 row, 1 node, 1 row | 3,141 | 32.4 |
+| 2 | no | 1 row, 1 row, 1 node | 3,151 | 32.3 |
+| 3 | open | 1 row, 1 row, 1 row | 3,369 | 39.3 |
+| 4 | open | 0 rows, 0 rows, 1 row | 2,749 | 16.7 |
+| 5 | no | 0 rows, 0 rows, 1 node | 2,531 | 17.6 |
+| 6 | conflict | 1 node | 2,597 | 10.2 |
+| 7 | conflict | 1 node | 2,545 | 10.5 |
+| 8 | yes | 2 rows, 11 nodes, 2 rows | 7,413 | 242.0 |
+
+- Build, 35 permitted OCaml executables and 201 Node checks passed.
+  The dotenv fixture was excluded. The full 884,000-input differential
+  gate (seed `91896277`) passed 18 groups and the 604-string corpus.
+  It confirmed five generated joint proofs and one generated scope
+  difference in addition to the fixed controls.
+- All seven 20,000-iteration oracle suites passed in 1,797.4 seconds.
+  Categorical agreement through size four, with 19,044 full-bound checks
+  and 956 over the additional cap. Of 3,912 indirect proofs, 3,670 were
+  exhaustive through size three and 242 sampled. All 3,642 two-object
+  proofs were exhaustive through size two. Neither proof suite refused a case.

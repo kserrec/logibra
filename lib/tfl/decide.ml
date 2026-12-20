@@ -294,13 +294,9 @@ let joint_assignment budget solve names points =
   in
   search (List.mapi (fun i point -> (i + 1, point)) points)
 
-let check_closure ?(max_work = Derive.default_max_work) ?work_budget
-    (props : prop list) : closure =
-  let budget =
-    match work_budget with
-    | Some budget -> budget
-    | None -> Derive.create_work_budget ~limit:max_work ()
-  in
+(* Keep the point number available for replay. The legacy display builds
+   literal strings and optional cancellation only after the search. *)
+let search_closure budget (props : prop list) =
   let add = pt_add budget and mem = pt_mem budget in
   List.iter Infer.validate_prop props;
   if not (is_atomic_categorical props)
@@ -382,8 +378,28 @@ let check_closure ?(max_work = Derive.default_max_work) ?work_budget
     | None -> if !changed then force_names points else points
   in
   let points = force_names points in
-  match List.find_opt (fun point -> impossible point.lits) points with
-  | Some point ->
+  let rec first_clash id = function
+    | [] -> Result.map_error (fun tree -> `Joint tree)
+              (joint_assignment budget solve names points)
+    | point :: rest ->
+        if impossible point.lits then Error (`Local (id, point, canon))
+        else first_clash (id + 1) rest
+  in
+  first_clash 1 points
+
+let check_closure ?(max_work = Derive.default_max_work) ?work_budget
+    (props : prop list) : closure =
+  let budget =
+    match work_budget with
+    | Some budget -> budget
+    | None -> Derive.create_work_budget ~limit:max_work ()
+  in
+  match search_closure budget props with
+  | Ok model -> Model model
+  | Error (`Joint branches) ->
+      Clash { point = []; clash = None; cancellation = None; branches = Some branches }
+  | Error (`Local (_, point, canon)) ->
+      let mem = pt_mem budget in
       let clash =
         List.find_opt (fun k -> mem point (neg_lit k)) point.lits
         |> Option.map (fun k -> (lit_key k, lit_key (neg_lit k)))
@@ -395,12 +411,6 @@ let check_closure ?(max_work = Derive.default_max_work) ?work_budget
           cancellation = find_cancellation canon;
           branches = None;
         }
-  | None -> (
-      match joint_assignment budget solve names points with
-      | Ok model -> Model model
-      | Error branches ->
-          Clash
-            { point = []; clash = None; cancellation = None; branches = Some branches })
 
 let check_inconsistent ?max_work props =
   match check_closure ?max_work props with

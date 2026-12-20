@@ -88,6 +88,14 @@ type query_result = {
   support : query_support option;
 }
 
+type ask_result = {
+  vocabulary : Atomic.atom list;
+  question : proposition;
+  denial : proposition;
+  answer : (Atomic.model, singleton_refutation) Answer_policy.answer;
+  work : int;
+}
+
 type term_answer = { proposition : proposition; support : proof }
 
 type term_result = {
@@ -122,6 +130,15 @@ val consistency_status_name : consistency_status -> string
 val compile : string -> (program, Safe.failure list) result
 val statements : program -> statement list
 val query : program -> string -> (query_result, Safe.failure) result
+val answer_schema : string
+val answer_profile : string
+val answer_verdict_name : Answer_policy.verdict -> string
+
+(** Check consistency before both polarities. Each model row lists the
+    one-based vocabulary positions true of a single individual. The caller
+    can lower the shared work limit. Failure carries no partial answer. *)
+val ask : ?max_work:int -> program -> string -> (ask_result, Safe.failure) result
+
 val describe : program -> string -> (term_result, Safe.failure) result
 val check_consistency : program -> (consistency_result, Safe.failure) result
 

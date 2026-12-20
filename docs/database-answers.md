@@ -6,8 +6,9 @@ Operation `ask` · Answer schema `logibra-answer-0.1` · Profile `atomic-0.1`
 This specifies one ground question Q about an entire compiled program K.
 Ground means the question has no slots for the database to fill. For example,
 `+Reader+Poet` is ground even though it names no particular reader. The
-[decision table](../lib/tfl/answer_policy.ml) is executable. Step 6.8 adds
-the operation to the runtime and commands. The [legacy query](runtime-api.md)
+[decision table](../lib/tfl/answer_policy.ml) runs in
+[Tfl.Runtime.ask](runtime-api.md#checked-ground-questions).
+Step 6.8a adds the commands. The [legacy query](runtime-api.md)
 keeps its first-proof behavior.
 
 ## One vocabulary
@@ -86,9 +87,42 @@ cannot supply evidence. This table adds no cancellation command. Skipped
 checks have no completeness or evidence fields. Per-side completeness
 makes no promise about enumeration of bindings.
 
+## Reading the evidence
+
+Number atoms from one in parsed name order (UTF-8 byte order), breaking
+ties by the singular flag, false first. Each model is a list of individuals.
+Each individual is a sorted list of the atom numbers true of it. At an
+individual, every omitted atom is false **in that model**. An empty outer
+list means the domain is empty. A single empty row means one individual
+belongs to no class. Each fixed name must occur in exactly one row.
+Different names can share a row. For `−A+B` and `±a*+B`, the vocabulary
+is A, B, a*. Both `[[2,3]]` and `[[1,2,3]]` satisfy the premises. The
+first falsifies `±a*+A`, and the second satisfies it. Together they
+establish `open`. No assumption of a closed database is involved.
+
+Refutations use the [P/Z point numbering](runtime-api.md#operations-and-records).
+For the positive test append the denial after all premises, and for
+the negative test append the question. A local impossibility is a
+one-node tree naming the closed point. A split names a point and gives
+a reason for every possible join. Do not confuse these point numbers
+with atom numbers. The checked procedure skips the optional cancellation
+search. Step 6.9 covers independent replay of the first evidence.
+
+## Cost and limits
+
+Compilation records the vocabulary or the first incompatible statement.
+Every question gets a fresh [P/Z work budget](ordinary-tfl.md#procedures-and-guarantees)
+shared across all three checks. Deduct space for the envelope, question,
+denial and dictionary before rendering. Reserve work for each branch,
+each model row, conversion to atom IDs and evaluation of the original
+premises and question in that model. Checking n individuals, a atoms
+and p premises reserves n × (a + p + 1) units plus a units for singleton
+counts. An invalid model is an internal error. The bound measures work
+units. It supplies neither an elapsed-time deadline nor an exact byte count.
+
 ## Acceptance workload
 
-Run these through the public operation in Step 6.8. Each cell in K lists
+Run these through the public operation. Each cell in K lists
 separate source lines. Require all eight completed decisions to retain the
 appropriate evidence, all four refusals to have no verdict, and a repeat
 of the first case after exhaustion to return the original result. Measure

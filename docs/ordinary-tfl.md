@@ -5,7 +5,8 @@
 A profile fixes the grammar, interpretation, permitted mixtures and available
 procedures for a language version. Today the only executable language is
 [core-0.1](core-language.md). Its [runtime schema](runtime-api.md) separately
-versions the transport. The profile selections below specify the next interfaces.
+versions the transport. The checked `ask` operation selects `atomic-0.1`.
+The profile selections below specify future explicit choices.
 There is no profile directive, option or general binder in the current parser.
 
 ## What the sources establish
@@ -73,6 +74,7 @@ A search interruption supplies neither.
 | Argument | A nonzero level anywhere selects the numerical rules first. Otherwise an atomic counterclaim gets P/Z. Remaining cases try direct proof, indirect proof, direct denial and indirect denial, stopping at the first proof. | Numerical success gives conditions and levels, failure gives incomplete unknown. P/Z is exact within budget. Search gives a proof of the requested or opposing claim or an incomplete unknown. The legacy JSON `check` trace need not contain the internal certificate. |
 | Consistency | Any level gives undetermined. Atomic closure checks all facts together. On a local clash it also tries to extract a proof by refutation with the remaining work. Other inputs use bounded refutation. | An internal P/Z model establishes consistency and is discarded. A clash or closed tree establishes inconsistency. Other refutations can establish inconsistency, but a miss stays undetermined. |
 | Ground query | Check the question first. A success returns yes immediately. P/Z checks the exact denial after a miss. A numerical retry requires a level-zero question and an eligible denial. Relational search already tried both sides on a miss. | At most one support. A complete atomic unknown establishes countermodels in both directions. An incomplete unknown makes no such guarantee. From `±a*+P` and `±a*−P`, the legacy query even answers yes to `+Z+Z`. Use consistency separately. |
+| Checked ground question | Restrict to atomic-0.1 in the compiled vocabulary. Check K first, then K with the denial and K with the question. | Retain a model or refutation for every completed check. A premise conflict prevents either follow-up. Report open only with two countermodels. Withhold the result on any refusal. |
 | Description | Require level zero throughout the program and [lookup term](core-language.md#102-term-description-query). Saturate via IN, Contrap, Simp and DON. Keep relevant orientations, filter by bounded unary implication and sort. | Each answer has a derivation. The set is always incomplete. It does not enumerate bindings or decide that a term has no other properties. |
 | Equivalence | Reject numerical inputs. For eligible statements try a one-world truth table. Otherwise search immediate rewrites from the left input. | The truth table decides this one-world meaning. Rewriting is marked incomplete even on success. A path witnesses equivalence. A miss carries no evidence. No class-model equivalence operation is exposed. |
 
@@ -88,7 +90,7 @@ these line thresholds. Comparing many retained candidates can require
 quadratically many implication checks. See [implementation limits](core-language.md#12-known-limits-and-bounds)
 for the other bounds. Exceeding an inference work limit refuses the operation.
 
-**Proposed atomic-0.1.** Admit only level-zero unary literals under
+**atomic-0.1.** The checked operation admits only level-zero unary literals under
 negation and fixed names, including primed names and well-formed wild
 subjects. Use the local domains above. Check a finite vocabulary fixed
 before inference. The [small-model bound](core-language.md#small-model-bound-for-unary-literals)

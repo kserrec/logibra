@@ -239,9 +239,10 @@ These classes do not collapse into logical verdicts. An `outside_fragment` resul
 mean `invalid`, `false`, or `unknown`; an `incomplete_search` outcome says the procedure did
 not finish exhaustively. Current query APIs express incompleteness in their result's
 `completeness` record and the human command's `incomplete-search` status rather than as a
-compiler diagnostic. `name_resolution` is a reserved, separately serializable compiler
-class; no current `core-0.1` source can produce it because declarations and name resolution
-do not exist until Phase 17. The total `Tfl.Safe` boundary catches exceptions and returns
+compiler diagnostic. The [checked ground operation](database-answers.md)
+uses `name_resolution` when a question adds an atom to the program's vocabulary.
+The source language still has no declarations.
+The total `Tfl.Safe` boundary catches exceptions and returns
 classified records. It checks nesting before recursive parsing and attributes a bad premise
 or conclusion to that exact input.
 
@@ -500,7 +501,9 @@ Callers of lower-level trusted modules must inspect both method and verdict.
 
 ### 10.1 Ground proposition query
 
-A ground program query returns:
+This section describes the inherited `query` operation. The separate
+[checked operation](database-answers.md) checks premises before support.
+The inherited operation returns these verdicts.
 
 - `yes` when the query is supported;
 - `no` when its contradictory is supported;

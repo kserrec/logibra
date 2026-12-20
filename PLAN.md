@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 6.8](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-the checked ground operation.** Phases 1–5 shipped
+**Next is [Step 6.8a](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+the checked ground commands.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -415,13 +415,17 @@ The [versioned decision table](docs/database-answers.md) checks K, K with
 Unresolved checks withhold the answer. Argument validity stays available.
 See [tests and evidence](LOG.md#step-67) and the [6.8 workload](docs/database-answers.md#acceptance-workload).
 
-**6.8 · Expose the checked ground operation.** Implement 6.7 on the repaired atomic
-subset using the compiled vocabulary and one shared budget. Exercise positive only,
-negative only, neither, both stated, unrelated contradiction, a fresh name and partial
-work. Keep the current ground operation callable under its documented semantics,
-subject to the correctness repairs. The engine branding decision applies equally to
-every operation. Version a new answer shape separately, without restoring a retired
-schema alias. Reuse the same consistency and support checks across all interfaces.
+**6.8 · Expose the checked ground operation in the runtime. ✅ COMPLETE.**
+[`Runtime.ask`](docs/runtime-api.md#checked-ground-questions) uses the
+compiled vocabulary and a single budget. It keeps the evidence for each
+complete check and evaluates returned models on the original formulas.
+The legacy query remains callable. See [workload and gates](LOG.md#step-68).
+
+**6.8a · Connect the checked operation to every command.** Reuse the same
+runtime result in the JSON-lines engine, file command and REPL. Version the
+answer separately. Preserve the current engine branding and existing schemas
+without restoring a retired alias. Compare records, statuses, diagnostics
+and recovery on the 6.8 workload wherever each input can be supplied.
 
 **6.9 · Check one answer independently.** Carry stable source occurrence IDs and spans
 from compilation to the first atomic evidence. Recheck one positive entailment and one

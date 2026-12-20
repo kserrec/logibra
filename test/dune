@@ -39,6 +39,11 @@
  (libraries tfl test_support))
 
 (test
+ (name test_ask)
+ (modules test_ask)
+ (libraries tfl test_support))
+
+(test
  (name test_joint)
  (modules test_joint)
  (libraries tfl test_support))

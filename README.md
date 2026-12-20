@@ -15,7 +15,7 @@ comparisons.
 **Current status.** Phases 1 through 5 shipped as development features. The inherited core has a
 [normative language reference](docs/core-language.md), a 26-case executable conformance
 corpus, and a [total public runtime](docs/runtime-api.md) that compiles whole programs and
-exposes every existing operation through OCaml and JSON-lines interfaces. The installable
+exposes the inherited operations through OCaml and JSON-lines interfaces. The installable
 [`tfl` command](docs/command-line.md) now checks UTF-8 `.tfl` files, runs ground and term
 queries, renders propositions, and keeps one compiled file available in an interactive
 shell with query, description, consistency, equivalence, and safe reload operations. Tokens,
@@ -29,8 +29,11 @@ meaning and limits of each operation. The level-zero categorical checker now
 [checks joint assignments](docs/core-language.md#81-atomic-categorical-pz-decision)
 when several witnesses must choose among the same named individuals.
 It reports a resource error if the search exceeds its work limit.
-The current ground query stops at the first proof. Check program consistency
-separately. A contradiction can support an unrelated conclusion.
+The legacy ground query stops at the first proof. A contradiction can
+support an unrelated conclusion. On the level-zero unary subset, use
+[`Tfl.Runtime.ask`](docs/database-answers.md) to check consistency first.
+It returns a conflict on inconsistent premises and keeps both sides'
+evidence for a consistent program. Every atom must occur in the program.
 The [roadmap](PLAN.md) then prioritizes a
 usable logic database with evidence for each answer. The former regulatory-verification
 product and proposed human study remain retired.

@@ -25,11 +25,11 @@ Logibra is a proof-producing logic programming language based on **Term Functor
 Logic (TFL)** — a term logic written in a plus/minus notation where, for
 example, `−Man+Mortal` reads "every man is mortal". A TFL *program* states
 facts, classifications, exclusions, and relations; a *query* asks what those
-statements support. The current ground query returns `yes`, `no` or
+statements support. The legacy ground query returns `yes`, `no` or
 `unknown`, with a method and completeness record. It stops at the first
 proof and returns at most one supporting claim. An inconsistent program
-can therefore support unrelated conclusions. The planned database operation
-will check for conflicts before giving ordinary answers. The implementation is OCaml.
+can therefore support unrelated conclusions. The [checked atomic operation](docs/database-answers.md)
+checks for conflicts before giving ordinary answers. The implementation is OCaml.
 A frozen JavaScript engine under `engine/` is kept only as a regression oracle
 (see "The frozen reference" below).
 
@@ -122,6 +122,10 @@ was ported from.
   `?` term query (`query_term_detailed`) and proposition query (`query_prop`),
   program consistency, the `?=` equivalence comparison, and the one-world
   statement model. This is where multi-line facts become an answerable program.
+- **`atomic.ml`** records the compiled vocabulary for `ask`, checks
+  admission and rechecks each P/Z model on the original formulas.
+  **`answer_policy.ml`** orders the consistency and polarity checks,
+  retains their evidence and classifies the result.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.
@@ -138,7 +142,7 @@ was ported from.
   raised, never from message text.
 - **`runtime.ml`** *(has `.mli`)* — the stable production API (`Tfl.Runtime`).
   It compiles a whole program, guards engine calls through `Safe.guard`
-  and attaches method and completeness records to logical results.
+  and exposes the method and completeness of each logical result.
   Queries can lack support. An atomic consistency result can rely on
   an internal model without returning it. See the
   [evidence table](docs/ordinary-tfl.md#procedures-and-guarantees).

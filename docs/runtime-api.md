@@ -59,20 +59,21 @@ or mutate the compiled program.
 
 ## Operations and records
 
-The API exposes all operations implemented by the inherited program kernel:
+The API exposes the inherited operations and the checked ground question.
 
 | Operation | OCaml function | Result |
 |---|---|---|
 | Compile | `compile source` | abstract program plus stable statement views |
 | Ground proposition query | `query program source` | `yes`, `no`, or `unknown`; method, completeness, and support |
+| Checked ground question | `ask program source` | `yes`, `no`, `open` or `conflict`, with evidence for every completed check |
 | Term description | `describe program source` | bounded list filtered by unary implication, with a derivation for each answer |
 | Consistency | `check_consistency program` | `consistent`, `inconsistent`, or `undetermined`; method, completeness, and evidence |
 | Equivalence | `equivalent ~left ~right` | Boolean result, method, completeness, and truth-table or available rewrite evidence |
 
-Ground queries stop at the first proof. The record cannot distinguish
+Legacy ground queries stop at the first proof. The record cannot distinguish
 two-sided support from a single positive proof. An inconsistent program
 can support unrelated propositions. The [operation table](ordinary-tfl.md#procedures-and-guarantees)
-distinguishes this legacy behavior from the planned checked operation.
+distinguishes this legacy behavior from the checked operation.
 Description requires level zero on both inputs. See [the restriction](core-language.md#102-term-description-query).
 Legacy equivalence automatically chooses [one-world semantics](ordinary-tfl.md#statement-semantics-must-be-explicit)
 on eligible inputs. That result cannot justify an arbitrary class rewrite.
@@ -102,10 +103,34 @@ impossible under the universal implications. For an argument the points
 include the denial of the supported claim. Local certificates retain
 their existing encoding.
 
+### Checked ground questions
+
+`Tfl.Runtime.ask ?max_work program source` implements
+[logibra-answer-0.1](database-answers.md) on the `atomic-0.1` profile.
+Compilation records the vocabulary once. An incompatible program can
+still compile for other operations. Asking about it locates the first
+incompatible statement. A new atom in a question yields `name_resolution`
+on the question. Only a level-zero unary program, question and exact
+denial are admitted. The method is always P/Z.
+
+The record carries the ordered vocabulary, question, denial, answer and
+work consumed. Use `Tfl.Answer_policy.verdict result.answer` to obtain
+the verdict and `Tfl.Runtime.answer_verdict_name` for its spelling.
+`Inconsistent proof` reports a premise conflict with both sides skipped.
+`Compared { base; positive; negative }` contains a model of the program
+and two complete checks. Each check is a refutation (`Closed`) or a
+countermodel (`Model`). See [reading the evidence](database-answers.md#reading-the-evidence)
+for the interpretation of the two kinds of integer IDs. Both checks
+and consistency share up to 8,000,000 units, including model checks.
+Callers can only lower this limit. A nonpositive budget or exhausted
+work returns `resource_limit` with no partial answer. A new request
+gets its own budget even on the same compiled value.
+
 ## Completeness
 
-Every logical result carries `{ complete; reason }`. `complete` describes the decision
-procedure, not confidence in a successful proof.
+Every inherited logical result carries `{ complete; reason }`. This describes
+the ability of the procedure to decide the question. In `ask` each reported
+check is complete by construction. An interrupted request has no answer.
 
 | Method | Complete? | Incomplete reason when applicable |
 |---|---:|---|
@@ -180,8 +205,8 @@ typed request fields remain protocol errors rather than runtime records.
 
 The public diagnostic vocabulary keeps `lexical`, `syntactic`, `name_resolution`,
 `outside_fragment`, `incomplete_search`, `resource_limit`, and `internal` distinct.
-`name_resolution` is currently dormant because this language version has no declarations;
-Phase 17 must use the shared source-span type when it adds them. A query that completes its
+`name_resolution` identifies an unknown atom in `ask`. Phase 17 must use
+the shared source-span type when it adds declarations. A legacy query that completes its
 work budget but reaches an incomplete logical bound reports that abstention through the
 result's `completeness` record. Exceeding the inference work budget is instead a
 `resource_limit` operation failure, never disguised as `unknown` or non-entailment.

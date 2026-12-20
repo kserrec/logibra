@@ -12,6 +12,7 @@ type statement = {
 type program = {
   compiled_props : Ast.prop list;
   compiled_statements : statement list;
+  atomic : (Atomic.vocabulary, int) result;
 }
 
 type operation_method =
@@ -89,6 +90,23 @@ type query_result = {
   completeness : completeness;
   support : query_support option;
 }
+
+type ask_result = {
+  vocabulary : Atomic.atom list;
+  question : proposition;
+  denial : proposition;
+  answer : (Atomic.model, singleton_refutation) Answer_policy.answer;
+  work : int;
+}
+
+let answer_schema = "logibra-answer-0.1"
+let answer_profile = "atomic-0.1"
+
+let answer_verdict_name = function
+  | Answer_policy.Yes -> "yes"
+  | Answer_policy.No -> "no"
+  | Answer_policy.Open -> "open"
+  | Answer_policy.Conflict -> "conflict"
 
 type term_answer = { proposition : proposition; support : proof }
 
@@ -281,11 +299,10 @@ let statement_of_entry (entry : Program.program_entry) : statement =
 
 let program_of_entries entries =
   let compiled_statements = List.map statement_of_entry entries in
-  {
-    compiled_props =
-      List.map (fun (entry : Program.program_entry) -> entry.prop) entries;
-    compiled_statements;
-  }
+  let compiled_props =
+    List.map (fun (entry : Program.program_entry) -> entry.prop) entries
+  in
+  { compiled_props; compiled_statements; atomic = Atomic.vocabulary compiled_props }
 
 let compile_inner source =
   match Safe.parse_program source with
@@ -389,6 +406,61 @@ let query program source =
         completeness = query_completeness method_;
         support;
       })
+
+let ask ?(max_work = Derive.default_max_work) program source =
+  let ( let* ) = Result.bind in
+  let where = "query" in
+  let* located = Safe.parse_located ~where source in
+  let query = located.value in
+  let protect run = guard_input ~where ~source ~range:located.range run in
+  let* vocabulary =
+    match program.atomic with
+    | Ok vocabulary -> Ok vocabulary
+    | Error index ->
+        let s = List.nth program.compiled_statements index in
+        Error
+          { Safe.kind = Outside_fragment; message = Atomic.unsupported;
+            pos = None; end_pos = None; where = Some (Printf.sprintf "line %d" s.line);
+            span = Some s.span; source_line = Some s.source_line }
+  in
+  let* missing = protect (fun () -> Atomic.unknown vocabulary query) in
+  match missing with
+  | Some (name, singular) ->
+      let atom = Notation.print_term (Ast.Atom { name; singular }) in
+      let message = "Atom " ^ atom ^ " is absent from the compiled program" in
+      Error (Safe.locate source located.range
+               { Safe.kind = Name_resolution; message; where = Some where;
+                 pos = None; end_pos = None; span = None; source_line = None })
+  | None when max_work < 1 ->
+      Error (Safe.resource_failure ~where "No work available for the checked query")
+  | None ->
+      let limit = min max_work Derive.default_max_work in
+      let budget = Derive.create_work_budget ~limit () in
+      let* denial =
+        protect (fun () ->
+            (* Reserve the answer envelope, both proposition views and one
+               copy of the vocabulary, allowing for JSON escapes. *)
+            Derive.consume_work budget (2048 + (64 * String.length source));
+            List.iter
+              (fun (name, _) ->
+                Derive.consume_work budget (64 + (6 * String.length name)))
+              vocabulary.atoms;
+            let denial = Infer.contradictory query in
+            if Atomic.unknown vocabulary denial <> None then
+              failwith "Atomic denial introduced an atom";
+            denial)
+      in
+      let* answer =
+        Answer_policy.decide (fun obligation ->
+            protect (fun () ->
+                Atomic.check budget vocabulary program.compiled_props query denial
+                  obligation))
+      in
+      protect (fun () ->
+          { vocabulary = vocabulary.atoms;
+            question = proposition_of_ast query;
+            denial = proposition_of_ast denial;
+            answer; work = limit - budget.remaining })
 
 let term_answer_of_internal (answer : Program.term_answer) : term_answer =
   {
