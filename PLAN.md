@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 20.1](#phase-20--relational-bindings),
-enumerating one free participant in either role.** Phases 1–5 shipped
+**Next is [Step 20.2](#phase-20--relational-bindings),
+enumerating pairs and repeated variables.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -627,8 +627,10 @@ an unrelated missing edge. Every displayed participant maps to the right source.
 
 ### Phase 20 — Relational bindings
 
-**20.1** Allow one free subject or object, retaining orientation and the grounded
-evidence. Compare both positions to exhaustive substitution, including explicit negatives.
+**20.1 · Enumerate either participant. ✅ COMPLETE.** The
+[typed operation](docs/runtime-api.md#ground-relation-bindings)
+uses the original orientation and checks the grounded question.
+[Substitution checks](LOG.md#step-201) include explicit negatives.
 
 **20.2** Enumerate two variables and repeated variables. Test self-edges, no edges,
 aliases, unresolved pairs and interrupted enumeration. Preserve deterministic ordering.

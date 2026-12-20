@@ -575,3 +575,12 @@ is telemetry checked for range. A verifier does not reconstruct the
 producer's exact search cost. Input failures, an unsupported combination,
 an unknown question symbol and a work refusal return errors. A
 well-formed request to check mismatched evidence returns `Ok false`.
+
+## Ground relation bindings
+
+`Tfl.Runtime.Ground.find ?max_work program template` uses the
+[participant grammar and result order](query-variables.md#free-participants-of-a-binary-fact).
+For example, after loading `±Ada*+(Reads±Book*)`, the template
+`±?who+(Reads±Book*)` returns Ada with `yes` and Book with `open`.
+Each row can be replayed by passing its `evidence.result.goal.text`
+and its `evidence` to `Ground.verify_answer` with the same program.

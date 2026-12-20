@@ -264,4 +264,19 @@ module Ground : sig
     ?max_work:int -> program -> (Ground_terms.check report, Safe.failure) result
   val verify_consistency :
     ?max_work:int -> program -> Ground_terms.check report -> (bool, Safe.failure) result
+
+  type assignment = (string * Object_catalog.entry) list
+  type row = { binding : assignment; evidence : question report }
+  type coverage = Complete | Partial of { next : int; reason : Signed.stop }
+  type bindings = {
+    template : Relation_query.t;
+    catalog : Object_catalog.entry list;
+    base : Ground_terms.check report;
+    rows : row list;
+    total : int;
+    coverage : coverage;
+    limit : int;
+    spent : int;
+  }
+  val find : ?max_work:int -> program -> string -> (bindings, Safe.failure) result
 end

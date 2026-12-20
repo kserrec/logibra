@@ -2481,3 +2481,18 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   and 2,374 checks on 604 strings. No corpus disagreements beyond the
   documented exemptions. Generated cases replayed three scope differences
   and confirmed four joint singleton proofs. The long oracle is still running.
+
+### Step 20.1
+
+- Added the [participant parser](lib/tfl/relation_query.ml) and
+  `Ground.find`. Both orientations, exclusion and the object position
+  matched all 20 direct checks across five names, including an alias
+  and a quoted variable lookalike. Counting characters confirmed the
+  test initially pointed one column early at the sign. Corrected the
+  expected range. Seven suites passed all 60 groups.
+- For 100 in-process calls over the [test program](test/test_relation_query.ml)
+  the reader template took 0.0628 CPU seconds, the object template
+  0.0524. Both checked five rows each time. Work was 120,510 and
+  115,349 units per call with 3,877 and 3,954 bytes in the local
+  unshared Marshal measurement. Tested exact allowance, an interruption
+  before the last name and an oversized first claim.

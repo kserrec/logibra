@@ -179,3 +179,34 @@ With only `+Reader+Reader` the catalog is empty despite the existential.
 Even `−(−a*)+b*` together with `+Reader+Reader` has no certain named
 Reader. Make a and b different people and choose either one alone as
 the Reader. Both questions are open although every person is named.
+
+## Free participants of a binary fact
+
+The [ground relation profile](named-relations.md) has its own typed
+operation, `Tfl.Runtime.Ground.find`. Use the same variable spelling
+as above. Give both participants wild quantity, write a plus or minus
+on the predicate and use a known relation head. A fixed participant
+must be a name in the compiled file. A quoted `"?who"*` stays a name.
+
+| Template | Meaning |
+|---|---|
+| `±?who+(Reads±Book*)` | Check each possible reader of Book. |
+| `±Book*+(Reads₂₁±?who)` | The same tuples in passive orientation. |
+| `±?who−(Reads±Book*)` | Check for explicit exclusion from that relation. |
+| `±Ada*+(Reads±?what)` | Check each possible object that Ada reads. |
+
+The template retains the head, relation key and written slots with
+source spans and roles. Substitute the parsed catalog key into its
+position, print a compact ground claim and issue an ordinary checked
+ground question. Read in first-mention order. A supported binding
+can be an alias of a name in a fact. Distinct names remain distinct
+answers. No name is assigned to a purely existential witness.
+
+The report keeps the template, catalog, checked base, rows, total
+candidate count, limit and work spent. Each row pairs its assignment
+with the entire [ground report](runtime-api.md#named-ground-relations).
+`Complete` covers only the listed catalog. On `Partial`, `next` is the
+zero-based index of the first unchecked assignment. The reason is a
+work refusal or an oversized ground claim. Keep the whole remaining
+suffix unchecked. A failure before the base and catalog are available
+is an error. An inconsistent base remains visible even with zero rows.

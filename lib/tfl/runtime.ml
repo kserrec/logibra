@@ -989,4 +989,56 @@ module Ground = struct
     question_with max_work program source issue
   let verify_answer ?(max_work=Signed.ceiling) program source report =
     question_with max_work program source (verify report)
+
+  type assignment = (string * Object_catalog.entry) list
+  type row = { binding : assignment; evidence : question report }
+  type coverage = Complete | Partial of { next : int; reason : Signed.stop }
+  type bindings = {
+    template : Relation_query.t;
+    catalog : Object_catalog.entry list;
+    base : Ground_terms.check report;
+    rows : row list;
+    total : int;
+    coverage : coverage;
+    limit : int;
+    spent : int;
+  }
+
+  let candidate b program template binding =
+    let* text = Safe.guard ~where:"query" (fun () -> Relation_query.ground b template binding) in
+    if String.length text > Safe.max_source_bytes then Ok None
+    else
+      let* evidence = ask ~max_work:b.remaining program text in
+      Derive.consume_work b evidence.work;
+      Ok (Some {binding;evidence})
+
+  let find ?(max_work=Signed.ceiling) program source =
+    let* b = Signed.budget "query" max_work in
+    let* k, occurrences = prepare b program in
+    let* template = Relation_query.parse k source in
+    let catalog = program.named_objects in
+    let* base = Safe.guard ~where:"program" (fun () ->
+        issue b program k occurrences (fun () -> G.consistency b k) (G.verify_consistency b k)) in
+    let* () = Safe.guard ~where:"query" (fun () ->
+        Derive.consume_work b (1024 + 16 * String.length source);
+        List.iter (fun (e:Object_catalog.entry) ->
+            Derive.consume_work b (512 + 6 * String.length (fst e.key)
+                                  + 128 * List.length e.later)) catalog) in
+    let total = List.length catalog in
+    let finish rows coverage =
+      Ok {template;catalog;base;rows=List.rev rows;total;coverage;
+          limit=b.limit;spent=b.limit-b.remaining}
+    in
+    let rec enumerate index rows = function
+      | [] -> finish rows Complete
+      | entry::rest ->
+          let binding = [List.hd template.variables,entry] in
+          match candidate b program template binding with
+          | Error {kind=Resource_limit;_} ->
+              b.remaining <- 0;
+              finish rows (Partial {next=index;reason=Work_limit})
+          | Error failure -> Error failure
+          | Ok None -> finish rows (Partial {next=index;reason=Ground_size})
+          | Ok (Some row) -> enumerate (index+1) (row::rows) rest
+    in enumerate 0 [] catalog
 end

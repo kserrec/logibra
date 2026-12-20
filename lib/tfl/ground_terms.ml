@@ -23,6 +23,11 @@ let plain_base name =
   let n = Array.length cps in
   n > 0 && not (Notation.is_subscript_digit cps.(n-1)) && not (Infer.is_proterm_name name)
 
+let head_roles name arity =
+  let base, roles = Infer.head_roles name arity in
+  if not (plain_base base) then Infer.engine_error unsupported;
+  base, roles
+
 let classify p =
   let fail () = Infer.engine_error unsupported in
   if p.subject.level <> 0 || p.predicate.level <> 0 || p.predicate.sign = Wild then fail ();
@@ -33,8 +38,7 @@ let classify p =
   let tuple converted subject head objects =
     match head, objects with
     | Atom {name; singular=false}, [{term;level=0;_}] ->
-        let base, roles = Infer.head_roles name 2 in
-        if not (plain_base base) then fail ();
+        let base, roles = head_roles name 2 in
         let first = fixed (List.hd roles) subject and second = fixed (List.nth roles 1) term in
         let participants = if converted then [second;first] else [first;second] in
         Tuple {relation = base,2; participants; converted; present = p.predicate.sign = Plus}
