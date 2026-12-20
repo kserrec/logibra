@@ -160,7 +160,7 @@ a universal at each existing point and again for each new point. For
 an existential try each existing point and one fresh point up to the
 proved bound. Unused points are interchangeable until introduced.
 Reduce Boolean obligations by signed conjunction and case splits.
-Terminate a branch at opposing literals, a false fixed test or an
+Terminate a branch at opposing literals or complex demands, a false fixed test or an
 exhausted existential. A saturated branch yields a model, treating
 unspecified atoms and edges as false **in that witness only**.
 Every branch choice is forced or exhaustive by the truth clauses.
@@ -191,9 +191,25 @@ to the base check. No catalog or declarations are inferred.
 Models number individuals from zero and list every fixed owner and
 exactly the true unary and ordered binary facts. Refutations record
 name, object, universal and complement choices in order. A clash
-cites a contradictory fact or an impossible fixed assignment.
+cites a contradictory fact, opposed term demands or an impossible fixed assignment.
 Search and replay share the transition rules. Model checking uses
 a separate structural evaluator. The default eight million work
 units include replay. The implementation refuses above 4096 term
 occurrences or before exploring a 33rd point or a branch at depth
 2048. The latter are safety limits, never semantic bounds.
+
+## Nested terms
+
+At an atomic leaf evaluate its extension at the current point. At a
+relation, save that point in the edge test and recurse on the object
+at the newly chosen point. Apply this operation at either side of a
+dyad. Only a role suffix swaps the ordered edge arguments. Hence the
+induction above covers an object with a further restriction without
+altering either quantifier. The checker for the returned structure
+uses the same membership definition at every depth.
+
+A branch remembers complex requirements by the point and the entire
+signed tree. Repeating one is redundant. Opposite demands on that
+key close the branch immediately. Previously registered universal
+constraints still run on future points. The refutation names the
+opposed point and term. No state is reused between branches.

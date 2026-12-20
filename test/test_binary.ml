@@ -68,4 +68,40 @@ let () =
           | _ -> failwith bad)
         ["+X+(R+Y+Z)";"+X+(R+Y²)";"+X+(R±Y)";"+X+(R₁₁+Y)";"+X+[p]"];
       decide [] "-X+X" Yes);
+  test "nested positive, negative and inverse roles over all covered structures" (fun () ->
+      compare_all ["±a*+(R+(R-X))";"-X-(R₂₁-(R+X))";"+(R+(R₂₁+X))-X";
+        "±a*-(R+(-X))";"±b*+(R-(-X))";"+X+(R+X)";"±a*+b*";"±a*-(R±b*)"]);
+  test "independent direct and indirect proofs agree with replay" (fun () ->
+      List.iter (fun (ps,q,rule) ->
+          let legacy=arg ps q in
+          check (verdict_name legacy="valid" && List.mem rule (proof_rules legacy)) rule;
+          decide ps q Yes)
+        [["-Dog+(Sees-Cat)"],"-Cat+(Sees₂₁-Dog)","Pass";
+         ["+Boy+(Lov+Girl)";"-Boy-(Lov+Coward)"],"+Girl-Coward","counterclaim"];
+      decide ["-Reader+(Read+Book)"] "+Book+(Read₂₁-Reader)" Open;
+      decide ["+Book+(Read₂₁-Reader)"] "-Reader+(Read+Book)" Yes;
+      decide ["±a*+(R±b*)";"±b*+(R±c*)"] "±a*+(R±c*)" Open);
+  test "nested parse boundary, proof budget and recovery" (fun () ->
+      let rec nest n = if n=0 then "X" else "(R+" ^ nest (n-1) ^ ")" in
+      (match ask ~premises:[] ~goal:("+X+" ^ nest 65) () with
+       | Error {kind=Syntactic;span=Some _;_} -> () | _ -> failwith "depth");
+      (match ask ~limit:1500 ~premises:[] ~goal:("+X+" ^ nest 64) () with
+       | Error {kind=Resource_limit;_} -> () | _ -> failwith "budget");
+      decide [] "+X+(R+(R+X))" Open);
+  test "opposed restrictions close before expanding incompatible witnesses" (fun () ->
+      List.iter (fun q -> decide [coverage;q] q Yes)
+        ["+(R+(R₂₁+X))-X";"+(R₂₁+(R+X))-X";"+(+X+(R+(-X)))+X"]);
+  test "opposition at a different point cannot close a branch" (fun () ->
+      let goal="±a*+(R+X)" in
+      let premises=[goal] in
+      let r=get (ask ~premises ~goal ()) in
+      let rec forge = function
+        | Tableau.Clash (Opposed (i,t)) -> Tableau.Clash (Opposed (i+1,t))
+        | Clash _ as p -> p
+        | Split (rule,children) -> Split (rule,List.map forge children) in
+      match r.answer with
+      | Compared ({positive=Closed proof;_} as c) ->
+          let answer=Compared {c with positive=Closed (forge proof)} in
+          check (not (get (verify ~premises ~goal {r with answer}))) "wrong point"
+      | _ -> failwith "missing proof");
   finish "binary"

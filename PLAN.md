@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7D.5](#phase-7d--quantified-binary-relations),
-adding nested terms by structural recursion.** Phases 1–5 shipped
+**Next is [Step 7D.6](#phase-7d--quantified-binary-relations),
+combining closed statements over binary claims.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -712,10 +712,9 @@ distinguish mathematical closure from resource refusal.
 exhaustive tableau refutations. [Independent census](LOG.md#step-7d4) covers
 both quantities, signs, inverse roles, fixed and anonymous objects.
 
-**7D.5** Add nesting by structural recursion on the admitted grammar. Prove scope
-preservation for the base and recursive cases. Check role permutations and quantified
-subjects with the same model evaluator. Compare direct and indirect proofs on the
-overlap and replay the selected certificate. Exercise the limit on deeply nested input.
+**7D.5 · Preserve scope through nested binary terms. ✅ COMPLETE.** [Nested terms](docs/quantified-relations.md#nested-terms) keep ordered roles
+and check opposed demands. [Checks](LOG.md#step-7d5) compare direct and
+indirect proofs, nested models and deep limits.
 
 **7D.6** Add closed statement combinations only when 7C's shared interpretation is
 preserved. Test a conditional whose antecedent and consequent constrain the same

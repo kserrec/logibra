@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797785565.9469008,
-    "seen": 1797785716.3285818,
-    "ast_hash": "1a78adc6b9d4ab0150accda6401e3e10",
+    "mtime": 1797785731.1732259,
+    "seen": 1797785833.958879,
+    "ast_hash": "5fd22267600ddbdc749661baf273199e",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797785565.940017,
-    "seen": 1797785716.3285942,
-    "ast_hash": "6439e7c1abce7d2a7428607168adbea6",
+    "mtime": 1797785731.1673577,
+    "seen": 1797785833.9588919,
+    "ast_hash": "ca993cb46155a8efc6335464c99c3d93",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1147,9 +1147,9 @@
     "semantic_hash": ""
   },
   "docs/quantified-relations.md": {
-    "mtime": 1797785565.817899,
-    "seen": 1797785716.3287544,
-    "ast_hash": "1bff19aa0ec2a01a5e100acf5dfdc4a0",
+    "mtime": 1797785857.8534784,
+    "seen": 1797785881.1754649,
+    "ast_hash": "6595acc7d87e69d5f81bcb71471d29fe",
     "semantic_hash": ""
   },
   "lib/tfl/binary.ml": {
@@ -1159,21 +1159,21 @@
     "semantic_hash": ""
   },
   "lib/tfl/binary_form.ml": {
-    "mtime": 1797785660.1061692,
-    "seen": 1797785716.327999,
-    "ast_hash": "71ee8295f0dcddb46c596fa5fd8ffc70",
+    "mtime": 1797785760.652474,
+    "seen": 1797785833.9585578,
+    "ast_hash": "5ff7c0bdf77a1e02e327f87f4e2bd5ad",
     "semantic_hash": ""
   },
   "lib/tfl/binary_tableau.ml": {
-    "mtime": 1797785647.8510458,
-    "seen": 1797785716.3280036,
-    "ast_hash": "202bac24e9580ab41614fab6e98bb621",
+    "mtime": 1797785808.601334,
+    "seen": 1797785833.9585605,
+    "ast_hash": "93cee969db3be56faf5454296d0a692f",
     "semantic_hash": ""
   },
   "test/test_binary.ml": {
-    "mtime": 1797785696.9807398,
-    "seen": 1797785716.3282847,
-    "ast_hash": "a0959c133d193feefa15f8237f6d7dbd",
+    "mtime": 1797785857.9994507,
+    "seen": 1797785881.1748292,
+    "ast_hash": "b272b7b6b73b7286d33b814b8205fb1a",
     "semantic_hash": ""
   }
 }

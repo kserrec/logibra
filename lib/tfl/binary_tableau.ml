@@ -8,7 +8,9 @@ type task =
   | Demand of int * term * bool
   | Literal of fact * bool
   | Instance of binder * int
+module Demands = Map.Make(struct type t=int * term let compare=compare end)
 type state = {
+  seen:bool Demands.t;
   n:int;
   owners:(Atomic.atom * int) list;
   facts:bool Facts.t;
@@ -17,9 +19,10 @@ type state = {
   witnesses:binder list;
 }
 type rule = Name of Atomic.atom | Witness | Universal of int | Complement of int
-type proof = Clash of fact | Split of rule * proof list
+type conflict = Literal_clash of fact | Opposed of int * term
+type proof = Clash of conflict | Split of rule * proof list
 type step =
-  | Fail of fact | Done of model
+  | Fail of conflict | Done of model
   | Branch of rule * int * (int -> state)
 
 let add_binder s every req =
@@ -35,7 +38,7 @@ let body req j =
 let start claims =
   List.fold_left (fun s c ->
       add_binder s c.every {guard=c.subject;body=Predicate c.predicate;want=true})
-    {n=0;owners=[];facts=Facts.empty;all=[];todo=[];witnesses=[]} claims
+    {seen=Demands.empty;n=0;owners=[];facts=Facts.empty;all=[];todo=[];witnesses=[]} claims
 
 let step b vocab state =
   let pay = Derive.consume_work b in
@@ -63,29 +66,40 @@ let step b vocab state =
                 {s with witnesses=rest;todo=Demand (j,req.guard,true)::body req j::s.todo})
         | job::todo,_ ->
             let s={s with todo} in
-            let put x = {s with todo=x::todo} in
+            let expand s =
+              let put x = {s with todo=x::todo} in
+              match job with
+              | Instance (req,j) ->
+                  Branch (Universal j,2,fun k ->
+                      put (if k=0 then Demand (j,req.guard,false) else body req j))
+              | Demand (i,Member a,want) when fixed a ->
+                  if (List.assoc a s.owners=i)=want then next s else Fail (Literal_clash (Class (a,i)))
+              | Demand (i,Member a,want) -> next (put (Literal (Class (a,i),want)))
+              | Demand (i,Not t,want) -> next (put (Demand (i,t,not want)))
+              | Demand (i,All ts,true) ->
+                  pay (List.length ts);
+                  next {s with todo=List.fold_left (fun xs t -> Demand (i,t,true)::xs) todo ts}
+              | Demand (i,All ts,false) ->
+                  let n=List.length ts in
+                  Branch (Complement i,n,fun k ->
+                      pay (k+1); put (Demand (i,List.nth ts k,false)))
+              | Demand (i,Related (v,every,t),want) ->
+                  pay s.n;
+                  next (add_binder s every {guard=t;body=Object (i,v);want})
+              | Literal (f,want) ->
+                  match Facts.find_opt f s.facts with
+                  | Some value -> if value=want then next s else Fail (Literal_clash f)
+                  | None -> next {s with facts=Facts.add f want s.facts}
+            in
+            (* The denotation at a point is persistent. A registered
+               universal is still applied to all later witnesses. *)
             match job with
-            | Instance (req,j) ->
-                Branch (Universal j,2,fun k ->
-                    put (if k=0 then Demand (j,req.guard,false) else body req j))
-            | Demand (i,Member a,want) when fixed a ->
-                if (List.assoc a s.owners=i)=want then next s else Fail (Class (a,i))
-            | Demand (i,Member a,want) -> next (put (Literal (Class (a,i),want)))
-            | Demand (i,Not t,want) -> next (put (Demand (i,t,not want)))
-            | Demand (i,All ts,true) ->
-                pay (List.length ts);
-                next {s with todo=List.fold_left (fun xs t -> Demand (i,t,true)::xs) todo ts}
-            | Demand (i,All ts,false) ->
-                let n=List.length ts in
-                Branch (Complement i,n,fun k ->
-                    pay (k+1); put (Demand (i,List.nth ts k,false)))
-            | Demand (i,Related (v,every,t),want) ->
-                pay s.n;
-                next (add_binder s every {guard=t;body=Object (i,v);want})
-            | Literal (f,want) ->
-                match Facts.find_opt f s.facts with
-                | Some value -> if value=want then next s else Fail f
-                | None -> next {s with facts=Facts.add f want s.facts}
+            | Demand (i,((Related _ | All _) as t),want) ->
+                pay 8;
+                (match Demands.find_opt (i,t) s.seen with
+                 | Some value -> if value=want then next s else Fail (Opposed (i,t))
+                 | None -> expand {s with seen=Demands.add (i,t) want s.seen})
+            | _ -> expand s
   in next state
 
 let solve b vocab claims =

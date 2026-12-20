@@ -2608,3 +2608,8 @@ through size two. Neither group had a refusal.
 ### Step 7D.4
 
 - 4 groups passed. 144 questions each checked against all 132 labelled structures under a two-name coverage premise, including aliases. Checked empty restrictions, omitted and duplicate proof children, corrupted facts, resource refusal, located diagnostics and recovery.
+
+### Step 7D.5
+
+- 9 groups passed. 64 additional questions over 132 structures each agreed with the independent evaluator. Direct Pass and indirect counterclaim results replayed as tableau closures. Depth 65 refused in parsing, 64 with a small budget stopped safely.
+- A nested self-entailment with a coverage premise exhausted 8M. Isolated denial still exhausted 80M while the other two sides used 1,852 and 2,130. Re-expanding opposite complex demands before checking them caused redundant witness search. Persistent per-branch checks cut that denial to 2,555,718. Fresh review found no correctness blocker. Clarified the new clash kind and checked forgery at a different point.

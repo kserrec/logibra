@@ -9,7 +9,7 @@ type term =
 type claim = { every : bool; subject : term; predicate : term }
 let profile = "binary-0.1"
 let fixed (name,singular) = Infer.is_fixed_ref (Atom {name;singular})
-let outside () = Infer.engine_error "Expected a level-zero binary term with a unary object"
+let outside () = Infer.engine_error "Expected a level-zero binary term with a signed object"
 let negative sign t = if sign = Minus then Not t else t
 let quantity s =
   if s.level <> 0 || (s.sign=Wild && not (Infer.is_fixed_ref s.term)) then outside ();
@@ -22,18 +22,18 @@ let verb = function
   | _ -> outside ()
 
 let compile (p:prop) =
-  let rec term allow = function
+  let rec term = function
     | Atom {name;singular} -> Member (name,singular)
-    | Neg t -> Not (term allow t)
-    | Compound (_::_::_ as parts) -> All (List.map (part allow) parts)
-    | Rel {head;objects=[s]} when allow ->
-        Related (verb head,quantity s,term false s.term)
+    | Neg t -> Not (term t)
+    | Compound (_::_::_ as parts) -> All (List.map part parts)
+    | Rel {head;objects=[s]} ->
+        Related (verb head,quantity s,term s.term)
     | _ -> outside ()
-  and part allow s =
+  and part s =
     if s.level<>0 || s.sign=Wild then outside ();
-    negative s.sign (term allow s.term)
+    negative s.sign (term s.term)
   in
-  {every=quantity p.subject; subject=term true p.subject.term; predicate=part true p.predicate}
+  {every=quantity p.subject; subject=term p.subject.term; predicate=part p.predicate}
 
 let deny c = {c with every=not c.every;predicate=Not c.predicate}
 let edge v i j = if v.reverse then v.base,j,i else v.base,i,j
