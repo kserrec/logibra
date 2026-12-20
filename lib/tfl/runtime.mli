@@ -235,3 +235,33 @@ module Signed : sig
     ?max_work:int -> left:string -> right:string -> comparison report ->
     (bool, Safe.failure) result
 end
+
+(** Explicit profile for signed unary claims and named binary facts.
+    Tuples in the evidence use source roles and zero-based model rows. *)
+module Ground : sig
+  type 'a report = {
+    profile : string;
+    inputs : occurrence list;
+    declarations : Declarations.declaration list;
+    vocabulary : Atomic.atom list;
+    relations : Ground_terms.relation list;
+    occurrences : Ground_source.t list;
+    result : 'a;
+    work : int;
+  }
+
+  type question = {
+    goal : occurrence;
+    question : string;
+    denial : string;
+    answer : Ground_terms.answer;
+  }
+
+  val ask : ?max_work:int -> program -> string -> (question report, Safe.failure) result
+  val verify_answer :
+    ?max_work:int -> program -> string -> question report -> (bool, Safe.failure) result
+  val consistency :
+    ?max_work:int -> program -> (Ground_terms.check report, Safe.failure) result
+  val verify_consistency :
+    ?max_work:int -> program -> Ground_terms.check report -> (bool, Safe.failure) result
+end

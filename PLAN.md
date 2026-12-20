@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7B.3a](#phase-7b--named-relations-before-general-quantified-search),
-binding the checked relation evidence to source occurrences.** Phases 1–5 shipped
+**Next is [Step 20.1](#phase-20--relational-bindings),
+enumerating one free participant in either role.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -573,7 +573,7 @@ limits and the unchecked suffix.
 **19.3a · Reuse comparisons in proof search.** The
 [replay and board comparisons](LOG.md#step-193a) preserve proof order,
 work accounting, rule selection, the one-second test and the existing
-work refusal. Both long reference runs are in progress on isolated copies.
+work refusal. The full differential run passed. The long model comparison is still running.
 
 **Acceptance workload.** Use the following ordinary facts. Ask which named individuals
 are Readers and which are non-Staff Readers. Use the query syntax selected in 18.1.
@@ -616,9 +616,10 @@ and both polarities. See [checks](LOG.md#step-7b2).
 cover both orientations and all coordinate differences. The
 [comparison](LOG.md#step-7b3) includes a clash forced by identity.
 
-**7B.3a** Expose the ground operation through the typed runtime. Bind
-the result to original statements and roles, reject unsupported mixtures
-and unresolved names, and check work refusals and evidence tampering.
+**7B.3a · Expose checked named relations. ✅ COMPLETE.** The
+[typed runtime](docs/runtime-api.md#named-ground-relations) binds
+claims to source tokens in both orientations. See [measurements](LOG.md#step-7b3a)
+and the [test audit](docs/test-audit-ground.md).
 
 **Acceptance.** `±Ada*+(Reads±Book*)` supports `±Book*+(Reads₂₁±Ada*)` without
 implying `±Book*+(Reads±Ada*)`. Test a self-edge, aliases, a conflicting negative and

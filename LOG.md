@@ -2457,3 +2457,27 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   altered tables, wrong relation arity, unknown symbols, both
   orientations, limits and recovery. Six focused suites passed
   all 62 groups.
+
+### Step 7B.3a
+
+- Added `Tfl.Runtime.Ground` for questions, consistency and independent
+  verification. Source evidence binds explicit declarations, original
+  participant roles, polarity and spans, including multiline queries
+  and repeated quoted names. The [runtime tests](test/test_ground_runtime.ml)
+  cover alias-dependent conflicts, malformed evidence, empty and
+  declaration-only programs, exhaustion and recovery.
+- A thousand passive questions on a compiled file with one declaration
+  and fact took 0.0246 CPU seconds. Each used 9,029 units and 451 bytes
+  using OCaml Marshal without sharing for measurement only. An identity
+  clash used 8,995 and 313 bytes. A 1,024-edge probe returned a work
+  refusal. The following ordinary question matched the first.
+- The [audit](docs/test-audit-ground.md) detected all 28 original
+  mutations and five additional changes from independent review.
+  Three final runs passed 16 groups each, with 1,077 questions checked
+  across 123,892 interpretations.
+- The extra Step 19.3a differential run received a termination signal
+  during categorical comparisons. The full restart on the same source
+  and seed 511339262 passed all 18 groups, 884,000 generated cases
+  and 2,374 checks on 604 strings. No corpus disagreements beyond the
+  documented exemptions. Generated cases replayed three scope differences
+  and confirmed four joint singleton proofs. The long oracle is still running.

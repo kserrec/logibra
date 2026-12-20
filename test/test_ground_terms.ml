@@ -58,6 +58,8 @@ let () =
         [[a];[a;equal];[a;distinct];[a;opposite];[a;opposite;equal];
          ["−(R₂₁±b*)−a*"];[a;"±b*−(R₂₁±a*)"]];
       compare_case [a; "±b*+(T±a*)"] "±a*+(T±b*)";
+      compare_case [a] "−a*+(R₁₂−b*)";
+      compare_case [a] "+a*+(R+b*)";
       compare_case [a; "±a*+(+A−B)"; "±b*+B"] distinct;
       compare_case [a; "+A−a*"] "±b*+A";
       compare_case [a; "±c*−(R±b*)"] "±a*−c*";
@@ -81,10 +83,28 @@ let () =
           reject (Separate (i,j,[1,left]));
           reject (Separate (i,j,[1,left;1,right]));
           reject (Separate (i,j,List.rev children));
+          reject (Separate (i,j,children @ [3,right]));
+          reject (Separate (i,j,[1,left; 2,Separate (i,3,[])]));
+          let open Tfl.Signed_terms in
+          reject (Separate (i,j,[1,left; 2,Classes (Impossible (0,Fails 0))]));
           reject (Separate (i,i,children));
+          reject (Separate (i,i,[]));
           reject (Separate (i,3,children));
           reject (Separate (i,0,children))
       | _ -> failwith "expected a tuple clash with two branches");
+  test "only the same relation can clash, including with the assumed denial" (fun () ->
+      let k,_,_ = run [a; "±a*−(T±b*)"] a in
+      check (not (verify_consistency (budget ()) k (Closed (Separate (1,2,[])))))
+        "opposite signs of different relations are compatible";
+      let k,q,answer = run [a] a in
+      let duplicate = {rows=[[1;1;2]];tuples=[(("R",2),[0;0])]} in
+      check (not (verify_consistency (budget ()) k (Model duplicate)))
+        "correct tuple membership cannot validate a malformed signed row";
+      match answer with
+      | Compared r ->
+          check (not (replay (budget ()) k q (Compared {r with positive=Model r.base})))
+            "a premise model containing the edge cannot satisfy its denial"
+      | _ -> failwith "unexpected conflict");
   test "separation can succeed on either side and model edits fail" (fun () ->
       let check_case facts q =
         let k,query,answer = run facts q in

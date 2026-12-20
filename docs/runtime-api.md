@@ -534,3 +534,44 @@ the limit completes the other two rows with verdicts `no` and `open`.
 Use `evidence.goal.text` for the exact ground question. A response
 may be larger than a pipe buffer. Read it fully before sending another
 request.
+
+## Named ground relations
+
+Select `Tfl.Runtime.Ground` for the
+[fixed participant profile](named-relations.md). This is an opt-in
+typed operation on the same compiled program. A relation declaration
+supplies a symbol and arity even without a fact. In the following
+example, the passive question is supported and the unmarked reversal
+is open.
+
+```ocaml
+let k = Result.get_ok (Tfl.Runtime.compile "±Ada*+(Reads±Book*)")
+let q = "±Book*+(Reads₂₁±Ada*)"
+let r = Result.get_ok (Tfl.Runtime.Ground.ask k q)
+let verdict = Tfl.Answer_policy.verdict r.result.answer
+let checked = Tfl.Runtime.Ground.verify_answer k q r
+```
+
+The question result includes the original goal occurrence, its compact
+spelling, the compact denial and the checked answer. For consistency
+use `Ground.consistency k` and `Ground.verify_consistency k report`.
+The check is a model or a closed proof. An inconsistent base ends
+the question with a conflict. A consistent base includes the two
+separate checks and its own model.
+
+Reports bind the profile, all premise occurrences, explicit declarations,
+the unary vocabulary, relation keys and each relational occurrence.
+The premise number is one-based. Zero denotes the question. The head
+span covers the written token including any suffix. The positions
+give keys and half-open spans in original text order with one-based
+destination roles. See [certificates](named-relations.md#evidence-for-fixed-tuples)
+for the distinct order of model coordinates and proof branches.
+
+The optional positive `max_work` is capped at 8,000,000. An issue call
+reserves evidence, searches and checks the result with a shared budget.
+Independent verification repeats preparation and checks the supplied
+evidence without a new decision. As on signed reports the work field
+is telemetry checked for range. A verifier does not reconstruct the
+producer's exact search cost. Input failures, an unsupported combination,
+an unknown question symbol and a work refusal return errors. A
+well-formed request to check mismatched evidence returns `Ok false`.

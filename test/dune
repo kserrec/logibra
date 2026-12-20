@@ -346,3 +346,8 @@
  (name test_ground_terms)
  (modules test_ground_terms)
  (libraries tfl test_support))
+
+(test
+ (name test_ground_runtime)
+ (modules test_ground_runtime)
+ (libraries tfl test_support))

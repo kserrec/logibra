@@ -868,3 +868,125 @@ module Signed = struct
   let verify_equivalence ?(max_work = ceiling) ~left ~right report =
     compare_inputs max_work left right (replay report)
 end
+
+module Ground = struct
+  module G = Ground_terms
+  let ( let* ) = Result.bind
+  type 'a report = {
+    profile : string;
+    inputs : occurrence list;
+    declarations : Declarations.declaration list;
+    vocabulary : Atomic.atom list;
+    relations : Ground_terms.relation list;
+    occurrences : Ground_source.t list;
+    result : 'a;
+    work : int;
+  }
+
+  type question = {
+    goal : occurrence;
+    question : string;
+    denial : string;
+    answer : Ground_terms.answer;
+  }
+
+  let locate b (source:occurrence) = function
+    | G.Unary _ -> None
+    | G.Tuple t ->
+        Some (Ground_source.locate b ~id:source.id ~text:source.text ~span:source.span t)
+
+  let declarations_for b program =
+    let rec collect set = function
+      | [] -> Ok set
+      | (d:Declarations.declaration)::rest ->
+          let* () = Safe.guard ~where:"program" (fun () ->
+              Derive.consume_work b (512 + 12 * String.length d.text)) in
+          match d.kind with
+          | Relation arity ->
+              let name = fst d.key in
+              if G.plain_base name then collect (G.Relations.add (name,arity) set) rest
+              else Error { Safe.kind = Outside_fragment;
+                           message = "Expected an unindexed relation base";
+                           where = Some (Printf.sprintf "line %d" d.name_span.start_pos.line);
+                           pos=None; end_pos=None; span=Some d.name_span; source_line=Some d.text }
+          | Object | Term -> collect set rest
+    in collect G.Relations.empty (declarations program)
+
+  let prepare b program =
+    let* declared = declarations_for b program in
+    let* claims =
+      Safe.guard ~where:"program" (fun () ->
+          let rec read i rev = function
+            | [] -> Ok (List.rev rev)
+            | p::rest ->
+                Derive.consume_work b (64 + Derive.prop_work p);
+                match G.classify p with
+                | claim -> read (i+1) (claim::rev) rest
+                | exception Infer.Engine_error _ -> outside_premise program i G.unsupported
+          in read 0 [] program.compiled_props)
+      |> Result.join in
+    Safe.guard ~where:"program" (fun () ->
+        let k = G.compile ~declared b claims in
+        reserve_sources b program.origins (G.vocabulary k);
+        let occurrences = List.map2 (locate b) program.origins claims |> List.filter_map Fun.id in
+        k, occurrences)
+
+  let issue (b:Derive.work_budget) program k occurrences search verify =
+    let result = search () in
+    if not (verify result) then failwith "Invalid ground evidence";
+    {profile=G.profile; inputs=program.origins; declarations=declarations program;
+     vocabulary=(G.vocabulary k).atoms; relations=G.Relations.elements (G.relations k);
+     occurrences; result; work=b.limit-b.remaining}
+
+  let verify report _ program k occurrences _search check =
+    report.profile = G.profile && report.work > 0 && report.work <= Signed.ceiling
+    && report.inputs = program.origins && report.declarations = declarations program
+    && report.vocabulary = (G.vocabulary k).atoms
+    && report.relations = G.Relations.elements (G.relations k)
+    && report.occurrences = occurrences && check report.result
+
+  let consistency_with max_work program finish =
+    let* b = Signed.budget "program" max_work in
+    let* k, occurrences = prepare b program in
+    Safe.guard ~where:"program" (fun () ->
+        finish b program k occurrences
+          (fun () -> G.consistency b k) (G.verify_consistency b k))
+
+  let consistency ?(max_work=Signed.ceiling) program =
+    consistency_with max_work program issue
+  let verify_consistency ?(max_work=Signed.ceiling) program report =
+    consistency_with max_work program (verify report)
+
+  let question_with max_work program source finish =
+    let where = "query" in
+    let* b = Signed.budget where max_work in
+    let* located = Safe.parse_located ~where source in
+    let range = located.range and p = located.value in
+    let protect run = guard_input ~where ~source ~range run in
+    let unresolved message = Error (Safe.locate source range
+        { Safe.kind = Name_resolution; message; where=Some where;
+          pos=None; end_pos=None; span=None; source_line=None }) in
+    let* () = match Declarations.check_prop program.symbols p with
+      | None -> Ok () | Some message -> unresolved message in
+    let* q = protect (fun () ->
+        Derive.consume_work b (1024 + 32 * String.length source + Derive.prop_work p);
+        Infer.validate_prop p; G.classify p) in
+    let* k, occurrences = prepare b program in
+    if not (G.known k q) then unresolved "Unknown name or relation in ground question"
+    else protect (fun () ->
+        let goal = {id=0;text=source;span=Source.span_of_range source range} in
+        let occurrences = occurrences @ Option.to_list (locate b goal q) in
+        let question = Notation.print_proposition p in
+        let flip (s:Ast.signed_term) = {s with sign=Infer.flip_sign s.sign} in
+        let denial = Notation.print_proposition
+            {subject=flip p.subject;predicate=flip p.predicate} in
+        let search () = {goal;question;denial;answer=G.ask b k q} in
+        let check r =
+          r.goal = goal && r.question = question && r.denial = denial && G.replay b k q r.answer
+        in finish b program k occurrences search check)
+
+  let ask ?(max_work=Signed.ceiling) program source =
+    question_with max_work program source issue
+  let verify_answer ?(max_work=Signed.ceiling) program source report =
+    question_with max_work program source (verify report)
+end
