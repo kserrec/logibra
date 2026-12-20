@@ -95,3 +95,16 @@ question. For closed class components, use a single interpretation
 for the entire assignment, including the denial of the goal. Check
 all source trees and reject unsupported shapes before selecting a
 branch. A size, nesting or truth-table refusal gives no verdict.
+
+## Transcription
+
+`Tfl.Statement.parse` takes one physical line. It returns the original
+source, a code-point span excluding comments and surrounding space,
+the signed syntax, a canonical spelling and a grouped reading.
+For example `-[p]+[-[q]+[r]]` reads “(if [p] then (if [q] then [r]))”.
+Quotation marks around a claim delimit a core reading. A quoted
+label such as `["a--b"]` retains its punctuation. The reading is
+illustrative. Only the syntax determines the truth conditions.
+Core source and depth limits apply. The canonical spelling must
+fit the same source limit and the reading at most four times that.
+There is no automatic fallback to legacy equivalence.

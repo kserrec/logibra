@@ -2573,3 +2573,7 @@ through size two. Neither group had a refusal.
 - The isolated Step 21.3 forced suite passed all 48 permitted OCaml
   executables and 201 JavaScript tests. The dotenv fixture suite
   remained excluded.
+
+### Step 7C.2
+
+- Passed 6 statement, 69 notation and 26 program groups plus 2 notation properties (seed 253460483). Single-letter B reads “b” under the existing renderer. Core parser and engine unchanged.

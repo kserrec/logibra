@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7C.2](#phase-7c--compound-statements),
-implementing explicit statement transcription and readings.** Phases 1–5 shipped
+**Next is [Step 7C.3](#phase-7c--compound-statements),
+deciding pure compound statements.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -675,10 +675,9 @@ other book exists. A limit cannot turn a partial page into a complete answer set
 one world over a possibly empty domain. The [checks](LOG.md#step-7c1)
 distinguish legacy lifting, opaque rewrites and shared witnesses.
 
-**7C.2** Specify and implement canonical transcription and readings for the admitted
-connectives, including precedence and sign scope. Protect existing comments, brackets
-and quoted names. For example `+[p]` alone currently fails the two-signed-term parser.
-Keep unsupported operations explicit until their semantics are implemented.
+**7C.2 · Transcribe and read bracketed statements. ✅ COMPLETE.** [Statement.parse](lib/tfl/statement.ml) preserves outer signs, comments and
+quoted labels through a separate [operation](docs/statements.md#transcription).
+[Checks](LOG.md#step-7c2) include grouped readings and located refusals.
 
 **7C.3** Decide pure compound statements with checked truth assignments or closed
 branches. Test detachment, disjunction, denial, vacuity, nested conditionals, invalid
