@@ -156,24 +156,32 @@ let () =
                 "the syntax position is translated past leading spaces"
           | Error _ -> failwith "expected both independent diagnostics"));
   test "malformed UTF-8 is refused at its exact file location" (fun () ->
-      with_temp ".tfl" ("−S+P\n+S+" ^ "\xC3\x28") (fun path ->
+      let check_prefix (prefix, column) =
+        let line = prefix ^ "\xC3\x28" in
+        with_temp ".tfl" ("−S+P\n" ^ line) (fun path ->
           match Tfl.Source_file.load path with
           | Error [ diagnostic ] ->
               check
                 (diagnostic.kind = Tfl.Source_file.Lexical)
                 "invalid UTF-8 is lexical input, not an internal crash";
               check
-                (diagnostic.line = Some 2 && diagnostic.column = Some 4)
-                "first malformed byte location";
-              check
-                (Option.map
-                   (fun span -> span.Tfl.Source.end_pos.column)
-                   diagnostic.span
-                 = Some 4
-                && diagnostic.source_line = Some ("+S+" ^ "\xC3\x28"))
-                "malformed UTF-8 uses a zero-width source span at the bad byte";
+                (diagnostic.line = Some 2 && diagnostic.column = Some column
+                && diagnostic.source_line = Some line)
+                ("first malformed byte after " ^ prefix);
+              (match diagnostic.span with
+              | Some span ->
+                  let pos = span.start_pos in
+                  check
+                    (span.end_pos = pos && pos.line = 2 && pos.column = column
+                    && pos.codepoint_offset = 5 + column - 1)
+                    "zero-width range after a five-code-point first line"
+              | None -> failwith "missing malformed UTF-8 span");
               check_eq diagnostic.message "File is not well-formed UTF-8"
-          | _ -> failwith "expected one UTF-8 diagnostic"));
+          | _ -> failwith "expected one UTF-8 diagnostic")
+      in
+      (* Include a multibyte minus and a non-BMP quoted character on
+         the same line as the error. Bytes and UTF-16 units both differ. *)
+      List.iter check_prefix [ ("+S+", 4); ("−\"🐈\"+", 6) ]);
   test "the file loader requires the .tfl extension" (fun () ->
       with_temp ".txt" "−S+P\n" (fun path ->
           match Tfl.Source_file.load path with

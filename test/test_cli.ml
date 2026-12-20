@@ -122,10 +122,23 @@ let () =
       let open Yojson.Safe.Util in
       let tree json = member "evidence" json |> index 0 |> member "tree" in
       let proof = tree support in
+      (* The three witnesses are pairwise incompatible. Assigning a
+         second one to the same owner must close exactly that branch.
+         Check all nested identifiers independently of the serializer. *)
+      let rec replay assigned witness node =
+        let cases = to_list (member "cases" node) in
+        witness <= 3 && member "split" node = `Int witness
+        && not (List.mem_assoc "closed" (to_assoc node))
+        && List.map (member "owner") cases = [ `Int 4; `Int 5 ]
+        && List.for_all
+             (fun branch ->
+               let owner = member "owner" branch and reason = member "reason" branch in
+               if List.mem owner assigned then reason = `Assoc [ ("closed", owner) ]
+               else replay (owner :: assigned) (witness + 1) reason)
+             cases
+      in
       check "the query and its denial close both named branches"
-        (proof = tree c && member "split" proof = `Int 1
-        && List.map (member "owner") (to_list (member "cases" proof))
-           = [ `Int 4; `Int 5 ])
+        (proof = tree c && replay [] 1 proof)
   | _ -> failwith "lost a singleton coverage reply");
   let help = run_help "logibra-engine" in
   check "help names the installed executable"

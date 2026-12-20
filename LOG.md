@@ -1820,3 +1820,19 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   were checked exhaustively and 242 by sampling. All 3,642 two-object
   proofs were checked exhaustively through size two. Neither suite
   refused a case. The model oracle itself does not interpret levels.
+
+### Test audit after Step 6.5
+
+- [Full test audit](docs/test-audit-2026-12-20.md), including per-suite
+  timings, independent repetitions and mutation results. Across three
+  runs of the 33 permitted Dune executables and the JavaScript unit
+  suite there were no intermittent failures. Both long OCaml model
+  runs, three full differential runs and two frozen JavaScript model
+  runs passed. The frozen source hashes matched.
+- Seventeen of twenty one-at-a-time changes in an isolated copy were
+  caught at first. Two weak assertions missed three regressions. The
+  revised CLI check follows all branches of the serialized proof. The
+  file test now distinguishes byte width from code-point columns on
+  the line containing a malformed sequence. All three regressions were
+  caught on replay, including against Step 6.6a. No tests were removed.
+  No executable behavior changed.
