@@ -676,11 +676,13 @@ module Signed = struct
 
   let prepare_find b program source =
     let* parsed = Named_query.parse source in
-    let* _, vocabulary = prepare b program in
-    Named_query.resolve vocabulary parsed
+    let* k, vocabulary = prepare b program in
+    let* template = Named_query.resolve vocabulary parsed in
+    Ok (template, k, vocabulary)
 
   let parse_find program source =
-    prepare_find (Derive.create_work_budget ()) program source
+    let* template, _, _ = prepare_find (Derive.create_work_budget ()) program source in
+    Ok template
 
   let parse where id source =
     let* located = Safe.parse_located ~where source in
@@ -712,15 +714,17 @@ module Signed = struct
             in
             finish query b program.origins v search verify)
 
-  let check_program max_work program finish =
-    let where = "consistency" in
-    let* b = budget where max_work in
-    let* k, v = prepare b program in
-    Safe.guard ~where (fun () ->
+  let check_prepared b program k v finish =
+    Safe.guard ~where:"consistency" (fun () ->
         Derive.consume_work b 2048;
         finish b program.origins v
           (fun () -> Signed_terms.consistency b k)
           (Signed_replay.check b v program.compiled_props None))
+
+  let check_program max_work program finish =
+    let* b = budget "consistency" max_work in
+    let* k, v = prepare b program in
+    check_prepared b program k v finish
 
   let compare_inputs max_work left right finish =
     let where = "equivalence" in
@@ -751,6 +755,78 @@ module Signed = struct
     question max_work program source (fun _ -> issue)
   let verify_answer ?(max_work = ceiling) program source report =
     question max_work program source (fun _ -> replay report)
+
+  type binding = { candidate : Object_catalog.entry; evidence : question report }
+  type stop = Work_limit | Ground_size
+  type coverage =
+    | Complete
+    | Partial of { reason : stop; unchecked : Object_catalog.entry list }
+  type bindings = {
+    template : Named_query.t;
+    base : Signed_terms.check report;
+    rows : binding list;
+    coverage : coverage;
+    limit : int;
+    spent : int;
+  }
+
+  (* Reserve the variable, source and one key and source reference per
+     candidate, including the unchecked suffix. The output never copies
+     a candidate's entire mention list. *)
+  let reserve_find b (t : Named_query.t) catalog =
+    Safe.guard ~where:"query" (fun () ->
+        Derive.consume_work b
+          (1024 + (16 * String.length t.source) + Derive.term_work t.predicate.term);
+        List.iter (fun (entry : Object_catalog.entry) ->
+            Derive.consume_work b (512 + (6 * String.length (fst entry.key)))) catalog;
+        Notation.print_signed_term t.predicate)
+
+  let ground_claim b predicate (name, singular) =
+    Safe.guard ~where:"query" (fun () ->
+        Derive.consume_work b (128 + String.length name + String.length predicate);
+        let subject = Notation.print_term (Ast.Atom { name; singular }) in
+        if String.length "±" + String.length subject + String.length predicate >
+           Safe.max_source_bytes then None
+        else Some ("±" ^ subject ^ predicate))
+
+  (* Give the ordinary ground operation exactly the balance. Its work
+     includes source evidence and replay. Only a finished check earns a row. *)
+  let check_candidate b program predicate (candidate : Object_catalog.entry) =
+    let* claim = ground_claim b predicate candidate.key in
+    match claim with
+    | None -> Ok None
+    | Some text ->
+        let* evidence = ask ~max_work:b.remaining program text in
+        Derive.consume_work b evidence.work;
+        Ok (Some { candidate; evidence })
+
+  let find ?(max_work = ceiling) program source =
+    let* b = budget "query" max_work in
+    let* template, k, v = prepare_find b program source in
+    let before = b.remaining in
+    let* predicate = reserve_find b template program.named_objects in
+    let reservation = before - b.remaining in
+    let* base = check_prepared b program k v issue in
+    (* The base report quotes just the cost of the ordinary consistency
+       operation. The enclosing request also pays for the reservation. *)
+    let base = { base with work = base.work - reservation } in
+    let finish rev_rows coverage =
+      Ok { template; base; rows = List.rev rev_rows; coverage;
+           limit = b.limit; spent = b.limit - b.remaining }
+    in
+    let rec visit rev_rows = function
+      | [] -> finish rev_rows Complete
+      | candidate :: rest as unchecked ->
+          let stop reason = finish rev_rows (Partial { reason; unchecked }) in
+          match check_candidate b program predicate candidate with
+          | Error { kind = Resource_limit; _ } ->
+              b.remaining <- 0;
+              stop Work_limit
+          | Error _ as failure -> failure
+          | Ok None -> stop Ground_size
+          | Ok (Some row) -> visit (row :: rev_rows) rest
+    in
+    visit [] program.named_objects
 
   let parse_derivation b steps =
     let rec loop n remaining acc = function

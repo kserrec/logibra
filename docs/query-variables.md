@@ -5,7 +5,8 @@ Term Logibra · `named-unary-0.1` · Step 18.1 design
 This is a query operation over the [compiled catalog](runtime-api.md#named-objects).
 Its logical meaning comes entirely from [signed ground questions](signed-terms.md).
 The [typed parser](runtime-api.md#named-query-parsing) implements the
-first form. Enumeration and command support follow in Steps 19.2 and 19.3.
+first form. [Runtime enumeration](runtime-api.md#named-subject-enumeration)
+implements the checks below. Command support follows in Step 19.3.
 
 ## One free subject
 
@@ -154,7 +155,7 @@ Their extra syntax remains unavailable in the first form.
 The [executable table](../test/test_bindings.ml) records 11 cases
 and 19 individual ground questions. Each question has an independently
 checked verdict and a replayable signed report. The partial case
-specifies the expected stopping point before a runtime limit is chosen.
+stops after the first candidate with a limit of 20,000 work units.
 
 Use the [four-fact program](../PLAN.md#phase-19--first-end-to-end-database).
 In catalog order the independent interpretation count gives these rows.

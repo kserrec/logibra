@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 19.2](#phase-19--first-end-to-end-database),
-checking the unary query against each named object.** Step 7A.1 has
+**Next is [Step 19.3](#phase-19--first-end-to-end-database),
+exposing the named query through the engine, command and REPL.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -561,9 +561,11 @@ named subject and checks signed predicates against the compiled file.
 [Validation](LOG.md#step-191) covers illegal positions, quotation,
 unknown names, original spans and the existing ground parser.
 
-**19.2** Implement a one-variable unary query in the runtime by exhaustive substitution.
-Return per-binding support on both sides, reasons for unresolved work and a separate
-enumeration status. Preserve source evidence. Compare every row to 18.2.
+**19.2 · Enumerate named subjects. ✅ COMPLETE.** The
+[typed operation](docs/runtime-api.md#named-subject-enumeration)
+returns the base consistency report and each completed ground report.
+It records the unchecked suffix and reason on interruption.
+[All 18.2 cases matched](LOG.md#step-192).
 
 **19.3** Expose that operation in JSON, the command and the REPL, with one offline,
 documented example. Reload after a fact changes and repeat the query. Force a limit
@@ -587,6 +589,12 @@ aliases. The four representatives suffice here (three names and one existential)
 Add `±Ada*−Reader` to test conflict handling.
 Remove it and require the original answers and replayable reasons. Record baseline work
 and latency here before optimizing. This is the first database demonstration.
+
+**Step 19.2 baseline.** In one compiled program, 1,000 complete Reader
+queries took 0.3099 seconds at 39,320 units each. Non-Staff Reader took
+0.3359 seconds for 1,000 at 42,291 units each. Both completed all three
+rows, each with ground evidence. A limit of 20,000 units on Reader
+completed Ada alone. These are local measurements without process startup.
 
 ### Phase 7B — Named relations before general quantified search
 

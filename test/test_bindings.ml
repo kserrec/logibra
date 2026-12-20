@@ -105,6 +105,99 @@ let check_case case =
              List.for_all2 (=) case.rows (List.mapi (fun i _ -> List.nth full.rows i) case.rows))
         "a partial result must keep the same completed prefix")
 
+let check_bindings case =
+  let k = compile case.source |> Result.get_ok in
+  let limit = if case.unchecked = [] then Derive.default_max_work else 20_000 in
+  let result = Signed.find ~max_work:limit k case.template |> Result.get_ok in
+  let original = Signed.parse_find k case.template |> Result.get_ok in
+  check (result.template = original && result.limit = limit
+         && result.base = (Signed.consistency k |> Result.get_ok)
+         && Signed.verify_consistency k result.base = Ok true) "base or template changed";
+  let candidates = named_objects k in
+  let completed =
+    List.map (fun (row : Signed.binding) -> row.candidate) result.rows
+  in
+  let remaining =
+    match result.coverage with
+    | Complete -> check (case.unchecked = []) "false completion"; []
+    | Partial {reason; unchecked} ->
+        check (reason = Work_limit && result.spent = limit && case.unchecked <> [])
+          "unexpected interruption";
+        unchecked
+  in
+  check (completed @ remaining = candidates &&
+         List.map (fun entry -> entry.Object_catalog.key) remaining = case.unchecked)
+    "missing key, changed source mention or reshuffled remainder";
+  let spent = ref result.base.work in
+  List.iter2 (fun (row : Signed.binding) (key, text, verdict) ->
+      let ground = Signed.ask k text |> Result.get_ok in
+      check (row.candidate.key = key && row.evidence = ground &&
+             Answer_policy.verdict row.evidence.result.answer = verdict &&
+             Signed.verify_answer k text row.evidence = Ok true)
+        ("binding evidence diverged from " ^ text);
+      spent := !spent + row.evidence.work) result.rows case.rows;
+  check (result.spent > !spent && result.spent <= limit) "unaccounted grounding work"
+
+let limits () =
+  test "every interrupted prefix retains complete evidence and identifies the rest" (fun () ->
+      let k = compile library |> Result.get_ok in
+      let find n = Signed.find ~max_work:n k reader in
+      let full = Result.get_ok (find max_int) in
+      check (full.limit = Derive.default_max_work && full.coverage = Complete)
+        "caller raised the ceiling";
+      check ((Result.get_ok (find full.spent)).rows = full.rows) "exact budget";
+      let split n count =
+        let r = Result.get_ok (find n) in
+        match r.coverage with
+        | Partial {reason = Work_limit; unchecked} ->
+            check (List.length r.rows = count && r.spent = n && r.base = full.base &&
+                   r.rows = List.filteri (fun i _ -> i < count) full.rows &&
+                   unchecked = List.filteri (fun i _ -> i >= count) (named_objects k))
+              "not the same completed prefix and unexamined suffix"
+        | _ -> failwith "expected a partial report"
+      in
+      split 10_000 0; split 20_000 1; split (full.spent - 1) 2;
+      List.iter (fun n ->
+          match find n with
+          | Error { kind = Resource_limit; _ } -> ()
+          | _ -> failwith "base refusal masked as a row or empty enumeration")
+        [-1; 0; 1; full.base.work - 1];
+      check (find max_int = Ok full) "interruption polluted the next request");
+  test "oversized ground claim stops at the first affected name" (fun () ->
+      let run ?(before = "") ?(after = "") len =
+        (* A single use in a short predicate leaves room to check the
+           maximum claim without exhausting the independent work cap. *)
+        let source = "@term Reader\n" ^ before ^ "±" ^ String.make len 'X' ^ "*+T" ^ after in
+        let k = compile source |> Result.get_ok in
+        Signed.find k reader |> Result.get_ok
+      in
+      let exact = run 65526 in
+      check (exact.coverage = Complete &&
+             String.length (List.hd exact.rows).evidence.result.goal.text = 65536)
+        "maximum-sized claim did not fit";
+      (match (run 65527).coverage with
+       | Partial {reason = Ground_size; unchecked = [_]} -> ()
+       | _ -> failwith "expected refusal one byte over");
+      let one_over = run ~before:"±Ada*+Reader\n" ~after:"\n@object Cal*" 65527 in
+      match one_over.rows, one_over.coverage with
+      | [row], Partial {reason = Ground_size; unchecked = [over;last]} ->
+          check (row.candidate.key = ada && String.length (fst over.key) = 65527 &&
+                 last.key = cal && one_over.spent < one_over.limit)
+            "the oversized name was dropped or mislabeled as budget exhaustion"
+      | _ -> failwith "ground-size coverage");
+  test "a failure before enumeration is never an empty result" (fun () ->
+      let empty = compile "@term Reader" |> Result.get_ok in
+      let unsupported = compile "+A+(R+B)" |> Result.get_ok in
+      List.iter (fun (k,q,kind) ->
+          match Signed.find k q with
+          | Error e -> check (e.kind = kind) "wrong named query error class"
+          | Ok _ -> failwith "invalid template or program returned rows")
+        [empty, "±?x+Unknown", Safe.Name_resolution; empty, "±?x+?y", Syntactic;
+         unsupported, "±?x+A", Outside_fragment])
+
 let () =
-  List.iter (fun case -> test case.label (fun () -> check_case case)) cases;
-  finish "named ground expectations"
+  List.iter (fun case ->
+      test case.label (fun () -> check_case case);
+      test ("enumerate " ^ case.label) (fun () -> check_bindings case)) cases;
+  limits ();
+  finish "named binding checks"

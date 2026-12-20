@@ -196,6 +196,25 @@ module Signed : sig
   val verify_answer :
     ?max_work:int -> program -> string -> question report -> (bool, Safe.failure) result
 
+  type binding = { candidate : Object_catalog.entry; evidence : question report }
+  type stop = Work_limit | Ground_size
+  type coverage =
+    | Complete
+    | Partial of { reason : stop; unchecked : Object_catalog.entry list }
+  type bindings = {
+    template : Named_query.t;
+    base : Signed_terms.check report;
+    rows : binding list;
+    coverage : coverage;
+    limit : int;
+    spent : int;
+  }
+
+  (** Check the entire base and then each named subject in first-mention
+      order. A partial result identifies the unexamined suffix, including
+      the first candidate whose check could not be finished. *)
+  val find : ?max_work:int -> program -> string -> (bindings, Safe.failure) result
+
   (** Replay a positive answer and check the supplied derivation of
       that question under one allowance. Steps cite one-based inputs
       or earlier steps. Each string states the conclusion of its rule.

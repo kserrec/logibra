@@ -2316,3 +2316,31 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   existing parser with Ada as subject. All 10,000 variable forms were
   refused by the ground parser. All 10,000 misplaced variables were
   located exactly. No command accepts the syntax in this step.
+
+### Step 19.2
+
+- Implemented [enumeration](docs/runtime-api.md#named-subject-enumeration).
+  Reuse the signed consistency operation and pass the remaining work to
+  each ordinary checked ground question. The printed slot and predicate
+  come from separate structural values. Both the checked prefix and the
+  untouched suffix preserve catalog identities and source references.
+- All eleven [expected cases](test/test_bindings.ml) agreed row for
+  row with the ground reports and replayed. The [baseline](PLAN.md#phase-19--first-end-to-end-database)
+  includes both full queries and the 20,000-unit cutoff. At 10,000
+  units all three keys remained unchecked. At 39,319 the last one
+  remained. An exact 39,320 completed all three. A large declaration
+  and an earlier row exhausted the work budget before the byte test.
+  A single occurrence instead isolated a 65,536-byte claim and the
+  separate refusal one byte over. A middle oversized key preserves
+  the previous row and the full unchecked suffix.
+- The 25 binding groups and nine related suites passed. A separate
+  generated comparison (seed 182192) made 1,200 full requests,
+  checked 5,735 rows against direct calls and replay, then tried a
+  lower work limit on each request. There were 1,021 partial reports.
+  Before and after extracting ground construction and candidate checking,
+  the 3,303,988 bytes of serialized results matched exactly.
+- The additional full differential run on the Step 17.3 source copy
+  finished successfully, seed 78205480. All 18 groups passed, covering
+  884,000 generated cases. The 604-string corpus gave 2,374 checks
+  with zero disagreements after the documented exemptions. Generated
+  cases replayed five scope differences and confirmed two joint proofs.

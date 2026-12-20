@@ -93,6 +93,27 @@ It can succeed with an empty catalog. An unknown predicate atom gets
 a `name_resolution` diagnostic at its first unknown token. A signed
 profile refusal in the file identifies its original premise.
 
+### Named subject enumeration
+
+`Tfl.Runtime.Signed.find ?max_work program "±?who+Reader"` runs the
+[unary named query](query-variables.md). Its result has a parsed
+`template`, a verified `base` consistency report, ordered `rows`,
+`coverage`, the effective `limit` and total work `spent`. Each row
+pairs a catalog `candidate` with `evidence`, the full report of
+`Signed.ask` on the ground claim in `evidence.result.goal.text`.
+Use `Signed.verify_answer` to replay that check. Bindings for fixed
+aliases remain separate. A base conflict skips the two polarity checks.
+
+`Complete` counts all named candidates, even if there are none or
+some rows are open. `Partial {reason; unchecked}` identifies the first
+unfinished candidate and every later one. The reason is `Work_limit`
+or `Ground_size` when the compact claim exceeds 65,536 bytes.
+Failures in validation, output reservation or base checking produce an
+error without a report. The allowance is shared across the request
+and capped at 8,000,000 units. The enclosing cost includes grounding
+and catalog metadata. Ground and base report costs retain their
+standalone meanings.
+
 ### Named objects
 
 `Tfl.Runtime.named_objects program` returns the compiled list of
