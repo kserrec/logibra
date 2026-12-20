@@ -2442,3 +2442,18 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
 - The five related suites passed all 68 groups. No production change.
   Split the solver and certificate work from runtime source tracking
   and public admission before implementation.
+
+### Step 7B.3
+
+- Added the [fixed-tuple decision and verifier](lib/tfl/ground_terms.mli).
+  A signed model either extends directly or supplies a pair of
+  conflicting tuples. Refute every possible separation to close
+  a branch. Replay reconstructs tuple coordinates from source roles.
+  No legacy operation or syntax changed.
+- The [decision tests](test/test_ground_terms.ml) matched 1,075
+  questions over 123,760 independently enumerated interpretations
+  without sampling or cap refusals. Independently evaluated every
+  returned model. Tested missing, repeated and reordered branches,
+  altered tables, wrong relation arity, unknown symbols, both
+  orientations, limits and recovery. Six focused suites passed
+  all 62 groups.

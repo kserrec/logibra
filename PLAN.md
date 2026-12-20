@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7B.3](#phase-7b--named-relations-before-general-quantified-search),
-deciding ground tuple questions with replayable evidence.** Phases 1–5 shipped
+**Next is [Step 7B.3a](#phase-7b--named-relations-before-general-quantified-search),
+binding the checked relation evidence to source occurrences.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -612,9 +612,9 @@ and a countermodel to the converse.
 [reference](test/ground_reference.ml) cover aliasing, unary witnesses
 and both polarities. See [checks](LOG.md#step-7b2).
 
-**7B.3** Decide fixed facts and questions with checked models and proofs. Compare with 7B.2,
-validate active/passive equivalences and reject the converse. Replay a tuple clash
-that depends on identity.
+**7B.3 · Decide fixed binary facts. ✅ COMPLETE.** [Checked models and closures](docs/named-relations.md#evidence-for-fixed-tuples)
+cover both orientations and all coordinate differences. The
+[comparison](LOG.md#step-7b3) includes a clash forced by identity.
 
 **7B.3a** Expose the ground operation through the typed runtime. Bind
 the result to original statements and roles, reject unsupported mixtures

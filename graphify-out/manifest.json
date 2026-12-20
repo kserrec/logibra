@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797783044.9492702,
-    "seen": 1797783054.7778013,
-    "ast_hash": "0e1bc8371b16e8cecc39a237234d5c22",
+    "mtime": 1797783288.1466405,
+    "seen": 1797783303.3649514,
+    "ast_hash": "a08f52c5b7d042fc0b5470b8a9a48758",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797783044.9399686,
-    "seen": 1797783054.777815,
-    "ast_hash": "fafe358a48208beae58895dd1615c758",
+    "mtime": 1797783288.1358097,
+    "seen": 1797783303.3649616,
+    "ast_hash": "8f634dde357a61005cc6b2f45d57112d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1021,9 +1021,27 @@
     "semantic_hash": ""
   },
   "docs/named-relations.md": {
-    "mtime": 1797783044.803267,
-    "seen": 1797783054.7779665,
-    "ast_hash": "ac848d03940f0e7f256209e47a847937",
+    "mtime": 1797783276.5383883,
+    "seen": 1797783303.3651123,
+    "ast_hash": "5cdc58c8e613d734658bab0f2a95a9a8",
+    "semantic_hash": ""
+  },
+  "lib/tfl/ground_terms.ml": {
+    "mtime": 1797783276.531388,
+    "seen": 1797783303.3644428,
+    "ast_hash": "17cd254da9a4ef613fd5f9263f864ea0",
+    "semantic_hash": ""
+  },
+  "lib/tfl/ground_terms.mli": {
+    "mtime": 1797783276.537797,
+    "seen": 1797783303.3644483,
+    "ast_hash": "33e88e24ee2d4799915334197df26cb6",
+    "semantic_hash": ""
+  },
+  "test/test_ground_terms.ml": {
+    "mtime": 1797783276.5354857,
+    "seen": 1797783303.3647103,
+    "ast_hash": "0b7efb9a4f995bfb43ed0078e0556245",
     "semantic_hash": ""
   }
 }

@@ -128,3 +128,37 @@ give 33 with the positive fact. Of those, 17 identify the two names,
 25 satisfy its unmarked reversal and eight falsify it. Requiring the
 explicit negative reversal leaves exactly those eight. They all
 separate the names.
+
+## Evidence for fixed tuples
+
+The [decision procedure](../lib/tfl/ground_terms.ml) keeps the
+unary vocabulary in structural order. In the unary proof, a tuple
+premise becomes a reflexive anchor for its first role at the same
+line number. Anchors for its remaining roles follow the original
+premises, in line and role order. This retains all denotations.
+A unary question or its denial, when assumed, follows these anchors.
+A tuple question or its denial instead supplies tuple occurrence zero.
+Each branch assumption follows the unary premises accumulated so far.
+
+- A model supplies the signed rows and the sorted distinct positive
+  tuples of this branch. Coordinates are zero-based row numbers.
+  Check the rows independently. Traverse the original participant
+  order and assign each denotation directly to its recorded role.
+  Require every positive entry and reject every negative one. The
+  table contains exactly the required positives in this certificate.
+- A `Classes` leaf is an ordinary [signed refutation](signed-terms.md).
+  A `Separate` node cites two opposite occurrences of the same key.
+  For each role in ascending order with different written keys,
+  append their inequality and check the corresponding child. Omit
+  identical keys because a name cannot differ from itself. When
+  every coordinate is identical there are no children. This closes
+  that branch immediately. The checker never calls the solver.
+
+For example, require R(a,b), exclude R(b,a) and identify a with b.
+There are two roles at which the tuples might differ. Both alternatives
+contradict the identity. Removing the identity allows two distinct
+points with just R(a,b). Removing the negative instead allows the
+single point with a loop. A failed attempt to separate just the first
+coordinate cannot close a branch. In the worst case search branches
+for each pair of opposite facts, in addition to the signed search at
+each node. Work exhaustion yields a refusal.
