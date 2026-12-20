@@ -2717,3 +2717,30 @@ through size two. Neither group had a refusal.
 
 - The translation settings test now supplies synthetic settings in memory and checks the public file path with ordinary arithmetic text. The same line reader and process-first lookup serve the client. This lets the entire Dune suite run without a dotenv fixture.
 - All 15 settings checks and 72 offline client checks passed. An isolated change that made every readable file yield no entries survived the first in-memory test. The public path check caught it and the restored loader passed.
+- Both hosted jobs passed on [`ecd7426`](https://github.com/kserrec/logibra/actions/runs/50696777678), including installation outside the checkout and a separate library consumer.
+
+### Step 22.1
+
+[Decision and examples](docs/rule-boundary.md) · [executable checks](test/test_rule_boundary.ml)
+
+- The original core classification replayed before and after the relational queries. The join checked all 64 assignments and found exactly (a,c) and (b,d). The equality variant kept both middle spellings for (a,d). A separate closed conditional proved its specified pair.
+- With two inclusions per source, all 16 Path and all 16 Edge answers replayed. Six paths and three edges followed. The other answers stayed open. All 64 endpoint checks across the 16 two-name graphs agreed with the direct graph test. These finite examples supplement the induction and countermodels in the decision.
+- The anonymous-middle example gave four open named edge answers and a checked two-step consequence. The ground join rejected the quantified input as outside its fragment. Separately, adding the two general inclusions for a to that premise and asking Path(a,c) reached the 32-point search limit. The deliberately one-unit Path enumeration also stopped without an answer. No refusal counted as a negative result.
+- A fresh OCaml 4.14.5 build took 12 seconds. All 61 Dune tests passed in 93 seconds, including seven new groups, both translation suites, and the short oracle and differential checks. Step 22.1 adds tests and documentation only. No inference change.
+
+| Default request | Completed | Work units | Answer bytes | Median CPU ms |
+|---|---:|---:|---:|---:|
+| Core classification | 1/1 | 4,195 | 43 | 0.020 |
+| Join on three edges | 64/64 | 1,904,823 | 26,538 | 7.433 |
+| Direct Edge pairs after the transformation | 16/16 | 139,888 | 4,241 | 2.572 |
+| Path pairs after the transformation | 16/16 | 3,584,088 | 316,442 | 94.093 |
+| Path(a,d) alone after the transformation | 1/1 | 70,384 | 6,051 | 1.082 |
+
+Local measurements over the four-name chain for the relational requests.
+CPU times use 11 calls on prepared inputs, excluding separate verification.
+Work is reported by the core and join. For binary calls the least successful
+work allowance was checked again one unit below it. Bytes sum OCaml
+`Marshal.No_sharing` sizes of answers including models, with the base
+check included separately for the join. These are local size measurements.
+Counting each split and clash in the positive refutations gives 72 nodes
+for all Edge answers, 30,072 for all Path answers and 554 for Path(a,d).

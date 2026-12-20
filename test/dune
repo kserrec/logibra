@@ -417,3 +417,8 @@
  (name test_relation_census)
  (modules test_relation_census)
  (libraries tfl test_support))
+
+(test
+ (name test_rule_boundary)
+ (modules test_rule_boundary)
+ (libraries tfl test_support))

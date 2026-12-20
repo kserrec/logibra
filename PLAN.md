@@ -6,13 +6,14 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Phase 7 is complete through Step 7F.9.** Work stopped here.
+**Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
 links to the typed APIs and the [final checks](LOG.md#step-7f9).
 Phases 17–21 are also complete as the intervening database milestones.
 
-**Next is [Step 22.1](#phase-22--determine-what-actually-needs-a-rule),
-the first unstarted step in document order.** Phase 8 remains unstarted.
+[Step 22.1](docs/rule-boundary.md) establishes which questions TFL can
+already answer. **Next is [Step 22.2](#phase-22--determine-what-actually-needs-a-rule)**,
+the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -825,10 +826,12 @@ has round trips and direction-sensitive tests. Parsing alone earns no inference 
 
 ### Phase 22 — Determine what actually needs a rule
 
-**22.1** Express classification, a relational join and reachability in the strongest
-admitted TFL first. Compare a TFL transformation with a separate finite rule layer
-only for the remaining gaps. Record a concrete example gained and a limit imposed.
-Keep a TFL universal executable without duplicating it in rule syntax.
+**22.1 · Determine what existing TFL can express. ✅ COMPLETE.**
+[Classification, joins and paths](docs/rule-boundary.md) keep the original
+universal executable and use two ordinary inclusions per source for reachability.
+Reserve a separate finite operation for reusable proofs through named edges.
+A path through an unnamed middle shows what that restriction costs. The
+[checks](LOG.md#step-221) preserve the distinction between paths and direct edges.
 
 **22.2** Specify range restriction, positive bodies including explicitly signed facts,
 allowed heads, grounding, evidence and interactions with logical identity. Begin with
