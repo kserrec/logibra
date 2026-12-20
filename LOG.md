@@ -2045,3 +2045,15 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   the new suite. All restored controls passed.
 - Build, 37 permitted OCaml test executables and 201 JavaScript tests
   passed on OCaml 4.14.5. The dotenv fixture remained excluded.
+
+### Command refactor after Step 7A.2
+
+- File and REPL requests now share evaluation, presentation and diagnostic
+  labels for `ask`, `query` and `describe`. The JSON-lines command shares
+  field extraction and compilation across those three operations.
+- Before and after the change, 70 engine checks, 31 command tests and
+  24 runtime tests passed. Compared isolated installations on 198 file
+  commands, 16 REPL sessions and 108 engine requests. All output and
+  diagnostic bytes and all exit codes matched, including invalid input,
+  conflicts, missing files and reload. The 14-request checked workload
+  and malformed UTF-8 checks passed again. No inference or test changes.

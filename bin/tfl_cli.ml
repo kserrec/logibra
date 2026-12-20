@@ -121,22 +121,18 @@ let cmd_compile json =
       | Error response -> response
       | Ok program -> runtime_success "compile" (compile_fields program))
 
-let cmd_query json =
-  with_string_fields "program" "query" json (fun source query ->
+let program_request operation input run fields json =
+  with_string_fields "program" input json (fun source argument ->
       with_compiled_program source (fun program ->
-          Tfl.Runtime.query program query
-          |> runtime_response "query" query_fields))
+          run program argument |> runtime_response operation fields))
 
-let cmd_ask json =
-  with_string_fields "program" "query" json (fun source query ->
-      with_compiled_program source (fun program ->
-          Tfl.Runtime.ask program query |> runtime_response "ask" ask_fields))
+let cmd_query =
+  program_request "query" "query" (fun p q -> Tfl.Runtime.query p q) query_fields
 
-let cmd_describe json =
-  with_string_fields "program" "term" json (fun source term ->
-      with_compiled_program source (fun program ->
-          Tfl.Runtime.describe program term
-          |> runtime_response "describe" describe_fields))
+let cmd_ask =
+  program_request "ask" "query" (fun p q -> Tfl.Runtime.ask p q) ask_fields
+
+let cmd_describe = program_request "describe" "term" Tfl.Runtime.describe describe_fields
 
 let cmd_consistency json =
   with_string_field "program" json (fun source ->

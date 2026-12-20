@@ -359,15 +359,6 @@ let query_presentation loaded result =
     query_human result,
     file_field loaded :: Runtime_json.query_fields result )
 
-let run_query ~json path source =
-  let loaded = load_or_fail ~json "query" path in
-  let result =
-    Tfl.Runtime.query (Tfl.Source_file.runtime loaded) source
-    |> safe_or_fail ~json ~operation:"query" ~input_label:"query"
-  in
-  let status, human, fields = query_presentation loaded result in
-  emit_result ~json "query" status human fields
-
 let ask_loaded loaded source =
   match Tfl.Runtime.ask (Tfl.Source_file.runtime loaded) source with
   | Error ({ where = Some label; _ } as failure)
@@ -413,14 +404,6 @@ let ask_presentation loaded (result : Tfl.Runtime.ask_result) =
   in
   (status, human, file_field loaded :: Runtime_json.ask_fields result)
 
-let run_ask ~json path source =
-  let loaded = load_or_fail ~json "ask" path in
-  let result =
-    ask_loaded loaded source |> safe_or_fail ~json ~operation:"ask" ~input_label:"query"
-  in
-  let status, human, fields = ask_presentation loaded result in
-  emit_result ~json "ask" status human fields
-
 let describe_human (result : Tfl.Runtime.term_result) =
   let answers =
     match result.answers with
@@ -449,14 +432,29 @@ let describe_presentation loaded result =
     describe_human result,
     file_field loaded :: Runtime_json.describe_fields result )
 
-let run_describe ~json path source =
-  let loaded = load_or_fail ~json "describe" path in
-  let result =
-    Tfl.Runtime.describe (Tfl.Source_file.runtime loaded) source
-    |> safe_or_fail ~json ~operation:"describe" ~input_label:"term"
+type request = Query of string | Ask of string | Describe of string
+
+let request_labels = function
+  | Query _ -> ("query", "query")
+  | Ask _ -> ("ask", "query")
+  | Describe _ -> ("describe", "term")
+
+let evaluate loaded = function
+  | Query source ->
+      Tfl.Runtime.query (Tfl.Source_file.runtime loaded) source
+      |> Result.map (query_presentation loaded)
+  | Ask source -> ask_loaded loaded source |> Result.map (ask_presentation loaded)
+  | Describe source ->
+      Tfl.Runtime.describe (Tfl.Source_file.runtime loaded) source
+      |> Result.map (describe_presentation loaded)
+
+let run_request ~json path request =
+  let operation, input_label = request_labels request in
+  let loaded = load_or_fail ~json operation path in
+  let status, human, fields =
+    evaluate loaded request |> safe_or_fail ~json ~operation ~input_label
   in
-  let status, human, fields = describe_presentation loaded result in
-  emit_result ~json "describe" status human fields
+  emit_result ~json operation status human fields
 
 let proposition_of_ast proposition : Tfl.Runtime.proposition =
   {
@@ -481,9 +479,7 @@ let run_render ~json source =
     [ ("proposition", Runtime_json.proposition_json proposition) ]
 
 type repl_command =
-  | Repl_query of string
-  | Repl_ask of string
-  | Repl_describe of string
+  | Repl_request of request
   | Repl_consistency
   | Repl_equivalence of string * string
   | Repl_reload
@@ -602,18 +598,18 @@ let split_equivalence_pair source =
 
 let parse_repl_command line =
   let command, argument = command_and_argument line in
-  let needs_argument constructor =
+  let request constructor =
     if argument = "" then Error (command ^ " requires an argument")
-    else Ok (constructor argument)
+    else Ok (Repl_request (constructor argument))
   and takes_no_argument value =
     if argument = "" then Ok value
     else Error (command ^ " does not accept an argument")
   in
   match command with
   | "" -> Ok Repl_empty
-  | "query" -> needs_argument (fun source -> Repl_query source)
-  | "ask" -> needs_argument (fun source -> Repl_ask source)
-  | "describe" -> needs_argument (fun source -> Repl_describe source)
+  | "query" -> request (fun source -> Query source)
+  | "ask" -> request (fun source -> Ask source)
+  | "describe" -> request (fun source -> Describe source)
   | "consistency" -> takes_no_argument Repl_consistency
   | "equivalence" ->
       if argument = "" then Error "equivalence requires LEFT <=> RIGHT"
@@ -698,33 +694,22 @@ let emit_repl_safe_failure ~json operation input_label failure =
     (status_of_safe_failure failure)
     [ input_diagnostic input_label failure ]
 
-let emit_repl_operation ~json ~operation ~input_label ~presentation = function
+let emit_repl_operation ~json ~operation ~input_label = function
   | Error failure -> emit_repl_safe_failure ~json operation input_label failure
-  | Ok result ->
-      let status, human, fields = presentation result in
+  | Ok (status, human, fields) ->
       emit_repl_result ~json operation status human fields
-
-let run_repl_query ~json loaded source =
-  Tfl.Runtime.query (Tfl.Source_file.runtime loaded) source
-  |> emit_repl_operation ~json ~operation:"query" ~input_label:"query"
-       ~presentation:(query_presentation loaded)
-
-let run_repl_describe ~json loaded source =
-  Tfl.Runtime.describe (Tfl.Source_file.runtime loaded) source
-  |> emit_repl_operation ~json ~operation:"describe" ~input_label:"term"
-       ~presentation:(describe_presentation loaded)
 
 let run_repl_consistency ~json loaded =
   Tfl.Runtime.check_consistency (Tfl.Source_file.runtime loaded)
+  |> Result.map (consistency_presentation loaded)
   |> emit_repl_operation ~json ~operation:"consistency"
        ~input_label:"consistency"
-       ~presentation:(consistency_presentation loaded)
 
 let run_repl_equivalence ~json loaded left right =
   Tfl.Runtime.equivalent ~left ~right
+  |> Result.map (equivalence_presentation loaded)
   |> emit_repl_operation ~json ~operation:"equivalence"
        ~input_label:"equivalence"
-       ~presentation:(equivalence_presentation loaded)
 
 let reload_repl ~json path loaded =
   match Tfl.Source_file.load path with
@@ -796,16 +781,9 @@ let run_repl ~json path =
               [ ("usage", `String repl_help) ];
             loop loaded
         | Ok Repl_reload -> loop (reload_repl ~json path loaded)
-        | Ok (Repl_query source) ->
-            run_repl_query ~json loaded source;
-            loop loaded
-        | Ok (Repl_ask source) ->
-            ask_loaded loaded source
-            |> emit_repl_operation ~json ~operation:"ask" ~input_label:"query"
-                 ~presentation:(ask_presentation loaded);
-            loop loaded
-        | Ok (Repl_describe source) ->
-            run_repl_describe ~json loaded source;
+        | Ok (Repl_request request) ->
+            let operation, input_label = request_labels request in
+            evaluate loaded request |> emit_repl_operation ~json ~operation ~input_label;
             loop loaded
         | Ok Repl_consistency ->
             run_repl_consistency ~json loaded;
@@ -856,11 +834,9 @@ let main () =
       emit_result ~json "help" Command_status.Success usage
         [ ("usage", `String usage) ]
   | Ok (json, [ "check"; path ]) -> run_check ~json path
-  | Ok (json, [ "query"; path; proposition ]) ->
-      run_query ~json path proposition
-  | Ok (json, [ "ask"; path; proposition ]) ->
-      run_ask ~json path proposition
-  | Ok (json, [ "describe"; path; term ]) -> run_describe ~json path term
+  | Ok (json, [ "query"; path; source ]) -> run_request ~json path (Query source)
+  | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)
+  | Ok (json, [ "describe"; path; source ]) -> run_request ~json path (Describe source)
   | Ok (json, [ "render"; proposition ]) -> run_render ~json proposition
   | Ok (json, [ "repl"; path ]) -> run_repl ~json path
   | Ok (json, []) -> usage_failure ~json "a command is required"

@@ -60,15 +60,15 @@
     "semantic_hash": ""
   },
   "bin/tfl_cli.ml": {
-    "mtime": 1797769255.941198,
-    "seen": 1797769859.22984,
-    "ast_hash": "c9d8b53188f786a24c9c5a083d4c93dd",
+    "mtime": 1797774942.8081112,
+    "seen": 1797774988.163162,
+    "ast_hash": "02ec13287f4412e51bce6881de68a734",
     "semantic_hash": ""
   },
   "bin/tfl_command.ml": {
-    "mtime": 1797769393.5937102,
-    "seen": 1797769859.2298481,
-    "ast_hash": "399f78622dc81d6f472e9bd2401f0077",
+    "mtime": 1797774942.7561107,
+    "seen": 1797774988.1631646,
+    "ast_hash": "70f93143018857d32167171e82921ef1",
     "semantic_hash": ""
   },
   "engine/oracle.js": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797774446.350816,
-    "seen": 1797774677.4281955,
-    "ast_hash": "8ba6669fc5337cf4dd6d6934f7949c0b",
+    "mtime": 1797774843.7499077,
+    "seen": 1797774988.1634004,
+    "ast_hash": "7180bc5c980bac8d0498d2054a4931ff",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797774446.2928154,
-    "seen": 1797774677.4282093,
-    "ast_hash": "931b26d3f04461d12ce26ff7545cf178",
+    "mtime": 1797774843.7989082,
+    "seen": 1797774988.1634054,
+    "ast_hash": "adecf98e302ab111a4c014a54976bca5",
     "semantic_hash": ""
   },
   "README.md": {
