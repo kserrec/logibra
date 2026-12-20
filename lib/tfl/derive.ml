@@ -101,15 +101,23 @@ let saturate ?(max_lines = 400) ?(max_work = default_max_work) ?work_budget
   let lines = ref (Array.make 64 None) in
   let count = ref 0 in
   let get i = match !lines.(i) with Some l -> l | None -> assert false in
+  (* Never retain more than 400 small lines' comparison data, even
+     for callers raising max_lines. The work charge stays per pair. *)
+  let prepare line = function
+    | Some cached -> cached
+    | None -> Rules.direct line.s_prop
+  in
   let seen : (string, int) Hashtbl.t = Hashtbl.create 64 in
   let hit = ref None in
   let push prop rule parents =
-    consume_work work (prop_work prop);
+    let weight = prop_work prop in
+    consume_work work weight;
     let key = Notation.print_proposition prop in
     match Hashtbl.find_opt seen key with
     | Some idx -> Some idx
     | None ->
-        if Infer.prop_nodes prop > size_cap then None
+        let nodes = Infer.prop_nodes prop in
+        if nodes > size_cap then None
         else (
           if !count = Array.length !lines then (
             let bigger = Array.make (2 * !count) None in
@@ -117,7 +125,12 @@ let saturate ?(max_lines = 400) ?(max_work = default_max_work) ?work_budget
             lines := bigger);
           let idx = !count in
           let l = { s_prop = prop; key; rule; parents } in
-          !lines.(idx) <- Some l;
+          let cached =
+            if idx < 400 && nodes <= 32 && String.length key <= 512 then
+              Some (Rules.prepare ~cache_targets:true prop)
+            else None
+          in
+          !lines.(idx) <- Some (l, weight, cached);
           Hashtbl.add seen key idx;
           incr count;
           if !hit = None then hit := on_new_line idx l (Hashtbl.find_opt seen);
@@ -126,8 +139,7 @@ let saturate ?(max_lines = 400) ?(max_work = default_max_work) ?work_budget
   setup push;
   let i = ref 0 in
   while !hit = None && !i < !count && !count < max_lines do
-    let li = get !i in
-    let li_work = prop_work li.s_prop in
+    let li, li_work, left_data = get !i in
     let unary =
       (if allow "IN" then (
          consume_work work li_work;
@@ -157,27 +169,29 @@ let saturate ?(max_lines = 400) ?(max_work = default_max_work) ?work_budget
       (fun (p, rule) -> if !hit = None then ignore (push p rule [ !i ]))
       unary;
     let j = ref 0 in
+    let left = prepare li left_data in
     while !hit = None && !j < !i && !count < max_lines do
-      let lj = get !j in
-      let pair_work = li_work + prop_work lj.s_prop in
+      let lj, lj_work, right_data = get !j in
+      let pair_work = li_work + lj_work in
+      let right = prepare lj right_data in
       let binary =
         (if allow "DON" then
            let () = consume_work work pair_work in
            List.map
              (fun p -> (p, "DON", [ !i; !j ]))
-             (Rules.apply_don li.s_prop lj.s_prop)
+             (Rules.donate left right)
            @
            let () = consume_work work pair_work in
            List.map
              (fun p -> (p, "DON", [ !j; !i ]))
-             (Rules.apply_don lj.s_prop li.s_prop)
+             (Rules.donate right left)
          else [])
         @
         if allow "Add" then
           let () = consume_work work pair_work in
           List.map
             (fun p -> (p, "Add", [ !i; !j ]))
-            (Rules.apply_add li.s_prop lj.s_prop)
+            (Rules.add left right)
         else []
       in
       List.iter
@@ -189,7 +203,7 @@ let saturate ?(max_lines = 400) ?(max_work = default_max_work) ?work_budget
     incr i
   done;
   ( Array.map
-      (function Some l -> l | None -> assert false)
+      (function Some (l, _, _) -> l | None -> assert false)
       (Array.sub !lines 0 !count),
     !hit )
 

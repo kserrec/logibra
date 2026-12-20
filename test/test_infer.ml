@@ -143,6 +143,40 @@ let () =
   test "tautology is the safe A-form −T+T" (fun () ->
       check (prop_eq_up_to (tautology (parse_term "Dog")) (p "−Dog+Dog")) "It");
 
+  test "reuse preserves every occurrence and both orders of compound introduction" (fun () ->
+      let module R = Tfl.Rules in
+      let props = List.map (fun text ->
+          let prop = canon_prop (p text) in
+          prop, R.prepare ~cache_targets:true prop)
+          ["−A+B"; "−A−C"; "+A+D"; "−A+E"; "±a*+A"; "−a*+B";
+           "+D+(+A+(R+A))"; "−(−(R±a*))+A"; "−B+[+A+B]"; "−A+A"] in
+      List.iter (fun (a, left) ->
+          List.iter (fun (b, right) ->
+              check (R.donate left right = R.apply_don a b) "wrong target or order";
+              check (R.add left right = R.apply_add a b) "wrong Add order")
+            (props @ List.rev props)) props);
+
+  test "both Add orientations spend work even when the second line is a duplicate" (fun () ->
+      let module D = Tfl.Derive in
+      let a = p "−A+B" and b = p "−A+E" and c = p "−A+(+B+E)" in
+      check (Tfl.Rules.apply_add a b = [c; c]) "expected both orientations";
+      let run limit =
+        let work_budget = D.create_work_budget ~limit () in
+        let lines, _ =
+          D.saturate ~max_lines:3 ~size_cap:4 ~rules:["Add"] ~work_budget
+            (fun push -> List.iter (fun prop -> ignore (push prop "premise" [])) [a;b])
+            (fun _ _ _ -> None)
+        in
+        check (Array.length lines = 3 && lines.(2).s_prop = c
+               && lines.(2).parents = [1;0] && work_budget.remaining = 0)
+          "duplicate changed parents or cost"
+      in
+      (* Inputs 2+2, one pair 4 and two candidates of weight 8. *)
+      run 24;
+      match run 23 with
+      | exception D.Work_limit_exceeded 23 -> ()
+      | () -> failwith "duplicate candidate went uncharged");
+
   (* Engine guards *)
   test "wild quantity requires a singular term" (fun () ->
       match validate_prop (p "±Dog+Pet") with

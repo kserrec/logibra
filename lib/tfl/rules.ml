@@ -78,23 +78,48 @@ let donor_readings (p : prop) : donor_reading list =
     in
     [ { m; m_key = Infer.term_key m; d } ]
 
+(* The same line participates in many pairs. Prepare each direction
+   on demand. For large hosts keep the one-occurrence-at-a-time path
+   so nested keys cannot accumulate in memory. *)
+type prepared = {
+  source : prop;
+  subject_key : string Lazy.t;
+  donations : donor_reading list Lazy.t;
+  targets : (Infer.occurrence * string) list Lazy.t option;
+}
+
+let prepare ~cache_targets source =
+  let targets =
+    if not cache_targets then None
+    else Some (lazy (
+      Infer.occurrences source
+      |> List.filter_map (fun occ ->
+             if Infer.can_be_plus occ then Some (occ, Infer.term_key occ.occ_term)
+             else None)))
+  in
+  { source; targets; subject_key = lazy (Infer.term_key source.subject.term);
+    donations = lazy (donor_readings source
+        |> List.filter (fun r -> Infer.term_key r.d <> r.m_key)) }
+
 (* All DON results of donor → host: substitute the donation for every
-   net-+-capable occurrence of M in the host. *)
-let apply_don (donor : prop) (host : prop) : prop list =
+   net-+-capable occurrence of M in the host, in traversal order. *)
+let donate donor host =
   List.concat_map
     (fun { m = _; m_key; d } ->
-      let d_key = Infer.term_key d in
-      if d_key = m_key then []
-      else
-        List.filter_map
-          (fun (occ : Infer.occurrence) ->
-            if Infer.can_be_plus occ && Infer.term_key occ.occ_term = m_key then
-              Some
-                (replace_at host occ.side occ.steps d
-                   (if occ.occ_sign = 1 then Plus else Minus))
-            else None)
-          (Infer.occurrences host))
-    (donor_readings donor)
+      let replace (occ : Infer.occurrence) key =
+        if key <> m_key then None
+        else Some (replace_at host.source occ.side occ.steps d
+                     (if occ.occ_sign = 1 then Plus else Minus))
+      in
+      match host.targets with
+      | Some ts -> List.filter_map (fun (occ, key) -> replace occ key) (Lazy.force ts)
+      | None -> Infer.occurrences host.source |> List.filter_map (fun occ ->
+          if Infer.can_be_plus occ then replace occ (Infer.term_key occ.occ_term)
+          else None))
+    (Lazy.force donor.donations)
+
+let direct = prepare ~cache_targets:false
+let apply_don donor host = donate (direct donor) (direct host)
 
 (* ── Simp ───────────────────────────────────────────────────────────────── *)
 
@@ -146,25 +171,28 @@ let apply_simp (p : prop) : prop list =
 (* Add: same-subject compound introduction — {−S+A, −S+B} ⊢ −S+(+A+B);
    {+S+A, −S+B} ⊢ +S+(+A+B). Both orders are tried; y (the reusable side)
    must be universal or wild. *)
-let apply_add (a : prop) (b : prop) : prop list =
-  List.filter_map
-    (fun (x, y) ->
-      if
-        Infer.term_key x.subject.term = Infer.term_key y.subject.term
-        && x.predicate.sign = Plus && y.predicate.sign = Plus
-        && (y.subject.sign = Minus || y.subject.sign = Wild)
-      then
-        Some
-          (Infer.canon_prop
-             {
-               subject = Infer.st x.subject.sign x.subject.term;
-               predicate =
-                 Infer.st Plus
-                   (Compound
-                      [
-                        Infer.st Plus x.predicate.term;
-                        Infer.st Plus y.predicate.term;
-                      ]);
-             })
-      else None)
-    [ (a, b); (b, a) ]
+let add a b =
+  if a.source.predicate.sign <> Plus || b.source.predicate.sign <> Plus
+     || Lazy.force a.subject_key <> Lazy.force b.subject_key then []
+  else
+    let a = a.source and b = b.source in
+    List.filter_map
+      (fun (x, y) ->
+        if y.subject.sign = Minus || y.subject.sign = Wild
+        then
+          Some
+            (Infer.canon_prop
+               {
+                 subject = Infer.st x.subject.sign x.subject.term;
+                 predicate =
+                   Infer.st Plus
+                     (Compound
+                        [
+                          Infer.st Plus x.predicate.term;
+                          Infer.st Plus y.predicate.term;
+                        ]);
+               })
+        else None)
+      [ (a, b); (b, a) ]
+
+let apply_add a b = add (direct a) (direct b)

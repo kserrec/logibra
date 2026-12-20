@@ -6,9 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 19.3a](#phase-19--first-end-to-end-database),
-reducing repeated term comparisons in legacy proof search.** Step 7A.1 has
-an open comparison with the printed book. Phases 1–5 shipped
+**Next is the [Step 7A.1](#phase-7a--signed-dyads-compound-terms-and-singulars)
+comparison with the printed book, now available.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -573,10 +572,10 @@ It records the unchecked suffix and reason on interruption.
 [Installed comparisons](LOG.md#step-193) cover conflicts, reload,
 limits and the unchecked suffix.
 
-**19.3a** Eliminate repeated key construction across pairs of lines in
-legacy saturation. Preserve proof order, work accounting, rule selection,
-the one-second test and the existing work refusal. Compare against the
-original seed and both long reference checks.
+**19.3a · Reuse comparisons in proof search.** The
+[replay and board comparisons](LOG.md#step-193a) preserve proof order,
+work accounting, rule selection, the one-second test and the existing
+work refusal. Both long reference runs are in progress on isolated copies.
 
 **Acceptance workload.** Use the following ordinary facts. Ask which named individuals
 are Readers and which are non-Staff Readers. Use the query syntax selected in 18.1.

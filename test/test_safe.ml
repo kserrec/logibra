@@ -262,6 +262,18 @@ let unit_checks () =
             (message = Tfl.Derive.work_limit_message Tfl.Derive.default_max_work)
             "the refusal must name the inference work limit"
       | _ -> failwith "the pathological valid argument was not work-bounded");
+  test "repeated comparisons of short compound lines remain bounded" (fun () ->
+      List.iter (fun (premise, conclusion) ->
+          let start = process_cpu_seconds () in
+          let outcome = Tfl.Safe.check ~premises:[premise] ~conclusion in
+          let cpu = process_cpu_seconds () -. start in
+          check (cpu < 1.) (Printf.sprintf "comparison search used %.3fs CPU" cpu);
+          match outcome with
+          | Error {kind = Tfl.Safe.Resource_limit; where = Some "argument"; message; _} ->
+              check_eq message (Tfl.Derive.work_limit_message Tfl.Derive.default_max_work)
+          | _ -> failwith "comparison reuse changed the work refusal")
+        [ ("−(s+N')−[Qo_RY4']", "+\"bvd-qta\"−A5_");
+          ("−(a+a')−(−aAa')", "+baa−A") ]);
   test "program bytes and individual line bytes are bounded" (fun () ->
       let over_program = String.make (Tfl.Safe.max_program_bytes + 1) 'x' in
       (match Tfl.Safe.parse_program over_program with

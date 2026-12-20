@@ -2372,3 +2372,33 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   and 201 frozen JavaScript tests. Excluded the dotenv fixture suite.
   The final four focused suites passed three more times after review.
   Passing a different random seed leaves the timing issue open.
+
+### Step 19.3a
+
+- Reused the charged weight and lazily prepared donor, target and
+  subject comparisons in [saturation](lib/tfl/derive.ml). Reuse ends
+  when the board is returned. At most the first 400 lines of at most
+  32 nodes and 512 printed bytes each retain comparisons. Larger
+  hosts compare one target at a time. Both paths share the
+  [original substitutions and introduction order](lib/tfl/rules.ml).
+  Measuring the storage threshold by inference work initially left
+  short wide compounds uncached. The retained node count bounds the
+  stored tree directly. Charges still include the quadratic width cost.
+- The [original argument](#step-193) used 0.4507–0.5019 CPU seconds
+  over five calls, reaching the same limit. Three replays of the
+  unchanged original test at seed 58657982 passed in 20.1, 19.9 and
+  20.5 seconds for the executable. Timings describe this machine.
+  The [one-second checks](test/test_safe.ml) now include that input
+  and a reduced case. No assertion or work limit was relaxed.
+- Compared five boards, five rule selections and four budgets before
+  and after. All 1,836,413 bytes matched, including intermediate lines,
+  parents, early hits and balances. Included long names and 68 objects.
+  All 22 [inference groups](test/test_infer.ml) passed. Removing one
+  Add direction, discounting each pair by one unit or skipping nested
+  targets each failed a test. Each source restoration matched its hash
+  and restored a passing control.
+- The forced run passed all 43 permitted OCaml executables and 201
+  frozen JavaScript tests. The final independent Add count and budget
+  checks also passed in a focused run. Both extra long comparisons
+  started on separate copies of this implementation. Their results
+  remain pending while the book comparison proceeds.
