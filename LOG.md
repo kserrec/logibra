@@ -2653,3 +2653,7 @@ through size two. Neither group had a refusal.
 ### Step 7F.1
 
 - Checked the sailor dyad on printed pp. 92–93 and 224–225. All 3 groups passed, including reversals at every admitted arity, a shared person, five located refusals and display of the nested quantities.
+
+### Step 7F.2
+
+- 5 groups passed. For 8 quantity triples and 2 swaps each, compared all 256 ternary extensions × 64 unary assignments at size two (262,144 comparisons). Each guarded exchange agreed everywhere and each blocked one had a countermodel. Also checked negative edges at 3 distinct owners and the empty A/B case.

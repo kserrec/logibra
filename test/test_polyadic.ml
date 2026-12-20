@@ -24,4 +24,40 @@ let () =
           | Error {kind=Outside_fragment;span=Some _;_} -> () | _ -> failwith s)
         ["+X+(R₁₁₃+Y+Z)";"+X+(R₂+Y)";"+X+(R+A+B+C+D+E+F+G+H+I)";
          "+X+(R±Y+Z)";"+X+(R+Y+Z²)"]);
+  test "all marked ternary passives agree on every two-point extension" (fun () ->
+      let formulas=List.concat_map (fun prefix ->
+          List.concat_map (fun a -> List.map (fun b ->
+              p (prefix^"S+(G₃₁₂"^a^"C"^b^"T)")) ["+";"-"]) ["+";"-"]) ["+";"-"] in
+      let cases=List.concat_map (fun source ->
+          List.map (fun (r:Tfl.Relational.passive) ->
+              source,r.p_prop,r.equivalent,ref false) (Tfl.Relational.passives source)) formulas in
+      check (List.length cases=16) "missing exchange";
+      let tuples=Semantics.all_tuples 2 3 in
+      for mask=0 to 255 do
+        let rels=["G/3",Semantics.subset tuples mask] in
+        for sets=0 to 63 do
+          let m:Semantics.model={n=2;full=3;rels;singular=[];
+            unary=["S",sets land 3;"C",(sets lsr 2) land 3;"T",sets lsr 4]} in
+          List.iter (fun (source,target,_,diff) ->
+              if Semantics.eval_prop source m<>Semantics.eval_prop target m then diff:=true) cases
+        done
+      done;
+      List.iter (fun (source,_,allowed,diff) ->
+          check (allowed <> !diff) (Tfl.Notation.print_proposition source)) cases);
+  test "case A and a negative relation at fixed participants" (fun () ->
+      let source=p "±s*+(R-A+B)" in
+      let m:Semantics.model={n=1;full=1;singular=["s",0;"t",0;"u",0];
+                            unary=["A",0;"B",0];rels=["R/3",[]]} in
+      check (Semantics.eval_prop source m && not (Semantics.eval_prop (p "+B+B") m)) "case A";
+      let ps=Tfl.Relational.passives source in
+      check (List.length ps=2) "lost passive";
+      List.iter (fun (r:Tfl.Relational.passive) ->
+          check (r.equivalent=(r.swapped=1) && Semantics.eval_prop r.p_prop m=r.equivalent)
+            "illegal crossing") ps;
+      let neg=p "±s*-(R±t*±u*)" and rev=p "±u*-(R₃₂₁±t*±s*)" in
+      check (Tfl.Relational.passives neg=[]) "unsupported negative rewrite";
+      List.iter (fun tuples ->
+          let m={m with n=3;full=7;singular=["s",0;"t",1;"u",2];rels=["R/3",tuples]} in
+          check (Semantics.eval_prop neg m=Semantics.eval_prop rev m &&
+                 Semantics.eval_prop neg m=(tuples=[])) "negative edge") [[];[[|0;1;2|]]]);
   finish "polyadic"

@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.2](#phase-7f--higher-arity-and-explicit-finite-universes),
-validating passive transformations.** Phases 1–5 shipped
+**Next is [Step 7F.3](#phase-7f--higher-arity-and-explicit-finite-universes),
+checking associative shift on paired roles.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -768,9 +768,9 @@ grounded answer and the projected query with the same interpretation.
 role order from scope. [Round trips](LOG.md#step-7f1) cover arities two to
 nine and preserve indexed names and repeated participants.
 
-**7F.2** Validate the existing passive transformation. Check role reversals against
-the same tuples, including negative relations, mixed-quantity crossings and case A.
-Keep every quantifier attached to the participant whose scope it governs.
+**7F.2 · Validate the passive transformation. ✅ COMPLETE.** [Passive check](docs/polyadic.md#passive-check) verifies role transport,
+mixed quantities, negation and case A. [Census](LOG.md#step-7f2) uses
+one interpretation on both sides of every exchange.
 
 **7F.3** Verify the source rule for associative shift. Implement only licensed
 regroupings of paired terms. Test a preserved pairing and a shift that would change

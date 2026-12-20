@@ -30,3 +30,20 @@ refuses arity above nine before converting to subscript digits.
 A wider interchange must carry arity and a separate length-checked
 integer array that sorts to precisely 1 through that arity. No
 concatenation or splitting of multi-digit indices is defined.
+
+## Passive check
+
+The exchange on p. 97 uses matched roles. The existing
+[transformation](../lib/tfl/relational.ml) permits exchange through
+the intervening participants only when every crossed pair commutes.
+Equal quantifiers commute. A denoting fixed singleton selects one
+point and therefore commutes with either. Swapping the positions
+and their indices then evaluates exactly the same tuples.
+
+With a negative predicate this transformation emits no passive.
+Fixed-name negative tuples can still be compared directly by role
+order. An exchange must preserve the scope of the denial. For
+`±s*+(R−A+B)` with A and B empty the first exchange is licensed.
+Exchanging s and B crosses different quantities on A and B, and
+would falsely require B. Neither an unconditional anchor nor that
+passive is licensed.

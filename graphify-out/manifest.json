@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797786737.8223343,
-    "seen": 1797786815.049391,
-    "ast_hash": "c7f6955147a3c954d180aebbdeeb9343",
+    "mtime": 1797786815.9077728,
+    "seen": 1797786849.2697747,
+    "ast_hash": "e4d40b5fee6a40857e27616bc96ef6f0",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797786737.8168736,
-    "seen": 1797786815.049403,
-    "ast_hash": "9ecdd0394d0c560e123c239da8ae82c4",
+    "mtime": 1797786815.9007225,
+    "seen": 1797786849.2697797,
+    "ast_hash": "e7b49802ae4c1cc3b4f381d3e90e9115",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1207,9 +1207,9 @@
     "semantic_hash": ""
   },
   "test/test_polyadic.ml": {
-    "mtime": 1797786797.0294273,
-    "seen": 1797786815.0490723,
-    "ast_hash": "60c8f7081a68bebcac7f198b4e7cca49",
+    "mtime": 1797786832.8387485,
+    "seen": 1797786849.2696605,
+    "ast_hash": "50a4d8e51af44e2e9898132b43e12ecf",
     "semantic_hash": ""
   },
   "docs/polyadic.md": {
