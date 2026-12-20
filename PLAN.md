@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7D.3](#phase-7d--quantified-binary-relations),
-selecting an exact decision procedure.** Phases 1–5 shipped
+**Next is [Step 7D.4](#phase-7d--quantified-binary-relations),
+implementing one quantified object.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -704,11 +704,9 @@ common and individual choices.
 covers names, aliases, empty models, polarity, shared edge matrices and
 self-reference. [Excluded dependence](LOG.md#step-7d2) needs a third live point.
 
-**7D.3** Compare a native terminating procedure with a translation for the proved
-subset. Use the running example, reflexive and two-reader countermodels to rule out
-unsuitable candidates before implementation. Prototype only unresolved tradeoffs.
-Compare work, failure behavior, evidence size and checking cost. Select one production
-path. A general first-order prover with a timeout cannot justify an exact decision.
+**7D.3 · Select a native signed tableau. ✅ COMPLETE.** [Comparison and finite bound](docs/quantified-relations.md#choosing-a-procedure)
+cover aliases, loop edges, inverse roles and shared matrices. [Checks](LOG.md#step-7d3)
+distinguish mathematical closure from resource refusal.
 
 **7D.4** Implement and independently check the first exact binary case, one quantified
 object with a unary restriction. Test both quantities, empty restrictions, polarity,

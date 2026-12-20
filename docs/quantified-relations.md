@@ -99,3 +99,81 @@ A barber's self-test is Shaves(x,x). The first excluded dependency
 is a chain from x to y to z with a further test from z back to x.
 Rebinding x for z loses the first participant. This proof licenses
 no such translation.
+
+## Choosing a procedure
+
+Choose a native signed tableau. A branch is a partially built
+structure. The alternative is grounding the translation for successive
+finite sizes up to the bound below. The latter would need up to
+2^(un + rn²) × n^k interpretations at size n for u classes, r
+verbs and k names, before any pruning. At four points the reader,
+book and single verb alone have 2^24 possible extensions. A complete
+grounding with a Boolean solver could share subformulas, but would
+still require a size argument, a checked refutation for each failed
+size and extra machinery for proof import. No new package is needed.
+
+Both methods can put two edges on one chosen pair, check a self-edge
+and exhibit the two-reader model. A procedure which tests verbs
+independently loses the common book. One that assumes a new person
+for each object loses the self-edge. One that exchanges mixed
+quantifiers loses the reader countermodel. These are logical
+discriminators. There is no timing claim or unresolved dependency
+requiring a prototype.
+
+### Finite bound
+
+Let k count fixed names, r count relation symbols and m count
+quantified object subterms. Let t count all unary subterms, including
+atoms and diagonal tests. In any model record each individual's
+truth bits for those t terms, its r loops and both directions of
+each relation to every name. There are at most
+T = 2^(t+r+2rk) such types. Keep all named points exactly once,
+including aliasing. For every realized unnamed type create three
+layers each with max(1,m) copies of that type. Thus
+k + 3 max(1,m) T points suffice. Preserve the empty case as is.
+
+Copy unary atoms, loops, links to named points and named pairs.
+Choose a representative of each unnamed type. For its true “some”
+and false “every” tests choose witnesses in the original structure.
+Named witnesses and self witnesses already work. For each remaining
+request j from a copy in layer i use copy j of the witness type
+in layer i+1 modulo three. Copy **both directions of all verbs**
+from the original pair. No two requests prescribe different values
+on a pair. The slot distinguishes requests from the same point
+and the third layer prevents a reverse collision. Named requesters
+have links to all copies of each required type. Complete other
+pairs using any original pair of the corresponding types, possibly
+the same point twice. There is no off-diagonal inequality test.
+
+Every copied pair respects the universal obligations at both ends,
+including false existential tests. Conversely all existential needs
+have witnesses. Induction on depth therefore recovers the recorded
+truth of every subterm and closed dyad, including its denial.
+All realized types remain present and no new type is introduced.
+This is a bound for the admitted grammar, independent of any
+practical budget.
+
+### Search and checking
+
+Assign names to existing points or one fresh point in order. Instantiate
+a universal at each existing point and again for each new point. For
+an existential try each existing point and one fresh point up to the
+proved bound. Unused points are interchangeable until introduced.
+Reduce Boolean obligations by signed conjunction and case splits.
+Terminate a branch at opposing literals, a false fixed test or an
+exhausted existential. A saturated branch yields a model, treating
+unspecified atoms and edges as false **in that witness only**.
+Every branch choice is forced or exhaustive by the truth clauses.
+Following a bounded model always leaves a matching child. Terms
+descend structurally and each universal is instantiated at most once
+per point per occurrence, so the unrestricted mathematical procedure
+terminates. Practical limits can stop it earlier without a verdict.
+
+A semantic certificate records complete branching, including choices
+of aliases and witnesses, and contradictions. The checker reconstructs
+the required children and verifies every leaf. A model is independently
+evaluated against the original signed requirements. Search can be
+exponential in the expanded finite obligations. Evidence and replay
+cost scale with the explored refutation tree or one model, respectively,
+plus the cost of reconstructing each transition. A stopped search,
+timeout or sample supplies neither form of closure.

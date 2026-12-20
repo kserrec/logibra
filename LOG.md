@@ -2600,3 +2600,7 @@ through size two. Neither group had a refusal.
 ### Step 7D.2
 
 - Checked both directions by structural induction, including the denial of the Ada query. A nested restriction can reuse x only while the ancestor is inaccessible. Design only.
+
+### Step 7D.3
+
+- Compared exhaustive grounding and a native tableau against the two readers, diagonal and shared-book cases. Constructed the three-layer finite model and checked reverse pair collisions. No timing assumptions or new package. The 7C frozen JavaScript run passed 201 tests in 73.6s.
