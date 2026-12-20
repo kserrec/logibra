@@ -238,7 +238,7 @@ let parse_all (label : string) (sources : string list) :
    line size, and parsed proposition count around [Program.parse_program].
    Depth is checked per line before recursive parsing, on the same
    comment-stripped text the program parser reads. *)
-let parse_program (src : string) : (Program.parsed_program, failure) result =
+let parse_program_with_tokens ~on_entry (src : string) : (Program.parsed_program, failure) result =
   if String.length src > max_program_bytes then
     Error
       (resource_failure
@@ -310,7 +310,7 @@ let parse_program (src : string) : (Program.parsed_program, failure) result =
       match List.find_map line_failure numbered with
       | Some f -> Error f
       | None -> (
-          match guard (fun () -> Program.parse_program src) with
+          match guard (fun () -> Program.parse_program_with_tokens ~on_entry src) with
           | Error _ as error -> error
           | Ok program
             when List.length program.propositions > max_program_propositions ->
@@ -319,6 +319,9 @@ let parse_program (src : string) : (Program.parsed_program, failure) result =
                    (Printf.sprintf "Program exceeds the %d-proposition limit"
                       max_program_propositions))
           | Ok program -> Ok program)
+
+let parse_program src =
+  parse_program_with_tokens ~on_entry:(fun _ _ -> ()) src
 
 (* Parse every input, then decide. A refusal from the inference layer —
    including the guards that fire on propositions the parser accepted — comes

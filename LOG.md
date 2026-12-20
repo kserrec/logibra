@@ -2176,3 +2176,39 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   remained separately counted.
 - All 40 permitted OCaml test executables passed (128.7 seconds),
   excluding the dotenv fixture. All 201 Node tests passed (52.4 seconds).
+- The additional native oracle on the Step 7A.3b build finished with
+  zero failures in all seven groups (20,000 iterations each, 1,935.1 s).
+  The work included 85,731 rule steps, 1,805 relational proofs, 21,127
+  passive comparisons and 3,642 two-object proofs checked exhaustively
+  through domain size two. Of the 3,912 general indirect refutations,
+  3,670 were exhaustive through size three and 242 used sampling. The
+  categorical census reached the full bound in 19,044 cases and the
+  cap in 956.
+
+### Step 17.1
+
+- Added the compiled [named object catalog](docs/runtime-api.md#named-objects).
+  It retains every occurrence of a written fixed object, with original
+  token spans and statement numbers. First mention determines order.
+  Relation heads, bare statement symbols and local witnesses add nothing.
+  No syntax change, declaration support or new command in this step.
+- Seed 17192 generated 5,000 programs while recording independent expected
+  roles, names and positions during construction. All 62,810 mentions
+  across 28,555 entries matched. The two isolated installations before
+  and after this step produced byte-identical engine compile replies
+  for the same inputs. The earlier 322 command comparisons and 26 signed
+  cases across three interfaces passed. The compiled documentation
+  example printed Ada*, Ben* and Cal* at column two of lines 1–3.
+- Stress programs retained 102,400 distinct names in 816,633 bytes,
+  337,920 mentions of one name in 1,019,903 bytes and 336,000 mentions
+  over 16 wide lines in 1,008,095 bytes. The permanent checks cover
+  1,024 propositions, refusal at 1,025 and unknown names after compilation.
+- The [Step 19 workload](PLAN.md#phase-19--first-end-to-end-database)
+  still uses six individual signed questions here. The unoptimized
+  run took 0.284 seconds for 10,000 compilations and 0.343 seconds for
+  1,000 repetitions of the six questions over one compiled value.
+  Reader gave yes, no, open at 9,600, 9,968 and 10,403 units.
+  Non-Staff Reader gave yes, no, no at 10,759, 10,719 and 11,249.
+  The previous build gave identical outcomes and work counts.
+- All 40 permitted OCaml executables passed (113.5 seconds), excluding
+  the dotenv fixture. All 201 Node tests passed (51.5 seconds).

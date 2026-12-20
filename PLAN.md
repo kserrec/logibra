@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 17.1](#phase-17--the-named-answer-catalog),
-collecting the named objects in a compiled program.** Step 7A.1 has
+**Next is [Step 17.2](#phase-17--the-named-answer-catalog),
+specifying optional single-file declarations.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -512,10 +512,11 @@ identity by itself.
 
 ### Phase 17 — The named answer catalog
 
-**17.1** Collect named objects in the compiled program with deterministic order,
-structural identity, first occurrence and spans. Pin quoting, case, star and prime
-behavior. Exclude general predicates, local witnesses and future binders. Describe
-the policy for explicit fixed primes. Query names must not enlarge the catalog.
+**17.1 · Collect named objects. ✅ COMPLETE.** The compiled
+[catalog](docs/runtime-api.md#named-objects) preserves first-mention
+order, structural keys and each token span. It includes written fixed
+primes and excludes generated witnesses. The [checks](LOG.md#step-171)
+cover quoting, case, stars, role exclusions and later queries.
 
 **17.2** Specify optional object, term and relation declarations including denotation,
 arity, conflicts and duplicate diagnostics. Keep declaration-free programs working.

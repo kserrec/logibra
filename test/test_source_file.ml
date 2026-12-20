@@ -98,6 +98,14 @@ let descriptor_is_closed_on_exec path =
   | Error _ -> false
 
 let () =
+  test "file programs keep the same object mentions as the original bytes"
+    (fun () ->
+      let source = "-- 漢😀\r\n  ±\"Zoë😀\"*+(+Reader−x′) -- a*\r\n±x'+Reader" in
+      with_temp ".tfl" source (fun path ->
+          let loaded = Tfl.Source_file.load path |> Result.get_ok in
+          let from_file = Tfl.Source_file.runtime loaded |> Tfl.Runtime.named_objects in
+          let direct = Tfl.Runtime.compile source |> Result.get_ok |> Tfl.Runtime.named_objects in
+          check (List.length from_file = 2 && from_file = direct) "file catalog differs"));
   test "a UTF-8 .tfl file retains physical lines and code-point columns"
     (fun () ->
       with_temp ".tfl" "　−Man+Animal\n\n\t±Socrates*+Man -- named fact\n"

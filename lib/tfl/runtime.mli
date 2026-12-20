@@ -135,6 +135,11 @@ val query_verdict_name : query_verdict -> string
 val consistency_status_name : consistency_status -> string
 val compile : string -> (program, Safe.failure list) result
 val statements : program -> statement list
+
+(** Fixed names written in individual term positions, in first mention
+    order. Aliases stay distinct. Queries cannot extend this list. *)
+val named_objects : program -> Object_catalog.entry list
+
 val query : program -> string -> (query_result, Safe.failure) result
 val answer_schema : string
 val answer_profile : string

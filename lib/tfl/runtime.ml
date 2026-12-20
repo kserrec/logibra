@@ -15,6 +15,7 @@ type program = {
   compiled_props : Ast.prop list;
   compiled_statements : statement list;
   origins : occurrence list;
+  named_objects : Object_catalog.entry list;
   atomic : (Atomic.vocabulary, int) result;
 }
 
@@ -302,7 +303,7 @@ let statement_of_entry (entry : Program.program_entry) : statement =
     proposition = proposition_of_ast entry.prop;
   }
 
-let program_of_entries entries =
+let program_of_entries entries catalog =
   let compiled_statements = List.map statement_of_entry entries in
   let compiled_props =
     List.map (fun (entry : Program.program_entry) -> entry.prop) entries
@@ -312,10 +313,15 @@ let program_of_entries entries =
       (fun i (s : statement) -> { id = i + 1; text = s.source; span = s.span })
       compiled_statements
   in
-  { compiled_props; compiled_statements; origins; atomic = Atomic.vocabulary compiled_props }
+  { compiled_props; compiled_statements; origins; atomic = Atomic.vocabulary compiled_props;
+    named_objects = Object_catalog.entries catalog }
 
 let compile_inner source =
-  match Safe.parse_program source with
+  (* The tokens belong to one line. Retain only fixed references and
+     their spans, and publish them only after whole-program validation. *)
+  let catalog = ref Object_catalog.empty in
+  let on_entry entry tokens = catalog := Object_catalog.add !catalog entry tokens in
+  match Safe.parse_program_with_tokens ~on_entry source with
   | Error failure -> Error [ failure ]
   | Ok parsed -> (
       let parse_failures =
@@ -332,7 +338,7 @@ let compile_inner source =
       else
         match
           Safe.guard ~where:"program" (fun () ->
-              program_of_entries parsed.propositions)
+              program_of_entries parsed.propositions !catalog)
         with
         | Ok program -> Ok program
         | Error failure -> Error [ failure ])
@@ -343,6 +349,7 @@ let compile source =
   | exception error -> Error [ Safe.unexpected ~where:"program" error ]
 
 let statements program = program.compiled_statements
+let named_objects program = program.named_objects
 
 let guard_input ~where ~source ~range run =
   match Safe.guard ~where run with

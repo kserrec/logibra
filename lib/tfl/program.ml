@@ -108,7 +108,7 @@ let source_column raw pos =
 (* Line-oriented; per-line ParseErrors are collected, not thrown. Note:
    parse_program does not validate — fragment validation happens in the
    query functions. *)
-let parse_program (src : string) : parsed_program =
+let parse_program_with_tokens ~on_entry (src : string) : parsed_program =
   let propositions = ref [] in
   let errors = ref [] in
   let line_offset = ref 0 in
@@ -146,20 +146,20 @@ let parse_program (src : string) : parsed_program =
          | tokens -> (
              match Notation.parse_proposition_located_tokens tokens with
              | located ->
-                 propositions :=
-                   {
-                     prop = located.value;
-                     text = code;
-                     source_line = raw;
-                     line;
-                     span = source_span code_start located.range;
-                   }
-                   :: !propositions
+                 let entry =
+                   { prop = located.value; text = code; source_line = raw;
+                     line; span = source_span code_start located.range }
+                 in
+                 on_entry entry tokens;
+                 propositions := entry :: !propositions
              | exception Notation.Parse_error { message; pos; end_pos } ->
                  record_error code_start Program_syntactic message pos end_pos)));
       line_offset := !line_offset + Source.codepoint_length raw + 1)
     (String.split_on_char '\n' src);
   { propositions = List.rev !propositions; errors = List.rev !errors }
+
+let parse_program src =
+  parse_program_with_tokens ~on_entry:(fun _ _ -> ()) src
 
 (* ── ? term query: "what is T?" ─────────────────────────────────────────── *)
 

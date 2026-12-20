@@ -55,6 +55,63 @@ source span, canonical source spelling, inference canonical form, and determinis
 reading. A file loader adds the exact path without changing the span. A caller cannot
 construct a partially validated runtime program by filling a public record itself.
 
+### Named objects
+
+`Tfl.Runtime.named_objects program` returns the compiled list of
+`Tfl.Object_catalog.entry` records. The first written occurrence sets
+the order. Each entry has a structural `key` of type `string * bool`
+(decoded name and singular flag), a `first` mention and a `later` list
+of every subsequent mention in source order. A mention records the
+one-based `statement_id` and a half-open `span` for the full token,
+including quotes and any outside star. Statement IDs count propositions,
+so blank lines and comments influence line numbers only. A loaded file
+uses the same positions. Get its path from `Tfl.Source_file.path`.
+
+```ocaml
+let () =
+  let source = "±Ada*+(+Reader−Staff)\n±Ben*−Reader\n±Cal*+Staff\n+Reader+Staff" in
+  let k = Tfl.Runtime.compile source |> Result.get_ok in
+  let objects = Tfl.Runtime.named_objects k in
+  List.iter (fun (item : Tfl.Object_catalog.entry) ->
+      let name, singular = item.key in
+      let token = Tfl.Notation.print_term (Tfl.Ast.Atom { name; singular }) in
+      let at = item.first.span.start_pos in
+      Printf.printf "%s at %d:%d\n" token at.line at.column) objects
+```
+
+The candidates are Ada*, Ben* and Cal*, each starting at column 2 of
+its line. The existential on line 4 adds none. A ground question about
+an unmentioned name cannot add a candidate. A checked question about
+`±Ben*+Reader` gives `no`. Replacing Ben with an unknown individual
+gives `name_resolution`.
+
+**Eligibility.** Use the original parsed program, before normalization
+or proof search. Include fixed atoms as subjects, predicates or relation
+objects, under complements and in signed groups, even in a vacuous
+inclusion. Include these same roles inside an embedded proposition.
+Exclude relation head expressions and bare statement symbols such as
+`[p*]`. No general predicate, anonymous witness, generated proterm or
+future local binder supplies a name. Recording an occurrence makes no
+claim that a particular reasoning profile accepts that program.
+
+**Identity.** The [lexer](core-language.md#31-names) treats `Ada*` and
+`"Ada"*` alike. `ada*` is distinct. In `"Ada*"` the star is inside the
+name and the term is general. A written name ending in an ASCII prime
+is fixed, even without a star. Bare `n′` and `n'` agree, as do bare
+`n″`, `n"` and `n''`. Quoted text is literal, so `"n′"` has no final
+ASCII prime. The singular flag still distinguishes `n'*` from `n'`.
+An explicit identity like `±s*+t*` keeps two keys. Both can denote
+one individual. Listing all keys does not enumerate the model domain.
+
+The [collector](../lib/tfl/object_catalog.ml) pairs atoms in written
+order with the original tokens during compilation. It skips excluded
+roles while advancing the same token cursor. It uses a balanced map
+for membership and a separate first-mention order. A program with n
+tokens and k names takes one additional traversal with logarithmic
+map operations per fixed occurrence. Storage is linear in the number
+of mentions and distinct keys, under the whole-program input caps.
+There is no new machine output on legacy commands.
+
 Every operation is total: it returns `Ok` or a classified `Tfl.Safe.failure`, and no parser,
 validation, inference, or rendering exception crosses the boundary. Existing byte, line,
 nesting, proposition-count, proof-search, and equivalence-work limits still apply.

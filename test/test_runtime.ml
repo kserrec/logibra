@@ -13,7 +13,103 @@ let compile_ok source =
 
 let has_evidence predicate evidence = List.exists predicate evidence
 
+let catalog_tests () =
+  let open Tfl.Object_catalog in
+  let keys k = List.map (fun entry -> entry.key) (named_objects k) in
+  let objects text = keys (compile_ok text) in
+  test "the catalog follows written order and preserves every token span"
+    (fun () ->
+      let source =
+        "-- 漢😀\r\n  ±\"Zoë😀\"*+(+Reader−x′) -- a*\r\n±x'+(\"R\"*±\"Zoë😀\"*±Y*)"
+      in
+      let snapshot k =
+        let location m =
+          let a = m.span.start_pos and b = m.span.end_pos in
+          check (a.line = b.line) "multi-line name";
+          (m.statement_id, a.line, a.column, b.column, a.codepoint_offset, b.codepoint_offset)
+        in
+        List.map (fun e -> (e.key, location e.first, List.map location e.later))
+          (named_objects k)
+      in
+      let expected =
+        [ ("Zoë😀", true), (1,2,4,11,10,17), [ 2,3,11,18,48,55 ];
+          ("x'", false), (1,2,21,23,27,29), [ 2,3,2,4,39,41 ];
+          ("Y", true), (2,3,19,21,56,58), [] ]
+      in
+      check (snapshot (compile_ok source) = expected) "wrong token range or statement");
+  test "name identity uses spelling after lexing and the independent star flag"
+    (fun () ->
+      let k =
+        compile_ok
+          "±Ada*+Reader\n±\"Ada\"*+Reader\n±ada*+A\n+\"Ada*\"+A\n±\"Ada*\"*+A\n\
+           ±n′+P\n±n'+P\n±\"n'\"+P\n±n″+P\n±n\"+P\n±n''+P\n±n'*+P\n\
+           +\"n′\"+P\n+n'X+P\n±\"two--words\"*+P -- other*"
+      in
+      let by_id m = m.statement_id in
+      let mentions =
+        List.map (fun e -> (e.key, List.map by_id (e.first :: e.later))) (named_objects k)
+      in
+      check (mentions =
+             [ ("Ada", true), [1;2]; ("ada", true), [3]; ("Ada*", true), [5];
+               ("n'", false), [6;7;8]; ("n''", false), [9;10;11];
+               ("n'", true), [12]; ("two--words", true), [15] ])
+        "misclassified quotes, primes, comments or case";
+      check (objects "±Z*+A*\n±A*+Z*\n±Z*+Z*" = [ "Z", true; "A", true ])
+        "aliases were sorted or collapsed";
+      check (objects "+A+B\n+Reader+Staff\n−X+Y" = []) "invented a name");
+  test "use object positions before normalization, skipping relation heads and statement symbols"
+    (fun () ->
+      check
+        (objects
+           "±a*+((R*±x*)±b*)\n+A+[±n'+B]\n+A+[p*]\n+X+(+A−a*)\n+A^1+b*\n\
+            −(+X−X)+(−((c*)))\n±d*+(R'−(Q*±e*))\n±f*+((+g*−h*)±i*)"
+         = [ "a", true; "b", true; "n'", false; "c", true; "d", true;
+             "e", true; "f", true; "i", true ])
+        "role or grouping error";
+      let k = compile_ok "±Z*+(R*±R*±Z*)\n±Z*+R*" in
+      match named_objects k with
+      | [ z; r ] ->
+          let columns e =
+            List.map (fun m -> m.span.start_pos.column) (e.first :: e.later)
+          in
+          check (columns z = [ 2; 12; 2 ] && columns r = [ 9; 5 ])
+            "a repeated token was matched by substring"
+      | _ -> failwith "expected two entries");
+  test "only program names survive compilation and later requests"
+    (fun () ->
+      let source = "±Ada*+(+Reader−Staff)\n±Ben*−Reader\n±Cal*+Staff\n+Reader+Staff" in
+      let k = compile_ok source in
+      let original = named_objects k in
+      let expected = [ "Ada", true; "Ben", true; "Cal", true ] in
+      check (keys k = expected) "wrong catalog before query";
+      let verdict q =
+        let answer = Signed.ask k q |> Result.get_ok in
+        Tfl.Answer_policy.verdict answer.result.answer
+      in
+      check (verdict "±Ada*+Reader" = Yes && verdict "±Ben*+Reader" = No
+             && verdict "±Cal*+Reader" = Open) "wrong reader classification";
+      (match Signed.ask k "±New*+Reader" with
+       | Error { kind = Tfl.Safe.Name_resolution; _ } -> ()
+       | _ -> failwith "unknown individual was treated as a negative fact");
+      ignore (query k "±New*+Reader");
+      check (named_objects k = original && keys (compile_ok source) = expected)
+        "request changed the candidates";
+      check (objects "+Reader+Staff\n-- ±Ada*+Reader" = []) "retained names from an earlier compile");
+  test "the program limit includes 1024 statements with distinct names" (fun () ->
+      let source =
+        List.init 1024 (fun n -> Printf.sprintf "±z%d*+X" n) |> String.concat "\n"
+      in
+      let k = compile_ok source in
+      List.iteri (fun i e ->
+          check (e.key = ("z" ^ string_of_int i, true) && e.first.statement_id = i+1
+                 && e.later = []) "unstable index") (named_objects k);
+      check (List.length (named_objects k) = 1024) "lost a named object";
+      match compile (source ^ "\n±Another*+X") with
+      | Error [ { kind = Tfl.Safe.Resource_limit; _ } ] -> ()
+      | _ -> failwith "oversized program published a catalog")
+
 let () =
+  catalog_tests ();
   test "compile accepts only a complete program and returns stable views"
     (fun () ->
       let program =
