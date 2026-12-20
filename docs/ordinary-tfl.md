@@ -105,8 +105,9 @@ finite intersections and whole-term complement. No wild element or
 nonzero level. Keep names fixed. Every reduction must preserve the truth
 of each original term at each individual. Two facts `+A+B` and `+A+C`
 permit different witnesses, as A = {1,2}, B = {1}, C = {2} shows.
-An exact decision for compounds is unavailable pending 7A.1–3. Check the
-bound and the cost of branching on subterms there. Existing core proof
+The [extended model bound](core-language.md#extending-the-bound-to-boolean-unary-terms)
+and exact reference are test tools. The production decision and cost
+of branching on subterms remain for Step 7A.3. Existing core proof
 search may still derive a compound consequence when explicitly requested.
 Do not offer its bounded misses as decisions. Other systems need their own
 source and admission records before use.

@@ -240,7 +240,9 @@ so the OCaml port can be checked against it:
 - **Exhaustive unary reference** (`test/atomic_reference.ml`) checks
   level-zero arguments and consistency independently of both engines.
   It enumerates through the [proved bound](docs/core-language.md#small-model-bound-for-unary-literals)
-  or reports a refusal. Run `test/test_atomic_reference.exe` for its controls.
+  or reports a refusal. Run `test/test_atomic_reference.exe` for its literal
+  controls and `test/test_boolean_reference.exe` for signed intersections,
+  whole-term complements and the compound rules.
 - **Conformance** (`test/test_conformance.ml`) — the language-neutral
   `data/conformance/core-0.1.json` corpus.
 - **Robustness** (`test/test_safe.ml`) — the total `Safe` API under adversarial

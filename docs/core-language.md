@@ -428,8 +428,8 @@ interpretations. Each name independently chooses one position, allowing
 every pattern of coincidence. With no names there is one empty assignment
 even at n = 0. The reference preflights the total across all sizes with
 checked integer arithmetic. A cap refusal, overflow or unsupported form
-has no logical verdict. There is no sampling in this reference. The bound
-does not cover relations, compounds, bracketed statements or quantity levels.
+has no logical verdict. There is no sampling in this reference. The default
+literal mode refuses compounds. Their extension is given below.
 
 The differential comparison can prove a smaller bound before enumeration.
 At an unnamed individual, every name is false. Try all 2ᵖ assignments of
@@ -440,6 +440,51 @@ If no assignment works, every individual must be named and the domain has
 size at most k. Otherwise retain the original bound. The same cap pays for
 both these tests and the labelled models. The general reference still uses
 k + e by default.
+
+#### Extending the bound to Boolean unary terms
+
+The same bound holds for the following larger grammar in the
+[independent reference](../test/atomic_reference.ml) with
+`~fragment:Boolean`. This is a model argument. It does not extend
+the eligibility of `atomic-0.1`.
+
+- An atom is a general unary predicate or a fixed reference. All names
+  from either side of a proposition, including nested occurrences, count
+  toward k. A prime and a star retain their existing fixed meanings.
+- A term can also be the complement of any such term, or an intersection
+  of two or more signed terms. A plus requires membership, a minus
+  requires nonmembership. These constructors may nest to any finite
+  depth. Inclusive union can be expressed by [complementing an
+  intersection](signed-dyads.md#what-can-be-flattened).
+- A proposition pairs two such terms with the ordinary A, E, I or O
+  signs. A wild subject must be a fixed atom. Predicate signs and signs
+  inside intersections are plus or minus. All levels are zero.
+- Check a finite conjunction of premises, optionally with one goal
+  required to be false. The bound covers neither bracketed statements,
+  quantities above level zero, arbitrary relations nor scope-dependent
+  references. A fixed primed atom has no binding behavior here.
+
+Use precisely the individuals retained in the literal argument. Prove
+preservation of membership by induction on a term at a retained point x.
+The atomic case holds because each named individual is kept and each
+general predicate is restricted. Taking a complement reverses the same
+truth value at x in both domains. In an intersection each positive or
+negative requirement therefore has the same value in both domains,
+so their conjunction does too. This applies even to a minus on an entire
+subgroup. No case introduces a new individual. The witness and universal
+arguments above now apply to the two complete terms. The optional
+coverage test can also evaluate the full terms at an unnamed point by
+making every fixed atom false there.
+
+For instance, `+A+(−B−s*)` requires both the named individual and an
+A outside B distinct from that individual. Keeping only the named
+individual loses a required witness. Conversely, `±s*+B` and `±s*+C`
+already share the same witness for `±s*+(+B+C)`. Replacing both subjects
+with `+A` allows two distinct witnesses. The [Boolean reference
+tests](../test/test_boolean_reference.ml) check those cases, coverage
+and the consequences emitted by the compound rules. Enumeration has
+the same exponential interpretation count as above. Evaluating compound
+membership additionally visits its subterms at each point.
 
 ### 8.2 Non-atomic proof search
 

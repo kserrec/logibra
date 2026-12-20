@@ -2015,3 +2015,33 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   inference (20), program (26), conformance (26), runtime (24), checked
   answers (9), replay (11) and model semantics (9 anchors and four
   differential properties).
+
+### Step 7A.2
+
+- Extended the [small-model proof](docs/core-language.md#extending-the-bound-to-boolean-unary-terms)
+  and test reference to finite signed intersections and complements at
+  level zero. The default still refuses compounds. Opting into Boolean
+  evaluation visits every subterm before enumeration, even beneath
+  negations and inside empty classes. Production inference is untouched.
+- [New tests](test/test_boolean_reference.ml) compare the full set
+  evaluator and the pointwise reference on 272 signed formulas in 228
+  models, checking denial each time. Compared both directions of
+  canonicalization, obversion and applicable contraposition, and each
+  emitted Simp (546), Add (416) and DON (1,205) implication. The census
+  visited 75,993 interpretations in all, without sampling or refusal.
+- The roadmap's first projection follows. The second has a one-person
+  countermodel and the advertised two-person example. The third has
+  exactly two labelled countermodels through the bound. The two
+  individuals each witness a different premise. Checking the same
+  individual for both properties becomes valid with a reusable universal
+  or a shared fixed name.
+- An additional 3,000 generated problems (seed 73911, nesting through
+  depth three) compared the full census, coverage optimization and
+  explicit denial. Across 45,059,957 model visits and 15,331 checks of
+  unnamed types, 77 bounds shrank without losing a satisfying model.
+  All 1,824 returned countermodels passed direct evaluation. No cap
+  refusals. Six one-at-a-time mutations to sign handling, group
+  flattening, rule eligibility and intersection membership all failed
+  the new suite. All restored controls passed.
+- Build, 37 permitted OCaml test executables and 201 JavaScript tests
+  passed on OCaml 4.14.5. The dotenv fixture remained excluded.

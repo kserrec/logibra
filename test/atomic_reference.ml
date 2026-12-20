@@ -1,10 +1,11 @@
-(* Exhaustive reference for Step 6.3. Only the syntax tree is shared with
+(* Exhaustive reference for Steps 6.3 and 7A.2. Only the syntax tree is shared with
    the engine. In particular, evaluate the goal itself and require it to be
    false. Never call the engine's normalization or contradictory operation. *)
 
 open Tfl.Ast
 
 type policy = Allow_empty | Nonempty
+type fragment = Literals | Boolean
 type refusal = Unmodeled | Cap_exceeded | Overflow
 
 (* The key is the complete Atom, including its singular flag. Positions of
@@ -28,27 +29,40 @@ type report = {
 
 exception Refuse of refusal
 
-let rec atom = function
-  | Atom _ as a -> a
-  | Neg inner -> atom inner
+(* Visit even a negative branch or an unreachable conjunct. A hidden name
+   still requires an individual and a hidden level still disqualifies the
+   whole question. Preserve the literal-only gate for the atomic tests. *)
+let rec atoms fragment = function
+  | Atom _ as a -> [ a ]
+  | Neg inner -> atoms fragment inner
+  | Compound (_ :: _ :: _ as members) when fragment = Boolean ->
+      List.concat_map
+        (fun member ->
+          if member.level <> 0 || member.sign = Wild then raise (Refuse Unmodeled);
+          atoms fragment member.term)
+        members
   | Compound _ | Rel _ | PropTerm _ -> raise (Refuse Unmodeled)
 
 let fixed = function
   | Atom { name; singular } -> singular || String.ends_with ~suffix:"'" name
   | _ -> false
 
-let symbols p =
+let symbols_in fragment p =
   if p.subject.level <> 0 || p.predicate.level <> 0
      || p.predicate.sign = Wild
      || (p.subject.sign = Wild && not (fixed p.subject.term))
   then raise (Refuse Unmodeled);
-  [ atom p.subject.term; atom p.predicate.term ]
+  atoms fragment p.subject.term @ atoms fragment p.predicate.term
+
+let symbols = symbols_in Literals
 
 let at_point in_atom p =
   let rec member = function
     | Neg t -> not (member t)
     | Atom _ as t -> in_atom t
-    | _ -> raise (Refuse Unmodeled)
+    | Compound members ->
+        List.for_all (fun part -> member part.term = (part.sign = Plus)) members
+    | Rel _ | PropTerm _ -> raise (Refuse Unmodeled)
   in
   if member p.subject.term then member p.predicate.term = (p.predicate.sign = Plus)
   else p.subject.sign <> Plus
@@ -124,12 +138,12 @@ let coverage ~cap predicates premises goal =
    positive particular and one for a false universal goal. See the proof
    in docs/core-language.md. Extra vocabulary is explicit for comparisons
    that must keep the same denoting names on both sides. *)
-let enumerate ?(policy = Allow_empty) ?(vocabulary = []) ?goal
+let enumerate ?(fragment = Literals) ?(policy = Allow_empty) ?(vocabulary = []) ?goal
     ?(check_coverage = false) ~cap premises =
   try
     let formulas = premises @ Option.to_list goal in
     let names, predicates =
-      List.map atom vocabulary @ List.concat_map symbols formulas
+      List.concat_map (atoms fragment) vocabulary @ List.concat_map (symbols_in fragment) formulas
       |> List.sort_uniq compare |> List.partition fixed
     in
     let name_count = List.length names in

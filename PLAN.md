@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7A.2](#phase-7a--signed-dyads-compound-terms-and-singulars),
-extending the independent class model to compound terms.** Step 7A.1 has
+**Next is [Step 7A.3](#phase-7a--signed-dyads-compound-terms-and-singulars),
+deciding questions about compound unary terms.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -456,10 +456,12 @@ preview establishes the locations. Compare the identified edition on pp. 67–68
 before attributing these spellings to the book. Step 7A.2 uses the specified
 class interpretation and needs no new source convention.
 
-**7A.2 · Check the meaning of compound terms.** Extend the model argument and independent
-reference in 6.3 to Boolean combinations of unary terms. Check the existing compound
-rewrites against that reference. Include distinct and shared witnesses and the complement
-of a singleton. List the exact forms for which the bound holds.
+**7A.2 · Check the meaning of compound terms. ✅ COMPLETE.**
+The [extended bound](docs/core-language.md#extending-the-bound-to-boolean-unary-terms)
+covers arbitrary finite signed intersections and complements of unary terms.
+The [exact checks](test/test_boolean_reference.ml) include compound rewrites,
+distinct and shared witnesses, the complement of a singleton and the three
+examples below. See [verification](LOG.md#step-7a2).
 
 Pin these cases. The first currently succeeds by `Simp`. The other two hit the
 8,000,000-node work limit in `check` at the review commit. The expected outcomes
