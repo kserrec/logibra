@@ -2562,3 +2562,14 @@ through size two. Neither group had a refusal.
   conflict check uses mixed statuses directly. A genuine closed
   file reports the conflict already at the base. A separate forced
   suite started on an isolated copy of the code.
+
+### Step 7C.1
+
+- Compared printed pp. 77–85 and 203–207 with the core parser,
+  existing statement model and finite evaluator. Three [boundary
+  groups](test/test_statement_scope.ml) confirmed the two-term
+  requirement, bracket lifting through domain size two, opacity
+  and the legacy lowercase gate. No production change.
+- The isolated Step 21.3 forced suite passed all 48 permitted OCaml
+  executables and 201 JavaScript tests. The dotenv fixture suite
+  remained excluded.

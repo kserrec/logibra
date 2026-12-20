@@ -1,0 +1,97 @@
+# Compound statements
+
+Term Logibra · Steps 7C.1–7C.5 · `statements-0.1`
+
+## One world and its individuals
+
+The [identified edition](missing-premise-priority-audit-2026-08-08.md#primary-source-inspected)
+uses the signs for conjunction and denial on pp. 77–78, defines a
+conditional by excluding a counterexample on pp. 78–80, and expresses
+inclusive disjunction by denying that both sides fail on pp. 81–82.
+Pages 83–85 show bracketed complete sentences as components and
+separate the inner signs from the outer assertion. Pages 203–207
+interpret propositional predication at a single world. The world
+is the common subject of the claims. It contributes no person to
+the class model.
+
+An interpretation has one truth value per bare statement label and
+one shared class structure. The individual domain can be empty.
+`+[−A+B]` then holds while `+[+A+B]` fails. Both `+[p]` and its denial
+can individually have models with no people, with different values
+for p. They cannot hold together. Nothing in this spelling makes p
+a unary class. Label p and class p have separate interpretations.
+Uppercase letters work in either position.
+
+The inherited [equivalence procedure](../lib/tfl/program.ml) uses
+lowercase-initial names and a one-element domain for an eligible
+truth table. The [rewrite traversal](../lib/tfl/infer.ml) leaves the
+inside of a bracket opaque. The [finite evaluator](../test/semantics.ml)
+lifts true complete sentences to the whole domain and false ones to
+the empty set. Its bare term case tests nonemptiness of a class.
+On an empty domain the two lifted extensions coincide. A standalone
+assertion needs a truth value, even there. The new operation is
+selected explicitly. Core file parsing, rewrite behavior and legacy
+equivalence keep their contracts.
+
+## Grammar and precedence
+
+A statement request has one expression per input string. Reuse the
+core scanner and signed-term parser. The outer operands must be
+brackets or their term complements. There are no infix chains.
+
+```text
+statement    ::= signed | signed signed
+signed       ::= ("+" | "−") operand
+operand      ::= "[" label "]" | "[" proposition "]" | "(−" operand ")"
+label        ::= general name token
+proposition  ::= core signed-term pair
+```
+
+Use core whitespace, minus aliases and grouping. A double minus
+starts a [line comment](../lib/tfl/program.ml) outside a quoted name.
+Use parentheses around a complement. Square brackets delimit its
+component before an outer sign applies. A label has no star or final
+prime. At statement level an initial plus on a lone operand asserts
+it. A lone minus denies it. For a pair the first sign selects
+conjunction or conditional. The second sign affirms or negates
+the consequent or second conjunct.
+
+| Spelling | Reading |
+|---|---|
+| `+[p]` | p |
+| `−[p]` | denial of p |
+| `+[p]+[q]` | p and q |
+| `+[p]−[q]` | p and the denial of q |
+| `−[p]+[q]` | if p then q |
+| `−[p]−[q]` | p and q cannot both hold |
+| `−(−[p])−(−[q])` | p or q, including both |
+| `−[+[p]+[q]]` | denial of a conjunction |
+| `−[p]+[−[q]+[r]]` | if p then, if q then r |
+| `−[−A+B]+[+A+B]` | if every A is B then some A is B |
+
+The last example fails with empty A. An entire pair inside a
+bracket is itself a nested statement when both outer terms are
+bracket operands. Otherwise it is a closed individual-domain claim.
+In that claim a bracket used as a class denotes the whole domain
+when its component is true and the empty class when false. Thus
+`+[−A+[p]]` can be true with p false when A is empty. The outer
+pair of `+[p]+[q]` always uses Boolean truth. The spelling supplies
+no alternative class-pair reading for that shape. Restrict the
+class grammar to level-zero signed unary terms with the documented
+bracket extension. Admit further mixtures only in their own profiles.
+
+## Discriminating examples
+
+Literal repetition is repetition of a truth condition. In
+`+[+A+B]+[+A+C]` the two existential requirements can use different
+members of A. A model with A containing both people, B just the
+first and C just the second suffices. In `+[+A+(+B+C)]` one witness
+must satisfy all three tests. That witness suffices for both separate
+claims. No rearrangement of brackets can supply sharing in the
+reverse direction. Repeated names still designate one individual.
+
+Require a checked assignment or a closed case for each side of a
+question. For closed class components, use a single interpretation
+for the entire assignment, including the denial of the goal. Check
+all source trees and reject unsupported shapes before selecting a
+branch. A size, nesting or truth-table refusal gives no verdict.

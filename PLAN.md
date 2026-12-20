@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7C.1](#phase-7c--compound-statements),
-fixing the interpretation and grammar for compound statements.** Phases 1–5 shipped
+**Next is [Step 7C.2](#phase-7c--compound-statements),
+implementing explicit statement transcription and readings.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -670,13 +670,10 @@ other book exists. A limit cannot turn a partial page into a complete answer set
 
 ### Phase 7C — Compound statements
 
-**7C.1** Fix the statement grammar, including standalone assertions, denial,
-conjunction, disjunction, conditional, nested statements and use as terms. Contrast
-the book's singular world of statement logic, today's opaque rewrite boundaries and
-the oracle's whole-domain/empty-set interpretation of brackets. Resolve the empty
-domain explicitly. Test full inner propositions as well as bare labels. Do not infer
-statement semantics from capitalization. Distinguish literal repetition from shared
-witness binding.
+**7C.1 · Separate statement truth from class membership. ✅ COMPLETE.** The
+[grammar](docs/statements.md) gives bracketed labels and full claims
+one world over a possibly empty domain. The [checks](LOG.md#step-7c1)
+distinguish legacy lifting, opaque rewrites and shared witnesses.
 
 **7C.2** Specify and implement canonical transcription and readings for the admitted
 connectives, including precedence and sign scope. Protect existing comments, brackets
