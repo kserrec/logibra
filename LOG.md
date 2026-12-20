@@ -2596,3 +2596,7 @@ through size two. Neither group had a refusal.
 ### Step 7D.1
 
 - Passed 2 binary scope, 6 statement scope and 32 legacy relational groups. Checked a chain of two edges without its transitive shortcut. The 7C suite passed all 50 permitted OCaml executables (153.1s after build).
+
+### Step 7D.2
+
+- Checked both directions by structural induction, including the denial of the Ada query. A nested restriction can reuse x only while the ancestor is inaccessible. Design only.

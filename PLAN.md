@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7D.2](#phase-7d--quantified-binary-relations),
-proving the admissible two-variable boundary.** Phases 1–5 shipped
+**Next is [Step 7D.3](#phase-7d--quantified-binary-relations),
+selecting an exact decision procedure.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -700,17 +700,9 @@ produce a countermodel to the reverse, and explain why it cannot merge the witne
 and vacuity on either side. [Two-reader checks](LOG.md#step-7d1) separate
 common and individual choices.
 
-**7D.2** Prove a sufficient boundary for an exact subset. Start with one free
-individual for a term. For “R some T” at x use ∃y (T(y) ∧ R(x,y)), and for “R every T” use
-∀y (T(y) → R(x,y)). Inside T reuse x only if its earlier value is no longer needed.
-Model a denoting name by a unary singleton with existence and uniqueness, permitting
-aliases. Check equality, role reversal, nested signs, brackets, and the empty model
-separately. Prove preservation both ways for premises with either side of the query.
-Include the running example from the start. The translation must represent both
-R(x,y) ∧ S(x,y) under a single binder and reflexive R(x,x). A language admitting
-only one relation at a time does not meet the proterm target. Publish an admission
-test and a first excluded example. Keep the translation internal and the source
-language TFL.
+**7D.2 · Prove the quantified admission boundary. ✅ COMPLETE.** The [two-variable proof](docs/quantified-relations.md#two-variable-admission-proof)
+covers names, aliases, empty models, polarity, shared edge matrices and
+self-reference. [Excluded dependence](LOG.md#step-7d2) needs a third live point.
 
 **7D.3** Compare a native terminating procedure with a translation for the proved
 subset. Use the running example, reflexive and two-reader countermodels to rule out
