@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797785403.8616893,
-    "seen": 1797785466.3632464,
-    "ast_hash": "2a59cd4bce0af29520f33fc5f04d56e8",
+    "mtime": 1797785565.9469008,
+    "seen": 1797785716.3285818,
+    "ast_hash": "1a78adc6b9d4ab0150accda6401e3e10",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797785398.696902,
-    "seen": 1797785466.3632605,
-    "ast_hash": "f3ffabaa42711aee8805c83c6c0e7f28",
+    "mtime": 1797785565.940017,
+    "seen": 1797785716.3285942,
+    "ast_hash": "6439e7c1abce7d2a7428607168adbea6",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1147,9 +1147,33 @@
     "semantic_hash": ""
   },
   "docs/quantified-relations.md": {
-    "mtime": 1797785431.245057,
-    "seen": 1797785466.3634863,
-    "ast_hash": "fc90093b92dd57a1a5e2bfe34d112d09",
+    "mtime": 1797785565.817899,
+    "seen": 1797785716.3287544,
+    "ast_hash": "1bff19aa0ec2a01a5e100acf5dfdc4a0",
+    "semantic_hash": ""
+  },
+  "lib/tfl/binary.ml": {
+    "mtime": 1797785696.8697383,
+    "seen": 1797785716.3279943,
+    "ast_hash": "7a44e507b9f27759ac557f70e99bf84e",
+    "semantic_hash": ""
+  },
+  "lib/tfl/binary_form.ml": {
+    "mtime": 1797785660.1061692,
+    "seen": 1797785716.327999,
+    "ast_hash": "71ee8295f0dcddb46c596fa5fd8ffc70",
+    "semantic_hash": ""
+  },
+  "lib/tfl/binary_tableau.ml": {
+    "mtime": 1797785647.8510458,
+    "seen": 1797785716.3280036,
+    "ast_hash": "202bac24e9580ab41614fab6e98bb621",
+    "semantic_hash": ""
+  },
+  "test/test_binary.ml": {
+    "mtime": 1797785696.9807398,
+    "seen": 1797785716.3282847,
+    "ast_hash": "a0959c133d193feefa15f8237f6d7dbd",
     "semantic_hash": ""
   }
 }

@@ -1,0 +1,44 @@
+(* An explicit, self-contained argument over the union vocabulary. *)
+open Binary_form
+open Answer_policy
+module Tableau = Binary_tableau
+type source = { text:string; span:Source.span; prop:Ast.prop; claim:claim }
+type report = {
+  profile:string; premises:source list; goal:source;
+  answer:(model,Tableau.proof) answer;
+}
+let ( let* ) = Result.bind
+let parse ~where text =
+  let* {Source.value=prop;range} = Safe.parse_located ~where text in
+  Safe.guard ~where (fun () ->
+      {text;span=Source.span_of_range text range;prop;claim=compile prop})
+  |> Result.map_error (Safe.locate text range)
+
+let run ?(limit=Derive.default_max_work) ~premises ~goal f =
+  let* ps,q = Statements.inputs parse premises goal in
+  if limit<=0 then Error (Safe.resource_failure "No binary work available")
+  else Safe.guard (fun () ->
+      let b = Derive.create_work_budget ~limit:(min limit Derive.default_max_work) () in
+      let claims=List.map (fun p -> p.claim) ps in
+      let vocab=vocabulary b (q.claim::claims) in
+      let facts = function
+        | Base -> claims | With_query -> q.claim::claims | With_denial -> deny q.claim::claims in
+      f b ps q vocab facts)
+
+let replay b vocab facts answer =
+  let check side = Tableau.verify b vocab (facts side) in
+  match answer with
+  | Inconsistent proof -> check Base (Closed proof)
+  | Compared {base;positive;negative} ->
+      check Base (Model base) && check With_denial positive && check With_query negative
+
+let ask ?limit ~premises ~goal () =
+  run ?limit ~premises ~goal (fun b premises goal vocab facts ->
+      let answer = decide (fun side -> Ok (Tableau.solve b vocab (facts side))) |> Result.get_ok in
+      if not (replay b vocab facts answer) then failwith "Binary evidence failed replay";
+      {profile;premises;goal;answer})
+
+let verify ?limit ~premises ~goal report =
+  run ?limit ~premises ~goal (fun b ps q vocab facts ->
+      report.profile=profile && report.premises=ps && report.goal=q &&
+      replay b vocab facts report.answer)

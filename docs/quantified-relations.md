@@ -177,3 +177,23 @@ exponential in the expanded finite obligations. Evidence and replay
 cost scale with the explored refutation tree or one model, respectively,
 plus the cost of reconstructing each transition. A stopped search,
 timeout or sample supplies neither form of closure.
+
+## Argument API
+
+`Tfl.Binary.ask ~premises:["±a*+(R+b*)";"±b*+X"] ~goal:"±a*+(R+X)" ()`
+returns a checked Yes. The b witness defeats the denial. Remove
+the classification and a one-person model with a loop and empty
+X defeats the goal. Call `verify ~premises ~goal report` to replay
+the evidence against supplied sources. Inputs are self-contained
+core proposition strings. The goal contributes its vocabulary even
+to the base check. No catalog or declarations are inferred.
+
+Models number individuals from zero and list every fixed owner and
+exactly the true unary and ordered binary facts. Refutations record
+name, object, universal and complement choices in order. A clash
+cites a contradictory fact or an impossible fixed assignment.
+Search and replay share the transition rules. Model checking uses
+a separate structural evaluator. The default eight million work
+units include replay. The implementation refuses above 4096 term
+occurrences or before exploring a 33rd point or a branch at depth
+2048. The latter are safety limits, never semantic bounds.

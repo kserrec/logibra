@@ -1,0 +1,119 @@
+(* A branch owns persistent facts, pending tests and universal obligations.
+   A new point must meet every old universal, including inverse edges. *)
+open Binary_form
+open Answer_policy
+type body = Predicate of term | Object of int * verb
+type binder = { guard:term; body:body; want:bool }
+type task =
+  | Demand of int * term * bool
+  | Literal of fact * bool
+  | Instance of binder * int
+type state = {
+  n:int;
+  owners:(Atomic.atom * int) list;
+  facts:bool Facts.t;
+  all:binder list;
+  todo:task list;
+  witnesses:binder list;
+}
+type rule = Name of Atomic.atom | Witness | Universal of int | Complement of int
+type proof = Clash of fact | Split of rule * proof list
+type step =
+  | Fail of fact | Done of model
+  | Branch of rule * int * (int -> state)
+
+let add_binder s every req =
+  if every=req.want then
+    {s with all=req::s.all;todo=List.init s.n (fun i -> Instance (req,i)) @ s.todo}
+  else {s with witnesses=req::s.witnesses}
+
+let body req j =
+  match req.body with
+  | Predicate t -> Demand (j,t,req.want)
+  | Object (i,v) -> Literal (Edge (edge v i j),req.want)
+
+let start claims =
+  List.fold_left (fun s c ->
+      add_binder s c.every {guard=c.subject;body=Predicate c.predicate;want=true})
+    {n=0;owners=[];facts=Facts.empty;all=[];todo=[];witnesses=[]} claims
+
+let step b vocab state =
+  let pay = Derive.consume_work b in
+  let rec next s =
+    pay 16;
+    let choose rule use =
+      let count = if s.n<vocab.bound then s.n+1 else s.n in
+      Branch (rule,count,fun i ->
+          if i<s.n then use i s
+          else (
+            if i>=point_limit then limit b;
+            pay (8 * List.length s.all);
+            use i {s with n=i+1;todo=List.map (fun r -> Instance (r,i)) s.all @ s.todo}))
+    in
+    match List.nth_opt vocab.names (List.length s.owners) with
+    | Some key -> choose (Name key) (fun i s -> {s with owners=(key,i)::s.owners})
+    | None ->
+        match s.todo,s.witnesses with
+        | [],[] ->
+            let facts = Facts.fold (fun f present acc -> if present then f::acc else acc)
+                          s.facts [] in
+            Done {size=s.n;owners=List.rev s.owners;facts}
+        | [],req::rest ->
+            choose Witness (fun j s ->
+                {s with witnesses=rest;todo=Demand (j,req.guard,true)::body req j::s.todo})
+        | job::todo,_ ->
+            let s={s with todo} in
+            let put x = {s with todo=x::todo} in
+            match job with
+            | Instance (req,j) ->
+                Branch (Universal j,2,fun k ->
+                    put (if k=0 then Demand (j,req.guard,false) else body req j))
+            | Demand (i,Member a,want) when fixed a ->
+                if (List.assoc a s.owners=i)=want then next s else Fail (Class (a,i))
+            | Demand (i,Member a,want) -> next (put (Literal (Class (a,i),want)))
+            | Demand (i,Not t,want) -> next (put (Demand (i,t,not want)))
+            | Demand (i,All ts,true) ->
+                pay (List.length ts);
+                next {s with todo=List.fold_left (fun xs t -> Demand (i,t,true)::xs) todo ts}
+            | Demand (i,All ts,false) ->
+                let n=List.length ts in
+                Branch (Complement i,n,fun k ->
+                    pay (k+1); put (Demand (i,List.nth ts k,false)))
+            | Demand (i,Related (v,every,t),want) ->
+                pay s.n;
+                next (add_binder s every {guard=t;body=Object (i,v);want})
+            | Literal (f,want) ->
+                match Facts.find_opt f s.facts with
+                | Some value -> if value=want then next s else Fail f
+                | None -> next {s with facts=Facts.add f want s.facts}
+  in next state
+
+let solve b vocab claims =
+  let rec search depth s =
+    if depth>=2048 then limit b;
+    match step b vocab s with
+    | Fail f -> Closed (Clash f)
+    | Done m -> Model m
+    | Branch (rule,n,child) ->
+        let rec cover i proofs =
+          if i=n then Closed (Split (rule,List.rev proofs))
+          else match search (depth+1) (child i) with
+            | Model _ as hit -> hit
+            | Closed p -> Derive.consume_work b 8;cover (i+1) (p::proofs)
+        in cover 0 []
+  in search 0 (start claims)
+
+let verify b vocab claims = function
+  | Model m -> satisfies b vocab claims m
+  | Closed proof ->
+      let rec check depth s p =
+        depth<2048 &&
+        match step b vocab s,p with
+        | Fail f,Clash g -> f=g
+        | Branch (rule,n,child),Split (given,proofs) ->
+            let rec cover i = function
+              | [] -> i=n
+              | q::qs -> i<n && check (depth+1) (child i) q && cover (i+1) qs
+            in rule=given && cover 0 proofs
+        | _ -> false
+      in check 0 (start claims) proof

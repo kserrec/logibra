@@ -2604,3 +2604,7 @@ through size two. Neither group had a refusal.
 ### Step 7D.3
 
 - Compared exhaustive grounding and a native tableau against the two readers, diagonal and shared-book cases. Constructed the three-layer finite model and checked reverse pair collisions. No timing assumptions or new package. The 7C frozen JavaScript run passed 201 tests in 73.6s.
+
+### Step 7D.4
+
+- 4 groups passed. 144 questions each checked against all 132 labelled structures under a two-name coverage premise, including aliases. Checked empty restrictions, omitted and duplicate proof children, corrupted facts, resource refusal, located diagnostics and recovery.

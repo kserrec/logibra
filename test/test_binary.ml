@@ -1,0 +1,71 @@
+open Harness
+open Tfl.Answer_policy
+open Tfl.Binary
+let get = function Ok x -> x | Error e -> failwith e.Tfl.Safe.message
+let decide premises goal expected =
+  let r = get (ask ~premises ~goal ()) in
+  check (verdict r.answer=expected && get (verify ~premises ~goal r))
+    (String.concat " " (premises@[goal]))
+
+(* The first premise forces coverage by a and b, even if they alias.
+   Enumerate every labelled interpretation at sizes one and two. *)
+let coverage = "-(-a*)+b*"
+let census () =
+  let models=ref [] in
+  for n=1 to 2 do
+    let full=(1 lsl n)-1 and pairs=Semantics.all_tuples n 2 in
+    for a=0 to n-1 do for b=0 to n-1 do
+      for x=0 to full do for r=0 to (1 lsl (n*n))-1 do
+        let m : Semantics.model =
+          {n;full;singular=["a",a;"b",b];unary=["X",x];
+           rels=["R/2",Semantics.subset pairs r]} in
+        if Semantics.eval_prop (p coverage) m then models:=m:: !models
+      done done
+    done done
+  done;
+  !models
+
+let compare_all cases =
+  let models=census () in
+  check (List.length models=132) "census";
+  let column s = let prop=p s in List.map (Semantics.eval_prop prop) models in
+  List.iter (fun a -> List.iter (fun b ->
+      let yes=ref false and no=ref false in
+      List.iter2 (fun x y -> if x then (if y then yes else no):=true) (column a) (column b);
+      decide [coverage;a] b
+        (match !yes,!no with true,true->Open | true,false->Yes | false,true->No | _->Conflict))
+      cases) cases
+
+let () =
+  test "binary exact census with possible aliases" (fun () ->
+      compare_all ["±a*+(R+X)";"±b*-(R-X)";"-X+(R-X)";"+X-(R+X)";
+        "-X-X";"+X+X";"±a*+b*";"±a*-b*";"±b*+(R₂₁±a*)";
+        "-(R+X)-X";"±a*+(R+(-X))";"±a*-(R±b*)"]);
+  test "vacuity, denial and unnamed witnesses" (fun () ->
+      decide ["-X-X"] "±a*+(R-X)" Yes;
+      decide ["-X-X"] "±a*+(R+X)" No;
+      decide ["±a*+(R+b*)";"±b*+X"] "±a*+(R+X)" Yes;
+      decide ["±a*+(R+X)";"±a*-X"] "±a*+(R±a*)" Open;
+      decide [] "+X+(R+X)" Open;
+      decide ["+X+X";"-X-(R-X)"] "+X-(R+X)" Open);
+  test "replay checks child coverage and the actual countermodel" (fun () ->
+      let premises=["±a*+(R+b*)";"±b*+X"] and goal="±a*+(R+X)" in
+      let r=get (ask ~premises ~goal ()) in
+      let reject answer = check (not (get (verify ~premises ~goal {r with answer}))) "forgery" in
+      match r.answer with
+      | Compared ({positive=Closed (Tableau.Split (rule,children));base;_} as c) ->
+          List.iter (fun proofs ->
+              reject (Compared {c with positive=Closed (Split (rule,proofs))}))
+            [[];children@children];
+          reject (Compared {c with base={base with facts=[]}})
+      | _ -> failwith "missing evidence");
+  test "budget recovery and source refusal" (fun () ->
+      (match ask ~limit:12 ~premises:[] ~goal:"-X+(R+X)" () with
+       | Error {kind=Resource_limit;_} -> () | _ -> failwith "budget");
+      List.iter (fun bad ->
+          match ask ~premises:["-X-X";bad] ~goal:"-X+X" () with
+          | Error {kind=Outside_fragment;span=Some _;where=Some "premise 2";_} -> ()
+          | _ -> failwith bad)
+        ["+X+(R+Y+Z)";"+X+(R+Y²)";"+X+(R±Y)";"+X+(R₁₁+Y)";"+X+[p]"];
+      decide [] "-X+X" Yes);
+  finish "binary"

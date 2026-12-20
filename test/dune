@@ -377,3 +377,8 @@
  (name test_binary_scope)
  (modules test_binary_scope)
  (libraries tfl test_support))
+
+(test
+ (name test_binary)
+ (modules test_binary)
+ (libraries tfl test_support))
