@@ -25,9 +25,9 @@ language change. `docs/runtime-api.md` specifies the total `Tfl.Runtime` product
 the `logibra-runtime-0.1` JSON-lines boundary. `docs/command-line.md` specifies UTF-8 `.tfl`
 files, the human `tfl` executable, `tfl-cli-0.1`, diagnostic locations, and exit statuses.
 
-Use **Term Logibra** on first mention in each document and **Logibra** thereafter.
+Use the full project name on first mention in each document and **Logibra** thereafter.
 The repository and package use `logibra`. The language is TFL, the human command is
-`tfl` and the JSON-lines engine is `logibra-engine`. In ordinary code and documentation, call the logic
+`tfl` and the JSON-lines engine is `logibra-engine`. In code and documentation, call the logic
 “term logic” or “TFL.” Spell out the literature name only where it adds needed context,
 because “functor” otherwise means an unrelated OCaml module construct.
 
