@@ -107,3 +107,35 @@ it matches. This neither imports a student nor selects a fixed one.
 A test of a different free prime, or an attempt to move this use
 inside an object position, is refused. In another Plain source s′
 is still an independent legacy constant.
+
+## Reader argument
+
+```ocaml
+open Tfl.Scoped
+let premise = Plain "±Ada*+(+Reader-Staff)"
+let rule = Each {binder="r"; guard="+Reader-Staff";
+                 effect=Same {binder="b"; target="+Book";
+                              body="±r'+(+(Chose±b')+(Kept±b'))"}}
+let pattern = {binder="b"; target="+Book";
+               body="±Ada*+(+(Kept±b')+(Chose±b'))"}
+let result = project ~premises:[premise;rule] ~pattern ()
+```
+
+At every qualifying point instantiate one existential pair matrix.
+Denying the Ada goal would require every book at that point to
+lack an edge required by the rule. The argument is supported.
+Projection tests each fixed key in the union vocabulary as a
+candidate object. It must satisfy the restriction and all inverse
+edge tests against the fixed subject. The argument and every
+ground instance retain separate, checked evidence. Here the only
+candidate is Ada and that instance is open. No anonymous point is
+exported. If the premises also specify Blue as such a book, Blue
+is a supported answer.
+
+The corresponding pair of unrelated existential restrictions
+`−(+Reader−Staff)+(+(Chose+Book)+(Kept+Book))` allows Ada to be
+the only reader, choosing only the first of two books and keeping
+only the second. Conversely the actual rule permits two readers
+with distinct objects. Even one reader may choose two books but
+keep only one. Each of these is a model of the indicated premises
+and the denial of the attempted strengthening.

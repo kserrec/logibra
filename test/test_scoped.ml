@@ -73,4 +73,55 @@ let () =
       refuse (students "s" "±s'+(Knows±s')");
       refuse (Each {binder="s";guard="+s'+Cheats";effect=Test "±s'+Found"});
       decide [students "s" "±s'+Found"] (Plain "±s'+Found") Open);
+  let fact=Plain "±Ada*+(+Reader-Staff)" in
+  let rule=Each {binder="r";guard="+Reader-Staff";
+    effect=Same {binder="b";target="+Book";body="±r'+(+(Chose±b')+(Kept±b'))"}} in
+  test "one rule, one individual answer and no invented name" (fun () ->
+      let pattern={binder="x";target="+Book";body="±Ada*+(+(Kept±x')+(Chose±x'))"} in
+      let premises=[fact;rule] in
+      decide premises (Shared pattern) Yes;
+      let r=get (project ~premises ~pattern ()) in
+      check (verdict r.argument.answer=Yes &&
+             List.map (fun x -> x.key,verdict x.evidence) r.rows=[("Ada",true),Open])
+        "anonymous witness named";
+      let explicit=Plain "±Blue*+(+Book+(Kept₂₁±Ada*)+(Chose₂₁±Ada*))" in
+      let r=get (project ~premises:(explicit::premises) ~pattern ()) in
+      check (List.exists (fun x -> x.key=("Blue",true) && verdict x.evidence=Yes) r.rows)
+        "did not project named choice";
+      refuse (Each {binder="b";guard="+Reader-Staff";
+          effect=Same {binder="b";target="+Book";body="±b'+(+(C±b')+(K±b'))"}}));
+  test "weaker two-object rule exposes a separated countermodel" (fun () ->
+      let premises=[fact;Plain "-Reader+Ada*";Plain "±Ada*-Book";
+        Plain "-(+Reader-Staff)+(+(Chose+Book)+(Kept+Book))"] in
+      let r=get (ask ~premises ~goal:ada ()) in
+      match r.answer with
+      | Compared {positive=Model m;_} ->
+          let a=List.assoc ("Ada",true) m.owners in
+          let edge verb=List.filter_map (function
+              | Tfl.Binary_form.Edge (v,i,j) when v=verb && i=a -> Some j | _ -> None) m.facts in
+          (match edge "Chose",edge "Kept" with
+           | [i],[j] -> check (i<>j && a<>i && a<>j && m.size=3) "wrong participants"
+           | _ -> failwith "unexpected choices")
+      | _ -> failwith "missing countermodel");
+  test "guard restrictions remain active in either source order" (fun () ->
+      let ps=[fact;Plain "-Reader+Ada*";Plain "±Ada*-Book";
+              Plain "-Reader+(+(Chose+Book)+(Kept+Book))"] in
+      List.iter (fun premises ->
+          let r=get (ask ~limit:20000 ~premises ~goal:ada ()) in
+          check (verdict r.answer=Open) "unrestricted witness loop") [ps;List.rev ps]);
+  test "different books per reader and only one of two chosen books kept" (fun () ->
+      let open Tfl.Binary_form in
+      let bound ps q owners size facts =
+        let ps,q=get (inputs ps q) in
+        let b=Tfl.Derive.create_work_budget () in
+        let claims=List.map (fun p -> p.claim) ps in
+        let v,side=Tfl.Binary.obligations b claims q.claim in
+        check (satisfies b v (side With_denial) {size;owners;facts}) "rejected countermodel" in
+      let reader i=Class (("Reader",false),i) and book i=Class (("Book",false),i) in
+      let chooses i j=Edge ("Chose",i,j) and keeps i j=Edge ("Kept",i,j) in
+      bound [rule] (Plain "+Book+(+(Chose₂₁-Reader)+(Kept₂₁-Reader))") [] 4
+        [reader 0;reader 1;book 2;book 3;chooses 0 2;keeps 0 2;chooses 1 3;keeps 1 3];
+      bound [fact;rule;ada] (Plain "±Ada*+(Kept-(+Book+(Chose₂₁±Ada*)))")
+        [("Ada",true),0] 3
+        [reader 0;book 1;book 2;chooses 0 1;chooses 0 2;keeps 0 2]);
   finish "scoped"

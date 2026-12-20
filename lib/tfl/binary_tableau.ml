@@ -5,6 +5,7 @@ open Answer_policy
 type body = Predicate of term | Object of int * verb list
 type binder = { guard:term; body:body; want:bool }
 type task =
+  | Bind of bool * binder
   | Demand of int * term * bool
   | Literal of fact * bool
   | Instance of binder * int
@@ -26,21 +27,28 @@ type step =
   | Fail of conflict | Done of model
   | Branch of rule * int * (int -> state)
 
-let add_binder s every req =
-  if every=req.want then
-    {s with all=req::s.all;todo=List.init s.n (fun i -> Instance (req,i)) @ s.todo}
-  else {s with witnesses=req::s.witnesses}
-
 let body req j =
   match req.body with
   | Predicate t -> Demand (j,t,req.want)
   | Object (i,[v]) -> Literal (Edge (edge v i j),req.want)
   | Object (i,vs) -> Matrix (i,j,vs,req.want)
 
+let add_binder s every req =
+  match req.guard with
+  | Member key when fixed key ->
+      {s with todo=body req (List.assoc key s.owners)::s.todo}
+  | _ when every=req.want ->
+      {s with all=req::s.all;todo=List.init s.n (fun i -> Instance (req,i)) @ s.todo}
+  | _ -> {s with witnesses=req::s.witnesses}
+
 let start claims =
-  List.fold_left (fun s c ->
-      add_binder s c.every {guard=c.subject;body=Predicate c.predicate;want=true})
-    {seen=Demands.empty;n=0;owners=[];facts=Facts.empty;all=[];todo=[];witnesses=[]} claims
+  (* Bind only after assigning names. A singleton picks one point for
+     both quantities, with no branch over irrelevant individuals. *)
+  let singleton c = match c.subject with Member a -> fixed a | _ -> false in
+  let named,others=List.partition singleton claims in
+  let todo=List.map (fun c ->
+      Bind (c.every,{guard=c.subject;body=Predicate c.predicate;want=true})) (named@others) in
+  {seen=Demands.empty;n=0;owners=[];facts=Facts.empty;all=[];todo;witnesses=[]}
 
 let step b vocab state =
   let pay = Derive.consume_work b in
@@ -71,9 +79,13 @@ let step b vocab state =
             let expand s =
               let put x = {s with todo=x::todo} in
               match job with
+              | Bind (every,req) -> pay s.n;next (add_binder s every req)
               | Instance (req,j) ->
+                  (* Disjoint cases prevent a positive consequence from
+                     generating witnesses outside its restriction. *)
                   Branch (Universal j,2,fun k ->
-                      put (if k=0 then Demand (j,req.guard,false) else body req j))
+                      if k=0 then put (Demand (j,req.guard,false))
+                      else {s with todo=Demand (j,req.guard,true)::body req j::todo})
               | Demand (i,Member a,want) when fixed a ->
                   if (List.assoc a s.owners=i)=want then next s else Fail (Literal_clash (Class (a,i)))
               | Demand (i,Member a,want) -> next (put (Literal (Class (a,i),want)))

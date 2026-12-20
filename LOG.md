@@ -2640,3 +2640,8 @@ through size two. Neither group had a refusal.
 ### Step 7E.4
 
 - 8 scoped groups passed. Checked both paraphrase directions, renaming, no existential import, application at Ada, incomplete antecedents, leaked occurrences and capture.
+
+### Step 7E.5
+
+- The combined workload exposed redundant search. In a rule branch allowing the consequence even outside its guard, the weaker reading reached 32 individuals (129 levels, 380,012 units). The named Blue denial reached 8M. After assigning names, test singleton restrictions directly. Split universals into disjoint guard-false and guard-true-with-body cases. The weaker denial now returns three points in 1,435 units in either premise order, Blue closes in 2,491. The projected object test returns Ada open and supports Blue only with an explicit premise.
+- 12 scoped, 16 binary and 11 statement groups passed across focused runs. Independently supplied four-point and three-point structures refute the attempted strengthenings. Fresh review found no blocker in scope, branching or projection.

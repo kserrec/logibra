@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797786456.791895,
-    "seen": 1797786490.984611,
-    "ast_hash": "5cafbbe20ca53be093a840820a96de65",
+    "mtime": 1797786499.9357624,
+    "seen": 1797786652.4565532,
+    "ast_hash": "548a664aee4310883209a1988c844ffd",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797786456.7826362,
-    "seen": 1797786490.9846244,
-    "ast_hash": "ba1c4e7f23aaaeaf71e518d282fbdfa0",
+    "mtime": 1797786499.9306307,
+    "seen": 1797786652.4565673,
+    "ast_hash": "18d5495e758a9f825e7138378a19bc24",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1165,9 +1165,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/binary_tableau.ml": {
-    "mtime": 1797786429.9068246,
-    "seen": 1797786448.2617605,
-    "ast_hash": "ec6389d1799669aad17a71dc6eb320d2",
+    "mtime": 1797786605.1371539,
+    "seen": 1797786652.455672,
+    "ast_hash": "bcd443bf1734a5a459507282f193804b",
     "semantic_hash": ""
   },
   "test/test_binary.ml": {
@@ -1183,21 +1183,21 @@
     "semantic_hash": ""
   },
   "lib/tfl/scoped.ml": {
-    "mtime": 1797786474.3355227,
-    "seen": 1797786490.9839225,
-    "ast_hash": "a297b9857eb1935f9744135a925732ee",
+    "mtime": 1797786535.5414684,
+    "seen": 1797786652.4558651,
+    "ast_hash": "c773184de64c871c7875713739882291",
     "semantic_hash": ""
   },
   "test/test_scoped.ml": {
-    "mtime": 1797786474.4675453,
-    "seen": 1797786490.9843771,
-    "ast_hash": "a5de870f34365f8418532e3fbafb94ce",
+    "mtime": 1797786626.729169,
+    "seen": 1797786652.456338,
+    "ast_hash": "8d6f01aaf6f6981f0ec46be137b41d4b",
     "semantic_hash": ""
   },
   "docs/scoped-proterms.md": {
-    "mtime": 1797786446.6196883,
-    "seen": 1797786448.2623713,
-    "ast_hash": "2e3317ed433b8f6ee2df6047622be71b",
+    "mtime": 1797786491.2725894,
+    "seen": 1797786652.4568138,
+    "ast_hash": "f363dd9adbf8bb72fc53549748fc1e74",
     "semantic_hash": ""
   }
 }

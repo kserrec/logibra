@@ -248,3 +248,10 @@ budget. An exhausted request returns no partial table.
 Every instantiated question must fit both the source and aggregate
 argument byte limits and the combined term limit of the ground
 operation, even when the original variable spelling was shorter.
+
+For a universal at a point branch on failure of its restriction
+or on **both** the restriction and the required body. These cases
+are disjoint and exhaustive. This avoids generating unnecessary
+witnesses outside the restriction. After assigning the fixed names,
+a singleton guard needs only its owner's body test. Apply that rule
+before splitting on other restrictions.
