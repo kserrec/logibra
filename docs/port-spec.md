@@ -524,11 +524,16 @@ descending, then printed form ascending. Returns `[{prop, text}]`.
 ### `queryProp program query opts` — three-way verdict
 
 `checkArgument(program, query)`: valid → `{verdict:'yes', support}`; contradicted →
-`{verdict:'no', support}`. If the method was `PZ` or `numerical` and did not establish the
-query, additionally try `checkArgument(program, contradictory(query))`.
-A valid result under the same method gives `no`.
-Else `{verdict:'unknown'}`. (Relational `unknown` already tried the contradictory inside
-`checkArgument`.) P/Z shares a single search budget across the two directions.
+`{verdict:'no', support}`. On a miss, relational search has already tried both
+directions. P/Z checks `contradictory(query)` with the remaining budget.
+
+For a numerical miss, inspect the original question before constructing
+a denial. A nonzero level anywhere in the question precludes EN. For a
+level-zero question, EN is available but a wild subject introduced by
+canonicalization precludes a numerical check. In either case abstain. Otherwise
+check the exact contradictory against all premises, keeping their levels.
+A valid result under the same method supplies `no`. All other misses give
+`{verdict:'unknown'}`. The frozen JavaScript reference only retries P/Z.
 
 ### `checkProgramConsistency program opts`
 

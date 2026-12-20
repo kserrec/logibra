@@ -1165,8 +1165,45 @@ let singleton_boundary () =
   else prerr_endline "unexpected singleton coverage comparison";
   ok
 
+(* The frozen engine never checks a numerical second direction. Only a
+   level-zero goal admits EN here. For −E+H, the exact denial +E−H has
+   coefficients +E−H, one particular and level zero, so all three
+   conditions pass on +C³−H and −C+E. Compare its full record separately. *)
+let quantity_boundary () =
+  let args program p =
+    [ `List (List.map Ast_json.prop_to_json program); Ast_json.prop_to_json p ]
+  in
+  let ask premises goal expected =
+    let program = List.map parse_proposition premises and q = parse_proposition goal in
+    let result = Tfl.Program.query_prop program q in
+    result.q_verdict = expected
+    && expect_json "queryProp" (args program q) (Result_json.prop_query_to_json result) = None
+  in
+  let premises = List.map parse_proposition [ "+C^3−H"; "−C+E" ] in
+  let goal = parse_proposition "−E+H" in
+  let refutation =
+    match Tfl.Program.query_prop premises goal with
+    | { q_verdict = Q_no; support = Some ({ meth = Numerical; verdict = Valid; _ } as r) } ->
+        expect_json "queryProp" (args premises goal)
+          (`Assoc [ ("verdict", `String "unknown") ]) = None
+        && expect_json "checkArgument" (args premises (parse_proposition "+E−H"))
+             (Result_json.result_to_json r) = None
+    | _ -> false
+  in
+  let ok =
+    refutation && ask [ "−S−P" ] "+S^2+P" Q_unknown
+    && ask [ "−S−P" ] "+S+P" Q_no
+    && ask [ "+S^2+P" ] "+S^2+P" Q_yes
+    && ask [ "+V^2+A*" ] "−V−A*" Q_unknown
+  in
+  if ok then print_endline "numerical query: 1 checked refutation difference, 4 controls"
+  else prerr_endline "unexpected numerical query comparison";
+  ok
+
 let () =
-  let control_ok = negative_control () && witness_boundary () && singleton_boundary () in
+  let control_ok =
+    negative_control () && witness_boundary () && singleton_boundary () && quantity_boundary ()
+  in
   let display_control_ok = display_control_boundary () in
   let corpus_ok = corpus_gate () in
   let qcheck_failures =

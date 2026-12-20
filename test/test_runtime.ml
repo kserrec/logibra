@@ -256,10 +256,60 @@ let () =
       match query program "−M+P" with
       | Ok result -> check (result.verdict = Yes) "following query succeeds"
       | Error failure -> failwith failure.message);
+  test "numerical queries retain the quantity and the supported proposition"
+    (fun () ->
+      let ask program goal =
+        match query (compile_ok program) goal with
+        | Error failure -> failwith failure.message
+        | Ok r ->
+            check
+              (r.method_ = Numerical && not r.completeness.complete
+              && r.completeness.reason = Some Numerical_rule_set) goal;
+            r
+      in
+      List.iter
+        (fun (source, goal, printed) ->
+          let r = ask source goal in
+          check_eq r.query.tfl printed;
+          check (r.verdict = Unknown && r.support = None) goal)
+        [
+          ("−S−P", "+S^2+P", "+S²+P");
+          ("+S^1+P", "+S^2+P", "+S²+P");
+          (* Erasure and conversion would make +A+V* (or +A+V')
+             provable even under the same numerical method. *)
+          ("+A^2+V*", "+V*^2−A", "+V*²−A");
+          ("+A^2+V'", "+V'^3−A", "+V'³−A");
+          (* Canonicalizing a generated denial would create a wild
+             subject, which the numerical method cannot check. *)
+          ("+V^2+A*", "+A*^2−V", "+A*²−V");
+          ("+V^2+A*", "−V−A*", "−V−A*");
+          ("+V^2+A*", "−A*+V", "−A*+V");
+        ];
+      let plain = ask "+A^2+V*" "+V*−A" in
+      (match plain.verdict, plain.support with
+      | No, Some support -> check_eq support.proposition.tfl "+A+V*"
+      | _ -> failwith "lost a supported level-zero denial");
+      let r = ask "+S^2+P" "+S^2+P" in
+      check_eq r.query.tfl "+S²+P";
+      match r.verdict, r.support with
+      | Yes, Some { proposition; evidence = [ Numerical_decision d ] } ->
+          check_eq proposition.tfl "+S²+P";
+          check (d.valid && d.carried_level = 2 && d.conclusion_level = 2)
+            "lost a level on positive support"
+      | _ -> failwith "expected numerical support");
+  test "unsupported numerical inputs fail on the original argument" (fun () ->
+      List.iter
+        (fun (source, goal) ->
+          match query (compile_ok source) goal with
+          | Error e -> check (e.kind = Tfl.Safe.Outside_fragment) goal
+          | Ok _ -> failwith ("accepted " ^ source ^ " ? " ^ goal))
+        [ ("−A+B", "+[+p^2+q]+r"); ("+[+p^2+q]+r", "+A+B");
+          ("+V^2+A*", "±A*+V"); ("±A*+V", "+V^2+A*") ]);
   test "numerical support remains explicitly incomplete" (fun () ->
       let program = compile_ok "+C^3-H\n-C+E" in
       match query program "-E+H" with
       | Ok result -> (
+          check_eq result.query.tfl "−E+H";
           check (result.verdict = No) "the contradictory is supported";
           check (result.method_ = Numerical) "numerical method";
           check
@@ -270,7 +320,11 @@ let () =
               check_eq support.proposition.tfl "+E−H";
               check
                 (has_evidence
-                   (function Numerical_decision _ -> true | _ -> false)
+                   (function
+                     | Numerical_decision d ->
+                         d.valid && d.conclusion_level = 0
+                         && d.particular_conclusions = 1
+                     | _ -> false)
                    support.evidence)
                 "numerical decision record"
           | None -> failwith "a no answer needs contradictory support")

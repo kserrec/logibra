@@ -125,6 +125,16 @@ let () =
       let r = query_prop fido (p "±Socrates*+Mortal") in
       check (r.q_verdict = Q_yes) "yes";
       check (r.support <> None) "support attached");
+  test "a failed numerical goal never starts a level-zero search" (fun () ->
+      (* One work unit cannot run a P/Z attempt. Even discarding its
+         answer afterwards would turn a numerical miss into a refusal. *)
+      List.iter
+        (fun (premise, goal) ->
+          let r = query_prop ~max_work:1 [ p premise ] (p goal) in
+          check (r.q_verdict = Q_unknown && r.support = None) goal)
+        [ ("−S−P", "+S^1+P"); ("−S−P", "+S^2+P"); ("−S+P", "+S^3−P") ];
+      let r = query_prop [ p "−S−P" ] (p "+S+P") in
+      check (r.q_verdict = Q_no) "the ordinary contradictory still follows");
   test "? proposition: numerical support for the contradictory returns no"
     (fun () ->
       let program = List.map p [ "+C^3-H"; "-C+E" ] in

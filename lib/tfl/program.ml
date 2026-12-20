@@ -285,20 +285,28 @@ let query_prop ?max_lines ?max_work ?slack (program : prop list) (query : prop)
   Infer.validate_prop query;
   let work_budget = Derive.create_work_budget ?limit:max_work () in
   let check = Decide.check_argument ?max_lines ~work_budget ?slack program in
+  let unknown = { q_verdict = Q_unknown; support = None } in
   let yes = check query in
   match yes.verdict with
   | Valid -> { q_verdict = Q_yes; support = Some yes }
   | Contradicted -> { q_verdict = Q_no; support = Some yes }
-  | _ ->
-      (* Non-atomic derivation already tries the contradictory. *)
-      if yes.meth = PZ || yes.meth = Numerical then
-        let no = check (Infer.contradictory query) in
-        (* A categorical proof cannot decide a question that was routed
-           to the numerical procedure. *)
-        if no.verdict = Valid && no.meth = yes.meth then
-          { q_verdict = Q_no; support = Some no }
-        else { q_verdict = Q_unknown; support = None }
-      else { q_verdict = Q_unknown; support = None }
+  | Invalid | Unknown -> (
+      match yes.meth with
+      | Derivation | Indirect -> unknown (* already tried both directions *)
+      | Numerical when Decide.has_level query ->
+          (* EN only denies a level-zero question. There is no rule here
+             for the contradictory of an intermediate quantifier. *)
+          unknown
+      | PZ | Numerical ->
+          let denial = Infer.contradictory query in
+          (* Canonicalization can introduce a wild subject, which has
+             no numerical reading. *)
+          if yes.meth = Numerical && denial.subject.sign = Wild then unknown
+          else
+            let no = check denial in
+            if no.verdict = Valid && no.meth = yes.meth then
+              { q_verdict = Q_no; support = Some no }
+            else unknown)
 
 (* ── Program consistency ────────────────────────────────────────────────── *)
 

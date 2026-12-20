@@ -1724,3 +1724,44 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   were checked exhaustively through size three and 242 by sampling.
   The two-object suite checked all 3,642 proofs through size two. Neither
   indirect suite refused a case.
+
+### Step 6.5
+
+- The numerical procedure first checks the original question. On a miss,
+  [Program.query_prop](lib/tfl/program.ml) now stops before constructing a
+  contradictory if the question carries any nonzero level. Checking an
+  ordinary denial under the same numerical procedure is still possible
+  when only premises have levels. A generated wild subject prevents that
+  second check. Explicit unsupported inputs still give fragment errors.
+  No parser, numerical rule or representation changed.
+- With one work unit the previous version tried P/Z after missing
+  `+S²+P` over `−S−P` and exhausted the budget. The result now stays
+  numerical and incomplete, with `unknown` and no support. The previous
+  fallback also introduced `±A*+V` for `−V−A*` over `+V²+A*`, causing
+  a fragment error. Both focused tests failed before the guard and passed
+  after it. The original quantity remains in `query.tfl`. The legacy
+  `canonical` field is still level-less.
+- Review identified a same-method case. On `+A²+V*`, the previous code
+  answered `no` to `+V*²−A` by proving `+A+V*`. Reproduced on the
+  previous revision with a starred and a primed name. Both now abstain.
+  For `+V*−A` the ordinary denial is supported and still gives `no`.
+- The frozen reference never retries after numerical abstention. For
+  `−E+H` over `+C³−H` and `−C+E`, the OCaml answer remains incomplete
+  `no`. The denial `+E−H` matches the coefficient sum, one particular
+  premise and level zero. The differential check compares the complete
+  support record with the reference's direct check of that denial. Four
+  nearby queries agree, including the quantified miss and ordinary P/Z
+  refutation over `−S−P`.
+- OCaml 4.14.5 build, all 33 permitted Dune executables and 201 Node
+  tests passed three times. Only the dotenv fixture test was excluded.
+  A temporary installation passed six checks three times outside the
+  checkout. The installed user commands were left in place.
+- All seven suites of `test/test_oracle.exe -n 20000` passed in 2,321
+  seconds. The exact unary census reached the full bound on 19,044 cases
+  and refused 956 above its additional cap. All 20,000 agreed through size
+  four. The first indirect suite checked 3,670 exhaustively and 242 by
+  sampling. The two-object suite checked all 3,642 exhaustively through
+  size two. Neither models numerical quantities. Three 884,000-input
+  `test/test_differential.exe -mass` runs passed (seeds `147816653`,
+  `321345503`, `4699740`). Each confirmed six generated joint proofs
+  and replayed respectively five, three and three scope differences.

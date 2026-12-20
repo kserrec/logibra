@@ -6,12 +6,12 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next inference work is [Step 6.5](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-preserving quantity levels when checking a query.** Phases 1–5 shipped
+**Next is [Step 6.6](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+the ordinary TFL source and capability table.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
-singleton assignments. Language changes and examples marked as targets
-remain pending.
+singleton assignments. Step 6.5 prevented the ground query from dropping
+quantity levels. Language changes and examples marked as targets remain pending.
 
 The [project rename](LOG.md#2026-12-19) is complete.
 
@@ -136,9 +136,9 @@ Random categorical cases do not guarantee the coverage pattern in B.
 - **Levels.** On `−S−P`, querying `+S^2+P` originally returned `no`, method
   `PZ`, complete. [Infer.contradictory](lib/tfl/infer.ml) rebuilds at level
   zero. The fallback checked `−P−S` and the runtime reported the supporting
-  method. Step 6.4 discards a result from a different method. Step 6.5 must
-  prevent the level-erasing attempt itself, including when numerical
-  premises keep both attempts on the same method.
+  method. Step 6.4 discarded a result from a different method. Step 6.5
+  prevents the level-erasing attempt itself, including when numerical
+  premises would keep both attempts on the same method.
 - **Equivalence.** For `+a+a` and `−(−a)+a` the current `equivalence` operation
   returns complete `true` by truth table. Argument checking from the first to the
   second returns `invalid`. [Program.statement_model](lib/tfl/program.ml) reads
@@ -387,12 +387,13 @@ compare models with 6.3, permute premises and replay B. See the
 [verification record](LOG.md#step-64) for the two long comparisons,
 the refactor and recovery after refusal.
 
-**6.5 · Close the quantity fallback gap.** Trace a level on the goal, premises and nested
-terms through both support attempts. Pin the `−S−P` example above and a level-zero goal
-with numerical premises. Preserve the quantified question and actual supporting claim.
-Require a licensed refutation rule or abstain. No level-erasing fallback can turn a
-numerical search into a complete atomic decision. Keep this repair separate from new
-quantity theories.
+**6.5 · Close the quantity fallback gap. ✅ COMPLETE.**
+The [ground query](lib/tfl/program.ml) withholds a negative answer when
+the goal has a nonzero level. Numerical premises can still prove the
+exact contradictory of a level-zero question under the existing rules.
+Nested levels and original wild subjects remain outside the numerical
+fragment. See the [contract](docs/core-language.md#101-ground-proposition-query)
+and [verification record](LOG.md#step-65).
 
 **6.6 · Lock the ordinary TFL source and capability table.** Expand the source map above
 into versioned rows under rule 7 for the existing calculus and the next signed-term

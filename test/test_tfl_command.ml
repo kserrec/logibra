@@ -971,6 +971,18 @@ let () =
             && string_field "status" response = "incomplete-search"
             && int_field "exit_status" response = 3)
             "machine incomplete result");
+      with_temp "−S−P\n" (fun path ->
+          let status, output =
+            run_from (Filename.dirname path)
+              [ "query"; "--json"; Filename.basename path; "+S^2+P" ]
+          in
+          let response = json output in
+          check
+            (status = 3 && string_field "verdict" response = "unknown"
+            && string_field "method" response = "numerical"
+            && string_field "status" response = "incomplete-search"
+            && string_field "tfl" (Yojson.Safe.Util.member "query" response) = "+S²+P")
+            "a quantified question cannot receive complete categorical status");
       with_temp "+C^3-H\n-C+E\n" (fun numerical_path ->
           let directory = Filename.dirname numerical_path
           and file = Filename.basename numerical_path in

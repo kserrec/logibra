@@ -117,6 +117,13 @@ An incomplete `no` retains the proof of the contradictory.
 A non-atomic or numerical `unknown` remains procedural incompleteness. Consistency uses
 `undetermined`, rather than a bare `true`, when an incomplete search found no contradiction.
 
+For numerical questions, read `query.tfl` for the original quantity.
+The legacy `canonical` field omits levels. For example, `+S²+P` over
+`−S−P` yields `unknown`, method `numerical`, reason `numerical-rule-set`,
+and null support. No exact denial rule exists here for a nonzero level.
+Numerical premises can still establish the contradictory of a level-zero
+question. On `no`, `support.proposition.tfl` gives that actual claim.
+
 ## JSON-lines process
 
 Each request is one JSON object on one physical input line. Newline characters inside a

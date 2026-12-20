@@ -257,7 +257,19 @@ let () =
   check "a numerical no carries its decision record across the boundary"
     (field "verdict" r.(16) = "no"
     && field "method" r.(16) = "numerical"
+    && field "tfl" (field "query" r.(16)) = "−E+H"
+    && field "tfl" (field "proposition" (field "support" r.(16))) = "+E−H"
     && List.mem "numerical-decision" (evidence_kinds numerical_support));
+  (match run [ {|{"cmd":"query","program":"−S−P","query":"+S^2+P"}|} ] with
+  | [ line ] ->
+      let info = field "completeness" line in
+      check "a quantified question survives numerical abstention"
+        (field "tfl" (field "query" line) = "+S²+P"
+        && field "verdict" line = "unknown" && field "method" line = "numerical"
+        && field "complete" info = "false" && field "reason" info = "numerical-rule-set"
+        && List.assoc_opt "support" (Yojson.Safe.Util.to_assoc (Yojson.Safe.from_string line))
+           = Some `Null)
+  | _ -> failwith "expected one quantified query response");
   check "malformed UTF-8 source cannot corrupt a JSON response"
     (field "ok" r.(17) = "false"
     && field "class" r.(17) = "lexical"

@@ -111,6 +111,10 @@ Human output names the method and its completeness. Structured output retains th
 runtime query record, including formal and English forms, evidence, and the explicit
 completeness object.
 
+For example, querying `+S²+P` against `−S−P` returns numerical
+`unknown` with status 3. Dropping the quantity changes the question.
+For `+S+P` the same file gives complete `no` with status 1.
+
 ### `describe`
 
 `describe` asks what follows about one term. Every displayed answer has a derivation, but

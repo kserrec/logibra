@@ -494,8 +494,22 @@ A ground program query returns:
 - `no` when its contradictory is supported;
 - `unknown` when neither side is established.
 
-A level-zero atomic `unknown` is complete. Both directions have countermodels.
+If the premises and question are all atomic at level zero, `unknown`
+is complete. Both directions have countermodels.
 A refusal while checking either direction withholds the result.
+
+The numerical procedure can prove a quantified question directly. On a
+miss it has no rule for denying a nonzero quantity, so the result is
+incomplete `unknown`. For example, `−S−P` supports the ordinary denial
+of `+S+P`. It does not authorize treating `−P−S` as the exact denial of
+`+S²+P`. The latter question stays open under these rules.
+
+If the levels occur only in the premises, the question still has a
+level-zero contradictory. The same numerical procedure checks it. For
+`+C³−H` and `−C+E`, query `−E+H` gets incomplete `no` with support
+for `+E−H`. If canonicalization creates a wild subject in the contradictory,
+the method abstains. A wild subject in the original numerical argument
+or a level inside a bracketed proposition still causes a fragment error.
 
 ### 10.2 Term-description query
 
