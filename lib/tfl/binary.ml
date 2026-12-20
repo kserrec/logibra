@@ -42,3 +42,30 @@ let verify ?limit ~premises ~goal report =
   run ?limit ~premises ~goal (fun b ps q vocab facts ->
       report.profile=profile && report.premises=ps && report.goal=q &&
       replay b vocab facts report.answer)
+
+module Statements = struct
+  module Table = Statements
+  let profile = "binary-statements-0.1"
+  let parse ~where s =
+    Statement.parse_with ~where ~validate:(fun p -> ignore (compile p))
+      ~read_claim:Notation.print_proposition s
+
+  let branch b table mask =
+    let claims = List.mapi (fun i -> function
+        | Statement.Label _ -> None
+        | Claim p ->
+            Derive.consume_work b (1 + Infer.prop_nodes p);
+            let c=compile p in
+            Some (if Table.bit mask i then c else deny c))
+        table.Table.alphabet |> List.filter_map Fun.id in
+    vocabulary b claims,claims
+
+  let solve b table mask =
+    let vocab,claims=branch b table mask in Tableau.solve b vocab claims
+  let check b table mask =
+    let vocab,claims=branch b table mask in Tableau.verify b vocab claims
+  let ask ?limit ~premises ~goal () =
+    Table.with_table parse ?limit ~premises ~goal (Table.decide_with profile solve check)
+  let verify ?limit ~premises ~goal report =
+    Table.with_table parse ?limit ~premises ~goal (Table.verify_with profile check report)
+end

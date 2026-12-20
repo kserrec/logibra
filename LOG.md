@@ -2613,3 +2613,7 @@ through size two. Neither group had a refusal.
 
 - 9 groups passed. 64 additional questions over 132 structures each agreed with the independent evaluator. Direct Pass and indirect counterclaim results replayed as tableau closures. Depth 65 refused in parsing, 64 with a small budget stopped safely.
 - A nested self-entailment with a coverage premise exhausted 8M. Isolated denial still exhausted 80M while the other two sides used 1,852 and 2,130. Re-expanding opposite complex demands before checking them caused redundant witness search. Persistent per-branch checks cut that denial to 2,555,718. Fresh review found no correctness blocker. Clarified the new clash kind and checked forgery at a different point.
+
+### Step 7D.6
+
+- 11 binary and 11 statement groups passed. 25 conditionals agreed with all 132 covered structures. Checked joint inconsistency, both inference directions, name denotation in a vacuous branch and inverse edges.

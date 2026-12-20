@@ -104,4 +104,25 @@ let () =
           let answer=Compared {c with positive=Closed (forge proof)} in
           check (not (get (verify ~premises ~goal {r with answer}))) "wrong point"
       | _ -> failwith "missing proof");
+  test "a statement assignment must realize one relation and all names" (fun () ->
+      let decide premises goal expected =
+        let r=get (Statements.ask ~premises ~goal ()) in
+        check (verdict r.answer=expected && get (Statements.verify ~premises ~goal r)) goal in
+      let direct="±a*+(R±b*)" and inverse="±b*+(R₂₁±a*)" in
+      decide [] ("-["^direct^"]+["^inverse^"]") Yes;
+      decide ["+["^direct^"]";"-["^inverse^"]"] "+[p]" Conflict;
+      decide ["+[-X+Y]";"+[±a*+(R+X)]"] "+[±a*+(R+Y)]" Yes;
+      decide ["+[-X+Y]";"+[±a*+(R+Y)]"] "+[±a*+(R+X)]" Open;
+      decide ["+[-X-X]";"+[-(-X)+X]"] "-[p]+[±a*+(R+b*)]" Conflict);
+  test "check relational conditional columns over the complete covered domain" (fun () ->
+      let models=census () and premises=["+[" ^ coverage ^ "]"] in
+      let cases=["±a*+(R+X)";"±b*-(R-X)";"-X+(R-X)";"+X-(R+X)";"±a*-(R±b*)"] in
+      List.iter (fun a -> List.iter (fun b ->
+          let goal="-["^a^"]+["^b^"]" in
+          let left=p a and right=p b in
+          let truth m = not (Semantics.eval_prop left m) || Semantics.eval_prop right m in
+          let expected = if List.for_all truth models then Yes
+            else if List.exists truth models then Open else No in
+          let r=get (Statements.ask ~premises ~goal ()) in
+          check (verdict r.answer=expected) goal) cases) cases);
   finish "binary"

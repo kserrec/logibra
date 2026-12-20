@@ -213,3 +213,18 @@ signed tree. Repeating one is redundant. Opposite demands on that
 key close the branch immediately. Previously registered universal
 constraints still run on future points. The refutation names the
 opposed point and term. No state is reused between branches.
+
+## Closed statements
+
+`Tfl.Binary.Statements.ask` and `verify` take [statement strings](statements.md).
+Each leaf must be a label or a whole admitted binary-profile claim.
+No bracket may occur inside an individual restriction. For every
+Boolean survivor, pass all claim polarities together to one tableau.
+The [shared-class proof](statements.md#shared-classes) applies verbatim
+with a joint class and relation model at each surviving assignment.
+
+For example `−[±a*+(R±b*)]+[±b*+(R₂₁±a*)]` is valid. The one Boolean
+row that would falsify it requires and forbids the same ordered pair.
+Remove the suffix and a structure containing just (a,b) with distinct
+owners defeats the conditional. Changing a verb's extension from one
+component to the next is never allowed.
