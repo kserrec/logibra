@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.1](#phase-7f--higher-arity-and-explicit-finite-universes),
-recovering higher-arity dyads and participant roles.** Phases 1–5 shipped
+**Next is [Step 7F.2](#phase-7f--higher-arity-and-explicit-finite-universes),
+validating passive transformations.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -764,10 +764,9 @@ grounded answer and the projected query with the same interpretation.
 
 ### Phase 7F — Higher arity and explicit finite universes
 
-**7F.1** Recover the book's nested dyadic representation of a three-place giving
-relation. Preserve arity, roles, quantifier order and shared participants through
-printing. Distinguish indexed names, repeated roles and permutations. Specify how
-arities beyond today's single-digit permutation convention are represented safely.
+**7F.1 · Recover nested giving dyads and role order. ✅ COMPLETE.** [Polyadic transcription](docs/polyadic.md#dyadic-transcription) distinguishes
+role order from scope. [Round trips](LOG.md#step-7f1) cover arities two to
+nine and preserve indexed names and repeated participants.
 
 **7F.2** Validate the existing passive transformation. Check role reversals against
 the same tuples, including negative relations, mixed-quantity crossings and case A.

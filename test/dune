@@ -387,3 +387,8 @@
  (name test_scoped)
  (modules test_scoped)
  (libraries tfl test_support))
+
+(test
+ (name test_polyadic)
+ (modules test_polyadic)
+ (libraries tfl test_support))

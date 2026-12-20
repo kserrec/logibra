@@ -2649,3 +2649,7 @@ through size two. Neither group had a refusal.
 ### Step 7E.6
 
 - 14 scoped groups passed. Verified both directions of an unsold-book relative clause, and rejected third-point, three-place, backward, plural and unbound uses in scoped roles.
+
+### Step 7F.1
+
+- Checked the sailor dyad on printed pp. 92–93 and 224–225. All 3 groups passed, including reversals at every admitted arity, a shared person, five located refusals and display of the nested quantities.

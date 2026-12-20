@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797786692.924495,
-    "seen": 1797786718.929417,
-    "ast_hash": "7a4d3a1ddad417abd812c4dce2c22f5b",
+    "mtime": 1797786737.8223343,
+    "seen": 1797786815.049391,
+    "ast_hash": "c7f6955147a3c954d180aebbdeeb9343",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797786692.9184947,
-    "seen": 1797786718.929422,
-    "ast_hash": "41ccd3609b290a3894db3d87fccbef24",
+    "mtime": 1797786737.8168736,
+    "seen": 1797786815.049403,
+    "ast_hash": "9ecdd0394d0c560e123c239da8ae82c4",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1195,9 +1195,27 @@
     "semantic_hash": ""
   },
   "docs/scoped-proterms.md": {
-    "mtime": 1797786656.0577984,
-    "seen": 1797786718.9295151,
-    "ast_hash": "d7e3999d5c702c3539716c50e57eb653",
+    "mtime": 1797786724.1220791,
+    "seen": 1797786815.0496233,
+    "ast_hash": "04dd2128e50d9602536330c50fe778bf",
+    "semantic_hash": ""
+  },
+  "lib/tfl/polyadic.ml": {
+    "mtime": 1797786796.9264255,
+    "seen": 1797786815.0485876,
+    "ast_hash": "6f21fa8af11691efefc80acb7d17ca4b",
+    "semantic_hash": ""
+  },
+  "test/test_polyadic.ml": {
+    "mtime": 1797786797.0294273,
+    "seen": 1797786815.0490723,
+    "ast_hash": "60c8f7081a68bebcac7f198b4e7cca49",
+    "semantic_hash": ""
+  },
+  "docs/polyadic.md": {
+    "mtime": 1797786796.9254255,
+    "seen": 1797786815.049575,
+    "ast_hash": "35ec55c8e0707158ce3ec7c789d4c2e3",
     "semantic_hash": ""
   }
 }

@@ -1,0 +1,32 @@
+# Higher arity
+
+## Dyadic transcription
+
+The [edition](missing-premise-priority-audit-2026-08-08.md#primary-source-inspected)
+on pp. 92–93 and 224–225 gives the sailor example. In role order
+the sailor gives, the child receives, and the toy is given.
+The printed nested form is +S₁+(−C₂+(+T₃+G₁₂₃)). In core source
+write `+S+(G−C+T)`. Its reading is ∃s (S(s) ∧ ∀c (C(c) →
+∃t (T(t) ∧ G(s,c,t)))). A different child can receive a different
+toy. The absence of children never requires a toy.
+
+`Tfl.Polyadic.parse` selects the `polyadic-0.1` profile for a signed
+subject and a signed atomic-headed relation with one to eight
+objects. All restrictions are level-zero signed unary terms. As
+in 7B, a wild quantity requires a fixed reference. The predicate
+sign scopes over the entire object block. Source order is binder
+order. A trailing permutation of 1 through the arity maps each
+binder to its argument position. Identity can be omitted. A
+subscript on an individual such as `A₂*` is part of its name.
+Writing that name twice gives one participant in two positions.
+An index such as `G₁₁₃` is neither a permutation nor an instruction
+to equate people. Reject it here. Other profiles retain their rules.
+
+Each slot stores an integer role separately from its signed tree.
+The nested display puts the role in braces and never serves as
+parser input. Round trips use the canonical core source. The role
+vector is a list of integers, so 10 is one value. This version
+refuses arity above nine before converting to subscript digits.
+A wider interchange must carry arity and a separate length-checked
+integer array that sorts to precisely 1 through that arity. No
+concatenation or splitting of multi-digit indices is defined.
