@@ -27,6 +27,46 @@ let () =
              && r.satisfying = 0) "invented a nonempty model";
       let r = exact (models ~vocabulary:[ term "a*" ] pair) in
       check (r.bound = 1 && r.satisfying = 0) "explicit name must denote");
+  test "declaration meanings match the explicit vocabulary in the reference"
+    (fun () ->
+      (* An object must denote. A general term may be empty. Compare
+         direct vocabulary extension with the proposed self-statements
+         before admitting any declaration syntax. *)
+      let empty_only = [ "−A−A"; "−(−A)+A" ] in
+      let symbols =
+        [ "A", "−A+A"; "B", "−B+B"; "a*", "±a*+a*"; "b'", "±b'+b'";
+          "\"a*\"", "−\"a*\"+\"a*\"" ]
+      in
+      let rec subsets = function
+        | [] -> [ [] ]
+        | x :: xs ->
+            let rest = subsets xs in
+            rest @ List.map (fun chosen -> x :: chosen) rest
+      in
+      (* Two names, three predicates and two additional witnesses:
+         sum n² × 2^(3n) through domain size four. *)
+      let cap = 70_408 in
+      let checked = ref 0 and examined = ref 0 in
+      List.iter (fun chosen ->
+          let vocabulary = List.map (fun (s, _) -> term s) chosen in
+          let expanded = List.map snd chosen in
+          List.iter (fun premises ->
+              List.iter (fun goal ->
+                  let direct = exact (models ~cap ~vocabulary ?goal premises) in
+                  let lowered = exact (models ~cap ?goal (expanded @ premises)) in
+                  check (direct = lowered) "self-statement changed the reference census";
+                  incr checked;
+                  examined := !examined + direct.examined)
+                [ None; Some "−A+B"; Some "+A−B" ])
+            [ []; empty_only; [ "−A+B" ]; [ "+A+B" ]; [ "±a*+b'" ]; [ "±a*−b'" ] ])
+        (subsets symbols);
+      check (!checked = 576) "declaration grid";
+      check ((exact (models ("−B+B" :: empty_only))).satisfying = 1)
+        "a general term forced a nonempty domain";
+      check ((exact (models ("±a*+a*" :: empty_only))).satisfying = 0)
+        "a fixed declaration failed to denote";
+      Printf.printf "declaration reference: %d comparisons, %d interpretations per route\n"
+        !checked !examined);
   test "only a denied universal needs an extra witness" (fun () ->
       let r = exact (models ~goal:"−P−P" []) in
       check (r.requirements = 1 && r.examined = 3 && r.satisfying = 1

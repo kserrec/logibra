@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 17.2](#phase-17--the-named-answer-catalog),
-specifying optional single-file declarations.** Step 7A.1 has
+**Next is [Step 17.3](#phase-17--the-named-answer-catalog),
+implementing the single-file declaration table.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -518,10 +518,11 @@ order, structural keys and each token span. It includes written fixed
 primes and excludes generated witnesses. The [checks](LOG.md#step-171)
 cover quoting, case, stars, role exclusions and later queries.
 
-**17.2** Specify optional object, term and relation declarations including denotation,
-arity, conflicts and duplicate diagnostics. Keep declaration-free programs working.
-A denoting declaration can change consistency. Compare the empty-domain case in 6.3
-before and after declaring one object.
+**17.2 · Specify optional declarations. ✅ COMPLETE.** The
+[declaration design](docs/declarations.md) specifies fixed objects,
+unary terms and relation arities, conflicts, duplicate locations and
+compatibility. The [reference checks](LOG.md#step-172) include the
+empty-domain distinction. Syntax support follows in 17.3.
 
 **17.3** Implement the single-file symbol table with Phase 5 spans. Compile and
 check against the same vocabulary. Use the same catalog for inferred and declared

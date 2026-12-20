@@ -2212,3 +2212,23 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   The previous build gave identical outcomes and work counts.
 - All 40 permitted OCaml executables passed (113.5 seconds), excluding
   the dotenv fixture. All 201 Node tests passed (51.5 seconds).
+
+### Step 17.2
+
+- [Defined optional declarations](docs/declarations.md) and kept the
+  executable syntax unchanged in this design step. All three initial
+  `@` lines were lexical errors in the Step 17.1 build.
+- The [independent reference](test/test_atomic_reference.ml) checked
+  all 32 subsets of five proposed object and term names with six
+  premise sets and three question modes. Direct vocabulary extension
+  and reflexive premises gave identical reports in 576 comparisons,
+  632,233 interpretations on each route. Four cases exceeded the
+  initial 40,000-model test cap. The exact maximum for two names,
+  three predicates and up to two witnesses is 70,408. The full run
+  with that test-only cap had no refusals or sampling.
+- The installed signed checker kept the empty model for the two
+  Step 6.3 universals with a reflexive class inclusion and refuted
+  consistency with a fixed name. With just the reflexive object and
+  predicate statements Ada's membership was open. Focused tests
+  passed in all 15 atomic reference, seven Boolean reference, eight
+  signed decision and nine signed runtime groups.
