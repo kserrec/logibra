@@ -149,3 +149,27 @@ in the returned atom list. Verification reconstructs the signed
 requirements and checks every supplied model or refutation.
 For the separate-witness example above the returned rows are AB
 and AC. Merging them would make the denied common witness true.
+
+## One class lift per path
+
+Inside a signed unary claim allow brackets wherever a class can
+occur. Their contents can combine labels and bracket-free signed
+unary claims to the ordinary nesting limit. No second descent
+from class to statement is admitted on that path. For example
+`+[+A+[-B+[p]]]` is refused at its source occurrence. Surviving
+claims share the same valuation even under a term complement.
+
+Number the outer claim first and then each lifted formula's leaves.
+At a fixed assignment replace each lift by the empty class or its
+complement. The empty class is an intersection of a predicate and
+its complement. The extra atom with empty spelling in a returned
+model is private to this identity and has no effect on truth.
+This replacement is pointwise correct on every individual, hence
+also on an empty domain. The outer truth value still comes from
+testing the entire claim. For instance `+[−A+[p]]` together with
+`−[p]` implies empty A, without forcing p to be true.
+
+The API admits one physical line per string and reports a refusal
+at the whole offending statement. Inputs are bounded before
+branching. Evidence is typed OCaml data for a local caller.
+There is no new protocol or command.

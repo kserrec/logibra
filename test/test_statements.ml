@@ -39,9 +39,19 @@ let () =
       let refuse ?limit premises =
         match ask ?limit ~premises ~goal:(label 0) () with
         | Error {kind=Resource_limit;_} -> () | _ -> failwith "expected limit" in
-      refuse (label 16::first);
-      refuse (("+[" ^ String.make 200 'x' ^ "]")::List.tl first);
-      refuse (first @ List.init 130 (fun _ -> label 0));
+      (* Isolate preflight from the lower, shared search budget. *)
+      let preflight premises =
+        let sources,query = get (inputs parse premises (label 0)) in
+        Tfl.Safe.guard (fun () -> build (Tfl.Derive.create_work_budget ()) sources query) in
+      let over premises =
+        match preflight premises with
+        | Error {kind=Resource_limit;_} -> ()
+        | _ -> failwith "preflight admitted an oversized table" in
+      check ((get (preflight first)).rows=65536) "inclusive atom limit";
+      over (label 16::first);
+      over (List.init Sys.int_size label);
+      over (("+[" ^ String.make 200 'x' ^ "]")::List.init 15 label);
+      over (first @ List.init 130 (fun _ -> label 0));
       refuse ~limit:6 [];
       decide [] (label 0) Open);
   ()
@@ -92,9 +102,37 @@ let () =
             [[];[i+1,p];[i,p;i,p];[i,Tfl.Signed_terms.Impossible (99,Fails 99)]];
           rejects (Compared {c with base={base with domain={base.domain with rows=[]}}})
       | _ -> failwith "missing closure");
+  test "a valid class proof cannot be reassigned to a different label row" (fun () ->
+      let premises=["-[p]";"+[+A+B]"] and goal="+[+B+A]" in
+      let r = get (ask ~premises ~goal ()) in
+      match r.answer with
+      | Compared ({positive=Closed ({excluded=[i,p];_} as proof);_} as c) ->
+          let positive=Closed {proof with excluded=[i+1,p]} in
+          check (not (get (verify ~premises ~goal {r with answer=Compared {c with positive}})))
+            "reassigned proof accepted"
+      | _ -> failwith "missing class proof");
   test "216 disjunction questions with independently enumerated signed branches" (fun () ->
       let claims=["+A+B";"-B-A";"-A+B";"+A-A";"+a*+A";"-a*-B"] in
       List.iter (fun a -> List.iter (fun b -> List.iter (fun c ->
           decide ["-(-["^a^"])-(-["^b^"])"] ("+["^c^"]") (reference a b c))
           claims) claims) claims);
+  test "class lifts coincide only on an empty domain" (fun () ->
+      List.iter (fun truth ->
+          let label=(if truth then "+" else "-") ^ "[p]" in
+          decide ["+[-A-A]";label] "+[-A+[p]]" Yes;
+          decide ["+[-A-A]";label] "+[+A+[p]]" No;
+          decide ["+[+A+A]";label] "+[-A+[p]]" (if truth then Yes else No);
+          decide ["+[+A+A]";label] "+[+A+(-[p])]" (if truth then No else Yes))
+        [true;false];
+      decide ["+[-A-A]";"+[-(-A)+A]"] "+[-A+[+B+B]]" Yes;
+      decide ["+[-A-A]";"+[-(-A)+A]"] "+[+B+B]" No;
+      decide ["+[-A+[p]]";"-[p]"] "+[-A-A]" Yes;
+      decide ["+[+A+(+B+[-[p]+[q]])]";"+[p]"] "+[q]" Yes;
+      decide ["+[+A+[-B+C]]";"+[+B+B]"] "+[+B+C]" Yes);
+  test "unreachable lifts cannot conceal unsupported claims" (fun () ->
+      List.iter (fun s ->
+          match ask ~premises:["-[p]";s] ~goal:"+[p]" () with
+          | Error {kind=Outside_fragment;span=Some _;where=Some "premise 2";_} -> ()
+          | _ -> failwith ("no located refusal for " ^ s))
+        ["-[p]+[+A+[-B+[q]]]"; "+[+A+[p*]]"; "+[+A+[+X+(R+Y)]]"]);
   finish "statements"

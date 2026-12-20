@@ -104,5 +104,25 @@ let parse_with ?where ~validate ~read_claim source =
         Error (Safe.locate source range (Safe.resource_failure ?where "Statement output too large"))
       else Ok result
 
+(* A bracket used in a class is a constant set. Its truth can depend
+   on a further Boolean formula but not on another class lift. *)
+let lift select p =
+  let empty = Compound [Infer.st Plus (Atom {name="";singular=false});
+                        Infer.st Minus (Atom {name="";singular=false})] in
+  let rec term = function
+    | PropTerm _ as t ->
+        if select (operand Signed_terms.validate t) then Neg empty else empty
+    | Neg t -> Neg (term t)
+    | Compound parts -> Compound (List.map part parts)
+    | (Atom _ | Rel _) as t -> t
+  and part s = {s with term=term s.term} in
+  let subject=part p.subject in
+  {subject;predicate=part p.predicate}
+
 let parse ?where source =
-  parse_with ?where ~validate:Signed_terms.validate ~read_claim:Render.read_prop source
+  let validate p = Signed_terms.validate (lift (fun _ -> false) p) in
+  let read_claim p =
+    let lifted = ref false in
+    ignore (lift (fun _ -> lifted:=true;false) p);
+    if !lifted then "class claim " ^ Notation.print_proposition p else Render.read_prop p in
+  parse_with ?where ~validate ~read_claim source

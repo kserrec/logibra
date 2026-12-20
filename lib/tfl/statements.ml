@@ -56,7 +56,14 @@ let build b sources query =
     incr cost;
     let two make x y = let x = number x in make (x,number y) in
     match f with
-    | Leaf c -> Leaf (index c)
+    | Leaf c ->
+        let n = index c in
+        (match c with
+         | Label _ -> ()
+         | Claim p ->
+             ignore (lift (fun f ->
+                 ignore (number f); false) p));
+        Leaf n
     | Not x -> Not (number x)
     | And (x,y) -> two (fun (x,y) -> And (x,y)) x y
     | If (x,y) -> two (fun (x,y) -> If (x,y)) x y
@@ -129,11 +136,14 @@ let verify_with profile verify report b sources query table =
   report.profile = profile && report.sources = sources && report.query = query &&
   report.components = table.alphabet && replay verify b table report.answer
 
-let claims table mask =
+let claims b table mask =
+  let valuation = List.mapi (fun i c -> c,bit mask i) table.alphabet in
+  let select = eval (fun c -> List.assoc c valuation) in
   List.mapi (fun i -> function
       | Label _ -> None
       | Claim p ->
-          let c = Ground_terms.classify p in
+          pay b (1 + Infer.prop_nodes p);
+          let c = Ground_terms.classify (lift select p) in
           Some (if bit mask i then c else Ground_terms.deny c)) table.alphabet
   |> List.filter_map Fun.id
 
@@ -141,7 +151,7 @@ type domain = { atoms : Atomic.atom list; rows : Atomic.model }
 let problem b table mask =
   let facts = List.map (function
       | Ground_terms.Unary p -> p
-      | Ground_terms.Tuple _ -> assert false) (claims table mask) in
+      | Ground_terms.Tuple _ -> assert false) (claims b table mask) in
   let program = Result.get_ok (Signed_terms.compile b facts) in
   facts,program,Signed_terms.vocabulary program
 

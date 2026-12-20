@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7C.5](#phase-7c--compound-statements),
-checking bracketed statements used as class terms.** Phases 1–5 shipped
+**Next is [Step 7D.1](#phase-7d--quantified-binary-relations),
+specifying quantified binary relations.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -686,11 +686,9 @@ and base consistency. [Tests](LOG.md#step-7c3) exercise tampering and work caps.
 under one interpretation. The [reference](LOG.md#step-7c4) counts witnesses
 per signed branch and distinguishes separate witnesses from a shared one.
 
-**7C.5** Check statements used inside terms separately. The current bracket evaluator
-maps truth to the full domain and falsity to the empty set. On an empty domain these
-coincide. Require a documented interpretation and tests before treating a bracket as
-a standalone claim or importing a one-world truth table into general class reasoning.
-State the exact supported nesting and reject other mixtures at their source.
+**7C.5 · Interpret statements used as classes. ✅ COMPLETE.** [One lift per path](docs/statements.md#one-class-lift-per-path) preserves
+empty-domain truth, bracket grouping and shared valuations. [Checks](LOG.md#step-7c5)
+cover the class interpretation and the reverse witness countermodel.
 
 **Acceptance.** “Some A is B and some A is C” permits different A's. “Some A is both B
 and C” requires a common witness. The engine can prove the latter implies the former,

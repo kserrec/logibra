@@ -2585,3 +2585,10 @@ through size two. Neither group had a refusal.
 ### Step 7C.4
 
 - 8 groups passed. 216 disjunction questions agreed with independent enumeration across 1,296 branch checks. The two-person AB/AC model refutes the reverse. Rejected omitted, extra, shifted and corrupted refutations and empty forged rows.
+
+### Step 7C.5
+
+- Signed terms, statement scope, statements, notation and program tests passed three times in 5.3, 4.7 and 5.1 seconds (10, 6, 10, 69 and 26 groups plus 2 properties). Final statements suite passed 11 groups. The rule “New features require their own independent semantics and tests” is exercised by manual tables and the signed census.
+- Test audit on 7C. 17/21 changes caught initially. Isolated admission checks from shared work exhaustion, corrected a long-label fixture with an extra goal symbol, and moved genuine evidence between rows that differ only on a label. All three actionable survivors now detected. Relaxing 16 to 17 is redundant since 17 × 4 × 131072 already exceeds 8 MiB. Removing the guard entirely was detected separately at machine width. Controls passed and source hashes restored.
+- Security review of local text input, rendering, budgets and typed replay. All 128 invalid single-byte suffixes in comments rejected. 30,500 conjuncts, 16,100 lifts and a 65,536-byte line completed. Canonical expansion refused and subsequent small input succeeded. No command, dependency or file access added.
+- Fresh static review found no blocking issue. Independent enumeration covers bracket-free claims. The lifting checks use explicit examples and share the compiler with replay.
