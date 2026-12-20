@@ -2417,3 +2417,15 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   groups and two properties. The installed command also confirmed
   the positive association, a one-person countermodel for the universal
   converse and the fixed-name equivalence.
+
+### Step 7B.1
+
+- Checked printed pp. 88–93 and the current parser, conversion and
+  [roles](docs/named-relations.md). Six installed parsing probes
+  showed canonical conversion to a relation on the left, retention
+  of the legacy ₁₁ spelling and collapse of fixed object quantities.
+  The signed unary command refused a relational question as expected.
+- Enumerated both names and every binary table through size two.
+  In 66 cases the active and passive readings agreed, for both
+  polarities. Of 33 positive cases, 17 were self-edges and eight
+  refuted the unmarked reversal. No executable change.

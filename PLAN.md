@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7B.1](#phase-7b--named-relations-before-general-quantified-search),
-specifying fixed binary facts, negation and role order.** Phases 1–5 shipped
+**Next is [Step 7B.2](#phase-7b--named-relations-before-general-quantified-search),
+checking fixed tuples against independent models.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -602,10 +602,10 @@ completed Ada alone. These are local measurements without process startup.
 
 ### Phase 7B — Named relations before general quantified search
 
-**7B.1** Specify positive and explicitly negative binary facts about fixed individuals.
-Separate relation identity and arity, participant order, quantifier scope and role
-permutation. Map canonical conversion back to source roles. Reject ambiguous role
-spellings in new syntax without changing legacy names.
+**7B.1 · Specify named binary facts. ✅ COMPLETE.** The
+[profile](docs/named-relations.md) distinguishes role permutation,
+conversion and scope. The [checks](LOG.md#step-7b1) include aliasing
+and a countermodel to the converse.
 
 **7B.2** Extend the reference with ground binary facts and questions. Justify why the
 representative bound still suffices. Check relation tuples jointly with possible name
