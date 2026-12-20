@@ -50,6 +50,23 @@ let classify p =
       tuple true a head objects
   | _ -> Signed_terms.validate p; Unary p
 
+(* The binary profile keeps its original admission test. In a larger
+   direct tuple every coordinate is still a fixed atomic participant. *)
+let classify_many p =
+  match p.predicate.term with
+  | Rel {head=Atom {name;singular=false};objects=(_::_::_ as objects)} ->
+      let fail () = Infer.engine_error "Expected fixed participants in a tuple of arity 2 to 9" in
+      let arity=1+List.length objects in
+      if arity>9 || p.predicate.level<>0 || p.predicate.sign=Wild then fail ();
+      let base,roles=head_roles name arity in
+      let participants=List.map2 (fun role s ->
+          match s.term with
+          | Atom {name;singular} when s.level=0 && Infer.is_fixed_ref s.term ->
+              {key=name,singular;role}
+          | _ -> fail ()) roles (p.subject::objects) in
+      Tuple {relation=base,arity;participants;converted=false;present=p.predicate.sign=Plus}
+  | _ -> classify p
+
 let deny = function
   | Tuple t -> Tuple {t with present = not t.present}
   | Unary p -> Unary {subject = {p.subject with sign = Infer.flip_sign p.subject.sign};

@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.5](#phase-7f--higher-arity-and-explicit-finite-universes),
-generalizing fixed tuples and bindings.** Phases 1–5 shipped
+**Next is [Step 7F.6](#phase-7f--higher-arity-and-explicit-finite-universes),
+defining an explicit finite universe.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -780,10 +780,9 @@ pairing or a change of quantity.
 records hidden coordinates. [Checks](LOG.md#step-7f4) reject an inverse
 and an independently named predicate.
 
-**7F.5** Generalize the ground tuple procedure from 7B to fixed individuals in
-arbitrary admitted arities. Check positive and negative tuples after possible name
-identifications. No anonymous successor is needed here. Test different role order,
-repeated participants and arity mismatch in both bindings and evidence.
+**7F.5 · Generalize ground tuples and variable queries. ✅ COMPLETE.** [Poly_ground](docs/polyadic.md#fixed-tuples) asks and verifies ground
+or variable questions at arities two through nine. [Tests](LOG.md#step-7f5)
+include repeated participants, role order, aliases and malformed evidence.
 
 **7F.6** Define an explicit finite-universe option, including size, names, possible
 aliases, domain coverage, empty cases and unknown tuples. Compare evaluating a supplied

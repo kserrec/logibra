@@ -80,3 +80,38 @@ resulting conclusion. A tuple whose giver is outside Sailor can
 satisfy the projection alone. Neither the original restrictions
 nor any particular name for a hidden role follows. An unrelated
 unary predicate such as Given has no defining connection to G.
+
+## Fixed tuples
+
+The explicit `polyadic-ground-0.1` operation uses the same named
+model and [separation argument](named-relations.md) as binary
+facts. For opposite literals to hold, the participants at **some**
+coordinate must differ. Check every possible coordinate, recursively,
+using one class structure. A contradiction at an already identical
+tuple has no separating child. An added difference permanently
+separates that pair. The finite number of opposite pairs bounds
+the depth. After replacing the coordinates by their owner indices,
+store precisely the required positive tuples. No anonymous point
+is needed to satisfy another edge. The signed unary bound still
+accounts for all fixed names and particular class witnesses.
+The checker places participants by their original roles and
+reconstructs all required children.
+
+```ocaml
+let premises = ["±Ada*+(Gives±Bea*±Book*)"]
+let answers = Tfl.Poly_ground.find ~premises
+  ~query:"±?giver+(Gives±?recipient±?thing)" ()
+```
+
+This yields 27 assignments. Only Ada, Bea, Book is supported.
+Inspect each row's report, the ordered tuples and either a model
+or a refutation for each side. Check it with
+`Poly_ground.verify ~premises ~goal:row.report.goal.text row.report`.
+Use `ask` with a ground goal instead of a pattern for a single row.
+A repeated variable requires the same key. Aliases remain possible
+between distinct keys. All participants must be fixed. Only known
+symbols and the declared-by-use arity are admitted. A conflict
+preempts enumeration. With k distinct variables and d named
+candidates the search takes d^k ground checks, subject to one
+shared work budget including consistency and replay. Ordinary
+Ground operations keep their binary contract.

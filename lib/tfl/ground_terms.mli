@@ -13,6 +13,7 @@ type literal = {
 }
 type claim = private Unary of Ast.prop | Tuple of literal
 val classify : Ast.prop -> claim
+val classify_many : Ast.prop -> claim
 val plain_base : string -> bool
 val head_roles : string -> int -> string * int list
 val deny : claim -> claim

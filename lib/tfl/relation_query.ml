@@ -14,7 +14,7 @@ type t = {
   variables : string list;
 }
 
-let parse_in ?anonymous ~has_relation ~has_name source =
+let parse_in ?anonymous ?(max_arity=2) ~has_relation ~has_name source =
   let open Notation in
   let where = "query" in
   let exception Invalid of Safe.failure in
@@ -78,22 +78,33 @@ let parse_in ?anonymous ~has_relation ~has_name source =
         | _ -> fail Syntactic "Expected a relation head" (range token)
       in
       let second = participant () in
+      let rec more arity rev =
+        if arity>=min 9 max_arity then List.rev rev
+        else (
+          space ();
+          if !i<n && cps.(!i)<>0x29 then more (arity+1) (participant ()::rev)
+          else List.rev rev)
+      in
+      let participants=more 2 [second;first] in
+      let arity=List.length participants in
       need Tok_rparen "Expected the end of the relation";
       need Tok_eof "Unexpected input after the query";
       let base,roles =
-        match G.head_roles head 2 with
+        match G.head_roles head arity with
         | value -> value
         | exception Infer.Engine_error message -> fail Outside_fragment message (range token)
       in
-      let relation = base,2 in
+      let relation = base,arity in
       if not (has_relation relation) then
-        fail Name_resolution "Unknown binary relation" (range token);
+        fail Name_resolution
+          (if max_arity=2 then "Unknown binary relation" else "Unknown relation or wrong arity")
+          (range token);
       let slots = List.map2 (fun (value,r) role ->
           (match value with
           | Fixed key when not (has_name key) ->
               fail Name_resolution "Unknown fixed participant" r
           | _ -> ());
-          {value;role;span=Source.span_of_range source r}) [first;second] roles in
+          {value;role;span=Source.span_of_range source r}) participants roles in
       let variables = List.fold_left (fun names s ->
           match s.value with
           | Variable v when not (List.mem v names) -> v::names

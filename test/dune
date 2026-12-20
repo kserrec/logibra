@@ -392,3 +392,8 @@
  (name test_polyadic)
  (modules test_polyadic)
  (libraries tfl test_support))
+
+(test
+ (name test_poly_ground)
+ (modules test_poly_ground)
+ (libraries tfl test_support))

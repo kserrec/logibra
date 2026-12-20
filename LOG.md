@@ -2665,3 +2665,7 @@ through size two. Neither group had a refusal.
 ### Step 7F.4
 
 - 9 groups passed. All 256 two-point ternary extensions preserved forward projection. Found a reverse counterexample. Checked five inadmissible role lists or contexts.
+
+### Step 7F.5
+
+- 5 polyadic ground, 6 ground (1,077 prior questions), 7 query, 11 filter and 16 binary groups passed. 36 new questions matched 1,026 structures each. Replayed 27 assignments in each of two orders. Only the Ada, Bea, Book triple was supported. Tested arity mismatch, contradiction and work refusal.
