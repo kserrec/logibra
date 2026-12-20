@@ -102,4 +102,17 @@ let () =
           match project ~hide s with Error {kind=Outside_fragment;_} -> () | _ -> failwith s)
         [[1;1],"+A+(R+B)";[0],"+A+(R+B)";[1;2],"+A+(R+B)";[2],"+A-(R+B)";
          [1],"+S+(G-C+T)"]);
+  test "every generated expression still fits the guarded core grammar" (fun () ->
+      let over = function
+        | Error {Tfl.Safe.kind=Resource_limit;span=Some _;_} -> ()
+        | _ -> failwith "unreadable output" in
+      let canonical n=parse ("-X+(R+" ^ String.make n 'a' ^ ")") in
+      ignore (get (canonical 65527)); over (canonical 65528);
+      let long n="+" ^ String.make n 'A' ^ "+(R+Z)" in
+      ignore (get (associate ~paired:1 (long 65523))); over (associate ~paired:1 (long 65524));
+      ignore (get (project ~hide:[2] (long 65517))); over (project ~hide:[2] (long 65518));
+      let rec nest = function 0 -> "X" | n -> "(-" ^ nest (n-1) ^ ")" in
+      let move n=associate ~paired:1 ("+"^nest n^"+(R+Y)") in
+      ignore (get (move 63)); over (move 64);
+      over (parse ("+X+(R+(" ^ String.concat "" (List.init 16390 (fun _ -> "-Y")) ^ "))")));
   finish "polyadic"

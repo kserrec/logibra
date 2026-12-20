@@ -31,6 +31,13 @@ A wider interchange must carry arity and a separate length-checked
 integer array that sorts to precisely 1 through that arity. No
 concatenation or splitting of multi-digit indices is defined.
 
+Before returning a tree, `Polyadic.parse`, `Polyadic.associate` and
+`Polyadic.project` parse its output spelling and check structural
+identity. Expansion beyond the core byte or nesting limit gives a
+located resource refusal, even when the input itself fit. This
+guarantee concerns these source operations. The legacy low-level
+`Relational.passives` returns raw syntax trees.
+
 ## Passive check
 
 The exchange on p. 97 uses matched roles. The existing

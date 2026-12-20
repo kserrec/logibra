@@ -20,11 +20,6 @@ let analyze p =
       {base;slots;quality}
   | _ -> outside ()
 
-let parse ?where text =
-  Result.bind (Safe.parse_located ?where text) (fun {Source.value;range} ->
-      Safe.guard ?where (fun () -> {text;span=Source.span_of_range text range;term=analyze value})
-      |> Result.map_error (Safe.locate text range))
-
 let key t = t.base,List.length t.slots
 let prop t =
   let name=Infer.make_head_name t.base (List.map (fun s -> s.role) t.slots) in
@@ -33,6 +28,26 @@ let prop t =
   let objects=List.map (fun s -> s.participant) (List.tl t.slots) in
   {subject;predicate=Infer.st t.quality (Rel {head;objects})}
 let print t = Notation.print_proposition (prop t)
+
+(* Normalizing minus signs, adding a role suffix, or moving a term
+   inside a relation can exhaust a bound the original source met. *)
+let ( let* ) = Result.bind
+let round_trip ?where text span p result =
+  let* written=Safe.guard ?where (fun () -> Notation.print_proposition p) in
+  match Safe.parse ?where written with
+  | Ok q when Ast.prop_eq p q -> Ok result
+  | Error {kind=(Resource_limit|Syntactic);_} ->
+      Error {(Safe.resource_failure ?where "Generated expression exceeds core byte or depth limits")
+             with span=Some span;source_line=Some text}
+  | Error e -> Error e
+  | Ok _ -> Error (Safe.unexpected ?where (Failure "Expression changed on printing"))
+
+let parse ?where text =
+  let* {Source.value;range}=Safe.parse_located ?where text in
+  let* term=Safe.guard ?where (fun () -> analyze value)
+            |> Result.map_error (Safe.locate text range) in
+  let span=Source.span_of_range text range in
+  round_trip ?where text span (prop term) {text;span;term}
 
 let nested t =
   let slot s = Printf.sprintf "%s{%d}" (Notation.print_signed_term s.participant) s.role in
@@ -45,8 +60,8 @@ let nested t =
    legitimate to pair the two independent participants with each other. *)
 type shift = { original:prop; shifted:prop; paired:int; span:Source.span }
 let associate ~paired text =
-  Result.bind (Safe.parse_located text) (fun {Source.value=p;range} ->
-      Safe.guard (fun () ->
+  let* {Source.value=p;range}=Safe.parse_located text in
+  let* shift=Safe.guard (fun () ->
           let reject () = Infer.engine_error "Association requires a matching positive binary pair" in
           let inverse,normal = match p.subject.term,p.predicate.term with
             | Rel _,_ -> true,{subject=p.predicate;predicate=p.subject}
@@ -60,7 +75,8 @@ let associate ~paired text =
           let shifted=if inverse then exchanged
             else {subject=exchanged.predicate;predicate=exchanged.subject} in
           {original=p;shifted;paired;span=Source.span_of_range text range})
-      |> Result.map_error (Safe.locate text range))
+      |> Result.map_error (Safe.locate text range) in
+  round_trip text shift.span shift.shifted shift
 
 type projection = {
   premise:source;
@@ -88,7 +104,8 @@ let project ~hide text =
           let u=Atom {name="U";singular=false} in
           let any=Infer.st Plus (Neg (Compound [Infer.st Plus u;Infer.st Minus u])) in
           let slots=List.map (fun s -> if kept s then s else {s with participant=any}) t.slots in
-          Ok {premise;hidden;visible;conclusion=prop {t with slots}}
+          let conclusion=prop {t with slots} in
+          round_trip text premise.span conclusion {premise;hidden;visible;conclusion}
       | _ ->
           Error {(Safe.resource_failure "Expected distinct existing roles in a positive existential dyad")
                  with kind=Outside_fragment;span=Some premise.span;source_line=Some text})

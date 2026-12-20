@@ -2685,3 +2685,10 @@ through size two. Neither group had a refusal.
 ### Step 7F.8a
 
 - 10 finite groups passed. All 8 assignments for two names and three variables matched separate ground decisions and checked evidence at both sizes. Coverage changed from 8 supported to 1. Repeated variables, bad columns and empty answers checked.
+
+### Step 7F.8b
+
+- Scoped review of 7E and 7F under “New features require their own independent semantics and tests”. Ran 11 related executables three times unchanged (2.9/1.4/1.3 seconds). Scoped 14, binary 16, statement scope 6, statements 11, polyadic 9, polyadic ground 5, structure 5, finite 10, relational queries 7, ground 6, filters 11. No instability observed.
+- Test audit. 29/29 compiling changes detected across binding identity, capture and projection, role permutation and tuple evidence, supplied structure validation, enumeration, polarity, capacities and replay. Each isolated control passed with the original file hashes restored. Discarded a noncompiling mutation and used a shifted role instead. No low-value tests removed. The legacy suites were regression checks, not part of the 29 mutations.
+- Local API hardening. No new process, filesystem, dependency, network, permission or credential path. The new source operations checked only the original size and nesting. An ASCII minus expanded a 65,535-byte claim to 65,537 bytes, adding an index exceeded the bound in association, existential projection added 12 bytes and moving a depth-64 term produced depth 65. Reparse and compare the actual output at all three exits. Explicit exact-boundary and over-limit tests plus a wide signed class now pass (10 groups). Disabling the new guard was detected separately. No protocol change.
+- Fresh read-only review found no blocker. Scoped the guarantee to the three source operations because the earlier raw passive transformation has no such output contract.

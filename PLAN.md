@@ -800,6 +800,10 @@ exercise domain growth, aliasing, scoped witnesses and projection.
 ground decision and groups supported assignments with their witnesses.
 [Checks](LOG.md#step-7f8a) distinguish a conflict from an empty result.
 
+**7F.8b · Guard generated syntax. ✅ COMPLETE.** The final
+[security and test review](LOG.md#step-7f8b) checked the new typed operations,
+including byte and nesting growth after printing or applying a rule.
+
 **7F.9** Examine quantified blocks and repeated roles for general entailment. Check
 the required negations and translations. Dropping an unnamed individual can remove a
 required successor, so the unary bound cannot justify this case. Record the first
