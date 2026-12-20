@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7E.6](#phase-7e--proterms-as-part-of-the-language),
-classifying longer and nonlocal references.** Phases 1–5 shipped
+**Next is [Step 7F.1](#phase-7f--higher-arity-and-explicit-finite-universes),
+recovering higher-arity dyads and participant roles.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -750,11 +750,9 @@ equivalent unary paraphrase.
 shared choice without identifying a book. [Models](LOG.md#step-7e5) falsify
 both a common book and the stronger all-chosen-books reading.
 
-**7E.6** Classify nested, backward, plural, contextually bounded and cross-statement
-references individually. Test a relative clause reaching back across another participant
-and a three-place relation. Admit reducible forms with a checked expansion. Give each
-remaining form an explicit finite-universe interpretation, a justified proof-only
-route, or a located refusal. No unrestricted discourse resolution by default.
+**7E.6 · Classify nested and nonlocal reference. ✅ COMPLETE.** [Further references](docs/scoped-proterms.md#further-references)
+distinguish checked same-pair expansions from located refusals.
+[Checks](LOG.md#step-7e6) include a reach across a third participant.
 
 **Acceptance.** Demonstrate a *single* argument combining a complemented compound,
 a named individual, a quantified relation and co-reference. For example, Ada is a

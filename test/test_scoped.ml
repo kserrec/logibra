@@ -124,4 +124,16 @@ let () =
       bound [fact;rule;ada] (Plain "±Ada*+(Kept-(+Book+(Chose₂₁±Ada*)))")
         [("Ada",true),0] 3
         [reader 0;book 1;book 2;chooses 0 1;chooses 0 2;keeps 0 2]);
+  test "a relative clause on the same pair is reducible in either direction" (fun () ->
+      let relative=Shared {binder="x";target="+(+Book-Sold)";
+                           body="±Ada*+(+(Chose±x')+(Describes₂₁±x'))"} in
+      let expanded=Plain "+(+Book-Sold)+(+(Chose₂₁±Ada*)+(Describes±Ada*))" in
+      decide [relative] expanded Yes;decide [expanded] relative Yes);
+  test "a third live point, backward use and plural or free antecedents are refused" (fun () ->
+      List.iter refuse
+        [Self {binder="s";body="+Girl+(Hates+(Loves+(MotherOf±s')))"};
+         Self {binder="s";body="+Reader+(Gave+Book±s')"};
+         Each {binder="s";guard="+Student+(Sees±s')";effect=Test "±s'+Found"};
+         Shared {binder="b";target="+Book";body="+Reader+(+(C±b')+(K±they'))"};
+         Shared {binder="b";target="+b'";body="+Reader+(+(C±b')+(K±b'))"}]);
   finish "scoped"

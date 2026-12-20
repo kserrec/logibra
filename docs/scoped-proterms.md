@@ -139,3 +139,19 @@ only the second. Conversely the actual rule permits two readers
 with distinct objects. Even one reader may choose two books but
 keep only one. Each of these is a model of the indicated premises
 and the denial of the attempted strengthening.
+
+## Further references
+
+| Construction | Admission and first boundary |
+|---|---|
+| Nested | Each may bind a subject above one shared object. “Ada chose an unsold book that describes her” reduces to a conjunction of Chose and inverse Describes on one pair. The independently checked expansion quantifies the unsold book with both tests against Ada. |
+| Relative clause reaching back | The girl, lover and mother example on pp. 100–101 would need the first point inside a further restriction. A Self body containing that nested relation is refused. |
+| Three-place | A Self body `+Reader+(Gave+Book±s')` needs a nonbinary matrix. Its role is outside this grammar even when two positions coincide. |
+| Backward | A use inside its own binder's guard or object restriction is rejected at that field. |
+| Plural | A distributive class can use Each. A collective group or a different plural mark is unavailable. A mismatched object use is refused at the body. |
+| Contextually bounded | Write the restriction, for example `+(+Book−Sold)`. A local mark in place of a missing contextual restriction is rejected. |
+| Cross-statement | A proper name can recur. Independent binders remain local. A free mark in another scoped body is rejected there. Plain primes always keep their earlier fixed meaning. |
+
+The constructors accept no discourse text. Error spans identify the
+offending field, including for well-formed core dyads beyond this
+profile. No case silently changes into a free existential.
