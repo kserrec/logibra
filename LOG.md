@@ -2624,3 +2624,7 @@ through size two. Neither group had a refusal.
 - Following “New features require their own independent semantics and tests”, the 7D test audit caught 18 of 20 targeted mutations initially. Reversing all edges together preserves verdicts while corrupting model coordinates. Removing the early child bound still rejected surplus name children at the end, but could attempt an invalid compound index. Added ordered pair assertions for three head forms and an extra compound proof child. Both changes now detected. Hash-verified controls passed.
 - Review identified an admission gap. Reproduced a returned row that failed separate verification at 4,096 premise terms and another at 1 MiB including the short pattern. The substitution had not been charged against the combined argument. Now revalidate every expansion, including the ground vocabulary. Both probes refuse before returning rows. Tested exactly at and one beyond both limits. Final 16 binary, 7 relation-query, 11 statement and 11 filter groups passed. Before that correction, 52 permitted OCaml executables (162.5s) and 201 frozen JavaScript checks (72.7s) passed.
 - Fresh read-only recheck found no further replay blocker at either expansion boundary.
+
+### Step 7E.1
+
+- Inspected pp. 99–101, 151–161 and 227–229 alongside Infer.is_fixed_ref and Relational.pronominalize. Checked the printed diagonal and cheating conditional against the proposed scopes. Existing parser, prime meaning and query placeholders are behaviorally unchanged.

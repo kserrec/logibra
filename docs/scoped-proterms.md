@@ -1,0 +1,59 @@
+# Scoped proterms
+
+## Source distinctions
+
+In the [identified edition](missing-premise-priority-audit-2026-08-08.md#primary-source-inspected)
+pp. 99–101 distinguish recurrence of a word from repeated reference.
+In the book's notation a shared superscript marks reference while
+different role numbers can still distinguish the shaver from the
+one shaved. In schematic transcription, +B′₁+S₁₂+B′₂ reduces to
++B₁+S₁₁ by internal pronoun elimination. Pages 151–153 distinguish
+particular antecedents, separate marks and continued reference.
+Pages 154–155 expand an assertion using a witness. The logical
+witness is fresh. It does not license an answer naming someone.
+Pages 156–157 carry the shared mark through the barber inference
+and test a self-reference for contradiction. Pages 158–160
+distribute the reference in a conditional such as
+−[+S′+C]+[−S′+F]. Every cheating student is found out, with no
+existence assumption. Page 161 treats a proper name and an
+exception to a universal. Pages 227–229 give the one-variable
+paraphrase for a shared subject and the repeated-index form for a
+diagonal before translation. These printed forms illustrate the
+book. Core syntax still treats primes as fixed.
+
+| Use | Lifetime | May appear among named answers |
+|---|---|---|
+| Ordinary starred or legacy primed atom | Whole argument, possibly aliased | Yes |
+| Fresh witness in [refutation](../lib/tfl/relational.ml) | Its proof assumption and anchors | No |
+| Explicit local reference | Its subject or object binder | No |
+| Query variable such as `?who` | Current substitution | Only its named value |
+
+## Explicit scope
+
+The OCaml profile `scoped-0.1` uses core TFL strings in typed
+constructors. The binder field is an ASCII letter followed by letters
+or digits, at most 32 characters. Its uses are the matching unstarred
+name with one final prime in the slots below. Only a scoped constructor
+has this reading. No heuristic scans backward for a matching word.
+
+- Plain keeps a closed binary dyad, including legacy primes.
+- Shared names one signed object restriction and a complete dyad.
+  Its predicate conjoins two or more positive atomic verbs, each
+  taking the very same local wild object. For example bind b to
+  `+Book` in `+Reader+(+(Chose±b')+(Kept±b'))`. The outer predicate
+  sign scopes over the whole quantified test.
+- Self binds the subject to one local wild object, as in
+  `−Barber+(Shaves±s')`. The diagonal expansion concerns that
+  occurrence alone. It does not reinterpret an indexed verb name.
+- Each binds a varying subject satisfying a particular description
+  such as `+Student+Cheats` to the subject of a consequent such as
+  `±s'+Found`. A Shared object may be introduced inside that body.
+
+Reject a free prime in any other scoped slot, a shadowing binder,
+an occurrence with the wrong role or quantity, or a reference across
+a boundary. A proper name uses its star and remains fixed. Rename by
+changing the binder and all its designated uses together to an unused
+local key. Compilation eliminates local spelling before search.
+Independent scopes may reuse a key. No implicit cross-sentence
+coreference follows. Diagnostic locations name the source occurrence
+and its field. A budget or syntax refusal yields no inference.

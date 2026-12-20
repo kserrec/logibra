@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7E.1](#phase-7e--proterms-as-part-of-the-language),
-distinguishing explicit scopes from fixed references.** Phases 1–5 shipped
+**Next is [Step 7E.2](#phase-7e--proterms-as-part-of-the-language),
+implementing a single shared object.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -730,11 +730,9 @@ entailment or a countermodel. For wider accepted proof search report its weaker 
 
 ### Phase 7E — Proterms as part of the language
 
-**7E.1** Transcribe the distinct uses on pp. 99–101, 151–161 and 227–229. Keep a
-fixed legacy prime, a temporary proof witness, a scoped reference to an antecedent,
-and a query placeholder distinct. Specify binding sites, scope, freshening, repeated
-roles, shadowing, renaming and capture errors. Handle proper names separately. No
-implicit nearest-name guess or global change to prime semantics.
+**7E.1 · Separate fixed primes, proof witnesses, bound references and query variables. ✅ COMPLETE.** [Source distinctions and grammar](docs/scoped-proterms.md) require
+explicit roles, a marked binding site and capture-free expansion.
+[Review](LOG.md#step-7e1) distinguishes proper names and temporary anchors.
 
 **7E.2** Implement the smallest shared-witness form within one explicit scope.
 “Some reader chose a book and kept that book” requires one reader and one book
