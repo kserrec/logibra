@@ -31,7 +31,7 @@ The guarded boundaries enforce these limits:
 | One JSON-lines request | 1,048,576 bytes | Protocol error with class `resource_limit`; the rest of the line is drained so later requests remain synchronized |
 | One proposition source | 65,536 bytes | `resource_limit` |
 | One argument | 1,024 premises and 1,048,576 combined source bytes | `resource_limit` attributed to `argument` |
-| One program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed propositions | `resource_limit` |
+| One program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed entries including declarations | `resource_limit` |
 | One `.tfl` path | Opened target must be a regular file; read is capped at 1,048,576 bytes | `file` refusal for pipes, devices, sockets, and directories; `resource_limit` for excess bytes |
 | Parser nesting | 64 open parentheses or brackets | `syntactic` refusal before recursive descent |
 | Complete truth-table equivalence | 16 atoms, at most 8,388,608 estimated DNF bytes, and at most 8,388,608 estimated AST-node visits | Falls back to bounded, incomplete rewrite equivalence |
@@ -149,6 +149,22 @@ rerunning the dependency audit and full test gates.
   portable filesystem deadline that OCaml 4.14 cannot enforce safely here.
 
 ## Audit history
+
+- **2026-12-20**. Reviewed [declarations](docs/declarations.md)
+  through the compiler, engine, commands, reload and evidence. The
+  isolated installation handled 650 streamed requests and 21 terminal
+  control cases. This included malformed UTF-8, unsafe names, 1,024
+  distinct relations of arity 32,768, refusal of the next entry and
+  recovery. Declaring a count allocates no participants. Seven thousand
+  incompatible uses on one line produced one mismatch. Echoed output
+  can exceed input size. Fifteen large unary names in 983,054 source
+  bytes produced a 9,838,835-byte compile reply including statements
+  and metadata. Clients must drain each reply. Both manifests passed
+  lint. Checked 123 installation entries and the unchanged dependency
+  lock, CI configuration and ignore rules against the earlier review.
+  A scan of 128 commits matched an OCaml variable named `token` in
+  a documentation example. It calls the notation printer. No credential
+  match or new security finding was confirmed.
 
 - **2026-12-20**. Reviewed signed class commands from field validation
   and file loading through replay and rendering. No new finding.

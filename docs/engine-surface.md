@@ -30,7 +30,7 @@ Three requirements follow:
 |---|---|---|
 | `Lexical` | the input contains a character or token the notation has no reading for | not TFL text at all — the model emitted prose, FOL, or garbage |
 | `Syntactic` | the tokens are legal but do not form a proposition | the model was aiming at TFL and missed — a candidate for one repair attempt |
-| `Name_resolution` | a checked question uses an atom absent from the compiled program | report the unknown atom and leave the vocabulary intact |
+| `Name_resolution` | unknown checked atom, invalid declaration, duplicate or arity mismatch | report the source location and preserve the last valid program |
 | `Outside_fragment` | the input parses to a well-formed AST that the inference layer refuses | genuinely TFL, but not something this engine decides — escalate, never guess |
 | `Incomplete_search` | an accepted operation stops without an exhaustive result | preserve the partial result and its reason; never call it false or invalid |
 | `Resource_limit` | source that reached a public boundary exceeds a byte, count, or work budget | reduce or split the input; retrying it unchanged cannot help |
@@ -135,7 +135,7 @@ the level-zero fact for `[+C²+P]`. The OCaml runtime refuses this lookup.
 |---|---:|
 | one proposition | 65,536 bytes |
 | one argument | 1,024 premises and 1,048,576 combined source bytes |
-| one program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed propositions |
+| one program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed entries including declarations |
 | one JSON-lines request | 1,048,576 bytes |
 | atomic inference | 8,000,000 work units shared across both query directions or closure and a follow-up consistency proof |
 | non-atomic argument | 8,000,000 term-node work units shared across direct, indirect and opposing searches |
@@ -245,7 +245,10 @@ Per-line syntax errors remain collected in the returned program's `errors`
 field, exactly as the underlying `Program.parse_program` reports them; programs
 are loaded through this wrapper and nowhere else.
 
-`Tfl.Runtime.compile` builds on this guarded parse. It refuses the whole program when any
+`Tfl.Runtime.compile` builds on this guarded parse, enabling
+[declarations](declarations.md) only for entire lines. It checks the
+parsed entry count including relation declarations, then resolves all
+uses against the complete file. It refuses the whole program when any
 line appears in `errors`, recovers the lexical/syntactic class for every bad line, validates
 every successful proposition under its source-line label, and exposes only an abstract
 compiled value. Ground queries, term descriptions, consistency, and equivalence then stay

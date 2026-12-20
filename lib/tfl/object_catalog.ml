@@ -21,12 +21,16 @@ let record catalog key span =
   { catalog with order_rev;
     mentions_rev = Atomic.Atoms.add key (mention :: previous) catalog.mentions_rev }
 
+let next_id catalog = catalog.count + 1
+let advance catalog = { catalog with count = next_id catalog }
+let declare catalog key span = record (advance catalog) key span
+
 (* The parser preserves atom order and multiplicity, including through
    transparent parentheses. Use the syntax tree for roles, and advance
    over every name token, even when the role excludes it. Never match
    source substrings or re-tokenize printed canonical forms. *)
-let add catalog (entry : Program.program_entry) tokens =
-  let current = ref { catalog with count = catalog.count + 1 } in
+let add ?(on_relation = fun _ _ _ -> ()) catalog (entry : Program.program_entry) tokens =
+  let current = ref (advance catalog) in
   let index = ref 0 in
   let rec next () =
     let token = tokens.(!index) in
@@ -35,36 +39,21 @@ let add catalog (entry : Program.program_entry) tokens =
     | Tok_name _ | Tok_eof -> token
     | _ -> next ()
   in
-  let atom eligible name singular t =
+  let atom role name singular =
     let token = next () in
     match token.kind with
     | Tok_name key when key.text = name && key.singular = singular ->
-        if eligible && Infer.is_fixed_ref t then (
-          let start = entry.span.start_pos in
-          let indent = start.column - 1 in
-          let span =
-            Source.span_on_line ~line:start.line
-              ~line_offset:(start.codepoint_offset - indent) ~column_offset:indent
-              (Source.range ~start_offset:token.pos ~end_offset:token.end_pos)
-          in
-          current := record !current (name, singular) span)
+        let span () =
+          Source.within_line entry.span ~start_offset:token.pos ~end_offset:token.end_pos
+        in
+        (match role with
+        | Individual when Infer.is_fixed_ref (Atom { name; singular }) ->
+            current := record !current (name, singular) (span ())
+        | Relation_head arity -> on_relation (name, singular) arity (span ())
+        | Individual | Other -> ())
     | _ -> failwith "Catalog atom does not match the parsed token"
   in
-  let rec term eligible = function
-    | Atom { name; singular } as t -> atom eligible name singular t
-    | Neg t -> term eligible t
-    | Compound parts -> List.iter (signed eligible) parts
-    | Rel { head; objects } ->
-        term false head;
-        List.iter (signed eligible) objects
-    | PropTerm (Inner_prop p) -> prop eligible p
-    | PropTerm (Inner_term t) -> term false t
-  and signed eligible s = term eligible s.term
-  and prop eligible p =
-    signed eligible p.subject;
-    signed eligible p.predicate
-  in
-  prop true entry.prop;
+  iter_prop_atoms atom entry.prop;
   if (next ()).kind <> Tok_eof then failwith "Catalog has unconsumed names";
   !current
 

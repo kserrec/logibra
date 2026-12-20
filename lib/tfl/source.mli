@@ -15,4 +15,7 @@ val span_of_range : string -> range -> span
 val span_on_line :
   line:int -> line_offset:int -> column_offset:int -> range -> span
 
+(** Offsets relative to the start of a single-line construct. *)
+val within_line : span -> start_offset:int -> end_offset:int -> span
+
 val line_text : string -> int -> string option

@@ -2232,3 +2232,38 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   predicate statements Ada's membership was open. Focused tests
   passed in all 15 atomic reference, seven Boolean reference, eight
   signed decision and nine signed runtime groups.
+
+### Step 17.3
+
+- Implemented the [file extension](docs/declarations.md). The guarded
+  program parser handles whole-line directives only at compile time.
+  The core tokenizer reads one name at its original offset. A shared
+  traversal distinguishes individual positions and nested relation
+  heads before normalization. The file compiler resolves later and
+  earlier uses together. Arity never allocates a participant list.
+- Object and term declarations contribute one logical statement each.
+  The [runtime](docs/runtime-api.md#declarations) and command adapters
+  retain declaration positions separately. A failed reload preserves
+  both the previous premises and the previous table. A limit probe
+  initially counted malformed directives as entries. The compiler now
+  counts syntactically valid entries including name errors, leaving
+  1,025 malformed directives as 1,025 independent diagnostics.
+- Repeated all 576 [reference comparisons](#step-172) using the actual
+  compiler output, with identical counts. Both checked profiles replayed
+  declared sources. The installed example gave four statements, four
+  declarations and yes. Removing its fact left three statements and
+  an open answer.
+- Outside the checkout the isolated install matched the prior engine
+  byte for byte on 5,000 declaration-free programs, with 28,555 keys
+  across the catalog runs and 62,810 expected mention locations. The
+  earlier compatibility sample matched across 198 file calls, 16 REPL
+  sessions and 108 engine requests. All 26 signed cases agreed across
+  interfaces. See the [security review](SECURITY.md#audit-history)
+  and [test audit](docs/test-audit-declarations.md). The strengthened
+  tests caught all 31 deliberate changes.
+- The 41 permitted OCaml test executables passed in 174.7 seconds
+  and all 201 Node tests in 74.0 seconds. Excluded the dotenv fixture.
+  Repeated the seven focused suites three times after adding assertions.
+- The six declaration-free [database questions](PLAN.md#phase-19--first-end-to-end-database)
+  returned the exact Step 17.1 bytes including evidence and work
+  counts. Reader gave yes, no, open. Non-Staff Reader gave yes, no, no.

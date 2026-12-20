@@ -26,3 +26,29 @@ and prop = { subject : signed_term; predicate : signed_term }
 
 let term_eq (a : term) (b : term) = a = b
 let prop_eq (a : prop) (b : prop) = a = b
+
+(* Visit the original tree in token order, before any normalization.
+   Atoms inside a complex head or bare statement symbol are not individual
+   participants. Nested atomic relation heads still carry their own arity. *)
+type atom_role = Individual | Relation_head of int | Other
+
+let iter_term_atoms visit root =
+  let rec term role = function
+    | Atom { name; singular } -> visit role name singular
+    | Neg t -> term role t
+    | Compound parts -> List.iter (signed role) parts
+    | Rel { head; objects } ->
+        (match head with
+        | Atom _ -> term (Relation_head (1 + List.length objects)) head
+        | _ -> term Other head);
+        List.iter (signed role) objects
+    | PropTerm (Inner_prop p) ->
+        signed role p.subject;
+        signed role p.predicate
+    | PropTerm (Inner_term t) -> term Other t
+  and signed role s = term role s.term in
+  term Individual root
+
+let iter_prop_atoms visit p =
+  iter_term_atoms visit p.subject.term;
+  iter_term_atoms visit p.predicate.term

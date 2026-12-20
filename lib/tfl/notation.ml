@@ -140,13 +140,12 @@ let unexpected_char c =
     if c >= 0x80 then base ^ " (quote the term to use non-ASCII names)"
     else base
 
-let tokenize (src : string) : token array =
-  let cps = decode src in
+let scan_tokens ~start ~first_only cps =
   let n = Array.length cps in
   let tokens = ref [] in
   let push kind pos end_pos = tokens := { kind; pos; end_pos } :: !tokens in
-  let i = ref 0 in
-  while !i < n do
+  let i = ref start in
+  while !i < n && (not first_only || !tokens = []) do
     let c = cps.(!i) in
     match c with
     | c when is_whitespace c -> incr i
@@ -263,6 +262,12 @@ let tokenize (src : string) : token array =
   done;
   push Tok_eof n n;
   Array.of_list (List.rev !tokens)
+
+let tokenize src = scan_tokens ~start:0 ~first_only:false (decode src)
+
+(* A directive name follows the ordinary spelling rules. Stop before the
+   separate decimal arity, retaining positions in the whole line of code. *)
+let first_token ~start cps = (scan_tokens ~start ~first_only:true cps).(0)
 
 (* ── Parser ─────────────────────────────────────────────────────────────── *)
 (* proposition := signed signed eof

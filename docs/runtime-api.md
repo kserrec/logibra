@@ -34,13 +34,14 @@ errors are unchanged. The human command keeps `tfl-cli-0.1` and `tfl-repl-0.1`.
 ## Complete-program compilation
 
 `Tfl.Runtime.compile` accepts one UTF-8, line-oriented program and returns an abstract
-compiled value only when every nonblank, non-comment line parses and passes the standing
-core-fragment validation. It never returns a value containing only the valid subset of a
+compiled value only when every nonblank, non-comment line parses and passes
+declaration checks and core-fragment validation. It never returns a value containing only the valid subset of a
 malformed source. In-memory byte, line-count and nesting guards run before
 per-line error collection. A guard can therefore report excessive nesting
 on a later line before decoding diagnostics for an earlier line. The file
 loader validates UTF-8 before compilation. After parsing, more than 1,024
-successfully parsed statements gives a single `resource_limit`, even
+successfully parsed entries (propositions and declarations together)
+gives a single `resource_limit`, even
 when other lines have errors. Within all these bounds, independent
 bad lines are returned together as `Tfl.Safe.failure` records
 and retain their `line N` attribution, original physical source line, and half-open source
@@ -55,6 +56,31 @@ source span, canonical source spelling, inference canonical form, and determinis
 reading. A file loader adds the exact path without changing the span. A caller cannot
 construct a partially validated runtime program by filling a public record itself.
 
+### Declarations
+
+`Tfl.Runtime.declarations program` returns the explicit
+[declarations](declarations.md) in file order. Every object and
+general term introduces one logical statement at that point, with
+the original directive as its source. A relation constrains uses of
+its base throughout the program and in `query` and `describe`. It
+introduces no logical statement. The core expression and low-level
+program parsers still accept only core syntax.
+
+When declarations are present, the engine's `compile` reply, the
+command's `check` reply and REPL `ready` and successful `reload`
+events add `extension` with value `declarations-0.1` and a
+`declarations` array. Each item contains the following fields.
+
+| Field | Value |
+|---|---|
+| `kind`, `key` | `object`, `term` or `relation`, and a record with `name` and `singular` |
+| `text`, `span`, `name_span` | Trimmed declaration without comment, its range and the full name token range |
+| `arity`, `arity_span` | Participant count and its written range for a relation, otherwise both null |
+| `statement_id` | One-based position in `statements` for an object or term, null for a relation |
+
+Absent declarations leave the existing records byte-compatible. No
+failed compilation publishes a partial table.
+
 ### Named objects
 
 `Tfl.Runtime.named_objects program` returns the compiled list of
@@ -63,8 +89,9 @@ the order. Each entry has a structural `key` of type `string * bool`
 (decoded name and singular flag), a `first` mention and a `later` list
 of every subsequent mention in source order. A mention records the
 one-based `statement_id` and a half-open `span` for the full token,
-including quotes and any outside star. Statement IDs count propositions,
-so blank lines and comments influence line numbers only. A loaded file
+including quotes and any outside star. An object declaration contributes
+one mention. Statement IDs count logical premises. Blank lines, comments
+and relation declarations influence line numbers only. A loaded file
 uses the same positions. Get its path from `Tfl.Source_file.path`.
 
 ```ocaml
@@ -110,7 +137,7 @@ for membership and a separate first-mention order. A program with n
 tokens and k names takes one additional traversal with logarithmic
 map operations per fixed occurrence. Storage is linear in the number
 of mentions and distinct keys, under the whole-program input caps.
-There is no new machine output on legacy commands.
+The object catalog itself is available through the OCaml API.
 
 Every operation is total: it returns `Ok` or a classified `Tfl.Safe.failure`, and no parser,
 validation, inference, or rendering exception crosses the boundary. Existing byte, line,
@@ -344,8 +371,8 @@ typed request fields remain protocol errors rather than runtime records.
 
 The public diagnostic vocabulary keeps `lexical`, `syntactic`, `name_resolution`,
 `outside_fragment`, `incomplete_search`, `resource_limit`, and `internal` distinct.
-`name_resolution` identifies an unknown atom in `ask` or `signed-ask`. Phase 17 must use
-the shared source-span type when it adds declarations. A legacy query that completes its
+`name_resolution` identifies an unknown atom in `ask` or `signed-ask`,
+a declaration error or a mismatched relation arity. A legacy query that completes its
 work budget but reaches an incomplete logical bound reports that abstention through the
 result's `completeness` record. Exceeding the inference work budget is instead a
 `resource_limit` operation failure, never disguised as `unknown` or non-entailment.

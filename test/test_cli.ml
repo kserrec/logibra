@@ -264,7 +264,43 @@ let signed_commands () =
      S.verify_consistency k { report with result = Tfl.Answer_policy.Closed proof } = Ok true);
   check "next model is empty" (side 9 "consistency" "consistent" "model" "[]")
 
+let declarations () =
+  let open Yojson.Safe.Util in
+  let compile source =
+    Yojson.Safe.to_string (`Assoc [ "cmd", `String "compile"; "program", `String source ])
+  in
+  match run [ compile "@object a*\n@relation R 2\n@term T";
+              compile "@term A\n@term A"; compile "@relation R 3"; compile "+X+Y" ]
+        |> List.map Yojson.Safe.from_string with
+  | [ first; fail; rel; plain ] ->
+      let ds = member "declarations" first |> to_list in
+      let cols d f =
+        let span = member f d in
+        let col side = member side span |> member "column" |> to_int in
+        (col "start", col "end")
+      in
+      check "compilation separates ordered declarations from logical occurrences"
+        (member "extension" first = `String "declarations-0.1"
+         && List.map (member "statement_id") ds = [`Int 1; `Null; `Int 2]
+         && List.map (member "kind") ds = [`String "object"; `String "relation"; `String "term"]
+         && List.map (member "arity") ds = [`Null; `Int 2; `Null]
+         && List.map (member "text") ds = [`String "@object a*"; `String "@relation R 2"; `String "@term T"]
+         && member "key" (List.hd ds) = `Assoc ["name", `String "a"; "singular", `Bool true]
+         && cols (List.hd ds) "name_span" = (9,11)
+         && cols (List.nth ds 1) "arity_span" = (13,14)
+         && cols (List.nth ds 1) "span" = (1,14)
+         && member "arity_span" (List.hd ds) = `Null
+         && member "statements" first |> to_list |> List.length = 2);
+      let absent j = not (List.mem "extension" (keys j) || List.mem "declarations" (keys j)) in
+      check "bad files expose no partial table and the next request starts fresh"
+        (absent fail && member "ok" fail = `Bool false && not (List.mem "statements" (keys fail))
+         && member "statements" rel = `List []
+         && (member "declarations" rel |> index 0 |> member "arity") = `Int 3
+         && absent plain && member "ok" plain = `Bool true)
+  | _ -> failwith "declaration protocol lost a reply"
+
 let () =
+  declarations ();
   signed_commands ();
   (match
      run

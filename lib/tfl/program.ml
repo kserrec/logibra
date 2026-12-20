@@ -108,7 +108,7 @@ let source_column raw pos =
 (* Line-oriented; per-line ParseErrors are collected, not thrown. Note:
    parse_program does not validate — fragment validation happens in the
    query functions. *)
-let parse_program_with_tokens ~on_entry (src : string) : parsed_program =
+let parse_program_with_tokens ?on_directive ~on_entry (src : string) : parsed_program =
   let propositions = ref [] in
   let errors = ref [] in
   let line_offset = ref 0 in
@@ -135,11 +135,18 @@ let parse_program_with_tokens ~on_entry (src : string) : parsed_program =
       in
       (* Decoding precedes trimming and comment removal. Its positions
          are relative to the raw physical line, including indentation. *)
-      (match line_code_with_start raw with
+      (match line_code_with_start raw, on_directive with
       | exception Notation.Parse_error { message; pos; end_pos } ->
           record_error 0 Program_lexical message pos end_pos
-      | "", _ -> ()
-      | code, code_start -> (
+      | ("", _), _ -> ()
+      | (code, code_start), Some handler when code.[0] = '@' ->
+          let span =
+            source_span code_start
+              (Source.range ~start_offset:0 ~end_offset:(Source.codepoint_length code))
+          in
+          Option.iter (fun entry -> propositions := entry :: !propositions)
+            (handler ~code ~raw ~span)
+      | (code, code_start), _ -> (
          match Notation.tokenize code with
          | exception Notation.Parse_error { message; pos; end_pos } ->
              record_error code_start Program_lexical message pos end_pos

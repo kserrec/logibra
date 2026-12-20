@@ -207,7 +207,8 @@ retains the other successfully parsed lines. Parsing does not validate inference
 restrictions; the operation that consumes the program does that. `Tfl.Program` can therefore
 represent a partial parse for tooling, but `Tfl.Runtime.compile` is the production boundary:
 it returns an abstract executable program only when every source line parses and validates.
-This compile boundary is a host/runtime layer over `core-0.1`, not new logical syntax.
+The compiler also accepts [optional whole-line declarations](declarations.md)
+as a host extension. The `core-0.1` grammar remains proposition-only.
 
 The Phase 3 filesystem boundary accepts only paths with the case-sensitive `.tfl` suffix
 that resolve to regular filesystem files, and only well-formed UTF-8 bytes. Named pipes,
@@ -247,7 +248,7 @@ not finish exhaustively. Current query APIs express incompleteness in their resu
 `completeness` record and the human command's `incomplete-search` status rather than as a
 compiler diagnostic. The [checked ground operation](database-answers.md)
 uses `name_resolution` when a question adds an atom to the program's vocabulary.
-The source language still has no declarations.
+The host compiler also uses this class for declaration conflicts and arity errors.
 The total `Tfl.Safe` boundary catches exceptions and returns
 classified records. It checks nesting before recursive parsing and attributes a bad premise
 or conclusion to that exact input.
@@ -671,7 +672,7 @@ These are implementation or procedure limits, not language truths:
 | Program source | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed propositions | Larger input is `resource_limit`; ordinary per-line parse errors remain collectable. |
 | JSON-lines protocol | 1,048,576 bytes per request line | The line is drained and refused as `resource_limit`; the next request remains readable. |
 | Proof decoration | Cancellation has a 500,000-node budget | Missing cancellation never changes a P/Z verdict. |
-| Span granularity | Tokens, parsed top-level propositions and terms, program entries, and diagnostics retain spans | Kernel inference AST nodes do not retain nested source spans; later declaration nodes must use the same shared span type. |
+| Span granularity | Tokens, parsed top-level propositions and terms, program entries, and diagnostics retain spans | Kernel inference AST nodes omit nested source spans. Declaration nodes use the same shared span type. |
 | Proterms | Constants, not bound pronouns | Core TFL has no cross-term or cross-sentence anaphora resolution. |
 
 ## 13. Executable conformance corpus

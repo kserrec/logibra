@@ -140,6 +140,10 @@ val statements : program -> statement list
     order. Aliases stay distinct. Queries cannot extend this list. *)
 val named_objects : program -> Object_catalog.entry list
 
+(** Explicit declarations in file order, including relations that have
+    no corresponding logical premise. *)
+val declarations : program -> Declarations.declaration list
+
 val query : program -> string -> (query_result, Safe.failure) result
 val answer_schema : string
 val answer_profile : string

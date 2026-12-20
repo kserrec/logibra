@@ -30,8 +30,8 @@ let () =
   test "declaration meanings match the explicit vocabulary in the reference"
     (fun () ->
       (* An object must denote. A general term may be empty. Compare
-         direct vocabulary extension with the proposed self-statements
-         before admitting any declaration syntax. *)
+         direct vocabulary extension with the compiled self-statements.
+         No production solver participates in either census. *)
       let empty_only = [ "−A−A"; "−(−A)+A" ] in
       let symbols =
         [ "A", "−A+A"; "B", "−B+B"; "a*", "±a*+a*"; "b'", "±b'+b'";
@@ -51,9 +51,19 @@ let () =
           let vocabulary = List.map (fun (s, _) -> term s) chosen in
           let expanded = List.map snd chosen in
           List.iter (fun premises ->
+              let directive (s, expected) =
+                (if String.starts_with ~prefix:"±" expected then "@object " else "@term ") ^ s
+              in
+              let source = String.concat "\n" (List.map directive chosen @ premises) in
+              let actual =
+                Tfl.Runtime.compile source |> Result.get_ok |> Tfl.Runtime.statements
+                |> List.map (fun (s : Tfl.Runtime.statement) -> s.proposition.tfl)
+              in
+              check (List.map prop actual = List.map prop (expanded @ premises))
+                "declarations did not compile to the expected premises";
               List.iter (fun goal ->
                   let direct = exact (models ~cap ~vocabulary ?goal premises) in
-                  let lowered = exact (models ~cap ?goal (expanded @ premises)) in
+                  let lowered = exact (models ~cap ?goal actual) in
                   check (direct = lowered) "self-statement changed the reference census";
                   incr checked;
                   examined := !examined + direct.examined)

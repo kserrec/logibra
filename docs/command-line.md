@@ -28,11 +28,12 @@ A source path must have the case-sensitive `.tfl` suffix and resolve to a regula
 filesystem file. Named pipes, devices, sockets, and directories are rejected as file input
 without reading content or waiting for a pipe writer; a symbolic link is accepted only
 when its opened target is regular. Regular-file bytes must be well-formed UTF-8 and fit the
-existing one-mebibyte program-source limit. The file contains the same line-oriented
-`core-0.1` program accepted by `Tfl.Runtime.compile`: after surrounding whitespace and a
-trailing `--` comment are removed, every nonblank physical line is one proposition.
-Imports, declarations, query syntax, and commands are not source-file syntax in this
-phase.
+existing one-mebibyte program-source limit. After removing surrounding
+whitespace and a trailing `--` comment, every nonblank physical line is
+one `core-0.1` proposition or one [optional declaration](declarations.md).
+The compiler accepts `@object Ada*`, `@term Reader` and `@relation Reads 2`
+on separate lines. Imports, query syntax and commands remain outside
+the file grammar.
 
 Locations are stable across every `tfl` command:
 
@@ -96,9 +97,11 @@ another output line.
 
 ### `check`
 
-`check` loads and compiles the whole file. Success reports the number of executable
-statements. This is a syntax, fragment, resource, and compilation check; a logically
-inconsistent but well-formed program is not thereby a compile failure.
+`check` loads and compiles the whole file. Success reports the number of
+logical statements and, when present, declarations. The JSON reply includes
+the [declaration table](runtime-api.md#declarations), as do REPL load
+and successful reload. A failed reload retains the prior facts and
+declarations. A well-formed file can still be inconsistent.
 
 ### `query`
 

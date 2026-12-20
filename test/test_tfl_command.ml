@@ -946,6 +946,39 @@ let () =
             "consistency";
           let quit = List.hd (List.tl (List.tl records)) in
           check_eq (string_field "reason" quit) "end-of-input"));
+  test "file inspection and reload publish the same complete declaration table" (fun () ->
+      let open Yojson.Safe.Util in
+      with_temp "@object Ada*\n@term Reader\n@relation R 2" (fun path ->
+          let dir = Filename.dirname path in
+          let status, human = run_from dir [ "check"; path ] in
+          check (status = 0 && contains human "(2 statements, 3 declarations)") "file totals";
+          let status, text = run_from dir [ "check"; path; "--json" ] in
+          let ds = member "declarations" (json text) in
+          check (status = 0 && List.length (to_list ds) = 3 &&
+                 member "extension" (json text) = `String "declarations-0.1") "file table";
+          let session = start_session dir [ "repl"; "--json"; path ] in
+          let command line = send session line; event session in
+          let ask () = command "signed-ask ±Ada*+Reader" |> member "answer" |> member "verdict" in
+          Fun.protect ~finally:(fun () -> ignore (stop_session session)) (fun () ->
+              let ready = event session in
+              check (member "declarations" ready = ds && ask () = `String "open") "initial symbols";
+              replace_file path "  +A+(R+B+C)\n@relation R 2\n@object Ben*";
+              let failed = command "reload" in
+              let error = member "errors" failed |> index 0 in
+              check (member "ok" failed = `Bool false && member "class" error = `String "name_resolution"
+                     && member "source" error = `String path && member "line" error = `Int 1
+                     && member "column" error = `Int 7 && ask () = `String "open")
+                "invalid replacement changed the symbols or lost the offending file location";
+              replace_file path "@term Reader\n±Ada*−Reader";
+              let reload = command "reload" in
+              let first = member "declarations" reload |> index 0 in
+              check (member "text" first = `String "@term Reader"
+                     && (member "span" first |> member "start" |> member "line") = `Int 1)
+                "reload retained the old declaration location";
+              check (member "extension" reload = `String "declarations-0.1"
+                     && (member "declarations" reload |> to_list |> List.map (member "statement_id")) = [`Int 1]
+                     && ask () = `String "no") "reload failed to replace the table and facts";
+              ignore (command "quit"))));
   test "the JSON REPL covers every operation, reload, and state preservation"
     (fun () ->
       with_temp "±Socrates*+Man\n−Man+Mortal\n" (fun path ->

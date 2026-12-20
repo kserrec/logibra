@@ -239,11 +239,34 @@ let term_answer_json (answer : Tfl.Runtime.term_answer) =
       ("support", proof_json answer.support);
     ]
 
+let atom_json (name, singular) =
+  `Assoc [ ("name", `String name); ("singular", `Bool singular) ]
+
+let declaration_json (d : Tfl.Declarations.declaration) =
+  let kind, arity = match d.kind with
+    | Object -> ("object", `Null)
+    | Term -> ("term", `Null)
+    | Relation n -> ("relation", `Int n)
+  in
+  `Assoc
+    [ ("kind", `String kind); ("key", atom_json d.key); ("arity", arity);
+      ("text", `String d.text); ("span", source_span_json d.span);
+      ("name_span", source_span_json d.name_span);
+      ("arity_span", option_json source_span_json d.arity_span);
+      ("statement_id", option_json (fun id -> `Int id) d.statement_id) ]
+
+let declaration_fields program =
+  match Tfl.Runtime.declarations program with
+  | [] -> []
+  | ds ->
+      [ ("extension", `String Tfl.Declarations.extension);
+        ("declarations", `List (List.map declaration_json ds)) ]
+
 let compile_fields program =
   [
     ( "statements",
       `List (List.map statement_json (Tfl.Runtime.statements program)) );
-  ]
+  ] @ declaration_fields program
 
 let query_fields (result : Tfl.Runtime.query_result) =
   [
@@ -257,9 +280,6 @@ let query_fields (result : Tfl.Runtime.query_result) =
 let occurrence_json (origin : Tfl.Runtime.occurrence) =
   `Assoc [ ("id", `Int origin.id); ("text", `String origin.text);
            ("span", source_span_json origin.span) ]
-
-let atom_json (name, singular) =
-  `Assoc [ ("name", `String name); ("singular", `Bool singular) ]
 
 let ids_json ids = `List (List.map (fun id -> `Int id) ids)
 

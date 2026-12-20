@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 17.3](#phase-17--the-named-answer-catalog),
-implementing the single-file declaration table.** Step 7A.1 has
+**Next is [Step 18.1](#phase-18--query-variables),
+defining the query-only syntax and grounding rules.** Step 7A.1 has
 an open comparison with the printed book. Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
@@ -522,11 +522,14 @@ cover quoting, case, stars, role exclusions and later queries.
 [declaration design](docs/declarations.md) specifies fixed objects,
 unary terms and relation arities, conflicts, duplicate locations and
 compatibility. The [reference checks](LOG.md#step-172) include the
-empty-domain distinction. Syntax support follows in 17.3.
+empty-domain distinction.
 
-**17.3** Implement the single-file symbol table with Phase 5 spans. Compile and
-check against the same vocabulary. Use the same catalog for inferred and declared
-names. The first query example must still run with no declarations.
+**17.3 · Compile single-file declarations. ✅ COMPLETE.** The
+[compiler](lib/tfl/declarations.ml) checks the whole program and
+preserves statement IDs and token spans. Inferred and declared names
+share the [catalog](docs/runtime-api.md#named-objects). The
+[verification record](LOG.md#step-173) includes the declaration-free
+workload, installed commands, security checks and test audit.
 
 **Acceptance.** List candidates and their sources reproducibly, including an empty
 catalog for a purely existential program. A user can distinguish an unmentioned

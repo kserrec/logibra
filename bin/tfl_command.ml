@@ -311,21 +311,30 @@ let load_or_fail ~json operation path =
 
 let file_field loaded = ("file", `String (Tfl.Source_file.path loaded))
 
+let loaded_fields loaded =
+  [
+    file_field loaded;
+    ( "statements",
+      `List
+        (List.map located_statement_json (Tfl.Source_file.statements loaded)) );
+  ] @ Runtime_json.declaration_fields (Tfl.Source_file.runtime loaded)
+
+let loaded_counts loaded =
+  let count label items =
+    let n = List.length items in
+    Printf.sprintf "%d %s%s" n label (if n = 1 then "" else "s")
+  in
+  let statements = count "statement" (Tfl.Source_file.statements loaded) in
+  match Tfl.Runtime.declarations (Tfl.Source_file.runtime loaded) with
+  | [] -> statements
+  | ds -> statements ^ ", " ^ count "declaration" ds
+
 let run_check ~json path =
   let loaded = load_or_fail ~json "check" path in
-  let statements = Tfl.Source_file.statements loaded in
-  let count = List.length statements in
   let human =
-    Printf.sprintf "%s: OK (%d statement%s)"
-      (escape_terminal_field path)
-      count
-      (if count = 1 then "" else "s")
+    Printf.sprintf "%s: OK (%s)" (escape_terminal_field path) (loaded_counts loaded)
   in
-  emit_result ~json "check" Command_status.Success human
-    [
-      file_field loaded;
-      ("statements", `List (List.map located_statement_json statements));
-    ]
+  emit_result ~json "check" Command_status.Success human (loaded_fields loaded)
 
 let query_status (result : Tfl.Runtime.query_result) =
   match result.verdict with
@@ -751,19 +760,9 @@ let equivalence_presentation loaded result =
     file_field loaded :: Runtime_json.equivalence_fields result )
 
 let loaded_summary action loaded =
-  let count = List.length (Tfl.Source_file.statements loaded) in
-  Printf.sprintf "%s %s (%d statement%s)." action
+  Printf.sprintf "%s %s (%s)." action
     (escape_terminal_field (Tfl.Source_file.path loaded))
-    count
-    (if count = 1 then "" else "s")
-
-let loaded_fields loaded =
-  [
-    file_field loaded;
-    ( "statements",
-      `List
-        (List.map located_statement_json (Tfl.Source_file.statements loaded)) );
-  ]
+    (loaded_counts loaded)
 
 let repl_usage_diagnostic message =
   unlocated_diagnostic ~class_name:"usage" ~message

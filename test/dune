@@ -91,6 +91,11 @@
  (modules test_runtime)
  (libraries tfl test_support))
 
+(test
+ (name test_declarations)
+ (modules test_declarations)
+ (libraries tfl test_support))
+
 ; The normative core-0.1 cases live in data so another implementation can
 ; consume the same corpus; this executable checks notation, readings, results,
 ; completeness, and proof shape.

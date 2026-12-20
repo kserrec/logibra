@@ -40,6 +40,9 @@ against a fresh compilation. For intersections and complements, use
 [`signed-ask`](docs/command-line.md#signed-class-commands). The signed
 commands also check whole programs for contradictions and compare two
 propositions under the same class interpretation.
+Programs can also [declare names](docs/declarations.md) before asserting
+anything about them. With `@object Ada*` and `@term Reader` on separate
+lines, asking `±Ada*+Reader` gives `open`. Adding `±Ada*−Reader` gives `no`.
 The [roadmap](PLAN.md) then prioritizes a
 usable logic database with evidence for each answer. The former regulatory-verification
 product and proposed human study remain retired.

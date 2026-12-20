@@ -1,9 +1,9 @@
 # Optional single-file declarations
 
-Term Logibra · `declarations-0.1` · Step 17.2 design
+Term Logibra · `declarations-0.1` · Steps 17.2 and 17.3
 
-This is a host extension to [core-0.1](core-language.md). Step 17.3
-implements it. A file without declarations keeps its current grammar,
+The [file compiler](../lib/tfl/declarations.ml) implements a host
+extension to [core-0.1](core-language.md). A file without declarations keeps its current grammar,
 inferred symbols, answers, proof order, diagnostics and machine output.
 There is no profile switch or implicit closed world.
 
@@ -24,6 +24,16 @@ Allow the usual indentation, whitespace and quote-aware comments.
 A declaration can follow a use. Check the whole file before publishing
 a program, including on reload. No declaration is accepted inside an
 expression, query, comment or proof step. Quoted text may contain `@`.
+
+Save the example as `library.tfl`. The check reports four logical
+statements and four declarations. The answer is yes. Remove the last
+line and the same question is open. Both possible memberships are
+consistent with the remaining file.
+
+```bash
+tfl check library.tfl
+tfl signed-ask library.tfl '±Ada*+Reader'
+```
 
 | Kind | Name and meaning | Contribution to reasoning |
 |---|---|---|
@@ -93,7 +103,8 @@ have zero logical statements and a nonempty symbol table.
   relation is a conflict. Report both counts. Repeated ordinary facts
   remain legal.
 - For a mismatched use point to the offending head and identify the
-  declaration. The order of a declaration and a use cannot change the
+  declaration. Report the first mismatch per physical line so a line
+  with many bad uses contributes only one such excerpt. The order of a declaration and a use cannot change the
   result. In a legacy query or lookup the diagnostic must identify
   the input and the required arity.
 - Apply the program and line byte caps, physical line count and 1,024

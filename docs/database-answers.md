@@ -29,6 +29,9 @@ key as `name_resolution` before checking consistency. Even a fresh general
 predicate is rejected, so a misspelling cannot turn into an open answer.
 An empty program has no admissible questions in this version. A tautology
 such as `−Z+Z` can introduce a general predicate without requiring any Z.
+The [declaration](declarations.md) `@term Z` supplies the same premise.
+`@object n*` supplies `±n*+n*`, which requires one denotation for n*.
+Declaring a relation adds no unary atom to this vocabulary.
 
 For example, `−A−A` makes A empty and `−(−A)+A` leaves no one outside A.
 The empty domain satisfies both. Introducing `n*` would rule out that

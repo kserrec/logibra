@@ -16,6 +16,7 @@ type program = {
   compiled_statements : statement list;
   origins : occurrence list;
   named_objects : Object_catalog.entry list;
+  symbols : Declarations.t;
   atomic : (Atomic.vocabulary, int) result;
 }
 
@@ -303,7 +304,7 @@ let statement_of_entry (entry : Program.program_entry) : statement =
     proposition = proposition_of_ast entry.prop;
   }
 
-let program_of_entries entries catalog =
+let program_of_entries entries catalog symbols =
   let compiled_statements = List.map statement_of_entry entries in
   let compiled_props =
     List.map (fun (entry : Program.program_entry) -> entry.prop) entries
@@ -314,16 +315,12 @@ let program_of_entries entries catalog =
       compiled_statements
   in
   { compiled_props; compiled_statements; origins; atomic = Atomic.vocabulary compiled_props;
-    named_objects = Object_catalog.entries catalog }
+    named_objects = Object_catalog.entries catalog; symbols }
 
 let compile_inner source =
-  (* The tokens belong to one line. Retain only fixed references and
-     their spans, and publish them only after whole-program validation. *)
-  let catalog = ref Object_catalog.empty in
-  let on_entry entry tokens = catalog := Object_catalog.add !catalog entry tokens in
-  match Safe.parse_program_with_tokens ~on_entry source with
+  match Declarations.parse_program source with
   | Error failure -> Error [ failure ]
-  | Ok parsed -> (
+  | Ok (parsed, catalog, symbols, declaration_failures) -> (
       let parse_failures =
         List.map
           (fun (error : Program.program_error) ->
@@ -333,12 +330,14 @@ let compile_inner source =
       let validation_failures =
         List.filter_map validation_failure parsed.propositions
       in
-      let failures = merge_failures parse_failures validation_failures in
+      let failures =
+        merge_failures (merge_failures parse_failures declaration_failures) validation_failures
+      in
       if failures <> [] then Error (List.map snd failures)
       else
         match
           Safe.guard ~where:"program" (fun () ->
-              program_of_entries parsed.propositions !catalog)
+              program_of_entries parsed.propositions catalog symbols)
         with
         | Ok program -> Ok program
         | Error failure -> Error [ failure ])
@@ -350,6 +349,7 @@ let compile source =
 
 let statements program = program.compiled_statements
 let named_objects program = program.named_objects
+let declarations program = Declarations.entries program.symbols
 
 let guard_input ~where ~source ~range run =
   match Safe.guard ~where run with
@@ -357,12 +357,19 @@ let guard_input ~where ~source ~range run =
   | Error failure -> Error (Safe.locate source range failure)
   | Ok result -> Ok result
 
-let with_located_input ~where ~source parser run =
+let with_located_input ~where ~source parser check run =
   match parser ?where:(Some where) source with
   | Error failure -> Error failure
   | Ok located ->
-      guard_input ~where ~source ~range:located.Source.range (fun () ->
-          run located.value)
+      let range = located.Source.range in
+      guard_input ~where ~source ~range (fun () ->
+          match check located.value with
+          | None -> Ok (run located.value)
+          | Some message ->
+              Error (Safe.locate source range
+                       { Safe.kind = Name_resolution; message; where = Some where;
+                         pos = None; end_pos = None; span = None; source_line = None }))
+      |> Result.join
 
 let method_of_decision = function
   | Decide.PZ -> PZ
@@ -407,7 +414,7 @@ let query_support_of_decision proposition verdict decision : query_support =
 
 let query program source =
   with_located_input ~where:"query" ~source Safe.parse_located
-    (fun proposition ->
+    (Declarations.check_prop program.symbols) (fun proposition ->
       let result = Program.query_prop program.compiled_props proposition in
       let method_ = query_method program.compiled_props proposition result in
       let verdict = query_verdict_of_internal result.q_verdict in
@@ -521,7 +528,8 @@ let term_answer_of_internal (answer : Program.term_answer) : term_answer =
   }
 
 let describe program source =
-  with_located_input ~where:"term" ~source Safe.parse_term_located (fun term ->
+  with_located_input ~where:"term" ~source Safe.parse_term_located
+    (Declarations.check_term program.symbols) (fun term ->
       let answers =
         Program.query_term_detailed program.compiled_props term
         |> List.map term_answer_of_internal

@@ -58,6 +58,13 @@ let span_on_line ~line ~line_offset ~column_offset source_range =
     end_pos = position source_range.end_offset;
   }
 
+(* A range relative to a trimmed, single-line construct. *)
+let within_line span ~start_offset ~end_offset =
+  let start = span.start_pos in
+  let indent = start.column - 1 in
+  span_on_line ~line:start.line ~line_offset:(start.codepoint_offset - indent)
+    ~column_offset:indent (range ~start_offset ~end_offset)
+
 let line_text text requested_line =
   if requested_line < 1 then None
   else
