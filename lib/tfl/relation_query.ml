@@ -143,3 +143,17 @@ let substitute b t resolve =
 
 let ground b t bindings =
   substitute b t (fun v -> (List.assoc v bindings : Object_catalog.entry).key)
+
+(* Preserve first-variable order and charge each partial assignment
+   before visiting its descendants. A repeated slot reuses its key. *)
+let map_assignments b ~charge pattern names emit =
+  let rec enumerate acc rev = function
+    | v::vs ->
+        List.fold_left (fun acc key ->
+            Derive.consume_work b charge;
+            enumerate acc ((v,key)::rev) vs) acc names
+    | [] ->
+        let values=List.rev rev in
+        let text=substitute b pattern (fun v -> List.assoc v values) in
+        emit values text::acc
+  in List.rev (enumerate [] [] pattern.variables)

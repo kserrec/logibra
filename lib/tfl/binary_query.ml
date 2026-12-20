@@ -30,25 +30,18 @@ let find ?(limit=Derive.default_max_work) ~premises ~query () =
       let result = match check vocab claims with
         | Closed p -> Conflict p
         | Model base ->
-            let rec enumerate acc rev = function
-              | v::vs ->
-                  List.fold_left (fun acc key ->
-                      Derive.consume_work b 32;
-                      enumerate acc ((v,key)::rev) vs) acc vocab.names
-              | [] ->
-                  let values=List.rev rev in
-                  let text=Relation_query.substitute b pattern (fun v -> List.assoc v values) in
-                  if String.length text>available then
-                    raise (Expanded "Ground substitution exceeds the source or argument byte limit");
-                  let goal=Result.get_ok (Binary.parse ~where:"query" text) in
-                  (* Enforce the same ground input bounds as Binary.verify,
-                     including terms introduced by the substitution. *)
-                  let ground=goal.claim::claims in
-                  let complete=vocabulary b ground in
-                  let positive=check complete (deny goal.claim::claims) in
-                  let negative=check complete ground in
-                  {values;goal;answer=Compared {base;positive;negative}}::acc in
-            Rows (base,List.rev (enumerate [] [] pattern.variables))
+            let emit values text =
+              if String.length text>available then
+                raise (Expanded "Ground substitution exceeds the source or argument byte limit");
+              let goal=Result.get_ok (Binary.parse ~where:"query" text) in
+              (* Enforce the same ground input bounds as Binary.verify,
+                 including terms introduced by the substitution. *)
+              let ground=goal.claim::claims in
+              let complete=vocabulary b ground in
+              let positive=check complete (deny goal.claim::claims) in
+              let negative=check complete ground in
+              {values;goal;answer=Compared {base;positive;negative}} in
+            Rows (base,Relation_query.map_assignments b ~charge:32 pattern vocab.names emit)
       in Ok {profile;premises=ps;query=pattern;result}
     with Expanded message -> Error (Safe.resource_failure ~where:"query" message)) in
   outcome

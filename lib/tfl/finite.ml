@@ -144,23 +144,17 @@ let find ?(limit=Derive.default_max_work) ~size ~premises ~query ~select () =
         let universe=space b size context in
         let base=search b universe context Base in
         if not (replay b universe context Base base) then failwith "Finite base replay failed";
-        let rec enumerate acc rev = function
-          | v::vs ->
-              List.fold_left (fun acc key ->
-                  pay b 32; enumerate acc ((v,key)::rev) vs) acc names
-          | [] ->
-              let values=List.rev rev in
-              let text=Relation_query.substitute b pattern (fun v -> List.assoc v values) in
-              if source_bytes+String.length text>Safe.max_argument_bytes then
-                raise (Refuse (Safe.resource_failure "Expanded argument too large"));
-              let goal=require (parse ~where:"query" (Scoped.Plain text)) in
-              ignore (require (symbols b (goal::ps)));
-              let argument={context with goal} in
-              let report=decide_in b universe argument in
-              {values;report}::acc in
+        let emit values text =
+          if source_bytes+String.length text>Safe.max_argument_bytes then
+            raise (Refuse (Safe.resource_failure "Expanded argument too large"));
+          let goal=require (parse ~where:"query" (Scoped.Plain text)) in
+          ignore (require (symbols b (goal::ps)));
+          let argument={context with goal} in
+          let report=decide_in b universe argument in
+          {values;report} in
         let rows=match base with
           | Closed _ -> []
-          | Model _ -> List.rev (enumerate [] [] pattern.variables) in
+          | Model _ -> Relation_query.map_assignments b ~charge:32 pattern names emit in
         let supported=List.fold_left (fun groups row ->
             if verdict row.report.answer<>Yes then groups
             else (

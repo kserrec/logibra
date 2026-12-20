@@ -66,19 +66,11 @@ let find ?limit ~premises ~query () =
       let base=G.consistency b k in
       if not (G.verify_consistency b k base) then failwith "Tuple consistency failed replay";
       let names=List.filter Binary_form.fixed vocab.atoms in
-      let rec enumerate acc rev = function
-        | v::vs ->
-            List.fold_left (fun acc key ->
-                Derive.consume_work b 64;
-                enumerate acc ((v,key)::rev) vs) acc names
-        | [] ->
-            let bindings=List.rev rev in
-            let text=Relation_query.substitute b pattern (fun v -> List.assoc v bindings) in
-            if String.length text>remaining then Binary_form.limit b;
-            let goal=Result.get_ok (parse ~where:"query" text) in
-            {bindings;report=decide b k sources goal}::acc
-      in
+      let emit bindings text =
+        if String.length text>remaining then Binary_form.limit b;
+        let goal=Result.get_ok (parse ~where:"query" text) in
+        {bindings;report=decide b k sources goal} in
       let rows=match base with
         | Closed _ -> []
-        | Model _ -> List.rev (enumerate [] [] pattern.variables) in
+        | Model _ -> Relation_query.map_assignments b ~charge:64 pattern names emit in
       {query=pattern;rows;base;sources})

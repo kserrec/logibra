@@ -2692,3 +2692,8 @@ through size two. Neither group had a refusal.
 - Test audit. 29/29 compiling changes detected across binding identity, capture and projection, role permutation and tuple evidence, supplied structure validation, enumeration, polarity, capacities and replay. Each isolated control passed with the original file hashes restored. Discarded a noncompiling mutation and used a shifted role instead. No low-value tests removed. The legacy suites were regression checks, not part of the 29 mutations.
 - Local API hardening. No new process, filesystem, dependency, network, permission or credential path. The new source operations checked only the original size and nesting. An ASCII minus expanded a 65,535-byte claim to 65,537 bytes, adding an index exceeded the bound in association, existential projection added 12 bytes and moving a depth-64 term produced depth 65. Reparse and compare the actual output at all three exits. Explicit exact-boundary and over-limit tests plus a wide signed class now pass (10 groups). Disabling the new guard was detected separately. No protocol change.
 - Fresh read-only review found no blocker. Scoped the guarantee to the three source operations because the earlier raw passive transformation has no such output contract.
+
+### Phase 7 binding refactor
+
+- Factored the three first-occurrence variable products into Relation_query.map_assignments. Each caller keeps its previous work charge, candidate ordering, admission checks and evidence. No dependency or command change.
+- Two passes across 11 related executables took 2.6 and 1.0 seconds. All 112 serialized before/after reports (129,801 bytes) matched, including low limits, repeated variables, role permutations, unknown keys and ternary bindings.
