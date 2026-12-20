@@ -60,4 +60,22 @@ let () =
           let m={m with n=3;full=7;singular=["s",0;"t",1;"u",2];rels=["R/3",tuples]} in
           check (Semantics.eval_prop neg m=Semantics.eval_prop rev m &&
                  Semantics.eval_prop neg m=(tuples=[])) "negative edge") [[];[[|0;1;2|]]]);
+  test "association follows only a shared role and round trips in both directions" (fun () ->
+      List.iter (fun (a,b,r) ->
+          let forward=get (associate ~paired:r a) and back=get (associate ~paired:r b) in
+          check (forward.shifted=p b && back.shifted=p a) "wrong pair";
+          for mask=0 to 15 do
+            for sets=0 to 15 do
+              let m:Semantics.model={n=2;full=3;unary=["A",sets land 3;"B",sets lsr 2];
+                singular=[];rels=["R/2",Semantics.subset (Semantics.all_tuples 2 2) mask]} in
+              List.iter (fun s ->
+                  check (not (Semantics.eval_prop s.original m) || Semantics.eval_prop s.shifted m)
+                    "lost direction") [forward;back]
+            done
+          done)
+        ["+A+(R+B)","+(R₂₁+A)+B",1;"+A+(R₂₁+B)","+(R+A)+B",2]);
+  test "no unpaired join or quantity change" (fun () ->
+      List.iter (fun s -> match associate ~paired:2 s with
+          | Error {kind=Outside_fragment;span=Some _;_} -> () | _ -> failwith s)
+        ["+A+(R+B)";"+A+(R₂₁-B)";"+A+(+C+B)";"+A+(R+B+C)";"-(R+A)+B"]);
   finish "polyadic"

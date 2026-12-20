@@ -47,3 +47,17 @@ order. An exchange must preserve the scope of the denial. For
 Exchanging s and B crosses different quantities on A and B, and
 would falsely require B. Neither an unconditional anchor nor that
 passive is licensed.
+
+## Association
+
+Pages 95 and 97 license regrouping at a common role. For
+`+A+(R+B)` use `Tfl.Polyadic.associate ~paired:1`. The returned
+`+(R₂₁+A)+B` predicates B of something to which some A bears R.
+From a witness pair x,y use y as subject and x inside the term.
+In reverse take the inner witness as subject and the outer one
+as object. Both directions use the original ordered edge R(x,y).
+Reversing R's written roles changes the required pairing to 2.
+A and B have no shared role of their own. In particular moving
+them into a common intersection can force x=y. An A-only point
+related to a B-only point disproves that shift. The API admits
+only this binary, positive, existential regrouping.

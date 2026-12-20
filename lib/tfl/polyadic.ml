@@ -40,3 +40,24 @@ let nested t =
   let suffix=List.fold_right (fun s inner -> "(" ^ slot s ^ "+" ^ inner ^ ")")
       (List.tl t.slots) head in
   slot (List.hd t.slots) ^ Notation.print_sign t.quality ^ suffix
+
+(* Association through the indicated role of the verb. It is never
+   legitimate to pair the two independent participants with each other. *)
+type shift = { original:prop; shifted:prop; paired:int; span:Source.span }
+let associate ~paired text =
+  Result.bind (Safe.parse_located text) (fun {Source.value=p;range} ->
+      Safe.guard (fun () ->
+          let reject () = Infer.engine_error "Association requires a matching positive binary pair" in
+          let inverse,normal = match p.subject.term,p.predicate.term with
+            | Rel _,_ -> true,{subject=p.predicate;predicate=p.subject}
+            | _,Rel _ -> false,p
+            | _ -> reject () in
+          let t=analyze normal in
+          let paired_slot=if inverse then List.nth t.slots 1 else List.hd t.slots in
+          if paired_slot.role<>paired || List.length t.slots<>2 || t.quality<>Plus ||
+             not (List.for_all (fun s -> s.participant.sign=Plus) t.slots) then reject ();
+          let exchanged=prop {t with slots=List.rev t.slots} in
+          let shifted=if inverse then exchanged
+            else {subject=exchanged.predicate;predicate=exchanged.subject} in
+          {original=p;shifted;paired;span=Source.span_of_range text range})
+      |> Result.map_error (Safe.locate text range))

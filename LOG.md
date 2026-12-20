@@ -2657,3 +2657,7 @@ through size two. Neither group had a refusal.
 ### Step 7F.2
 
 - 5 groups passed. For 8 quantity triples and 2 swaps each, compared all 256 ternary extensions × 64 unary assignments at size two (262,144 comparisons). Each guarded exchange agreed everywhere and each blocked one had a countermodel. Also checked negative edges at 3 distinct owners and the empty A/B case.
+
+### Step 7F.3
+
+- 7 groups passed. Checked both implications at 2 role orders × 256 two-point structures, round trips and 5 unlicensed forms. Source correspondence on pp. 95 and 97.

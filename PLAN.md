@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7F.3](#phase-7f--higher-arity-and-explicit-finite-universes),
-checking associative shift on paired roles.** Phases 1–5 shipped
+**Next is [Step 7F.4](#phase-7f--higher-arity-and-explicit-finite-universes),
+checking simplification by existential projection.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -772,9 +772,9 @@ nine and preserve indexed names and repeated participants.
 mixed quantities, negation and case A. [Census](LOG.md#step-7f2) uses
 one interpretation on both sides of every exchange.
 
-**7F.3** Verify the source rule for associative shift. Implement only licensed
-regroupings of paired terms. Test a preserved pairing and a shift that would change
-which participant is shared. Check each claimed direction separately.
+**7F.3 · Regroup genuinely paired dyads. ✅ COMPLETE.** [Association](docs/polyadic.md#association) keeps the paired participant
+through both directions. [Tests](LOG.md#step-7f3) reject an unrelated
+pairing or a change of quantity.
 
 **7F.4** Verify polyadic simplification. Implement the licensed projection and
 identify the existential position removed. Reject an inverse that invents a specific
