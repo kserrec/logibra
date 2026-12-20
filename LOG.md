@@ -2712,3 +2712,8 @@ through size two. Neither group had a refusal.
 - The binary search now shares the remaining names and indexes assigned owners. A 1,800-name comparison went from 4.525 to 0.034 CPU seconds here. The harder legacy comparison also crossed the one-second assertion under concurrent load on both original and intermediate binaries. A single validating pass over printed names and fewer string copies brought it below 0.6 seconds across 12 focused runs. No timing assertion or work charge was relaxed.
 - Added seeded independent model comparisons, proof tampering and boundary tests. The larger sweep agreed on 16,019 comparisons. All 36 targeted and sampled faults failed a test, with successful controls after restoration. Rechecked 75,548 printer outcomes and 836 argument outcomes. Added an external Dune consumer to the normal-install CI job and verified it locally against a fresh prefix.
 - All 59 permitted OCaml executables and 201 frozen JavaScript unit tests passed three times. The environment fixture suite remained excluded. Both 884,000-case comparisons, both seven-group OCaml oracle runs and the six-group frozen JavaScript oracle passed. No further phase was started.
+
+### Hosted verification after Phase 7
+
+- The translation settings test now supplies synthetic settings in memory and checks the public file path with ordinary arithmetic text. The same line reader and process-first lookup serve the client. This lets the entire Dune suite run without a dotenv fixture.
+- All 15 settings checks and 72 offline client checks passed. An isolated change that made every readable file yield no entries survived the first in-memory test. The public path check caught it and the restored loader passed.

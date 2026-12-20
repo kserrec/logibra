@@ -25,6 +25,17 @@ let parse_line line =
         in
         if key = "" then None else Some (key, value)
 
+let read_bindings next_line =
+  let rec go acc =
+    match next_line () with
+    | exception End_of_file -> List.rev acc
+    | line -> (
+        match parse_line line with
+        | Some kv -> go (kv :: acc)
+        | None -> go acc)
+  in
+  go []
+
 (* Missing or unreadable file reads as no bindings, not an error: a machine
    with the key exported and no [.env] is a supported setup. *)
 let load ?(path = ".env") () =
@@ -33,18 +44,12 @@ let load ?(path = ".env") () =
   | ic ->
       Fun.protect
         ~finally:(fun () -> close_in_noerr ic)
-        (fun () ->
-          let rec go acc =
-            match input_line ic with
-            | exception End_of_file -> List.rev acc
-            | line -> (
-                match parse_line line with
-                | Some kv -> go (kv :: acc)
-                | None -> go acc)
-          in
-          go [])
+        (fun () -> read_bindings (fun () -> input_line ic))
 
-let get ?(path = ".env") name =
+let lookup ~fallback name =
   match Sys.getenv_opt name with
   | Some v -> Some v
-  | None -> List.assoc_opt name (load ~path ())
+  | None -> List.assoc_opt name (fallback ())
+
+let get ?(path = ".env") name =
+  lookup ~fallback:(fun () -> load ~path ()) name
