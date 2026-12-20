@@ -1644,3 +1644,26 @@ Decisions and surprises, newest last. One-line rationale for any deviation from 
   executables (excluding only the dotenv fixture) plus 201 Node tests.
   The final grading guard passed 17 back-check, 72 client and 12
   translation checks. All were offline.
+
+### Step 6.3
+
+- Added a test-only [exhaustive evaluator](test/atomic_reference.ml) and
+  [proof of the bound](docs/core-language.md#small-model-bound-for-unary-literals).
+  It takes parsed syntax, assigns each name independently, and evaluates
+  membership and the truth of the original goal directly. Explicit
+  vocabulary can keep an otherwise unused name denoting. No production
+  code or frozen JavaScript changed.
+- With the cover, B gave four satisfying premise models out of 4,740
+  interpretations through size four. Adding the denied goal gave zero
+  out of 30,340 through size five. A total cap of 30,339 refused the
+  latter run. Without coverage the argument gave 12 countermodels among
+  85 interpretations through size three, all requiring three individuals.
+  Both A variants were unmodeled. The empty-domain separator, coincidence
+  of two out of three names, goal-only names, integer overflow and cap
+  recovery passed. No exact run sampled.
+- The 12 reference tests include 19,584 comparisons against
+  `Semantics.eval_prop` (288 signed forms on all 68 interpretations of
+  two names and two predicates through size two). The general evaluator
+  passed its nine anchors and four comparison groups. All 27 decision
+  tests, 21 runtime tests and 26 conformance cases passed. OCaml 4.14.5
+  build passed. The production inference gates were unchanged.

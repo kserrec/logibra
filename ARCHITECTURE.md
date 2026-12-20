@@ -225,6 +225,10 @@ so the OCaml port can be checked against it:
 - **Oracle gate** (`test/test_oracle.ml`, `engine/oracle.js`) — the categorical
   core against a finite-model oracle, plus rule-step, relational, passive,
   indirect-proof, and statement-model fuzz suites. Run with `-n 20000`.
+- **Exhaustive unary reference** (`test/atomic_reference.ml`) checks
+  level-zero arguments and consistency independently of both engines.
+  It enumerates through the [proved bound](docs/core-language.md#small-model-bound-for-unary-literals)
+  or reports a refusal. Run `test/test_atomic_reference.exe` for its controls.
 - **Conformance** (`test/test_conformance.ml`) — the language-neutral
   `data/conformance/core-0.1.json` corpus.
 - **Robustness** (`test/test_safe.ml`) — the total `Safe` API under adversarial

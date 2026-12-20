@@ -1,5 +1,4 @@
 {
-  "0": "Model semantics tests",
   "2": "Interactive line editing",
   "3": "Fidelity dataset checks",
   "4": "Runtime query records",
@@ -20,7 +19,6 @@
   "24": "Reference proof search",
   "25": "Coverage statistics",
   "28": "JavaScript finite models",
-  "30": "TFL command dispatch",
   "32": "JavaScript term syntax",
   "33": "Randomized soundness checks",
   "34": "Terminal reader tests",
@@ -35,7 +33,6 @@
   "45": "Regulatory text candidates",
   "48": "Conformance case registration",
   "49": "Regulatory sentence splitting",
-  "50": "Interactive file loading",
   "51": "Unicode source positions",
   "53": "Relational inference tests",
   "55": "Bounded file reads",
@@ -65,7 +62,6 @@
   "91": "Verification case tests",
   "92": "Regulatory sampling protocols",
   "93": "Fidelity evaluation history",
-  "94": "Translation agreement checks",
   "95": "Translation prompt assembly",
   "96": "Translation smoke tests",
   "97": "Independent annotation evidence",
@@ -124,7 +120,6 @@
   "176": "Prompt overlap checks",
   "180": "Fidelity dataset splits",
   "181": "Audit text assertions",
-  "183": "Generated name syntax",
   "184": "Graphify project workflow",
   "188": "Fidelity formula parsing"
 }

@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next inference work is [Step 6.3](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
-an exhaustive reference for level-zero unary arguments.** Phases 1–5 shipped
+**Next inference work is [Step 6.4](#phase-6--repair-the-baseline-and-lock-the-first-semantic-contract),
+deciding coupled singleton assignments.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Step 6.2 stops the categorical overclaim in B. Cases requiring a joint choice
 of singleton names remain open until Step 6.4. Language changes and examples
@@ -367,21 +367,14 @@ directions, aliases, primed and renamed constants, permutations, a third
 possible individual, and controls preserving Barbara and identity chains.
 The oracle counts abstentions separately and requires agreement on decisions.
 
-**6.3 · Establish an exact reference for the atomic fragment.** For level-zero unary
-literals, prove the small-model bound for premises with the denied goal included.
-Start with one representative per denoting name and one per existential requirement.
-Restrict a satisfying model to those representatives, retaining their memberships.
-Explain why universals and complements survive. For k denoting names and e particular
-requirements, test sizes 0 through k + e under the current empty-domain policy.
-For a separately specified nonempty interpretation use 1 through max(1, k + e).
-The pair `−A−A`, `−(−A)+A` separates these policies. Count names in the entire
-vocabulary, even if no particular mentions them. Enumerate arbitrary coincidences,
-including two aliases and a third distinct name.
-
-Extend [the model evaluator](test/semantics.ml) or build a small independent test
-reference. Its current `iter_models` switches to sampling above a cap. Use a distinct
-exhaustive mode that reports refusal on a cap or arithmetic overflow. Test a forced
-cutoff. Confirm A is outside this reference and B is decided.
+**6.3 · Establish an exact reference for the atomic fragment. ✅ COMPLETE.**
+The [small-model proof](docs/core-language.md#small-model-bound-for-unary-literals)
+counts all names and necessary witnesses, including a false universal goal.
+The [independent reference](test/atomic_reference.ml) enumerates all labelled
+models through that bound, including arbitrary coincidences. It refuses
+oversized and unsupported inputs without sampling. The [checks](test/test_atomic_reference.ml)
+distinguish empty and nonempty policies. A is outside the fragment and B
+has no countermodel. See the [verification record](LOG.md#step-63).
 
 **6.4 · Decide the coupled cases.** Implement the simplest exact search for jointly
 compatible witness assignments, reusing the existing implication checks where justified.

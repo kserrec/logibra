@@ -505,9 +505,9 @@
     "semantic_hash": "6a47d64fcc136324ca395065a707ef76"
   },
   "ARCHITECTURE.md": {
-    "mtime": 1797752095.4031162,
-    "seen": 1797754644.1453383,
-    "ast_hash": "91c6e41e52f9c8fac3b33baae5d18702",
+    "mtime": 1797754908.4345248,
+    "seen": 1797754948.421181,
+    "ast_hash": "81d07a92f76172e448aa0d2d01b45961",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797754677.5722113,
-    "seen": 1797754689.2039592,
-    "ast_hash": "3eb6f1fa05ab3a2308159d989488d036",
+    "mtime": 1797754942.7143416,
+    "seen": 1797754948.4211993,
+    "ast_hash": "99ab24445253281fd6dc2290f3af13ec",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797754637.8318944,
-    "seen": 1797754644.1453555,
-    "ast_hash": "0a52493cb3899f8b154283190a8c4cc6",
+    "mtime": 1797754942.7095635,
+    "seen": 1797754948.4212036,
+    "ast_hash": "7df82183648e4f8e5721ef0864797407",
     "semantic_hash": ""
   },
   "README.md": {
@@ -607,9 +607,9 @@
     "semantic_hash": ""
   },
   "docs/core-language.md": {
-    "mtime": 1797752095.2341225,
-    "seen": 1797754644.1454163,
-    "ast_hash": "1b8b8d38ccfe04387b2f2e0b2e4b8df1",
+    "mtime": 1797754908.3875225,
+    "seen": 1797754948.421234,
+    "ast_hash": "8e871aa1049f4068c230bfd3f7a6d1c1",
     "semantic_hash": ""
   },
   "docs/coverage-report-2026-08-02.md": {
@@ -772,6 +772,18 @@
     "mtime": 1797754677.5709765,
     "seen": 1797754689.2038846,
     "ast_hash": "499ffe1826c4755d81a4429bae023708",
+    "semantic_hash": ""
+  },
+  "test/atomic_reference.ml": {
+    "mtime": 1797754783.361674,
+    "seen": 1797754948.4210017,
+    "ast_hash": "fa00c6da2387e5e49e8d90f6b86341f2",
+    "semantic_hash": ""
+  },
+  "test/test_atomic_reference.ml": {
+    "mtime": 1797754864.7841756,
+    "seen": 1797754948.4210377,
+    "ast_hash": "2883d90fe06705a9327a500f4f15eed3",
     "semantic_hash": ""
   }
 }

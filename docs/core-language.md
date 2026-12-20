@@ -361,6 +361,44 @@ is display decoration only. Cancellation search has a shared 500,000-node budget
 most 256 wild-reading combinations, and reuses each universal at most three times. Failure
 to produce the decoration does not weaken or change the closure verdict.
 
+#### Small-model bound for unary literals
+
+The [exhaustive reference](../test/atomic_reference.ml) checks a set of
+level-zero atomic propositions. For an argument, it also requires the
+original conclusion to be false. It evaluates that condition directly.
+It does not use the engine's rule for constructing the contradictory.
+
+Let **k** count every distinct fixed reference in the whole vocabulary,
+including the goal, universal premises and any explicitly supplied names.
+Let **e** count particular premises and add one if a universal goal must
+be false. A false particular needs no witness. Either polarity of a wild
+claim can be checked on its named individual, already counted in k.
+
+Take any satisfying model. Keep the denotation of every name, one witness
+for each particular premise and a counterexample to the universal goal
+when required. Different names and witnesses may select the same individual.
+Restrict each predicate to the retained individuals. For each of these
+individuals, membership in every atom is unchanged. Each name still denotes
+exactly its original singleton. Membership in a complement is still the
+negation of membership in the underlying term, even though the domain is
+smaller. Thus all signed literals keep their truth at the retained points.
+Universals, including the denial of a particular goal, still hold on this
+subset. Every required witness remains present.
+
+With empty domains allowed, this gives a model of size **0 through k + e**.
+For the separate nonempty comparison, keep one arbitrary individual when
+none was selected. The range is then **1 through max(1, k + e)**. For
+example, `−A−A` and `−(−A)+A` together force A and its complement to
+be empty. Only the empty domain satisfies both.
+
+For each size n and p general predicates, there are **nᵏ × (2ⁿ)ᵖ** labelled
+interpretations. Each name independently chooses one position, allowing
+every pattern of coincidence. With no names there is one empty assignment
+even at n = 0. The reference preflights the total across all sizes with
+checked integer arithmetic. A cap refusal, overflow or unsupported form
+has no logical verdict. There is no sampling in this reference. The bound
+does not cover relations, compounds, bracketed statements or quantity levels.
+
 ### 8.2 Non-atomic proof search
 
 Outside the atomic-categorical fragment, the runtime tries in this order:
