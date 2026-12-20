@@ -6,8 +6,8 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next is [Step 7C.3](#phase-7c--compound-statements),
-deciding pure compound statements.** Phases 1–5 shipped
+**Next is [Step 7C.4](#phase-7c--compound-statements),
+integrating closed unary claims under one interpretation.** Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
 Steps 6.2–6.4 established a decision for B and the general case of coupled
 singleton assignments. Step 6.5 prevented the ground query from dropping
@@ -679,9 +679,8 @@ distinguish legacy lifting, opaque rewrites and shared witnesses.
 quoted labels through a separate [operation](docs/statements.md#transcription).
 [Checks](LOG.md#step-7c2) include grouped readings and located refusals.
 
-**7C.3** Decide pure compound statements with checked truth assignments or closed
-branches. Test detachment, disjunction, denial, vacuity, nested conditionals, invalid
-converse and the existing truth-table work limits.
+**7C.3 · Decide pure statements. ✅ COMPLETE.** [Truth tables](docs/statements.md#decision-and-replay) check both polarities
+and base consistency. [Tests](LOG.md#step-7c3) exercise tampering and work caps.
 
 **7C.4** Integrate Boolean combinations of closed unary claims over the same domain.
 For the independent reference, branch on the truth of whole component claims and

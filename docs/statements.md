@@ -108,3 +108,21 @@ illustrative. Only the syntax determines the truth conditions.
 Core source and depth limits apply. The canonical spelling must
 fit the same source limit and the reading at most four times that.
 There is no automatic fallback to legacy equivalence.
+
+## Decision and replay
+
+Call `Tfl.Statements.ask ~premises:["-[p]+[q]"; "+[p]"] ~goal:"+[q]" ()`
+and `verify ~premises ~goal report`. Every label gets a bit in
+first-occurrence order. Evaluate the original connectives on every
+assignment, first for consistency and then with each polarity of
+the goal. A model records its mask. A closure specifies the full
+interval starting at zero. Verification reconstructs the alphabet,
+checks the sources and re-evaluates the interval, including its last
+row. Detachment succeeds since the only row left makes p and q true.
+Replace the second premise by q and p can take either value.
+
+For k components and n formula nodes, each pass costs at most
+2^k times n node visits. The caps are 16 components, 8 MiB of
+signed row spellings, 8,388,608 visits per table, and 8 million work
+units for construction, search and checking together. The first
+exceeded bound refuses the request. No partial answer is returned.

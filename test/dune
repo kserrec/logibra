@@ -367,3 +367,8 @@
  (name test_statement_scope)
  (modules test_statement_scope)
  (libraries tfl test_support))
+
+(test
+ (name test_statements)
+ (modules test_statements)
+ (libraries tfl test_support))
