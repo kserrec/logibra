@@ -484,5 +484,8 @@ let () =
       check (ok (ask ~max_work:r.work ~premises:long ~goal ())=r) "exact work limit";
       refused Resource_limit (ask ~max_work:(r.work-1) ~premises:long ~goal ());
       refused Resource_limit (ask ~premises:(chain 1024 1) ~goal ());
+      (* The sizes stated in docs/numerical-terms.md. *)
+      expect "derived" (chain 80 1) (count 80 "−A0+A80");
+      refused Resource_limit (ask ~premises:(chain 120 1) ~goal:(count 120 "−A0+A120") ());
       expect "derived" long goal);
   finish "numerical rules"

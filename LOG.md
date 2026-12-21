@@ -2992,3 +2992,8 @@ unchanged, so the two long inference gates were not repeated.
 - With the rules updated in both, the reviewer's programs found no difference in 930,407 further arguments against the final engine. A redundant step in the search was removed on that evidence.
 - The final run of deliberate faults caught 42. Four survive and cannot make a proof wrong.
 - The documented capacity for Peterson was too high and is now about 35 connected statements.
+
+### Phase 10 test audit and final review
+
+- A fresh reviewer checked commit `2584d04` against region models: 814,937 outcomes, 746,650 of them with proofs citing Members or Include, with no unsound answer. It also tried 25,742,160 forged Members and Include lines and found no false line accepted. Comparing 4.28 million arguments with the parent commit showed no answer lost. Its one finding was wording: Include needs each pair compared in some statement, not both in one. [Quantities](docs/quantities.md#szabolcsis-counts) now says so.
+- The [test audit](docs/test-audit-quantities.md) reran the 42 earlier faults and added 35 more. Nine passed all four suites: three conflicts and a tighter `Within` maximum that the checker should refuse, two uncharged checker scans, a proportion conflict, an open answer with lines, and no check on the documented chain sizes. New tests catch each one. A cold review of those tests found a tenth, a maximum for another pair sharing a class, now also tested. Two survivors cannot make a proof wrong.

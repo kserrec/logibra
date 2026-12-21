@@ -285,11 +285,32 @@ let () =
       forged false [st Some_of "+S+P"] some [share true 0 1 s p,Source 1] (Conflict 1);
       forged false [st Every "+S+P"] some [] (Derived (at 1));
       forged false [st Some_of "+S+P"] some [] Not_derived;
+      (* An open answer carries no lines, even valid ones. *)
+      forged false [st Some_of "+S+P"] (st Some_of "+A+B") [share true 0 1 s p,Source 1] Not_derived;
+      forged true [st Some_of "+S+P"] (st Some_of "+A+B") [] Not_derived;
+      (* All S being non-S only says that S is empty. *)
+      forged false [st Every "+S−S"] (st Some_of "+A+B") [share false 1 1 s (no s),Source 1] (Conflict 1);
+      (* A class shared many times is paid for while it is walked. *)
+      let a=lit "A" in
+      let rec dag n=if n=0 then a else let x=dag (n-1) in {Tfl.Class_terms.cls=Both [x;x];positive=true} in
+      let premises=[st Every "+A+B"] and goal=st Every "+A+B" in
+      let argument=ok (compile ~system:Szabolcsi ~premises ~goal ()) in
+      let line={number=1;rule=Identity;claim=share false 1 1 (dag 22) (dag 22)} in
+      refused Resource_limit
+        (verify ~system:Szabolcsi ~premises ~goal {argument;lines=[line];outcome=Derived (at 1)});
       let premises=[st Most "+M+P";st Most "+M+S"] in
       let r=ok (ask ~system:plain ~premises ~goal:some ()) in
       check (ok (ask ~max_work:r.work ~system:plain ~premises ~goal:some ())=r) "exact limit";
       refused Resource_limit (ask ~max_work:(r.work-1) ~system:plain ~premises ~goal:some ());
       let twin=context 1 3 in
       let c=(ok (ask ~system:twin ~premises ~goal:some ())).certificate in
-      check (not (ok (verify ~system:(context 1 4) ~premises ~goal:some c))) "another context");
+      check (not (ok (verify ~system:(context 1 4) ~premises ~goal:some c))) "another context";
+      (* Connected chains below and well above the sizes stated in
+         docs/quantities.md. *)
+      let chain n=List.init n (fun i -> st Every (Printf.sprintf "+A%d+A%d" i (i+1))) in
+      let goal n=st Every (Printf.sprintf "+A0+A%d" n) in
+      expect Szabolcsi "derived" (chain 60) (goal 60);
+      refused Resource_limit (ask ~system:Szabolcsi ~premises:(chain 100) ~goal:(goal 100) ());
+      expect plain "derived" (chain 30) (goal 30);
+      refused Resource_limit (ask ~system:plain ~premises:(chain 50) ~goal:(goal 50) ()));
   finish "proportions"

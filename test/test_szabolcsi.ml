@@ -227,7 +227,35 @@ let () =
         (Derived [3]);
       forged false [q 5 "+S+P";q 4 "−M−P"] (more "+S+P" "+M+P")
         [M.claim At_least 6 s p,Source 1;M.claim At_most 4 m p,Source 2;gap 3 sp mp,Separate (Some 1,2)]
-        (Derived [3]));
+        (Derived [3]);
+      (* A conflict needs a minimum above the maximum, in the same pair or
+         in the membership of one of its classes. *)
+      let conflict wanted premises lines=forged wanted premises (q 0 "−A+B") lines (Conflict (1,2)) in
+      let q'=lit "Q" in
+      conflict true [q 3 "+S+P";q 3 "−S−P"] [M.claim At_least 4 s p,Source 1;M.claim At_most 3 s p,Source 2];
+      conflict false [q 2 "+S+P";q 3 "−S−P"] [M.claim At_least 3 s p,Source 1;M.claim At_most 3 s p,Source 2];
+      conflict true [q 4 "+S+P";q 3 "−S−S"] [M.claim At_least 5 s p,Source 1;M.claim At_most 3 s s,Source 2];
+      conflict false [q 4 "+S+P";q 3 "−Q−Q"] [M.claim At_least 5 s p,Source 1;M.claim At_most 3 q' q',Source 2];
+      (* A maximum for another pair that shares a class bounds nothing here. *)
+      conflict false [q 4 "+S+P";q 3 "−S−T"] [M.claim At_least 5 s p,Source 1;M.claim At_most 3 s (lit "T"),Source 2];
+      (* A maximum membership bounds a part by the same value, not less. *)
+      let within wanted n=
+        forged wanted [q 5 "−S−S"] (q n "−S−P")
+          [M.claim At_most 5 s s,Source 1;M.claim At_most n s p,Within 1] (Derived [2]) in
+      within true 5; within false 4; within false 6;
+      (* An inclusion line scans the compared pairs, so a long list of
+         them makes each line expensive. Repeating one must be paid for:
+         a thousand repeats exceed the default budget only when it is. *)
+      let x i=Printf.sprintf "X%d" i and y i=Printf.sprintf "Y%d" i in
+      let premises=List.init 1024 (fun i -> more ("+"^x i^"+"^y i) ("+"^y i^"+"^y i)) in
+      let goal=more ~denied:true "+S+M" "+M+M" in
+      let into a b=gap 0 (lit b,lit b) (lit a,lit b) in
+      let lines=List.init 1_000 (fun i:M.line -> {number=i+1;claim=into (x 1023) (y 1023);rule=Include (None,None)}) in
+      let lines=lines @ [{number=1_001;claim=into "S" "M";rule=Include (None,None)}] in
+      let argument=ok (compile ~premises ~goal ()) in
+      check (ok (verify ~premises ~goal {argument;lines=[List.nth lines 1_000 |> fun l -> {l with M.number=1}];
+                                         outcome=Derived [1]})) "inclusion control";
+      refused Resource_limit (verify ~premises ~goal {argument;lines;outcome=Derived [1_001]}));
   test "refusals, limits and separation of profiles" (fun () ->
       let goal=q 1 "+S+P" in
       List.iter (fun g -> refused Outside_fragment (compile ~premises:[] ~goal:g ()))
@@ -239,5 +267,10 @@ let () =
       let r:_ M.report=ok (ask ~premises ~goal ()) in
       refused Resource_limit (ask ~max_work:(r.work-1) ~premises ~goal ());
       check (ok (ask ~max_work:r.work ~premises ~goal ())=r) "exact limit";
-      check_eq r.certificate.argument.profile "szabolcsi-counts-0.1");
+      check_eq r.certificate.argument.profile "szabolcsi-counts-0.1";
+      (* Below and well above the size stated in docs/quantities.md. *)
+      let a i=Printf.sprintf "+A%d+A%d" i i in
+      let chain n=List.init n (fun i -> more (a i) (a (i+1))) in
+      expect "derived" (chain 35) (more (a 0) (a 35));
+      refused Resource_limit (ask ~premises:(chain 60) ~goal:(more (a 0) (a 60)) ()));
   finish "szabolcsi counts"

@@ -81,7 +81,7 @@ are not attributed to the source.
 | Raise, Lower | a − b ≥ n and a bound on b, or on a | The matching bound on the other |
 | Compose | a − b ≥ n, b − c ≥ m | a − c ≥ n + m |
 | Separate | a ≥ n, b ≤ m, n ≥ m | a − b ≥ n − m |
-| Include | At most x S are not M | #(M ∧ P) − #(S ∧ P) ≥ −x, if both are named in a comparison |
+| Include | At most x S are not M | #(M ∧ P) − #(S ∧ P) ≥ −x, if each pair is compared in some statement |
 
 So “more S than M are P” contradicts “all S are M”. A cycle of strict
 comparisons is a conflict. The same rule covers “more S that are M than
