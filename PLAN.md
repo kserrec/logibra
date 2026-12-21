@@ -17,7 +17,7 @@ and [uncertain facts example](docs/rule-alternatives.md) explain the
 includes integrity checks and keeps both sides of a dispute. See the
 [final checks](LOG.md#step-253).
 
-**Next is [Step 8.1](#phase-8--free-terms-and-other-existence-policies)**,
+**Next is [Step 8.2](#phase-8--free-terms-and-other-existence-policies)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -921,16 +921,21 @@ failure. Freeze the selected profile in source, runtime and evidence before eval
 
 ### Phase 8 — Free terms and other existence policies
 
-**8.1** Pin the 2020/2023 treatments, distinguishing model-adaptive, language-adaptive
-and free-term readings. Compare an empty class, a non-denoting singular, two aliases,
-a bare universal and explicit existence. State how identity and its denial behave.
-Keep the denoting-name behavior already delivered in 7A separate.
+**8.1 · Pin the existence policies. ✅ COMPLETE.** The [source record](docs/existence.md) distinguishes the published tests from the local identity convention. [Checks](LOG.md#step-81).
 
-**8.2** Add one alternative policy's syntax, validity conditions and model interpretation.
+**8.2** Add free-term syntax, validity conditions and direct model interpretation.
 
-**8.3** Add its checked proof rules and test differences against independent models.
-Repeat as separate steps for the remaining admitted policies. Verify which substitutions,
-passives and witness rules still hold when a name can fail to denote.
+**8.3** Check free-term proofs and compare independent models, including
+substitution, passives, identity and witness rules with absent names.
+
+**8.4** Admit a model-adaptive policy and validate the chosen nonempty classes.
+
+**8.5** Check restricted-model proofs against independent interpretations.
+
+**8.6** Admit language-adaptive import and whole-formula denial.
+
+**8.7** Check import proofs, including every denial alternative. Compare the
+three policies with independent models and the ordinary denoting profile.
 
 **Acceptance.** Profile selection accounts for every changed result. Reject identity or
 existence inferences whose denotation conditions have not been met.
