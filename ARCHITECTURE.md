@@ -141,12 +141,13 @@ Numbers in parentheses refer to the original port steps.
   replays all required branches and checks returned models on the
   original statements. The [public API](lib/tfl/existence.mli) requires
   a policy on every request.
-- **`numerical_syntax.ml`** validates [counted statements](docs/numerical-terms.md)
-  and counts one supplied model by region. **`numerical.ml`** keeps the
-  strongest bound for each pair of classes, extracts the lines needed
-  for an outcome and checks them without searching. The
-  [public API](lib/tfl/numerical.mli) separates a rule-based result
-  from evaluation of a model.
+- **`class_terms.ml`** holds the classes, intersections and region
+  models shared by the [quantity systems](docs/quantities.md).
+  **`counts.ml`** keeps the strongest bound for each pair of classes and
+  for each compared difference, extracts the lines needed for an
+  outcome and checks them without searching. **`numerical.ml`** and
+  **`szabolcsi.ml`** only read [Murphree's](docs/numerical-terms.md) and
+  Szabolcsi's statements into those bounds.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

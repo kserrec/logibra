@@ -1,5 +1,5 @@
 open Harness
-open Tfl.Numerical_syntax
+open Tfl.Numerical
 let ok = function Ok r -> r | Error e -> failwith e.Tfl.Safe.message
 let refused kind = function
   | Error e when e.Tfl.Safe.kind=kind -> ()

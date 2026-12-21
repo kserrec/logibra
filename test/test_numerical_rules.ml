@@ -109,7 +109,53 @@ let () =
               if l.rule=Simplify then {l with claim=claim At_most 0 left l.claim.right} else l) c.lines in
           check (not (ok (verify ~premises ~goal {c with lines}))) "invented part")
         [{cls=Class "Ball";positive=true};{cls=Class "Red";positive=true}];
+      let bound=[count 5 "−M−Q"] and goal=count 5 "−M−P" in
+      let argument=ok (compile ~premises:bound ~goal ()) in
+      let m={cls=Class "M";positive=true} in
+      let part name={cls=Class name;positive=true} in
+      check (not (ok (verify ~premises:bound ~goal {argument;outcome=Derived [2];lines=
+        [{number=1;claim=claim At_most 5 m (part "Q");rule=Source 1};
+         {number=2;claim=claim At_most 5 m (part "P");rule=Within 1}]}))) "no maximum";
       check (List.exists (fun l -> l.rule=Simplify) c.lines) "no simplification");
+  test "a maximum and an intersection also limit what they contain" (fun () ->
+      let twenty=[count 20 "−M−M"] in
+      expect "derived" twenty (count 20 "−M−P");
+      expect "derived" twenty (count 20 "−M+P");
+      expect "derived" twenty (count 20 "−(+M+A)−P");
+      fails twenty (count 19 "−M−P") [region ["M";"P"] 20];
+      fails [count 20 "−M−P"] (count 20 "−M−M") [region ["M";"P"] 20;region ["M"] 1];
+      expect "denied" [] (count 1 "+A+(+B−B)");
+      (* A smaller intersection contains a larger one. *)
+      expect "derived" [] (count 0 "−(+(+A+B)+C)+(+A+B)");
+      expect "derived" [count 2 "+(+(+A+B)+C)+D"] (count 2 "+(+A+B)+D");
+      fails [] (count 0 "−(+A+B)+(+A+B+C)") [region ["A";"B"] 1];
+      (* Unrelated maxima must not use up the budget. *)
+      let many=List.init 500 (fun i -> count 9 (Printf.sprintf "−N%d−N%d" i i)) in
+      expect "derived" (many @ twenty) (count 20 "−M−P"));
+  test "large shared classes in a certificate are paid for first" (fun () ->
+      let premises=[count 5 "−A+B"] and goal=count 0 "−A+B" in
+      let a={cls=Class "A";positive=true} in
+      let rec dag n=if n=0 then a else let x=dag (n-1) in {cls=Both [x;x];positive=true} in
+      let argument=ok (compile ~premises ~goal ()) in
+      let with_class l={argument;outcome=Derived [1];
+                        lines=[{number=1;claim=claim At_most 0 a l;rule=Identity}]} in
+      let quick what certificate wanted=
+        let start=Sys.time () in
+        wanted (verify ~premises ~goal certificate);
+        if Sys.time () -. start>2. then failwith (what^" was not charged") in
+      quick "shared" (with_class (dag 40)) (refused Resource_limit);
+      let rec chain n l=if n=0 then l else chain (n-1) {cls=Both [l];positive=true} in
+      quick "nested" (with_class (chain 5_000_000 a)) (refused Outside_fragment);
+      (* Repeating a valid step pays for the class that cancels out. *)
+      let wide="(+a"^String.concat "+a" (List.init 3000 string_of_int)^")" in
+      let premises=[count 0 ("−A+"^wide);count 0 ("−"^wide^"+B")] in
+      let c=(ok (ask ~premises ~goal ())).certificate in
+      let last=List.nth c.lines (List.length c.lines-1) in
+      let n=List.length c.lines in
+      let repeated=c.lines @ List.init 55_000 (fun i -> {last with number=n+1+i}) in
+      let start=Sys.time () in
+      refused Resource_limit (verify ~premises ~goal {c with lines=repeated;outcome=Derived [n+55_000]});
+      if Sys.time () -. start>2. then failwith "parents were not charged");
   test "zero and one give the ordinary dyads" (fun () ->
       expect "derived" [count 0 "−M+P";count 0 "−S+M"] (count 0 "−S+P");
       expect "derived" [count 0 "−M+P";count 1 "+S+M"] (count 1 "+S+P");
@@ -146,6 +192,9 @@ let () =
   let forms=Array.of_list (forms @ List.map (fun (sign,n,i) ->
       let l=List.nth letters i in
       count n (sign^l^sign^l),(sign="+",n,i,true,i,true)) ["−",1,0;"−",2,1;"−",2,0;"−",3,2;"+",2,0;"+",1,2]) in
+  let forms=Array.append forms (Array.of_list (List.map (fun (l,n,i) ->
+      count n (Printf.sprintf "−(−%s)−(−%s)" l l),(false,n,i,false,i,false))
+      ["A",1,0;"B",2,1;"C",0,2])) in
   let models=6561 in
   let truth=Array.map (fun (_,(least,n,i,x,j,y)) ->
       Bytes.init models (fun m ->
@@ -167,7 +216,10 @@ let () =
     for i=0 to 2 do put (false,0,i,true,i,false) done;
     List.iter put premises;
     let clash=ref false in
-    for _=1 to 20 do for a=0 to 5 do for b=0 to 5 do for k=0 to 5 do
+    let maxima ()=for a=0 to 5 do for b=0 to 5 do
+        if high.(a).(a)<high.(a).(b) then (high.(a).(b) <- high.(a).(a);high.(b).(a) <- high.(a).(a))
+      done done in
+    for _=1 to 20 do maxima (); for a=0 to 5 do for b=0 to 5 do for k=0 to 5 do
       let sum x y=if x=max_int || y=max_int then max_int else x+y in
       let u=sum high.(a).(k lxor 1) high.(k).(b) in
       if u<high.(a).(b) then (high.(a).(b) <- u;high.(b).(a) <- u);
@@ -388,7 +440,7 @@ let () =
       Printf.printf "intersections: 8000 questions, %d settled\n" !settled;
       check (!settled>1000) "too few settled questions");
   test "large values, long chains and work limits" (fun () ->
-      let n=Tfl.Numerical_syntax.max_value in
+      let n=max_value in
       let chain size value=List.init size (fun i ->
           count value (Printf.sprintf "−A%d+A%d" i (i+1))) in
       let small=chain 3 n in

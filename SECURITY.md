@@ -156,7 +156,11 @@ rerunning the dependency audit and full test gates.
   and derived bounds at 10¹⁸. The first version lacked the second limit.
   A supplied certificate could add a line to itself until the value
   wrapped below zero, and `verify` then accepted a false conclusion.
-  `ask` was not seen to produce such a proof. Both now stop at the limit. Parsing, class
+  `ask` was not seen to produce such a proof. Both now stop at the limit. An independent review then found two ways to make `verify` run far past
+  its budget on a hand-built certificate, by sharing values inside a
+  class or by repeating a step whose large middle class cancels out.
+  Classes are now paid for while they are walked, and parents on
+  every use. Parsing, class
   comparison, region counting, rule application and replay share one
   budget charged by symbol size. Tests cover values around the limit,
   exact exhaustion, recovery and forged certificates. The dependency

@@ -68,6 +68,7 @@ obversion are built into that representation.
 | Dictum de omni, universal | `−xM+P`, `−yS+M` | `−(x+y)S+P` | pp. 355–356 |
 | Dictum de omni, particular | `−xM+P`, `+uS+M` with u > x | `+(u−x)S+P` | pp. 355–356 |
 | Dictum de aliquo | `+uM+P`, `−xM−M` with u ≤ x | `−(x−u)M+P` | pp. 357–359 |
+| Within | `−xM−M` | `−xM±P` | the case u = 0 of the dictum de aliquo |
 | Identity | nothing | `−0M+M` | ordinary TFL |
 | [Simplify](#counted-intersections) | nothing | `−0(+A+B)+A` | ordinary TFL |
 | Weakening | `+uS+P` or `−xS+P` | any smaller u or larger x | order of the integers |
@@ -214,8 +215,8 @@ exact count as a premise, since that is a choice between two bounds.
 `count 1 "+(+Red−Tall)+Ball"` counts single things that are red, not
 tall and balls. Order, repeats and nested positive intersections do
 not matter. The one extra rule, taken from ordinary TFL, is **Simplify**:
-an intersection has no members outside any of its parts, for example
-`−0(+Red−Tall)+Red`. The intersection above therefore gives a red ball
+an intersection has no members outside any of its parts, or outside an
+intersection of some of them, for example `−0(+Red−Tall)+Red`. The intersection above therefore gives a red ball
 and a ball that is not tall. Those two conclusions as separate premises
 do not give it back.
 
