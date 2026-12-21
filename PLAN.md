@@ -23,7 +23,7 @@ statements](docs/numerical-terms.md) follow Murphree's rules and keep
 derivability separate from truth in a supplied model. Ordinary names
 and quantity levels keep their existing meaning.
 
-**Next is [Step 10.1](#phase-10--szabolcsi-and-peterson-quantities)**,
+**Next is [Step 10.2](#phase-10--szabolcsi-and-peterson-quantities)**,
 the first unstarted step in document order.
 
 Phases 1–5 shipped
@@ -963,15 +963,18 @@ about all models with specified cardinalities. Unsupported arithmetic is explici
 
 ### Phase 10 — Szabolcsi and Peterson quantities
 
-**10.1** Pin the separate systems. Tabulate where exact, comparative, proportional,
-fractional and five-quantity readings differ from Murphree and inherited TFL+ levels.
+**10.1 · Pin the separate systems. ✅ COMPLETE.** The [comparison](docs/quantities.md) sets Murphree, Szabolcsi, Peterson and the inherited levels side by side, with paired disagreements and the blocked forms. [Checks](LOG.md#step-101).
 
-**10.2** Implement the first sourced Szabolcsi construction with a paired disagreement
-case.
+**10.2** Implement Szabolcsi's “more than” counts, starred values and exact counts.
+Pair each with the same written form under Murphree.
 
-**10.3** Do the same for Peterson. Split out each additional construction and
-its check before enabling it. Require an explicit context for subjective quantities.
-Do not assign “few”, “many” or “most” a universal threshold by convention.
+**10.3** Add Szabolcsi's comparisons of two counts, with Table 5 as the acceptance case.
+
+**10.4** Implement fractions for Szabolcsi and Peterson. Vary only existential import.
+Check three-term arguments against Peterson's four rules.
+
+**10.5** Add Peterson's five quantities with an explicit threshold for “many”.
+Check all 4,000 forms against the printed list and independent counts.
 
 **Acceptance.** Every admitted quantity has a named interpretation and an independently
 checked proof or a stated procedural limit. Each disagreement selects a visible system.

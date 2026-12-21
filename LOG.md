@@ -2948,3 +2948,8 @@ inference is unchanged, so the two long inference gates were not repeated.
 - **A forged certificate could prove a false conclusion.** The first checker bounded input values and assumed that each premise is added once. Adding a line to itself 23 times wrapped the value below zero, and `verify` accepted `−0A+B` from `−5A+B` and an unrelated maximum. Derived bounds now stop at 10¹⁸ in both the search and the checker. The forged proof is a test.
 - Contradictory memberships that tighten each other in small steps end in a conflict for small values and a limit error for large ones, never in `Not_derived`.
 - Another 8,000 questions compared intersections with values up to five against 400 sampled region models each. All 4,538 settled outcomes held in the models that satisfied their premises. [Eighteen rule groups](test/test_numerical_rules.ml) passed.
+
+### Step 10.1
+
+- Read Peterson (1996) and the 2025 account of Szabolcsi. The [contract](docs/quantities.md) separates four systems by reading, existence and context. The 1979 and 2008 originals were not accessible. Szabolcsi's subjective quantities stay blocked, since the account prints “most” and “few” in the same form.
+- Compared Peterson's 105 printed forms with every one of the 4,000 figures and moods over 4,228 region models, taking “many” as one third. Two printed forms fail and the two obvious corrections hold. No other difference was found.
