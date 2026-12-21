@@ -127,6 +127,15 @@ let parse budget ctx ~where text =
 let error pattern message =
   reject ~span:pattern.position pattern.where pattern.text message
 
+(* A generated question is an implementation detail. Locate every
+   refusal, including a work stop in search, at the user's rule field. *)
+let within p f =
+  let stop kind message = reject ~kind ~span:p.position p.where p.text message in
+  try f () with
+  | Reject e when e.kind<>Safe.Internal -> stop e.kind e.message
+  | Derive.Work_limit_exceeded n -> stop Resource_limit (Derive.work_limit_message n)
+  | Safe.Resource_exhausted (_,message) -> stop Resource_limit message
+
 let bind vars ~introduce pattern =
   List.iter (fun slot -> match slot.value with
       | Relation_query.Fixed _ -> ()

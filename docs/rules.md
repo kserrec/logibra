@@ -42,3 +42,36 @@ Reject cycles and possible feedback through other TFL constraints.
 Check the whole program even if no substitution would succeed.
 Limit the rule list to 1,024 fields including heads, 1 MiB combined
 and 65,536 bytes per field. Refuse a product or sum too large to count.
+
+## Asking and checking
+
+Use `Tfl.Rule_engine.ask ~source ~rules ~goal ()` with a complete program
+string, a list of the records above and a ground TFL question. The result
+contains the work charged and an evidence record. Check it with
+`Tfl.Rule_engine.verify ~source ~rules ~goal report.evidence`. Both
+operations accept `~max_work` up to the usual eight million units.
+Queries and all rule symbols must resolve in the original program.
+
+For example, use the join above with this source.
+
+```text
+@relation Path 2
+±a*+(Edge±b*)
+±b*+(Edge±c*)
+```
+
+For `±a*+(Path±c*)` the answer is yes. Zero-based assignment 5 binds
+x, m and y to a, b and c respectively. The first round checks all 27
+assignments against the original program. The next round checks the
+added fact and finds no further additions. The goal is evaluated on the
+resulting program. A premise conflict stops before the next scan.
+
+Each round records its consistency evidence and one two-sided report
+per distinct tested fact. Parent keys refer to that table. An application
+also records the one-based rule number, assignment index, substitution
+and signed result. Append the additions as ground lines in rule and
+assignment order. Keep later witnesses separately. This gives every
+generated premise an unambiguous earlier derivation. Replay reconstructs
+the exact sources, rechecks the models and refutations and repeats
+grounding to detect missing instances, extra heads and incomplete rounds.
+It uses no inference search. A refusal withholds the entire answer.

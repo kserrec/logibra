@@ -2781,3 +2781,12 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 
 - [Rule validation](docs/rules.md) reuses the core lexer, fixed-name catalog and ground profile. Added read-only access to validated premise occurrences and the existing ground preparation operation.
 - Six [test groups](test/test_rule_syntax.ml) passed, including reversed roles, negative conditions, ground heads, source locations, cycles, incompatible premises and overflow. The two-name join counts eight assignments. No change to TFL file parsing or existing judgments.
+
+### Step 23.2
+
+- The [acyclic operation](docs/rules.md#asking-and-checking) checks each snapshot and records its proof table, grounded applications and alternative witnesses. The [nine groups](test/test_rule_engine.ml) check the real API against a separately expanded ground program and selection, including changed proofs and the Step 22.3 example.
+- The three-name join completed in two rounds with one addition and a verified answer. It took 171,745 units, 2,951 OCaml Marshal bytes for the shared certificate and 2.8 ms local CPU. Four names gave two additions, 383,846 units, 6,895 bytes and 5.9 ms. A one-unit shortfall withheld the three-name result and the exact allowance worked again.
+- Following the project rule “Tests protect concrete threats”, isolated changes to scope, role order, trigger status, proof comparison, field count and indirect dependency detection each failed the intended test. Every restored control passed and source hashes matched.
+- Independent review reproduced a skipped structural work charge on a 3,000-part rule question and misplaced diagnostics for quantified inputs, arity and oversized substitutions. Extracted the existing ground question checks for reuse. The three query probes now agree with the original operation. Rule expansion errors locate the original condition or head.
+- Seven additional mutations initially survived. Strengthened the tests for first and alternate witnesses, body proof replay, consistency replay, final answer replay, mixed signs, aggregate bytes and aggregate binding overflow. Each mutation now fails with a passing restored control. No new dependencies, network calls, file readers or CI permissions.
+- A work stop at 9,217 units was incorrectly attributed to a generated query. Checking the entire field under its original location fixed the mismatch. The test sweeps 1,024-unit intervals through the successful join allowance.

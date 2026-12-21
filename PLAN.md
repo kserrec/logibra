@@ -13,7 +13,7 @@ Phases 17–21 are also complete as the intervening database milestones.
 
 **Phase 22 is complete.** The [finite rule contract](docs/finite-rules.md)
 and [uncertain facts example](docs/rule-alternatives.md) guide implementation.
-**Next is [Step 23.2](#phase-23--non-recursive-rules)**,
+**Next is [Step 24.1](#phase-24--positive-recursion)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -858,9 +858,10 @@ edges confers no general transitivity axiom on quantified relations.
 **23.1 · Parse and validate safe rules. ✅ COMPLETE.** [Fields and restrictions](docs/rules.md)
 and [checks](LOG.md#step-231) cover scope, admission, signed heads and cycle locations.
 
-**23.2** Evaluate the acyclic case and check rule instances, substitutions, source
-parents and the permitted TFL handoff. Compare a relation join by hand and by query.
-Recheck consistency before reporting new answers.
+**23.2 · Evaluate and replay acyclic rules. ✅ COMPLETE.** The
+[typed operation](docs/rules.md#asking-and-checking) checks every batch
+before use. [Tests and audit](LOG.md#step-232) cover substitution, alternative
+witnesses, independent expansion, conflict and incomplete work.
 
 **Acceptance.** An independently expanded ground program yields the same conclusions
 and a rule application can be replayed from the evidence.

@@ -245,6 +245,8 @@ module Ground : sig
   (** Prepare all ground claims under the caller's shared work allowance. *)
   val prepare : Derive.work_budget -> program ->
     (Ground_terms.problem * Ground_source.t list, Safe.failure) result
+  val checked_claim : Derive.work_budget -> program -> Ground_terms.problem ->
+    string -> (Ground_terms.claim, Safe.failure) result
 
   type 'a report = {
     profile : string;

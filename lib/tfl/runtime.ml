@@ -958,23 +958,35 @@ module Ground = struct
   let verify_consistency ?(max_work=Signed.ceiling) program report =
     consistency_with max_work program (verify report)
 
+  let unresolved source range message = Error (Safe.locate source range
+      { Safe.kind = Name_resolution; message; where=Some "query";
+        pos=None; end_pos=None; span=None; source_line=None })
+
+  let read_question b program source =
+    let where = "query" in
+    let* located = Safe.parse_located ~where source in
+    let range = located.range and p = located.value in
+    let* () = match Declarations.check_prop program.symbols p with
+      | None -> Ok () | Some message -> unresolved source range message in
+    guard_input ~where ~source ~range (fun () ->
+        Derive.consume_work b (1024 + 32 * String.length source + Derive.prop_work p);
+        Infer.validate_prop p; range,p,G.classify p)
+
+  let resolve source range k q =
+    if G.known k q then Ok q
+    else unresolved source range "Unknown name or relation in ground question"
+
+  let checked_claim b program k source =
+    let* range,_,q = read_question b program source in
+    resolve source range k q
+
   let question_with max_work program source finish =
     let where = "query" in
     let* b = Signed.budget where max_work in
-    let* located = Safe.parse_located ~where source in
-    let range = located.range and p = located.value in
-    let protect run = guard_input ~where ~source ~range run in
-    let unresolved message = Error (Safe.locate source range
-        { Safe.kind = Name_resolution; message; where=Some where;
-          pos=None; end_pos=None; span=None; source_line=None }) in
-    let* () = match Declarations.check_prop program.symbols p with
-      | None -> Ok () | Some message -> unresolved message in
-    let* q = protect (fun () ->
-        Derive.consume_work b (1024 + 32 * String.length source + Derive.prop_work p);
-        Infer.validate_prop p; G.classify p) in
+    let* range,p,q = read_question b program source in
     let* k, occurrences = prepare b program in
-    if not (G.known k q) then unresolved "Unknown name or relation in ground question"
-    else protect (fun () ->
+    let* q = resolve source range k q in
+    guard_input ~where ~source ~range (fun () ->
         let goal = {id=0;text=source;span=Source.span_of_range source range} in
         let occurrences = occurrences @ Option.to_list (locate b goal q) in
         let question = Notation.print_proposition p in

@@ -44,6 +44,8 @@ let () =
       let e = invalid "rule 1 head" Outside_fragment (accept k [mark;back]) in
       check (e.pos=Some 4) "cycle head";
       ignore (invalid "rule 1 head" Outside_fragment
+                (accept k [mark;{mark with head="±?x−Mark"}]));
+      ignore (invalid "rule 1 head" Outside_fragment
                 (accept (compile (base^"\n−Mark+Red")) [mark])));
   test "byte, field, product and work guards" (fun () ->
       let limit = function Error {Tfl.Safe.kind=Resource_limit;_} -> ()
@@ -52,6 +54,12 @@ let () =
       limit (accept k (List.init 513 (fun _ -> mark)));
       let body = List.init 80 (fun i -> Printf.sprintf "±?x%d+Red" i) in
       limit (accept k [{body;head="±a*+Mark"}]);
+      let wide = "±?x+Red" ^ String.make 62000 ' ' in
+      limit (accept k [{mark with body=List.init 17 (fun _ -> wide)}]);
+      let large = {body=List.init (Sys.int_size-2) (fun i -> Printf.sprintf "±?x%d+Red" i);
+                   head="±a*+Mark"} in
+      ignore (ok (accept k [large]));
+      limit (accept k [large;large]);
       limit (accept ~max_work:1 k [path]);
       ignore (ok (accept k [path])));
   finish "rule syntax"

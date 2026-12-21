@@ -437,3 +437,8 @@
  (name test_rule_syntax)
  (modules test_rule_syntax)
  (libraries tfl test_support))
+
+(test
+ (name test_rule_engine)
+ (modules test_rule_engine)
+ (libraries tfl test_support))
