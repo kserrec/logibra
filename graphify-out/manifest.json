@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797817362.0809045,
-    "seen": 1797817454.3025663,
-    "ast_hash": "6644fa6e8584781870245d50018de613",
+    "mtime": 1797817481.2686496,
+    "seen": 1797817674.972893,
+    "ast_hash": "640ecc7ae68de259da16f27d9d9f8289",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797817348.133789,
-    "seen": 1797817454.3025765,
-    "ast_hash": "ac9147f3aed243bf7599462bcdc87cda",
+    "mtime": 1797817481.1617537,
+    "seen": 1797817674.9728975,
+    "ast_hash": "7cfad9e73cf2615cca6a594da90675e4",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1429,9 +1429,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/existence.ml": {
-    "mtime": 1797817408.7082267,
-    "seen": 1797817454.3016162,
-    "ast_hash": "4d1ae3098a3e89ef3920ef87482b8b3d",
+    "mtime": 1797817534.239687,
+    "seen": 1797817674.9725308,
+    "ast_hash": "05e163c8292dcc2dec4a44e56efd0abe",
     "semantic_hash": ""
   },
   "lib/tfl/existence_syntax.ml": {
@@ -1447,9 +1447,15 @@
     "semantic_hash": ""
   },
   "docs/existence.md": {
-    "mtime": 1797817361.9468884,
-    "seen": 1797817454.3026757,
-    "ast_hash": "3c17f0229aeb46c352d0efce01f27071",
+    "mtime": 1797817693.6788044,
+    "seen": 1797817753.6958246,
+    "ast_hash": "b29b49653c4a991799abbf8d6ab3c80c",
+    "semantic_hash": ""
+  },
+  "test/test_free_terms.ml": {
+    "mtime": 1797817725.550572,
+    "seen": 1797817753.6955469,
+    "ast_hash": "12b4b977fc82da7cd27ba21dc6fcbab4",
     "semantic_hash": ""
   }
 }

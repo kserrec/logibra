@@ -140,3 +140,57 @@ A call admits at most 1,024 premises, 1 MiB of combined source and
 65,536 bytes per field. `~max_work` can reduce the shared allowance
 of eight million units. A failed validation or exhausted operation
 returns a structured error and no truth value.
+
+## Asking and checking
+
+```ocaml
+open Tfl.Existence
+let premises = [Plain "−X+A"; Plain "±t*+X"]
+let goal = Plain "±t*+A"
+let result = ask ~policy:Free ~premises ~goal ()
+let checked =
+  Result.bind result (fun r -> verify ~policy:Free ~premises ~goal r.certificate)
+```
+
+Use `Tfl.Answer_policy.verdict r.certificate.answer`. This example
+gives Yes. The denial puts t outside A. The second premise places
+t in X, so the first requires A at that same item, a clash. Without
+the second premise the one-point outer model with empty X and empty
+A falsifies the conclusion. Putting the point into A shows the
+opposite is also unforced. The answer is Open. Explicit absence of
+t entails the denial of its existing self-identity. Both sides of
+one assertion in the premises yield Conflict before the question.
+
+**Reduction.** On the whole vocabulary introduce a tautology per
+atom. For Free require a point outside the
+empty intersection X ∩ ¬X, written
+`+(−(+X−X))+(−(+X−X))`. This forces D to be inhabited and says
+nothing about X. Replace each general subject S by X ∩ S under
+its original quantity. On a singular subject keep a class or
+fixed tuple literal and replace a singleton predicate b by X ∩ {b}.
+Apply a minus to the entire new predicate. These translations agree
+point by point with the direct interpretation and are reversible by
+taking the extension of X as the existing items. Hence negating
+the **translated** dyad tests precisely the original denial.
+
+Use the [ground procedure](named-relations.md) on the premises,
+then with the denial, then with the question. Each branch lists
+its ground requirements in order. A `Source` number refers to the
+original field, zero to the question or its denial, and `Carrier`
+and `Vocabulary` mark the explicit semantic requirements. This keeps
+ground proof indices interpretable even after passive conversion.
+The certificate records the source argument and sorted atom keys.
+Each model row lists one-based keys. Relation coordinates are
+zero-based row numbers. Verification recreates the obligations,
+checks the proof or model without search, and directly reevaluates
+the original statements on every returned model. A successful
+`ask` has already performed this replay under the same budget.
+
+The expansion is linear in source size. At most one representative
+per named owner and one per required particular suffice, including
+the outer carrier witness. Remove other points, preserving all
+memberships of the chosen points and the named tuples. Universals
+still hold. This transfers the finite bound and exponential search
+of signed classes and fixed ground tuples to this operation. The
+32-point limit applies only to a supplied model. Failure to fit
+the proof search in the work allowance withholds the entire answer.

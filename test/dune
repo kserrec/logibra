@@ -477,3 +477,8 @@
  (name test_existence_models)
  (modules test_existence_models)
  (libraries tfl test_support))
+
+(test
+ (name test_free_terms)
+ (modules test_free_terms)
+ (libraries tfl test_support))
