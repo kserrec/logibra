@@ -104,3 +104,27 @@ For nonempty graph paths use the two records in the
 edges into Path and the second extends a path by an edge. The empty
 graph gives no paths. A return to a source needs a loop or cycle. The
 base Edge relation stays independent of Path.
+
+## Incremental evaluation
+
+`~mode:Incremental` has the same logical result as `Recursive`. It groups
+mutually dependent rules and visits producer components first. Every
+component still reads the same snapshot in a round. Order the enabled
+applications by original rule number and assignment before choosing the
+first proof. Replay repeats this schedule and checks the reduced tables.
+
+When each output has only one polarity and appears only in declarations
+in the base, a model can interpret any **other** output predicate as full
+or empty to accommodate all its requirements. Thus new facts can affect
+only readers of changed predicates. Wake the entire predicate including
+aliases. A failed test on an unwritten predicate stays failed. Otherwise
+keep one component and revisit every unresolved instance, including
+identity filters. A fired instance never needs to be recorded twice.
+Consistency is mandatory in both cases.
+
+Supply a nonblocking `~cancelled` callback to either operation. The
+evaluator polls at round and component boundaries, between assignments
+and before publication. A single bounded ground decision may finish
+before cancellation is observed. An `Incomplete_search` failure identifies
+the round and pending components by their one-based rule numbers, or the
+final check. No partial answer is published.

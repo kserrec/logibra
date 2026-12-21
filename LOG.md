@@ -2795,3 +2795,8 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 
 - All five [recursive groups](test/test_rule_recursion.ml) and nine acyclic groups passed. Every endpoint on all 16 two-name graphs agreed with the independent test. The diamond kept b as the first witness and c as another. The unseeded cycle produced nothing. The seeded cycle and forced-difference case grew twice, then stabilized. Identity stopped the conflicting case after one batch. Short work withheld the result.
 - The four-name chain required 1,705,426 units, 35,084 shared certificate bytes and 20.543 ms local CPU. The diamond needed 1,329,581 units, 27,738 bytes and 15.749 ms. The four-cycle needed 2,949,293 units, 64,482 bytes and 40.867 ms. Each scan repeated 32 ground questions even after all Edge answers were known. All three certificates verified.
+
+### Step 24.2
+
+- All eight recursive groups agree on the verdicts, conflicts, first witnesses and alternatives of the reference and incremental operations. Both certificates replay. The four-cycle went from 160 to 88 ground reports, 2,949,293 to 1,466,301 units, 64,482 to 29,917 shared certificate bytes and 47.412 to 19.616 ms CPU in a paired run. The chain went from 128 to 72 reports and the diamond from 96 to 62.
+- Independent review checked the proof for skipping. Removing wakeups, cancellation, the TFL fallback or deduplication failed a focused test. A cancellation on a batch boundary reported the previous round. The next round now owns that poll. Reporting all components at every assignment initially survived the test. Requiring the exact remaining components caught it and the restored test passed.

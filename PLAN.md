@@ -13,7 +13,7 @@ Phases 17–21 are also complete as the intervening database milestones.
 
 **Phase 22 is complete.** The [finite rule contract](docs/finite-rules.md)
 and [uncertain facts example](docs/rule-alternatives.md) guide implementation.
-**Next is [Step 24.2](#phase-24--positive-recursion)**,
+**Next is [Step 25.1](#phase-25--conflict-tolerant-querying-and-integrity-constraints)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -873,9 +873,10 @@ and a rule application can be replayed from the evidence.
 [comparisons](LOG.md#step-241) check finite closure, multiple proofs,
 cyclic feedback and conflicts.
 
-**24.2** Add component ordering and propagation from changed facts when justified by
-measurements. Compare closure, conflicts and witness proofs with 24.1. Identify any
-unprocessed component on cancellation. A proof growing longer is never a new fact.
+**24.2 · Schedule changed predicates. ✅ COMPLETE.** The [component schedule](docs/rules.md#incremental-evaluation)
+retains synchronous rounds and falls back to full dependency tracking
+for TFL feedback. [Comparison and cancellation tests](LOG.md#step-242)
+check the answers and witnesses against the reference.
 
 **Acceptance.** Named reachability produces exactly the independently computed paths'
 endpoints and finite explanations, including on cyclic graphs.

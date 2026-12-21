@@ -18,10 +18,11 @@ type certificate = {
   rounds : round list; answer : G.answer;
 }
 type report = { evidence : certificate; work : int }
-type mode = Acyclic | Recursive
+type mode = Acyclic | Recursive | Incremental
 let profile = function
   | Acyclic -> "acyclic-rules-0.1"
   | Recursive -> "positive-rules-0.1"
+  | Incremental -> "incremental-rules-0.1"
 exception Invalid
 let require p = if not p then raise Invalid
 
@@ -38,30 +39,41 @@ let snapshot budget source heads =
   let s = String.concat "\n" (source::lines) in
   context budget (program budget s)
 
-let each budget plan visit =
-  List.iter (fun rule ->
-      let total,at = get (Binding_space.product ~where:rule.output.where
-          plan.context.catalog rule.variables) in
-      let price = 128 + 32 * List.length rule.variables in
-      for index = 0 to total-1 do
-        pay budget price;
-        let assignment = at index in
-        visit rule index assignment
-      done) plan.rules
+let each budget plan groups poll visit =
+  let rec scan = function
+    | [] -> ()
+    | (group::rest as pending) ->
+      poll pending;
+      List.iter (fun rule ->
+          let total,at = get (Binding_space.product ~where:rule.output.where
+              plan.context.catalog rule.variables) in
+          let price = 128 + 32 * List.length rule.variables in
+          for index = 0 to total-1 do
+            pay budget price;
+            poll pending;
+            visit rule index (at index)
+          done) group;
+      scan rest in
+  scan groups
 
-let evaluate mode budget supplied ~source ~rules ~goal =
+let evaluate mode cancelled budget supplied ~source ~rules ~goal =
   let profile = profile mode in
   let initial = context budget (program budget source) in
   let plan = prepare budget initial rules in
-  (match mode with Acyclic -> check_order initial plan.rules | Recursive -> ());
+  (match mode with Acyclic -> check_order initial plan.rules | Recursive | Incremental -> ());
+  let schedule = Rule_schedule.create budget ~incremental:(mode=Incremental)
+      initial plan.rules in
   let question = query budget initial goal in
   let pending = ref [] in
   Option.iter (fun proof ->
       require (proof.profile=profile && proof.source=source && proof.rules=rules &&
                proof.goal=goal);
       pending := proof.rounds) supplied;
-  let seen = Hashtbl.create 32 in
-  let rec loop ctx heads added history =
+  let seen = Hashtbl.create 32 and blocked = Hashtbl.create 32 in
+  let rec loop ctx heads added history changed number =
+    let groups = Rule_schedule.pending schedule changed in
+    let poll = Rule_schedule.poll cancelled number in
+    poll groups;
     let prior = match supplied,!pending with
       | None,_ -> None
       | Some _,[] -> raise Invalid
@@ -87,23 +99,34 @@ let evaluate mode budget supplied ~source ~rules ~goal =
           answers := (key,answer) :: !answers;
           tested := Keys.add key v !tested;
           v) in
-    let next = ref added and fresh = ref [] and alternatives = ref [] in
+    let enabled = Array.make (List.length plan.rules+1) [] in
     let visit rule index assignment =
+      let pair = rule.id,index in
+      let skip = Hashtbl.mem seen pair || Hashtbl.mem blocked pair in
+      if mode=Incremental && skip then () else
       let parents = List.map (fun p -> within p (fun () ->
           pay budget (64 + String.length p.text);
           ground p assignment)) rule.conditions in
       let statuses = List.map2 check rule.conditions parents in
       let conclusion = ground rule.output assignment in
       within rule.output (fun () -> ignore (render budget conclusion));
-      if List.for_all ((=) Yes) statuses && not (Hashtbl.mem seen (rule.id,index)) then (
-        Hashtbl.add seen (rule.id,index) ();
+      if List.for_all ((=) Yes) statuses && not (Hashtbl.mem seen pair) then (
+        Hashtbl.add seen pair ();
         let binding = List.map (fun (x,e) -> x,e.Object_catalog.key) assignment in
         let step = {rule_id=rule.id;assignment=index;binding;parents;conclusion} in
+        enabled.(rule.id) <- step :: enabled.(rule.id))
+      else if List.exists2 (fun p status -> status<>Yes && schedule.stable p.predicate)
+          rule.conditions statuses then Hashtbl.replace blocked pair ()
+    in
+    (match consistency with Model _ -> each budget plan groups poll visit | Closed _ -> ());
+    require (!available=[]);
+    (* Component traversal cannot change which witness is first. *)
+    let next = ref added and fresh = ref [] and alternatives = ref [] in
+    Array.iter (fun steps -> List.iter (fun step ->
+        let conclusion = step.conclusion in
         if Keys.mem conclusion !next then alternatives := step :: !alternatives
         else (next := Keys.add conclusion () !next; fresh := step :: !fresh))
-    in
-    (match consistency with Model _ -> each budget plan visit | Closed _ -> ());
-    require (!available=[]);
+        (List.rev steps)) enabled;
     let additions = List.rev !fresh in
     let round = {consistency;answers=List.rev !answers;additions;
                  alternatives=List.rev !alternatives} in
@@ -118,19 +141,23 @@ let evaluate mode budget supplied ~source ~rules ~goal =
         | None,Model _ -> G.ask budget ctx.problem question in
       require (G.replay budget ctx.problem question answer);
       Option.iter (fun proof -> require (proof.answer=answer)) supplied;
+      poll [];
       {profile;source;rules;goal;rounds=List.rev history;answer})
     else
+      let changed = List.fold_left (fun acc a -> Symbols.add a.conclusion.symbol acc)
+          Symbols.empty additions in
       let heads = heads @ List.map (fun a -> a.conclusion) additions in
-      loop (snapshot budget source heads) heads !next history
+      Rule_schedule.poll cancelled (number+1) (Rule_schedule.pending schedule (Some changed));
+      loop (snapshot budget source heads) heads !next history (Some changed) (number+1)
   in
-  loop initial [] Keys.empty []
+  loop initial [] Keys.empty [] None 1
 
-let ask ?(mode=Acyclic) ?max_work ~source ~rules ~goal () =
+let ask ?(mode=Acyclic) ?(cancelled=fun () -> false) ?max_work ~source ~rules ~goal () =
   run ?max_work (fun budget ->
-      let evidence = evaluate mode budget None ~source ~rules ~goal in
+      let evidence = evaluate mode cancelled budget None ~source ~rules ~goal in
       {evidence; work=budget.limit-budget.remaining})
 
-let verify ?(mode=Acyclic) ?max_work ~source ~rules ~goal proof =
+let verify ?(mode=Acyclic) ?(cancelled=fun () -> false) ?max_work ~source ~rules ~goal proof =
   run ?max_work (fun budget ->
-      try ignore (evaluate mode budget (Some proof) ~source ~rules ~goal); true
+      try ignore (evaluate mode cancelled budget (Some proof) ~source ~rules ~goal); true
       with Invalid -> false)

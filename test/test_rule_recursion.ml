@@ -15,6 +15,11 @@ let graph nodes edges =
 let checked source rules goal =
   let r = get (ask ~mode:Recursive ~source ~rules ~goal ()) in
   check (get (verify ~mode:Recursive ~source ~rules ~goal r.evidence)) "recursive replay";
+  let fast = get (ask ~mode:Incremental ~source ~rules ~goal ()) in
+  check (get (verify ~mode:Incremental ~source ~rules ~goal fast.evidence)) "incremental replay";
+  let witnesses p = List.map (fun s -> s.consistency,s.additions,s.alternatives) p.rounds in
+  check (witnesses r.evidence=witnesses fast.evidence &&
+         r.evidence.answer=fast.evidence.answer) "incremental disagreement";
   r
 let outputs p =
   List.concat_map (fun r -> List.map (fun a -> List.map fst a.conclusion.names) r.additions)
@@ -71,4 +76,48 @@ let () =
       match run (r.work-1) with
       | Error {kind=Resource_limit;_} -> check (get (run r.work)=r) "recovery"
       | _ -> failwith "partial answer");
+  test "ordered components keep the original winner and cancellation names pending work"
+    (fun () ->
+      let source="@term P\n@term Q\n@term End\n±a*+Start" in
+      let rules=[{body=["±?x+P"];head="±?x+End"};
+                 {body=["±?x+Q"];head="±?x+End"};
+                 {body=["±?x+Start"];head="±?x+P"};
+                 {body=["±?x+Start"];head="±?x+Q"}] in
+      let goal="±a*+End" in
+      let reference=checked source rules goal in
+      let second=List.nth reference.evidence.rounds 1 in
+      check ((List.hd second.additions).rule_id=1 &&
+             (List.hd second.alternatives).rule_id=2) "producer order";
+      let count=ref 0 in
+      let cancelled ()=incr count; !count=5 in
+      (match ask ~mode:Incremental ~cancelled ~source ~rules ~goal () with
+       | Error {kind=Incomplete_search;where=Some "round 1";message;_} ->
+           check (String.ends_with ~suffix:"components 3 / 2 / 1" message)
+             "pending components omitted or already completed"
+       | _ -> failwith "cancelled request published a result");
+      ignore (checked source rules goal));
+  test "changed predicates wake alias substitutions and save work on the four-cycle"
+    (fun () ->
+      let src="@term P\n@term Q\n±a*+b*\n±a*+A" in
+      let p=checked src [{body=["±a*+A"];head="±a*+P"};
+                         {body=["±b*+P"];head="±b*+Q"}] "±b*+Q" in
+      check (verdict p.evidence.answer=Yes) "alias asleep";
+      let source=graph ["a";"b";"c";"d"] ["a","b";"b","c";"c","d";"d","a"] in
+      let goal=path "d" "d" in
+      let full=checked source rules goal in
+      let fast=get (ask ~mode:Incremental ~source ~rules ~goal ()) in
+      check (fast.work<full.work && List.length (outputs fast.evidence)=16) "cycle";
+      let forged={fast.evidence with rounds=List.tl fast.evidence.rounds} in
+      check (not (get (verify ~mode:Incremental ~source ~rules ~goal forged)))
+        "omitted initial round");
+  test "cancellation between batches identifies the next component and round" (fun () ->
+      let source="±a*+A\n@term B\n@term C" in
+      let rules=[{body=["±?x+A"];head="±?x+B"};{body=["±?x+B"];head="±?x+C"}] in
+      let calls=ref 0 in
+      (* Initial consistency, then each of two components and its single assignment. *)
+      let cancelled ()=incr calls; !calls=6 in
+      match ask ~mode:Incremental ~cancelled ~source ~rules ~goal:"±a*+C" () with
+      | Error {kind=Incomplete_search;where=Some "round 2";message;_} ->
+          check (String.ends_with ~suffix:"components 2" message) "wrong pending rule"
+      | _ -> failwith "stale round");
   finish "rule recursion"
