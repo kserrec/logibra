@@ -232,7 +232,7 @@ Without the negative Blocked fact, its absence alone enables nothing.
 The [tests](../test/test_rule_feedback.ml) hand-expand these cases
 using the current APIs and an independent model census. The
 [measurements](../LOG.md#step-222) cover the checks on those snapshots.
-[Step 22.3](../PLAN.md#phase-22--determine-what-actually-needs-a-rule)
+[Step 22.3](rule-alternatives.md)
 compares individually established conditions with classical alternatives.
 
 The later acyclic evaluator must account for dependencies mediated by

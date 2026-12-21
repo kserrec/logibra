@@ -2752,3 +2752,27 @@ for all Edge answers, 30,072 for all Path answers and 554 for Path(a,d).
 - All 41 independent comparisons agreed across 11,388 model evaluations including repeated snapshots. All 42 successful ground questions and 19 consistency checks replayed. The three deliberate refusals were an exhausted budget, an unknown object and an unsupported quantified edge. Reports with the wrong sign or a later snapshot failed replay.
 - Across these checks the successful reports charged 562,175 work units and their result fields totaled 5,257 bytes using OCaml `Marshal.No_sharing`. Median CPU time was 2.724 ms across 11 runs of the ground calls including refusals, excluding compilation, separate verification and model enumeration. These figures measure the existing operations on the examples. The future rule evaluator has no measurements yet.
 - All 35 focused groups passed. A clean OCaml 4.14.5 build took 12 seconds and all 62 Dune tests passed in 93 seconds. This step adds a specification and tests. No production grammar, inference or interface change.
+
+### Step 22.3
+
+- [Decision](docs/rule-alternatives.md) · [Executable comparison](test/test_rule_alternatives.ml). On the Step 21.3 premises the existential is yes, both individual memberships are open and neither rule fires. Alert(a) remains open. Both classical implications together entail it in either order. Removing either implication, coverage or the existential leaves it open.
+- The independent census covered all 36 labelled interpretations satisfying the coverage premise before additional constraints. All 486 ground judgments and 162 statement judgments in the 162 variants completed, agreed with the corresponding reference and replayed. The readings agreed on 76 yes, 12 no, 12 open and 58 conflict results. Two inputs gave open versus yes and two gave no versus conflict. In each difference the reader could vary and identity was either unspecified or explicitly denied.
+- Outside that census the two one-unit requests returned resource refusals. A report for both implications failed replay with only one. The positive proof for both implications covers all 32 Boolean assignments. Only the case denying both memberships while requiring a reader and coverage needed a class refutation.
+
+| Original example | Answer | Work units | Answer bytes | CPU ms per call |
+|---|---|---:|---:|---:|
+| Reader(a) | open | 12,396 | 62 | 0.0448 |
+| Reader(b) | open | 11,892 | 64 | 0.0430 |
+| Alert(a) after neither rule fires | open | 11,868 | 64 | 0.0385 |
+| Some reader exists | yes | 11,472 | 58 | 0.0387 |
+| Alert(a) under both implications | yes | 12,881 | 137 | 0.0901 |
+
+Local measurements of the existing operations on prepared inputs, median
+of 11 batches of 100 calls, excluding separate verification. Bytes measure
+the answer alone with OCaml `Marshal.No_sharing`. Ground reports supply
+work. The statement allowance was checked at the minimum successful value
+and one unit below it.
+
+All 48 focused groups passed. A clean OCaml 4.14.5 build took 12 seconds
+and all 63 Dune tests passed in 95 seconds. This closes Phase 22 with tests
+and documentation. The rule parser and evaluator remain in Phases 23–24.

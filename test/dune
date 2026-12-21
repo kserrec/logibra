@@ -427,3 +427,8 @@
  (name test_rule_feedback)
  (modules test_rule_feedback)
  (libraries tfl test_support))
+
+(test
+ (name test_rule_alternatives)
+ (modules test_rule_alternatives)
+ (libraries tfl test_support))

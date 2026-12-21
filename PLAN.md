@@ -11,8 +11,9 @@ The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
 links to the typed APIs and the [final checks](LOG.md#step-7f9).
 Phases 17–21 are also complete as the intervening database milestones.
 
-[Step 22.2](docs/finite-rules.md) specifies finite feedback over named facts.
-**Next is [Step 22.3](#phase-22--determine-what-actually-needs-a-rule)**,
+**Phase 22 is complete.** The [finite rule contract](docs/finite-rules.md)
+and [uncertain facts example](docs/rule-alternatives.md) guide implementation.
+**Next is [Step 23.1](#phase-23--non-recursive-rules)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -841,12 +842,12 @@ bound growth. [Hand-grounded tests](LOG.md#step-222) check a cycle through TFL
 and a new conflict under identity. The rule language and evaluator remain
 in Phases 23 and 24.
 
-**22.3** Fix the meaning of a rule on uncertain facts. In 21.3 either a or b is a
-reader. Give each name a rule that triggers the same alert if that person reads.
-Neither rule can fire on individually established memberships. The two corresponding
-classical conditionals together with the premises do entail the alert. Test both
-readings. Start the finite rule layer with explicit support for each grounded
-condition. Preserve classical reasoning across alternatives in the TFL operation.
+**22.3 · Decide how rules use uncertain facts. ✅ COMPLETE.**
+[Two possible readers](docs/rule-alternatives.md) leave the alert open under
+individual support. The two classical conditionals entail the same alert.
+[Checks](LOG.md#step-223) compare both readings with independent models.
+Require every grounded condition to be established for a rule to fire.
+Keep reasoning across alternatives in the TFL statement operation.
 
 **Acceptance.** A core-only file retains its results. Every accepted rule has a finite
 grounding and every rejected one has a reason. Plain graph reachability over named

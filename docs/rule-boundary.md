@@ -145,7 +145,7 @@ Keep both readings available through explicit operations. The future
 named operation must never make Edge transitive, invent a middle name
 or infer a negative answer from a missing proof. The
 [finite rule contract](finite-rules.md) specifies admission and feedback.
-[Step 22.3](../PLAN.md#phase-22--determine-what-actually-needs-a-rule)
+[Step 22.3](rule-alternatives.md)
 compares support for a rule body with reasoning across alternatives.
 
 ## Reproduce the checks
