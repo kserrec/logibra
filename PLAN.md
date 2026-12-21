@@ -22,7 +22,7 @@ have separate model interpretations, checked proofs and
 [comparison results](LOG.md#step-87). Ordinary denoting names keep
 their existing meaning.
 
-**Next is [Step 9.2](#phase-9--murphree-numerical-term-logic)**,
+**Next is [Step 9.3](#phase-9--murphree-numerical-term-logic)**,
 the first unstarted step in document order.
 
 Phases 1–5 shipped
@@ -947,9 +947,7 @@ existence inferences whose denotation conditions have not been met.
 
 **9.1 · Pin Murphree's rules. ✅ COMPLETE.** The [numerical contract](docs/numerical-terms.md) follows the 1998 paper. It rejects the closure condition printed in the 2019 tableaux, which accepts an invalid argument. [Checks](LOG.md#step-91).
 
-**9.2** Implement counted statements with bounded exact values and whole denial.
-Evaluate them on one supplied model. Test adjacent values, zero and one,
-and values at and beyond the limit.
+**9.2 · Evaluate counted statements. ✅ COMPLETE.** [Exact values](docs/numerical-terms.md#checking-one-supplied-model) stay separate from quantity levels, and denial moves them by one. [Checks](LOG.md#step-92).
 
 **9.3** Implement the dictum de omni for universals and particulars with checkable
 lines. Compare the published chains, their nearest failures and independent

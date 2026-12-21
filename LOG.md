@@ -2905,3 +2905,7 @@ checks for single commitments and overlapping spellings.
 
 - Read Murphree (1998) in full and both 2019 tableau papers. The [contract](docs/numerical-terms.md) fixes the four forms, denial, zero and one, and the two dicta. The 2020 tableau paper was not accessible.
 - A direct count confirmed that the printed zero-sum closure accepts `−25S+L` from `−6C+L`, `−20S+C` and an unrelated `+1X+Y`. A model with 26 exceptions satisfies all three premises. All 6,561 assignments of zero to two members to the eight regions of three classes respected the adopted rules.
+
+### Step 9.2
+
+- Added [source validation and direct counting](lib/tfl/numerical_syntax.ml) over region sizes. [Six groups](test/test_numerical_models.ml) passed. They cover the four forms and their denials over 525 models and seven values, equivalent forms, the largest value and its neighbours, malformed models and recovery after a limit.

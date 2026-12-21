@@ -2,7 +2,7 @@
 
 This profile counts the members of a class. It is a separate selection
 from the inherited [quantity levels](core-language.md#35-quantity-levels),
-where `^1` to `^3` stand for few, many and most. No level is read as
+where `^1` to `^3` stand for many, most and few. No level is read as
 a count and no count is read as a level.
 
 ## Source decisions
@@ -155,3 +155,23 @@ Excluded here: fractions, percentages and the subjective m of the
 subjects (Murphree §4.3.2, Phase 12), starred names, quantity levels,
 proterms, compound statements and the existence policies of Phase 8.
 Proof by assuming the denial is also excluded.
+
+## Checking one supplied model
+
+A statement keeps its value apart from the dyad, so `count 11 "−M+P"`
+is Murphree's `−11M+P`. `~denied:true` denies the whole statement. A
+model lists the size of each region, meaning the things with exactly
+the given classes. Unlisted regions are empty.
+
+```ocaml
+open Tfl.Numerical_syntax
+let nearby = evaluate
+  ~model:[{classes=["M"];size=11};{classes=["S"];size=15}]
+  ~premises:[count 11 "−M+P"; count 15 "−S+M"]
+  ~goal:(count 25 "−S+P") ()
+```
+
+Here both premises are true, as is the goal. Change the first region
+to the classes S and M, and the goal becomes false. That model shows that the
+conclusion does not follow. Only the supplied model is evaluated.
+At most 1,024 regions are accepted, each with a size up to 10¹².

@@ -479,6 +479,11 @@
  (libraries tfl test_support))
 
 (test
+ (name test_numerical_models)
+ (modules test_numerical_models)
+ (libraries tfl test_support))
+
+(test
  (name test_free_terms)
  (modules test_free_terms)
  (libraries tfl test_support))
