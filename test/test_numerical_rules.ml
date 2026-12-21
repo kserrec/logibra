@@ -132,6 +132,21 @@ let () =
       (* Unrelated maxima must not use up the budget. *)
       let many=List.init 500 (fun i -> count 9 (Printf.sprintf "−N%d−N%d" i i)) in
       expect "derived" (many @ twenty) (count 20 "−M−P"));
+  test "maxima combine with exceptions that are derived later" (fun () ->
+      let premises=[count 20 "−K−K";count 2 "−(−K)+M";count 1 "−M−L"] in
+      List.iter (fun premises ->
+          expect "derived" premises (count 23 "−L−L");
+          expect "not derived" premises (count 22 "−L−L")) [premises;List.rev premises];
+      let remainder=[count 20 "−K−K";count 10 "−(−K)−(−K)";count 4 "+(−K)−L"] in
+      expect "derived" remainder (count 26 "−L−L");
+      fails remainder (count 25 "−L−L") [region ["K";"L"] 20;region ["L"] 6;region [] 4];
+      let argument=ok (compile ~premises:[] ~goal:(count 0 "−A−A") ()) in
+      let a={cls=Class "A";positive=true} in
+      let line value l={number=1;claim=claim At_most value a l;rule=Identity} in
+      List.iter (fun (value,l) ->
+          check (not (ok (verify ~premises:[] ~goal:(count 0 "−A−A")
+                            {argument;lines=[line value l];outcome=Derived [1]}))) "identity")
+        [0,a;-1,complement a]);
   test "large shared classes in a certificate are paid for first" (fun () ->
       let premises=[count 5 "−A+B"] and goal=count 0 "−A+B" in
       let a={cls=Class "A";positive=true} in

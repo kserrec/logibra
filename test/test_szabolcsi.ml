@@ -183,6 +183,13 @@ let () =
       include_ false (-2) (Include (Some 1,Some 1));
       include_ false 0 (Include (None,None));
       try_line false (more "+M+P" "+S+P") (gap 1 mp sp,Compose (1,1));
+      (* The bound and the second difference concern other pairs. *)
+      let a=lit "A" and b=lit "B" in
+      forged false [more "+S+P" "+M+P";q 3 "−A−B"] (q 2 "−M−P")
+        [gap 1 sp mp,Source 1;M.claim At_most 3 a b,Source 2;M.claim At_most 2 m p,Lower (1,2)] (Derived [3]);
+      forged false [more "+S+P" "+M+P";more "+A+A" "+B+B"] (more "+S+P" "+B+B")
+        [gap 1 sp mp,Source 1;gap 1 (a,a) (b,b),Source 2;gap 2 sp (b,b),Compose (1,2)] (Derived [3]);
+      forged false [q 0 "−A+B"] (more "+S+P" "+S+P") [gap 1 sp sp,Identity] (Derived [1]);
       try_line false (more "+M+P" "+S+P") (gap 1 mp sp,Separate (Some 2,3));
       try_line false (more ~denied:true "+S+P" "+M+P") (gap 0 mp sp,Separate (None,3));
       try_line false (more ~denied:true "+S+P" "+M+P") (gap 0 mp sp,Identity);

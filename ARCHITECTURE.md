@@ -147,7 +147,9 @@ Numbers in parentheses refer to the original port steps.
   for each compared difference, extracts the lines needed for an
   outcome and checks them without searching. **`numerical.ml`** and
   **`szabolcsi.ml`** only read [Murphree's](docs/numerical-terms.md) and
-  Szabolcsi's statements into those bounds.
+  Szabolcsi's statements into those bounds. **`proportions.ml`** has its
+  own lines for shares, since a fraction of one class is no bound on
+  another, and serves both Szabolcsi's fractions and Peterson.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

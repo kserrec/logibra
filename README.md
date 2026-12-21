@@ -76,6 +76,13 @@ Numerical Term Logic derive that number with a proof that can be checked.
 A question the rules cannot settle is reported as not derived, which is
 different from a model showing that it fails. This is an OCaml interface.
 
+Published systems disagree about quantities. “+3S+P” is at least three
+for Murphree and more than three for Szabolcsi. “All S are P”
+gives “most S are P” for Peterson, who presupposes that S exists, and
+not for the others. The [comparison](docs/quantities.md) lists the
+differences, and each request selects its system. “Many” has no
+default value.
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).

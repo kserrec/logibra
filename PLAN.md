@@ -17,13 +17,16 @@ and [uncertain facts example](docs/rule-alternatives.md) explain the
 includes integrity checks and keeps both sides of a dispute. See the
 [final checks](LOG.md#step-253).
 
-**Phases 8 and 9 are complete.** The [existence policies](docs/existence.md)
+**Phases 8 to 10 are complete.** The [existence policies](docs/existence.md)
 have separate model interpretations and checked proofs. [Counted
 statements](docs/numerical-terms.md) follow Murphree's rules and keep
-derivability separate from truth in a supplied model. Ordinary names
-and quantity levels keep their existing meaning.
+derivability separate from truth in a supplied model. The [quantity
+systems](docs/quantities.md) of Szabolcsi and Peterson are selected
+explicitly. Ordinary names and quantity levels keep their existing meaning.
+Szabolcsi's subjective quantities stay blocked until the 2008 book can
+be read.
 
-**Next is [Step 10.4](#phase-10--szabolcsi-and-peterson-quantities)**,
+**Next is [Step 11.1](#phase-11--exact-monadic-counting)**,
 the first unstarted step in document order.
 
 Phases 1–5 shipped
@@ -969,11 +972,9 @@ about all models with specified cardinalities. Unsupported arithmetic is explici
 
 **10.3 · Compare two counts. ✅ COMPLETE.** [Difference lines](docs/quantities.md#szabolcsis-counts) need no known count. Table 5 is derived. [Checks](LOG.md#step-103).
 
-**10.4** Implement fractions for Szabolcsi and Peterson. Vary only existential import.
-Check three-term arguments against Peterson's four rules.
+**10.4 · Implement fractions. ✅ COMPLETE.** [One set of rules](docs/quantities.md#fractions) serves both systems, and only existential import differs. [Checks](LOG.md#step-104).
 
-**10.5** Add Peterson's five quantities with an explicit threshold for “many”.
-Check all 4,000 forms against the printed list and independent counts.
+**10.5 · Add Peterson's five quantities. ✅ COMPLETE.** [Many](docs/quantities.md#five-quantities) needs an explicit share. All 105 forms and no others are derived. [Checks](LOG.md#step-105).
 
 **Acceptance.** Every admitted quantity has a named interpretation and an independently
 checked proof or a stated procedural limit. Each disagreement selects a visible system.

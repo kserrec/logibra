@@ -155,6 +155,29 @@ The 105 printed valid forms (pp. 109–110) were compared with counts on
 4,228 models. All agree except two misprints. `ADB` in the second figure
 should be `ADG`, and `AAE` in the fourth should be `AEE`.
 
+**Interface.** [`Tfl.Proportions`](../lib/tfl/proportions.mli) takes the
+system on every call. The evidence profiles are `szabolcsi-fractions-0.1`
+and `peterson-quantities-0.1`.
+
+```ocaml
+open Tfl.Proportions
+let system = Peterson { many = Some (1, 3) }
+let result = ask ~system
+  ~premises:[{quantity=Most; body="+M+P"}; {quantity=Most; body="+M+S"}]
+  ~goal:{quantity=Some_of; body="+S+P"} ()
+```
+
+This derives TTI in the third figure. More than half of M are P and more than
+half are S, so some S is P. The proof has four lines: the two premises,
+Peterson's presupposition that an M exists, and the overlap. Without a value for
+“many” the words `Many`, `Almost_all` and `Few` are refused.
+
+All 16,384 arguments of three terms over eight quantities agree with
+Peterson's four rules, 240 of them derived. The 4,000 moods and figures of
+the five quantities give exactly the 105 forms, whichever of three contexts
+was used. A connected chain of about 60 statements fits the default budget.
+See the [checks](../LOG.md#step-105).
+
 ## Boundary
 
 Statements are dyads over general classes, complements and

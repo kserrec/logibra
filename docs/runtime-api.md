@@ -687,6 +687,15 @@ conclusion fails to follow. An exhausted budget is a separate error.
 Counts have no file directive or process command, and the levels
 `^1` to `^3` keep their inherited meaning.
 
+## Other quantity systems
+
+[`Tfl.Szabolcsi`](../lib/tfl/szabolcsi.mli) reads the same signs with
+exclusive values and compares two counts. [`Tfl.Proportions`](../lib/tfl/proportions.mli)
+covers fractions and Peterson's five quantities. Both follow the
+[comparison of systems](quantities.md) and have the operations `compile`,
+`evaluate`, `ask` and `verify`. The system and any context are part
+of the evidence. A certificate from one does not verify under another.
+
 ## Alternative existence policies
 
 The [OCaml interface](../lib/tfl/existence.mli) takes a mandatory

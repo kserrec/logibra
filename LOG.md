@@ -2965,3 +2965,22 @@ inference is unchanged, so the two long inference gates were not repeated.
 
 - Table 5 gives fewer than 8,000,000 P outside C, as printed. Two strict comparisons improve that by one, and a model shows that the next value fails.
 - The first version counted upwards without end on “more S than M are P” with “all S are M”. The inclusion rule turns this into a conflict. 12,000 sampled arguments settled 7,184 questions without disagreeing with any of 600 random models. Forged difference lines were rejected.
+
+### Step 10.4
+
+- All 16,384 three-term arguments over eight quantities agreed with Peterson's four rules. The settled ones also held in the admissible models among 3,000 random ones. 12,000 longer arguments with intersections settled 8,970 questions without a disagreement in 500 random models.
+
+### Step 10.5
+
+- Checked all 4,000 moods and figures with “many” as 1/3, 1/1000 and 499/1000. Each gave exactly the 105 printed forms after the two corrections.
+- 42 deliberate faults in the four modules were run. Three do not change a result: two are equivalent rewrites and one only changes the charge for a name. After new tests for wrong witnesses, unrelated pairs and late lines the others all failed.
+
+| Timed argument | Outcome | Lines | Work units | Certificate bytes | CPU microseconds |
+|---|---|---:|---:|---:|---:|
+| Most, most to some, figure 3 | Derived | 4 | 7,194 | 224 | 39 |
+| Almost all, many to some, figure 3 | Derived | 4 | 7,547 | 224 | 33 |
+| Szabolcsi's Table 6 | Derived | 3 | 8,484 | 222 | 40 |
+| Szabolcsi's Table 5 | Derived | 7 | 8,303 | 447 | 43 |
+
+Times are local means of 200 calls on OCaml 4.14.5. Existing inference is
+unchanged, so the two long inference gates were not repeated.

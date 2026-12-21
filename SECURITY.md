@@ -160,7 +160,9 @@ rerunning the dependency audit and full test gates.
   its budget on a hand-built certificate, by sharing values inside a
   class or by repeating a step whose large middle class cancels out.
   Classes are now paid for while they are walked, and parents on
-  every use. Parsing, class
+  every use. The [Phase 10](docs/quantities.md) operations share this
+  checker or its accounting. Fractions are compared without products,
+  so no ratio can overflow. Parsing, class
   comparison, region counting, rule application and replay share one
   budget charged by symbol size. Tests cover values around the limit,
   exact exhaustion, recovery and forged certificates. The dependency
