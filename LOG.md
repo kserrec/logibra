@@ -2804,3 +2804,7 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 ### Step 25.1
 
 - The [policy](docs/support.md) preserves every source of each sign and excludes refutation and contraposition. The [two classical controls](test/test_support_policy.ml) confirmed refusal on direct and rule-created conflicts, including reordered duplicates and an unrelated goal. All eight recursive groups passed. Step 25.2 is split by inference family before implementation so each addition has a separate proof and check.
+
+### Step 25.2a
+
+- [Three direct groups](test/test_support_facts.ml) and two policy controls passed. Reordering two supporting occurrences and one denial preserves both sides. An unrelated fact still has support. The same input triggers classical conflict. Opposite edge orientations, unsupported premises, altered evidence and one-unit shortfalls have separate checks.

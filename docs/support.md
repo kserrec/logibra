@@ -90,3 +90,14 @@ closure. Projection never feeds a rule. No unfinished product can
 certify a group. A denial constraint reports any assignment with a
 supported body, including one that also has opposition. A stopped scan
 cannot certify the absence of another violation.
+
+## Direct checks
+
+Use `Tfl.Support.ask program "±a*+Reader"` on a program returned by
+`Runtime.compile`. A report includes the question as written, the
+ordered source occurrences, an evidence table, both lists of reason
+IDs, the four-state result and work. `Support.verify program query report`
+reconstructs the complete supported set from the supplied inputs and
+checks the record. This deterministic replay includes both empty sides.
+Every occurrence has its own reason ID. The existing eight-million-unit
+allowance applies to one call. `~max_work` can reduce it.

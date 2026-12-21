@@ -1,0 +1,44 @@
+open Harness
+open Tfl.Support
+let ok = function Ok r -> r | Error e -> failwith e.Tfl.Safe.message
+let compile facts = Tfl.Runtime.compile (String.concat "\n" facts) |> Result.get_ok
+let reader="±a*+Reader" and denial="±a*−Reader" and book="±b*+Book"
+let check_state k text state =
+  let r=ok (ask k text) in
+  check (r.result.state=state && ok (verify k text r)) text;
+  r
+let () =
+  test "each sign retains its sources even when the classical program conflicts" (fun () ->
+      List.iter (fun lines ->
+          let k=compile lines in
+          let both=check_state k reader Both in
+          let plus=check_state k book Supported_only in
+          let minus=check_state k "±b*−Book" Opposed_only in
+          let neither=check_state k "±a*+Book" Neither in
+          let origins ids = List.map (fun id ->
+              match (List.nth both.evidence.steps (id-1)).reason with
+              | Written o -> o.text) ids in
+          check (origins both.result.support=[reader;reader] &&
+                 origins both.result.opposition=[denial] &&
+                 plus.result.support=minus.result.opposition &&
+                 neither.result.support=[] && neither.result.opposition=[]) "wrong reasons";
+          let classical=ok (Tfl.Runtime.Ground.ask k book) in
+          check (Tfl.Answer_policy.verdict classical.result.answer=Conflict) "classical leak")
+        [[reader;book;denial;reader]; [denial;reader;reader;book]]);
+  test "ground edges keep role order and the predicate decides polarity" (fun () ->
+      let k=compile ["±b*+(Edge₂₁±a*)";"±a*−(Edge±b*)";"±b*+(Edge−a*)"] in
+      ignore (check_state k "±a*+(Edge±b*)" Both);
+      ignore (check_state k "±b*−(Edge±a*)" Opposed_only));
+  test "unknown, incomplete and unsupported questions give no state" (fun () ->
+      let k=compile [reader;book] in
+      let reject kind = function Error e when e.Tfl.Safe.kind=kind -> ()
+        | _ -> failwith "expected refusal" in
+      reject Name_resolution (ask k "±z*+Reader");
+      reject Outside_fragment (ask (compile [reader;"−Reader+Book"]) reader);
+      reject Outside_fragment (ask (compile [reader;"±a*+(+Reader+Book)"]) reader);
+      let r=check_state k reader Supported_only in
+      reject Resource_limit (ask ~max_work:(r.work-1) k reader);
+      check (not (ok (verify k reader {r with result={r.result with opposition=[1]}})))
+        "forged opposition";
+      check (not (ok (verify k (reader^" ") r))) "changed source");
+  finish "support facts"
