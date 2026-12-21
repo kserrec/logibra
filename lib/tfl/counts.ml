@@ -85,6 +85,7 @@ type rule =
   | Universal of int * int
   | Particular of int * int
   | Remainder of int * int
+  | Members of int
   | Within of int
   | Include of int option * int option
   | Raise of int * int option
@@ -99,6 +100,16 @@ type outcome =
   | Not_derived
 type 'w certificate = { argument:'w argument; lines:line list; outcome:outcome }
 type 'w report = { certificate:'w certificate; work:int }
+
+(* The pairs of classes whose counts a statement compares. Inclusions are
+   admitted between these only. Without that condition a proof could pass
+   through any other pair, and finishing the search would mean trying
+   them all. *)
+let compared_pairs a =
+  List.concat_map (fun (s:_ source) ->
+      List.concat_map (fun c -> match c.side with
+          | Above (l,r) -> [c.left,c.right;l,r] | At_least | At_most -> []) s.claims)
+    (a.goal :: a.premises)
 
 let same_pair a c = a.left=c.left && a.right=c.right
 
@@ -144,29 +155,34 @@ let remainder x y =
       if m=x.left then Some (claim At_most (x.value-y.value) m (complement p)) else None)
       (sides y)
 
+(* Things in both classes are members of either. *)
+let members c x =
+  x.side=At_least && c.side=At_least && c.value=x.value && c.left=c.right &&
+  (c.left=x.left || c.left=x.right)
+
 (* At most as many of the class are in any other class. This is the
    case of the last rule in which no part is known. *)
 let within c x =
   x.side=At_most && x.left=x.right && c.side=At_most && c.value=x.value &&
   (c.left=x.left || c.right=x.left)
 
-(* Few members of a are outside c, and few of b outside d. So c and d
-   share almost as many things as a and b. Without a line the two
-   classes are the same. *)
+(* What a and b share is in c and d, apart from the members of a or b
+   that a line leaves outside c, and those left outside d. A class
+   needs no line when it is a or b itself, and c = d is one class. *)
 let included c first second =
-  let loss (a,c') = function
-    | None -> if a=c' then Some 0 else None
-    | Some u ->
-        if u.side=At_most && same_pair u (claim At_most 0 a (complement c')) then Some u.value
-        else None in
   match c.side with
-  | Above (a,b) ->
-      List.exists (fun (c',d) ->
-          List.exists (fun (first,second) ->
-              match loss (a,c') first,loss (b,d) second with
-              | Some x,Some y -> x+y<=max_bound && c.value= -(x+y)
-              | _ -> false) [first,second;second,first]) [c.left,c.right;c.right,c.left]
   | At_least | At_most -> false
+  | Above (a,b) ->
+      let loss target = function
+        | None -> if target=a || target=b then Some 0 else None
+        | Some u ->
+            let outside s=same_pair u (claim At_most 0 s (complement target)) in
+            if u.side=At_most && (outside a || outside b) then Some u.value else None in
+      let total x y = match x,y with
+        | Some x,Some y -> x+y<=max_bound && c.value= -(x+y) | _ -> false in
+      if c.left=c.right then second=None && total (loss c.left first) (Some 0)
+      else total (loss c.left first) (loss c.right second) ||
+           total (loss c.left second) (loss c.right first)
 
 (* The larger count is at least the difference above any minimum of the
    smaller, and the smaller at most the difference below any maximum. *)
@@ -244,11 +260,7 @@ let search b argument =
   let rest i j maximum part =
     if part.amount>maximum.amount then raise (Closed (part.id,maximum.id))
     else add High (maximum.amount-part.amount) i (j lxor 1) (Remainder (maximum.id,part.id)) in
-  (* The pairs whose counts are compared. Only these need inclusions. *)
-  let compared=List.concat_map (fun (s:_ source) ->
-      List.concat_map (fun c -> match c.side with
-          | Above (l,r) -> [ordered (code c.left) (code c.right);ordered (code l) (code r)]
-          | At_least | At_most -> []) s.claims) (argument.goal :: argument.premises) in
+  let compared=List.map (fun (l,r) -> ordered (code l) (code r)) (compared_pairs argument) in
   let compared=List.sort_uniq Stdlib.compare compared in
   let compared_classes=List.sort_uniq Int.compare
       (List.concat_map (fun (x,y) -> [x;x lxor 1;y;y lxor 1]) compared) in
@@ -257,15 +269,18 @@ let search b argument =
   let include_pairs e i j =
     let m=j lxor 1 in
     if compared<>[] then
+      let tops=holding m in
       List.iter (fun k ->
+          (* The compared pair is i and k. All but some i are m. *)
           List.iter (fun l ->
               pay b 4;
-              let add loss second=
+              let add loss second =
                 if ordered i k<>ordered m l then
                   add (Gap (ordered i k)) (-(e.amount+loss)) m l (Include (Some e.id,second)) in
-              if k=l then add 0 None
-              else Option.iter (fun u -> add u.amount (Some u.id)) (find upper (k,l lxor 1)))
-            (holding m)) (holding i) in
+              if l=m then add 0 None
+              else List.iter (fun s ->
+                  Option.iter (fun u -> add u.amount (Some u.id)) (find upper (s,l lxor 1))) [i;k])
+            tops) (holding i) in
   (* A maximum for k bounds k inside every other class. Writing all
      those lines would be quadratic, and most add nothing: a step from
      k to another class only weakens the maximum of k. These are the
@@ -306,7 +321,7 @@ let search b argument =
         if j<>k && beats High z.amount (ordered k j) then add High z.amount k j (Within z.id))
       compared_classes in
   let from_low e i j =
-    Partners.iter (fun k z -> without k z i j e) !maxima;
+    if i<>j then add Low e.amount i i (Members e.id);
     Option.iter (fun u -> rest i j u e) (find upper (i,i));
     (* At least e.amount things are i and j. All but some of j are not k. *)
     Partners.iter (fun k u ->
@@ -399,13 +414,14 @@ let parents = function
   | Source _ | Identity | Simplify -> []
   | Universal (x,y) | Particular (x,y) | Remainder (x,y) | Lower (x,y) | Compose (x,y)
   | Raise (x,Some y) | Separate (Some x,y) -> [x;y]
-  | Within x | Raise (x,None) | Separate (None,x) -> [x]
+  | Members x | Within x | Raise (x,None) | Separate (None,x) -> [x]
   | Include (x,y) -> Option.to_list x @ Option.to_list y
 let renumber f = function
   | (Source _ | Identity | Simplify) as r -> r
   | Universal (x,y) -> Universal (f x,f y)
   | Particular (x,y) -> Particular (f x,f y)
   | Remainder (x,y) -> Remainder (f x,f y)
+  | Members x -> Members (f x)
   | Within x -> Within (f x)
   | Include (x,y) -> Include (Option.map f x,Option.map f y)
   | Lower (x,y) -> Lower (f x,f y)
@@ -434,6 +450,7 @@ let decide b argument =
    rules, so it is accepted only after exhausting them again. *)
 let replay b argument c =
   let known=Hashtbl.create 64 in
+  let named=compared_pairs argument in
   let line l =
     let claim=l.claim in
     pay b 64;
@@ -464,8 +481,14 @@ let replay b argument c =
         | Universal (x,y) -> from universal x y
         | Particular (x,y) -> from particular x y
         | Remainder (x,y) -> from remainder x y
+        | Members x -> (match get x with Some x -> members claim x | None -> false)
         | Within x -> (match get x with Some x -> within claim x | None -> false)
-        | Include (x,y) -> optional (fun x -> optional (included claim x) y) x
+        | Include (x,y) ->
+            pay b (size * List.length named);
+            (match claim.side with
+             | Above (l,r) -> List.mem (l,r) named && List.mem (claim.left,claim.right) named
+             | At_least | At_most -> false) &&
+            optional (fun x -> optional (included claim x) y) x
         | Lower (x,y) -> from lowered x y
         | Compose (x,y) -> from composed x y
         | Raise (x,y) ->

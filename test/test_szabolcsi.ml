@@ -94,6 +94,19 @@ let () =
       expect "conflict" (more "+S+P" "+M+P" :: inside) (q 0 "−A+B");
       expect "conflict" [q 0 "−S+M";q 0 "−P+Q";more "+S+P" "+M+Q"] (q 0 "−A+B");
       fails inside (more "+M+P" "+S+P") [];
+      (* The minimum for A and B is found after the maximum for K was used. *)
+      let late=[q 4 "−K−K";more "+A+B" "+C+C";star 10 "+C+C"] in
+      expect "derived" late (star 7 "+A−K");
+      fails late (star 8 "+A−K") [region ["A";"B";"K"] 4;region ["A";"B"] 7;region ["C"] 10];
+      (* Nothing in both S and M is left out of M. *)
+      expect "denied" [] (more "+S+M" "+M+M");
+      expect "conflict" [more "+S+M" "+M+M"] (q 0 "−A+B");
+      fails [] (more "+M+M" "+S+M") [];
+      (* The exception is counted once when both classes are M. *)
+      let one=[q 1 "−S+M";more "+S+S" "+T+T"] in
+      expect "conflict" (one @ [more "+T+T" "+M+M"]) (q 0 "−A+B");
+      expect "conflict" (one @ [more "+T+T" "+S+M"]) (q 0 "−A+B");
+      expect "not derived" (one @ [more ~denied:true "+M+M" "+T+T"]) (q 0 "−A+B");
       (* With one exception S can lead by one, so that S is a P outside
          M. Finding it takes the separate regions. *)
       let one=[q 1 "−S+M";more "+S+P" "+M+P"] in
@@ -157,6 +170,10 @@ let () =
         let lines=List.mapi (fun i (claim,rule):M.line -> {number=i+1;claim;rule}) lines in
         check (ok (verify ~premises ~goal {argument;lines;outcome})=wanted) "forged proof" in
       let sp=s,p and mp=m,p in
+      (* An inclusion between pairs that no statement compares. *)
+      forged false [q 1 "−S+M"] (q 1 "−S+M")
+        [M.claim At_most 1 s {m with positive=false},M.Source 1;gap (-1) mp sp,Include (Some 1,None)]
+        (Derived [1]);
       let premises=[more "+S+P" "+M+P";q 4 "+M+P";q 9 "−S−P"] in
       let base=[gap 1 sp mp,M.Source 1;M.claim At_least 5 m p,Source 2;M.claim At_most 9 s p,Source 3] in
       let try_line wanted goal line=forged wanted premises goal (base @ [line]) (M.Derived [4]) in
@@ -174,7 +191,7 @@ let () =
                   gap 1 (lit "A",lit "B") sp,Source 3] in
       let include_ wanted n rule=
         (* The last line repeats a source, so only the inclusion can fail. *)
-        forged wanted other (more "+A+B" "+S+P")
+        forged wanted (other @ [more "+M+Q" "+M+M"]) (more "+A+B" "+S+P")
           (shared @ [gap n (m,q') sp,rule;gap 1 (lit "A",lit "B") sp,Source 3]) (M.Derived [5]) in
       include_ true (-3) (Include (Some 1,Some 2));
       include_ true (-3) (Include (Some 2,Some 1));
@@ -182,6 +199,15 @@ let () =
       include_ false (-1) (Include (Some 1,None));
       include_ false (-2) (Include (Some 1,Some 1));
       include_ false 0 (Include (None,None));
+      let whole wanted n rule (x,y)=
+        forged wanted (other @ [more "+S+S" "+S+M";more "+M+M" "+T+T"]) (more "+A+B" "+S+P")
+          (shared @ [gap n (m,m) (x,y),rule;gap 1 (lit "A",lit "B") sp,Source 3]) (M.Derived [5]) in
+      whole true (-1) (Include (Some 1,None)) (s,s);
+      whole true 0 (Include (None,None)) (s,m);
+      whole false 0 (Include (Some 1,None)) (s,s);
+      whole false (-1) (Include (None,Some 1)) (s,s);
+      whole false (-2) (Include (Some 2,None)) (s,s);
+      whole false 0 (Include (None,None)) (s,s);
       try_line false (more "+M+P" "+S+P") (gap 1 mp sp,Compose (1,1));
       (* The bound and the second difference concern other pairs. *)
       let a=lit "A" and b=lit "B" in

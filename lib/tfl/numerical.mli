@@ -43,6 +43,7 @@ type rule = Counts.rule =
   | Universal of int * int
   | Particular of int * int
   | Remainder of int * int
+  | Members of int  (** Things in both classes are members of either. *)
   | Within of int  (** A maximum membership also limits every part. *)
   | Include of int option * int option
   | Raise of int * int option

@@ -81,10 +81,12 @@ are not attributed to the source.
 | Raise, Lower | a − b ≥ n and a bound on b, or on a | The matching bound on the other |
 | Compose | a − b ≥ n, b − c ≥ m | a − c ≥ n + m |
 | Separate | a ≥ n, b ≤ m, n ≥ m | a − b ≥ n − m |
-| Include | At most x S are not M | #(M ∧ P) − #(S ∧ P) ≥ −x |
+| Include | At most x S are not M | #(M ∧ P) − #(S ∧ P) ≥ −x, if both are named in a comparison |
 
 So “more S than M are P” contradicts “all S are M”. A cycle of strict
-comparisons is a conflict. If one S may be outside M, the comparison
+comparisons is a conflict. The same rule covers “more S that are M than
+M”, which nothing satisfies. A chain of about 40 comparisons fits the
+default budget. If one S may be outside M, the comparison
 implies that some S is not M. That needs the separate regions and stays
 not derived.
 
@@ -175,14 +177,20 @@ Peterson's presupposition that an M exists, and the overlap. Without a value for
 All 16,384 arguments of three terms over eight quantities agree with
 Peterson's four rules, 240 of them derived. The 4,000 moods and figures of
 the five quantities give exactly the 105 forms, whichever of three contexts
-was used. A connected chain of about 60 statements fits the default budget.
+was used. For Szabolcsi a connected chain of about 70 universals fits the
+default budget. Once a class is known to be inhabited its shares are also
+compared with each other, which halves that to about 35. This always
+applies under Peterson. Near the limit the order of the premises can decide
+between an answer and a limit error. It never changes an answer.
 See the [checks](../LOG.md#step-105).
 
 ## Boundary
 
 Statements are dyads over general classes, complements and
 intersections. Peterson subjects are not complements, since only
-the terms themselves are presupposed to have instances. Fractions have a
+the terms themselves are presupposed to have instances. An intersection
+used as a term needs an instance. That covers its positive parts and says
+nothing about a class it excludes. Fractions have a
 denominator up to 10⁹ and lie between 0 and 1. Excluded are counts mixed with
 fractions of the same class, iterated fractions such as “most of 1/2”,
 relational quantities, quantity levels, starred names and infinite

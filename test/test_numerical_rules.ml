@@ -193,7 +193,20 @@ let () =
       check (List.for_all (fun l -> l.rule<>Source 3) c.lines) "irrelevant line kept";
       check (List.length c.lines=3) "proof is not minimal here");
   test "a true conclusion outside the rules is not called false" (fun () ->
-      expect "not derived" [count 3 "+S+P"] (count 3 "+S+S"));
+      expect "not derived" [count 2 "−A+B";count 3 "−A+D"] (count 5 "−A+(+B+D)"));
+  test "things in two classes are members of each" (fun () ->
+      expect "derived" [count 3 "+S+P"] (count 3 "+S+S");
+      expect "derived" [count 3 "+S−P"] (count 3 "+(−P)+(−P)");
+      fails [count 3 "+S+P"] (count 4 "+S+S") [region ["S";"P"] 3];
+      fails [count 3 "+S+S"] (count 1 "+S+P") [region ["S"] 3];
+      let premises=[count 3 "+S+P"] and goal=count 3 "+Q+Q" in
+      let argument=ok (compile ~premises ~goal ()) in
+      let lit name={cls=Class name;positive=true} in
+      let forged a b outcome=
+        check (not (ok (verify ~premises ~goal {argument;outcome;lines=
+          [{number=1;claim=claim At_least 3 (lit "S") (lit "P");rule=Source 1};
+           {number=2;claim=claim At_least 3 a b;rule=Members 1}]}))) "members" in
+      forged (lit "Q") (lit "Q") (Derived [2]));
   (* All claims over three classes with small values. For every pair of
      premises compare with all assignments of 0, 1 or 2 members to the
      eight regions, and with a separate closure of the same rules. *)
@@ -234,7 +247,10 @@ let () =
     let maxima ()=for a=0 to 5 do for b=0 to 5 do
         if high.(a).(a)<high.(a).(b) then (high.(a).(b) <- high.(a).(a);high.(b).(a) <- high.(a).(a))
       done done in
-    for _=1 to 20 do maxima (); for a=0 to 5 do for b=0 to 5 do for k=0 to 5 do
+    let minima ()=for a=0 to 5 do for b=0 to 5 do
+        if low.(a).(b)>low.(a).(a) then low.(a).(a) <- low.(a).(b)
+      done done in
+    for _=1 to 20 do maxima (); minima (); for a=0 to 5 do for b=0 to 5 do for k=0 to 5 do
       let sum x y=if x=max_int || y=max_int then max_int else x+y in
       let u=sum high.(a).(k lxor 1) high.(k).(b) in
       if u<high.(a).(b) then (high.(a).(b) <- u;high.(b).(a) <- u);

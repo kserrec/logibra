@@ -2984,3 +2984,11 @@ inference is unchanged, so the two long inference gates were not repeated.
 
 Times are local means of 200 calls on OCaml 4.14.5. Existing inference is
 unchanged, so the two long inference gates were not repeated.
+
+### Phase 10 follow-up review
+
+- A second independent reviewer checked 550,890 count arguments and 409,264 share arguments against separate semantics, closures and premise orders, and about 17 million forged lines. It found no wrong answer and no accepted false proof.
+- It did find that comparisons missed an inclusion when both classes of the larger pair are the same. “More S that are M than M” was left open. Its closure then showed that [Include](docs/quantities.md#szabolcsis-counts) needs an explicit condition on the pairs, and that `+nS+P` should give `+nS+S`. All three are fixed in the search and the checker.
+- With the rules updated in both, the reviewer's programs found no difference in 930,407 further arguments against the final engine. A redundant step in the search was removed on that evidence.
+- The final run of deliberate faults caught 42. Four survive and cannot make a proof wrong.
+- The documented capacity for Peterson was too high and is now about 35 connected statements.

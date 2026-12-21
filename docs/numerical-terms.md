@@ -68,6 +68,7 @@ obversion are built into that representation.
 | Dictum de omni, universal | `−xM+P`, `−yS+M` | `−(x+y)S+P` | pp. 355–356 |
 | Dictum de omni, particular | `−xM+P`, `+uS+M` with u > x | `+(u−x)S+P` | pp. 355–356 |
 | Dictum de aliquo | `+uM+P`, `−xM−M` with u ≤ x | `−(x−u)M+P` | pp. 357–359 |
+| Members | `+uS+P` | `+uS+S` | simplification, ordinary TFL |
 | Within | `−xM−M` | `−xM±P` | the case u = 0 of the dictum de aliquo |
 | Identity | nothing | `−0M+M` | ordinary TFL |
 | [Simplify](#counted-intersections) | nothing | `−0(+A+B)+A` | ordinary TFL |
@@ -137,7 +138,7 @@ supplied model with the premises true and the question false.
 | `+200M+P`, `+300M+S`, `−499M−M` | `+1S+P` | Derived | p. 361 |
 | `+3S+P` | `−2S−P` | Denied | p. 354 |
 | `+3S+P`, `−2S−P` | anything | Conflict | p. 354 |
-| `+3S+P` | `+3S+S` | Not derived, although it follows | rule-set limit |
+| `−2A+B`, `−3A+D` | `−5A+(+B+D)` | Not derived, although it follows | rule-set limit |
 | `−6C+L`, `−20S+C`, `+1X+Y` | `−25S+L` | Not derived | above |
 
 Compare every derived line with an independent count over all small
