@@ -1,4 +1,4 @@
-(* Lines derived by the dictum de omni from counted premises. The search
+(* Lines derived by the dictum de omni and the dictum de aliquo. The search
    keeps the strongest bound found for each intersection. It ends when
    no rule improves one, so finding nothing is a fact about the rules. *)
 include Numerical_syntax
@@ -8,6 +8,7 @@ type rule =
   | Identity
   | Universal of int * int
   | Particular of int * int
+  | Remainder of int * int
 type line = { number:int; claim:claim; rule:rule }
 
 type outcome =
@@ -24,8 +25,12 @@ let entails a c =
   a.side=c.side && a.left=c.left && a.right=c.right &&
   (match a.side with At_least -> a.value>=c.value | At_most -> a.value<=c.value)
 
+(* A stated part must fit in the same intersection, or in the maximum
+   membership of either class. *)
 let conflicting a c =
-  a.side=At_least && c.side=At_most && a.left=c.left && a.right=c.right && a.value>c.value
+  a.side=At_least && c.side=At_most && a.value>c.value &&
+  (a.left=c.left && a.right=c.right ||
+   c.left=c.right && (c.left=a.left || c.left=a.right))
 
 (* Each rule is a sum of signed values. Return every reading of the two
    lines as premises, since either class can be the middle term. *)
@@ -43,7 +48,14 @@ let particular x y =
           if n=m then Some (claim At_least (y.value-x.value) s (complement p)) else None)
         (sides y)) (sides x)
 
-module Pairs = Map.Make(struct type t=int * int let compare=compare end)
+(* What some of the class has, all but the rest of it has. The rest is
+   known only from a maximum membership. *)
+let remainder x y =
+  if x.side<>At_most || x.left<>x.right || y.side<>At_least || y.value>x.value then []
+  else List.filter_map (fun (m,p) ->
+      if m=x.left then Some (claim At_most (x.value-y.value) m (complement p)) else None)
+      (sides y)
+
 module Partners = Map.Make(Int)
 module Literals = Map.Make(struct type t=cls let compare=compare end)
 
@@ -96,13 +108,18 @@ let search b argument =
     | Some e' -> e'.id=e.id | None -> false in
   let joins e i j =
     (* Read e as a statement about i whose other side is j. *)
-    if e.least then
+    let rest i j maximum part =
+      if part.amount>maximum.amount then raise (Closed (part.id,maximum.id))
+      else add false (maximum.amount-part.amount) i (j lxor 1) (Remainder (maximum.id,part.id)) in
+    if e.least then (
+      Option.iter (fun u -> rest i j u e) (find upper i i);
       (* At least e.amount things are i and j. All but some of j are not k. *)
       Partners.iter (fun k u ->
           pay b 4;
           if e.amount>u.amount then
-            add true (e.amount-u.amount) i (k lxor 1) (Particular (u.id,e.id))) upper.(j)
+            add true (e.amount-u.amount) i (k lxor 1) (Particular (u.id,e.id))) upper.(j))
     else (
+      if i=j then Partners.iter (fun k l -> pay b 4; rest i k e l) lower.(i);
       (* At most e.amount things are i outside m, where j is non-m. *)
       let m=j lxor 1 in
       Partners.iter (fun k u ->
@@ -135,7 +152,7 @@ let search b argument =
 
 let parents = function
   | Source _ | Identity -> []
-  | Universal (x,y) | Particular (x,y) -> [x;y]
+  | Universal (x,y) | Particular (x,y) | Remainder (x,y) -> [x;y]
 
 (* Keep only the ancestors of the cited lines and number them again. *)
 let trim b lines roots =
@@ -155,7 +172,8 @@ let trim b lines roots =
         let rule=match l.rule with
           | Universal (x,y) -> Universal (rename.(x),rename.(y))
           | Particular (x,y) -> Particular (rename.(x),rename.(y))
-          | r -> r in
+          | Remainder (x,y) -> Remainder (rename.(x),rename.(y))
+          | (Source _ | Identity) as r -> r in
         Some {l with number= !next;rule})) lines in
   kept,fun i -> rename.(i)
 
@@ -194,7 +212,8 @@ let replay b argument c =
              | Some s -> s.claim=l.claim | None -> false)
         | Identity -> l.claim=claim At_most 0 l.claim.left (complement l.claim.left)
         | Universal (x,y) -> from universal x y
-        | Particular (x,y) -> from particular x y) in
+        | Particular (x,y) -> from particular x y
+        | Remainder (x,y) -> from remainder x y) in
     if valid then Hashtbl.add known l.number l.claim;
     valid in
   let settles i c=match Hashtbl.find_opt known i with Some x -> entails x c | None -> false in

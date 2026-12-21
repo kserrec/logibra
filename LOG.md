@@ -2915,3 +2915,8 @@ checks for single commitments and overlapping spellings.
 - The [rules](lib/tfl/numerical.ml) keep the strongest bound per intersection and stop when none improves. [Nine groups](test/test_numerical_rules.ml) passed, covering Murphree's syllogisms, sorites, minimum memberships and their nearest failures.
 - For 9,646 questions over every pair of 52 small claims the outcome matched a separate table closure. Each of the 1,394 settled outcomes held in all 6,561 models of zero to two members per region. That bounded comparison tests soundness. It establishes nothing about the unsettled questions.
 - Changing any value, side, class, parent, rule, source or outcome failed verification. The unrelated premise of [Step 9.1](#step-91) leaves the invalid conclusion underived.
+
+### Step 9.4
+
+- [Eleven groups](test/test_numerical_rules.ml) passed, including Murphree's examples on pp. 357–361, the next value after each, removal of the maximum and maxima that are themselves derived.
+- 10,395 questions over pairs and 20,000 over sampled triples from 54 claims matched the separate closure. All 6,612 settled outcomes held in every one of the 6,561 bounded models that satisfied the premises. Swapped parents, a changed remainder and the wrong rule name failed verification.

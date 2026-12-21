@@ -43,6 +43,23 @@ let () =
       expect "derived" (assume 93) (count 88 "+S+P");
       fails exceptions (count 1 "+S+P") [];
       expect "derived" [count 25 "−M+P";count 30 "−S+M";count 56 "+S+S"] (count 1 "+S+P"));
+  test "Murphree's maximum memberships" (fun () ->
+      let parts=[count 11 "+M+P";count 15 "+M+S"] in
+      let full=parts @ [count 20 "−M−M"] in
+      expect "derived" full (count 9 "−M+P");
+      expect "derived" full (count 6 "+S+P");
+      fails full (count 8 "−M+P") [region ["M";"P";"S"] 6;region ["M";"P"] 5;region ["M";"S"] 9];
+      fails full (count 7 "+S+P") [region ["M";"P";"S"] 6;region ["M";"P"] 5;region ["M";"S"] 9];
+      fails parts (count 1 "+S+P") [region ["M";"P"] 11;region ["M";"S"] 15];
+      let large n=[count 200 "+M+P";count 300 "+M+S";count n "−M−M"] in
+      expect "derived" (large 499) (count 1 "+S+P");
+      fails (large 500) (count 1 "+S+P") [region ["M";"P"] 200;region ["M";"S"] 300];
+      expect "derived" [count 5 "+M+P";count 5 "−M−M"] (count 0 "−M+P");
+      expect "conflict" [count 6 "+M+P";count 5 "−M−M"] (count 0 "−A+B");
+      expect "conflict" [count 6 "+M−P";count 5 "−M−M"] (count 0 "−A+B");
+      (* The maximum and the part can both be derived first. *)
+      expect "derived" [count 3 "−M+Q";count 4 "−M−Q";count 6 "+K+P";count 1 "−K+M"]
+        (count 2 "−M+P"));
   test "zero and one give the ordinary dyads" (fun () ->
       expect "derived" [count 0 "−M+P";count 0 "−S+M"] (count 0 "−S+P");
       expect "derived" [count 0 "−M+P";count 1 "+S+M"] (count 1 "+S+P");
@@ -78,7 +95,7 @@ let () =
         [true,true;true,false;false,true;false,false]) [0,1;1,2;0,2] in
   let forms=Array.of_list (forms @ List.map (fun (sign,n,i) ->
       let l=List.nth letters i in
-      count n (sign^l^sign^l),(sign="+",n,i,true,i,true)) ["−",1,0;"−",2,1;"+",2,0;"+",1,2]) in
+      count n (sign^l^sign^l),(sign="+",n,i,true,i,true)) ["−",1,0;"−",2,1;"−",2,0;"−",3,2;"+",2,0;"+",1,2]) in
   let models=6561 in
   let truth=Array.map (fun (_,(least,n,i,x,j,y)) ->
       Bytes.init models (fun m ->
@@ -99,49 +116,79 @@ let () =
       t.(a).(b) <- f t.(a).(b) n;t.(b).(a) <- t.(a).(b) in
     for i=0 to 2 do put (false,0,i,true,i,false) done;
     List.iter put premises;
+    let clash=ref false in
     for _=1 to 20 do for a=0 to 5 do for b=0 to 5 do for k=0 to 5 do
       let sum x y=if x=max_int || y=max_int then max_int else x+y in
       let u=sum high.(a).(k lxor 1) high.(k).(b) in
       if u<high.(a).(b) then (high.(a).(b) <- u;high.(b).(a) <- u);
+      if high.(a).(a)<max_int && low.(a).(b)>0 then (
+        let r=high.(a).(a)-low.(a).(b) in
+        if r<0 then clash:=true
+        else if r<high.(a).(b lxor 1) then (
+          high.(a).(b lxor 1) <- r;high.(b lxor 1).(a) <- r));
       if high.(k).(b)<max_int then (
         let l=low.(a).(k)-high.(k).(b) in
         let b=b lxor 1 in
         if l>low.(a).(b) then (low.(a).(b) <- l;low.(b).(a) <- l))
     done done done done;
-    let clash=ref false in
     Array.iteri (fun a -> Array.iteri (fun b l -> if l>high.(a).(b) then clash:=true)) low;
     let least,n,i,x,j,y=goal in
     let l=low.(code i x).(code j y) and h=high.(code i x).(code j y) in
     if !clash then "conflict"
     else if (if least then l>=n else h<=n) then "derived"
     else if (if least then h<n else l>n) then "denied" else "not derived" in
+  let compare_models chosen k =
+    let premises=List.map (fun i -> fst forms.(i)) chosen in
+    let answer=name (ok (ask ~premises ~goal:(fst forms.(k)) ())).certificate.outcome in
+    check_eq answer (reference (List.map (fun i -> snd forms.(i)) chosen) (snd forms.(k)));
+    if answer="not derived" then 0
+    else (
+      for m=0 to models-1 do
+        if List.for_all (fun i -> Bytes.get truth.(i) m='\001') chosen then
+          let holds=Bytes.get truth.(k) m='\001' in
+          if answer="conflict" || holds<>(answer="derived") then
+            failwith (Printf.sprintf "premises %s and question %d"
+                        (String.concat ", " (List.map string_of_int chosen)) k)
+      done;
+      1) in
+  let n=Array.length forms in
   test "every pair of small claims agrees with the counts and a second closure" (fun () ->
-      let n=Array.length forms and asked=ref 0 and settled=ref 0 in
+      let asked=ref 0 and settled=ref 0 in
       for i=0 to n-1 do for j=i to n-1 do
-        let premises=[fst forms.(i);fst forms.(j)] in
         (* Seven questions per pair, moving through the whole list. *)
         for q=0 to 6 do
-          let k=(i*5+j*3+q*8) mod n in
-          let answer=name (ok (ask ~premises ~goal:(fst forms.(k)) ())).certificate.outcome in
           incr asked;
-          check_eq answer (reference [snd forms.(i);snd forms.(j)] (snd forms.(k)));
-          if answer<>"not derived" then (
-            incr settled;
-            for m=0 to models-1 do
-              if Bytes.get truth.(i) m='\001' && Bytes.get truth.(j) m='\001' then
-                let holds=Bytes.get truth.(k) m='\001' in
-                if answer="conflict" || holds<>(answer="derived") then
-                  failwith (Printf.sprintf "pair %d, %d and question %d" i j k)
-            done)
+          settled:= !settled + compare_models [i;j] ((i*5+j*3+q*8) mod n)
         done done done;
-      Printf.printf "%d questions, %d settled\n" !asked !settled;
+      Printf.printf "pairs: %d questions, %d settled\n" !asked !settled;
       check (!settled>1000) "too few settled questions");
+  test "sampled triples agree with the counts and a second closure" (fun () ->
+      let random=Random.State.make [|94|] and settled=ref 0 in
+      let pick ()=Random.State.int random n in
+      for _=1 to 20000 do
+        settled:= !settled + compare_models [pick ();pick ();pick ()] (pick ())
+      done;
+      Printf.printf "triples: 20000 questions, %d settled\n" !settled;
+      check (!settled>3000) "too few settled questions");
   test "every part of a proof is checked" (fun () ->
       let premises=[count 11 "−M+P";count 30 "+S+M"] and goal=count 19 "+S+P" in
       let c=run premises goal in
       let reject what c=check (not (ok (verify ~premises ~goal c))) what in
       let edit n f={c with lines=List.map (fun l -> if l.number=n then f l else l) c.lines} in
       let last=List.length c.lines in
+      let maximum=[count 11 "+M+P";count 20 "−M−M"] and rest=count 9 "−M+P" in
+      let r=run maximum rest in
+      List.iter (fun l -> match l.rule with
+          | Remainder (x,y) ->
+              let with_line l'={r with lines=List.map (fun l0 ->
+                  if l0.number=l.number then l' else l0) r.lines} in
+              List.iter (fun l' -> check (not (ok (verify ~premises:maximum ~goal:rest (with_line l'))))
+                            "remainder")
+                [{l with rule=Remainder (y,x)};{l with rule=Universal (x,y)};
+                 {l with claim={l.claim with value=8}}]
+          | _ -> ()) r.lines;
+      check (List.exists (fun l -> match l.rule with Remainder _ -> true | _ -> false) r.lines)
+        "no remainder line";
       check (c.outcome=Derived last && last=3) "expected three lines";
       List.iter (fun n ->
           reject "value" (edit n (fun l -> {l with claim={l.claim with value=l.claim.value+1}}));

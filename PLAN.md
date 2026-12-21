@@ -22,7 +22,7 @@ have separate model interpretations, checked proofs and
 [comparison results](LOG.md#step-87). Ordinary denoting names keep
 their existing meaning.
 
-**Next is [Step 9.4](#phase-9--murphree-numerical-term-logic)**,
+**Next is [Step 9.5](#phase-9--murphree-numerical-term-logic)**,
 the first unstarted step in document order.
 
 Phases 1–5 shipped
@@ -951,8 +951,7 @@ existence inferences whose denotation conditions have not been met.
 
 **9.3 · Apply the dictum de omni. ✅ COMPLETE.** [Checked lines](docs/numerical-terms.md#asking-by-the-rules) carry each value to its premises. Finishing without an answer is reported separately from non-entailment. [Checks](LOG.md#step-93).
 
-**9.4** Add the dictum de aliquo for a maximum membership. Test the published
-arguments, a maximum smaller than a stated part, and removal of the maximum.
+**9.4 · Apply the dictum de aliquo. ✅ COMPLETE.** [A maximum membership](docs/numerical-terms.md#rules) limits the rest of a class. A part larger than its maximum is a conflict. [Checks](LOG.md#step-94).
 
 **9.5** Add exact counts as premises and questions. Require both halves in a proof.
 
