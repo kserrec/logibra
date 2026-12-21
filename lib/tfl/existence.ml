@@ -18,6 +18,8 @@ let dyad s subject t predicate = {subject=Infer.st s subject;predicate=Infer.st 
 let conjunction a b = Compound [Infer.st Plus a; Infer.st Plus b]
 
 let header a =
+  (match a.policy with Free -> () | Model_adaptive _ ->
+     Infer.engine_error "Restricted models currently support direct evaluation only");
   (* A tautology mentions every symbol even when it occurs only in the
      question. None of these tautologies puts an outer owner into X. *)
   let anchor k = line (Vocabulary k) (dyad Minus (atom k) Plus (atom k)) in
@@ -61,11 +63,11 @@ let satisfies b a atoms side (model:G.model) =
           acc:=(key,i):: !acc) row) model.rows;
   let m=index b a {size=List.length model.rows;owners= !owners;
                    members= !members;tuples=model.tuples} in
-  List.for_all (holds b m) a.premises &&
+  List.for_all (holds b a.policy m) a.premises &&
   match side with
   | Base -> true
-  | With_query -> holds b m a.goal
-  | With_denial -> not (holds b m a.goal)
+  | With_query -> holds b a.policy m a.goal
+  | With_denial -> not (holds b a.policy m a.goal)
 
 let solve b a side =
   let lines=assumptions a side in

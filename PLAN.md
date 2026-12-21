@@ -17,7 +17,7 @@ and [uncertain facts example](docs/rule-alternatives.md) explain the
 includes integrity checks and keeps both sides of a dispute. See the
 [final checks](LOG.md#step-253).
 
-**Next is [Step 8.4](#phase-8--free-terms-and-other-existence-policies)**,
+**Next is [Step 8.5](#phase-8--free-terms-and-other-existence-policies)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -927,7 +927,7 @@ failure. Freeze the selected profile in source, runtime and evidence before eval
 
 **8.3 · Check free-term proofs. ✅ COMPLETE.** [Ground reductions and replay](docs/existence.md#asking-and-checking) preserve existence guards, strict identity, signs and tuple roles. [Checks](LOG.md#step-83).
 
-**8.4** Admit a model-adaptive policy and validate the chosen nonempty classes.
+**8.4 · Validate restricted models. ✅ COMPLETE.** [Required classes](docs/existence.md#restricted-models) apply to the entire model and may include complements. [Checks](LOG.md#step-84).
 
 **8.5** Check restricted-model proofs against independent interpretations.
 

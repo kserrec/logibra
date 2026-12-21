@@ -2852,3 +2852,7 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 
 - The [proof tests](test/test_free_terms.ml) passed seven groups plus all four model groups. The independent enumeration compared 64 premise sets with eleven questions each. One named point and at most one additional witness suffice for these comparisons because every original restriction is universal or a fact at the name. No proof is inferred from a bounded sample.
 - All eight targeted changes failed their intended tests after strengthening the refutation tests. Bypassing replay and omitting the opposing-sign check initially survived. The corrected tests preserve the source lines while changing the proof and use the genuine edge ID twice. Both restored controls passed and independent review confirmed the intended rejection paths.
+
+### Step 8.4
+
+- [Three groups](test/test_restricted.ml) checked empty, mixed and full classes, unnamed witnesses, coincident names, invalid restrictions, spans and aggregate limits. The eleven free-term and seven supplied-structure groups also passed.

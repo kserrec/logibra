@@ -194,3 +194,21 @@ still hold. This transfers the finite bound and exponential search
 of signed classes and fixed ground tuples to this operation. The
 32-point limit applies only to a supplied model. Failure to fit
 the proof search in the work allowance withholds the entire answer.
+
+## Restricted models
+
+`Model_adaptive ["S"]` selects `restricted-classes-0.1`. Require
+at least one member of S in every model, independently of where S
+occurs. A condition may name a general atom or its complement such
+as `(−S)`. Requiring both forms needs at least two points. The list
+must be nonempty and distinct after parsing. Each entry has its own
+source, number and span, counts against the premise allowance and
+contributes to the vocabulary and byte limit. Name owners need
+no link to the required classes. A supplied model that violates a
+restriction is inadmissible and returns an error.
+
+This operation uses the ordinary quantifier domain. In particular
+a starred name denotes in that domain, identity is equality, its
+denial is difference and X is an ordinary class. All S being P
+entails some S being P under the restriction on S. Under a restriction
+on P alone, take D = {u}, P = {u}, S = ∅ as a countermodel.

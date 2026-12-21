@@ -482,3 +482,8 @@
  (name test_free_terms)
  (modules test_free_terms)
  (libraries tfl test_support))
+
+(test
+ (name test_restricted)
+ (modules test_restricted)
+ (libraries tfl test_support))
