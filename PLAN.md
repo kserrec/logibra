@@ -23,7 +23,7 @@ statements](docs/numerical-terms.md) follow Murphree's rules and keep
 derivability separate from truth in a supplied model. Ordinary names
 and quantity levels keep their existing meaning.
 
-**Next is [Step 10.2](#phase-10--szabolcsi-and-peterson-quantities)**,
+**Next is [Step 10.4](#phase-10--szabolcsi-and-peterson-quantities)**,
 the first unstarted step in document order.
 
 Phases 1–5 shipped
@@ -965,10 +965,9 @@ about all models with specified cardinalities. Unsupported arithmetic is explici
 
 **10.1 · Pin the separate systems. ✅ COMPLETE.** The [comparison](docs/quantities.md) sets Murphree, Szabolcsi, Peterson and the inherited levels side by side, with paired disagreements and the blocked forms. [Checks](LOG.md#step-101).
 
-**10.2** Implement Szabolcsi's “more than” counts, starred values and exact counts.
-Pair each with the same written form under Murphree.
+**10.2 · Implement Szabolcsi's counts. ✅ COMPLETE.** [Exclusive and starred values](docs/quantities.md#szabolcsis-counts) are paired with the same written form under Murphree. [Checks](LOG.md#step-102).
 
-**10.3** Add Szabolcsi's comparisons of two counts, with Table 5 as the acceptance case.
+**10.3 · Compare two counts. ✅ COMPLETE.** [Difference lines](docs/quantities.md#szabolcsis-counts) need no known count. Table 5 is derived. [Checks](LOG.md#step-103).
 
 **10.4** Implement fractions for Szabolcsi and Peterson. Vary only existential import.
 Check three-term arguments against Peterson's four rules.

@@ -489,6 +489,11 @@
  (libraries tfl test_support))
 
 (test
+ (name test_szabolcsi)
+ (modules test_szabolcsi)
+ (libraries tfl test_support))
+
+(test
  (name test_free_terms)
  (modules test_free_terms)
  (libraries tfl test_support))

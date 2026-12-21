@@ -2949,7 +2949,19 @@ inference is unchanged, so the two long inference gates were not repeated.
 - Contradictory memberships that tighten each other in small steps end in a conflict for small values and a limit error for large ones, never in `Not_derived`.
 - Another 8,000 questions compared intersections with values up to five against 400 sampled region models each. All 4,538 settled outcomes held in the models that satisfied their premises. [Eighteen rule groups](test/test_numerical_rules.ml) passed.
 
+- An independent reviewer wrote separate semantics, a complete decision for small cases and a second closure. It found no unsound outcome in 922,086 small arguments and no accepted false certificate. It did find uncharged work in `verify` for hand-built certificates and two easy conclusions that the rules missed. All four are fixed and tested.
+- The engine moved to [counts.ml](lib/tfl/counts.ml) and [class_terms.ml](lib/tfl/class_terms.ml) for a second reading. The reviewer's program, extended to the new rules, then agreed on 433,104 further arguments. It rejected 2,322,936 altered proofs and accepted 8,685 whose conclusions do follow.
+
 ### Step 10.1
 
 - Read Peterson (1996) and the 2025 account of Szabolcsi. The [contract](docs/quantities.md) separates four systems by reading, existence and context. The 1979 and 2008 originals were not accessible. Szabolcsi's subjective quantities stay blocked, since the account prints “most” and “few” in the same form.
 - Compared Peterson's 105 printed forms with every one of the 4,000 figures and moods over 4,228 region models, taking “many” as one third. Two printed forms fail and the two obvious corrections hold. No other difference was found.
+
+### Step 10.2
+
+- [Tests](test/test_szabolcsi.ml) pair five written forms with Murphree's reading, including one that is consistent in one system and contradictory in the other. All readings matched direct counts on 150 models, and Tables 1 to 3 hold with a countermodel at the next value.
+
+### Step 10.3
+
+- Table 5 gives fewer than 8,000,000 P outside C, as printed. Two strict comparisons improve that by one, and a model shows that the next value fails.
+- The first version counted upwards without end on “more S than M are P” with “all S are M”. The inclusion rule turns this into a conflict. 12,000 sampled arguments settled 7,184 questions without disagreeing with any of 600 random models. Forged difference lines were rejected.

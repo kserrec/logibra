@@ -73,6 +73,26 @@ that no count has to be known. Table 5 is the acceptance case:
 The source prints the last statement without “not”, against its own
 formula. Its conclusion is `−8000000*P+C`.
 
+Differences follow four rules. They are arithmetic on finite counts and
+are not attributed to the source.
+
+| Rule | From | To |
+|---|---|---|
+| Raise, Lower | a − b ≥ n and a bound on b, or on a | The matching bound on the other |
+| Compose | a − b ≥ n, b − c ≥ m | a − c ≥ n + m |
+| Separate | a ≥ n, b ≤ m, n ≥ m | a − b ≥ n − m |
+| Include | At most x S are not M | #(M ∧ P) − #(S ∧ P) ≥ −x |
+
+So “more S than M are P” contradicts “all S are M”. A cycle of strict
+comparisons is a conflict. If one S may be outside M, the comparison
+implies that some S is not M. That needs the separate regions and stays
+not derived.
+
+**Interface.** [`Tfl.Szabolcsi`](../lib/tfl/szabolcsi.mli) has the same
+operations and evidence as `Tfl.Numerical` with the profile
+`szabolcsi-counts-0.1`. For example `quantified 7 "−M+P"`,
+`quantified ~starred:true 3 "+S+P"` and `more "+S+P" "+M+P"`.
+
 **Excluded.** Table 4 and Table 8 count relational objects (Phase 12).
 “Most” and “few” are both printed as a `−` form with a value below half,
 so nothing distinguishes them, and “many”, “enough”, “almost n” and
