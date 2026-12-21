@@ -447,3 +447,8 @@
  (name test_rule_recursion)
  (modules test_rule_recursion)
  (libraries tfl test_support))
+
+(test
+ (name test_support_policy)
+ (modules test_support_policy)
+ (libraries tfl test_support))

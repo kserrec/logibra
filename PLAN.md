@@ -13,7 +13,7 @@ Phases 17–21 are also complete as the intervening database milestones.
 
 **Phase 22 is complete.** The [finite rule contract](docs/finite-rules.md)
 and [uncertain facts example](docs/rule-alternatives.md) guide implementation.
-**Next is [Step 25.1](#phase-25--conflict-tolerant-querying-and-integrity-constraints)**,
+**Next is [Step 25.2a](#phase-25--conflict-tolerant-querying-and-integrity-constraints)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -883,18 +883,22 @@ endpoints and finite explanations, including on cyclic graphs.
 
 ### Phase 25 — Conflict-tolerant querying and integrity constraints
 
-**25.1** Define the separate consequence relation required to return supported only,
-opposed only, both or neither on inconsistent data. Specify which rules survive
-contradictions, especially refutation, contraposition, identity, recursion and compound
-statements. Test a local conflict with an unrelated fact, duplicate and reordered
-premises, multiple proofs and a conflict created by a rule. No classical explosion
-inside this mode. Preserve 6.7's refusal for classical programs.
+**25.1 · Define separate support semantics. ✅ COMPLETE.** The [admission and proof rules](docs/support.md)
+separate the two signs under identity and positive recursion. [Classical controls](LOG.md#step-251)
+preserve the Step 6.7 conflict result. Implement each licensed family below.
 
-**25.2** Implement four-state support first for explicitly signed ground facts. Extend
-to each licensed inference family in distinct steps after proving its interaction.
-Revisit filters, projection, joins and recursive stability on both support components.
-Never report “only” or “neither” with an unresolved side. Expose per-side reasons in
-all interfaces and compare to the 6.7 table.
+**25.2a** Index explicitly signed ground facts and both sides' sources. Compare
+four states with 6.7. Never report “only” or “neither” for an unresolved side.
+
+**25.2b** Add positive identity substitution with evidence. Check disputed identity.
+
+**25.2c** Close explicit signed rules under recursion on both support components.
+Test a conflict created by a rule and independent conclusions.
+
+**25.2d** Revisit identity filters, joins and projection on both support components.
+
+**25.2e** Expose both sides and their reasons in the CLI, REPL and JSON engine.
+Compare with the unchanged classical conflict response.
 
 **25.3** Add integrity constraints and return established violations with original
 sources. Keep incompleteness of the violation list explicit. Compare session status

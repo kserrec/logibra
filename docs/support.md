@@ -1,0 +1,92 @@
+# Reasoning with disputed facts
+
+Term Logibra · Phase 25 · Separate, explicitly selected support operation
+
+## Acceptance workload
+
+Take two assertions of Reader(a), one denial and an unrelated Book(b).
+Keep both positive occurrences and the negative one through reordering.
+Book(b) still has support. Neither side of Book(a) has a proof. Compare
+with the [classical operation](database-answers.md) on the same program,
+including a conflict created by a rule. Check a disputed identity, a
+recursive cycle, a disputed join, incomplete work and the same inputs
+across the process interfaces. Measure the checks separately from
+timing, evidence size and work.
+
+## Decision
+
+For each signed key keep a set of reasons. Look up the question and
+its explicit opposite separately. The sign of the **question** decides
+which side comes first. Only a complete closure and two completed
+lookups license a four-state answer.
+
+| Written sign has support | Opposite has support | State |
+|---|---|---|
+| yes | no | supported only |
+| no | yes | opposed only |
+| yes | yes | both |
+| no | no | neither |
+
+Absence means no derivation in this operation. It supplies no evidence
+for the other sign. A missing object or predicate, an unsupported
+premise or a stopped closure withholds the answer. No successful state
+stands for a timeout. Under classical `ask`, inconsistent premises
+instead produce the premise conflict and neither side is searched.
+That policy remains in force even for an unrelated question.
+
+## What can supply a reason
+
+1. A written ground fact has a fixed subject with ± and a signed
+   atomic class, identity or fixed binary relation predicate. Use the
+   [role convention](named-relations.md). Keep separate occurrences even
+   when they have the same content. Declarations only introduce symbols
+   and denoting names. An unused class alone supports neither polarity.
+2. Positive identity generates a reflexive, symmetric, transitive
+   equivalence on the fixed catalog. Transport either sign along
+   positively supported identities, including in either edge position.
+   Treat explicit difference symmetrically. Even when two names are
+   also opposed, keep the positive paths. Negative identity alone never
+   substitutes, propagates transitively or arises from opposing properties.
+   In particular contradictory properties at two names never prove
+   those names different in this operation.
+3. A [finite rule](finite-rules.md) fires on evidence for every *written*
+   condition at one assignment, even if a condition also has opposing
+   evidence. The head adds exactly its written sign. As before, heads
+   cannot create identities. Apply enabled instances in rounds, retaining
+   earlier proofs as parents and alternatives as separate instances.
+   A proof cycle alone has no first parent. No inference discharges an
+   assumption by contradiction. There is no contraposition or reasoning
+   across classical alternatives. Decline universal, compound, numerical
+   and quantified premises outside the fact grammar. Never drop them.
+
+Only the above operations are licensed. To see why they compose,
+fix the equivalence classes before evaluating rules. Encode each signed
+fact using its class representatives. Transport is exactly equality
+of these keys, with the paths to the representatives as evidence.
+No head changes the partition. Both signs grow independently by union.
+Every enabled condition therefore stays enabled when support grows.
+There are finitely many signed keys and ground instances by the
+[head bound](finite-rules.md#finite-grounding-and-identity). At most
+one growth step per possible new key is needed, then one stable scan.
+Alternative proofs add no keys. Each new key has a finite proof by
+induction on its first round. Conversely a proof of height h is present
+by round h since its parents are present by the preceding round.
+A contradictory pair introduces no rule with an unrelated conclusion.
+
+## Combining bindings
+
+For one complete assignment a conjunction has support if every
+condition does, and opposition if any condition does. These two tests
+can both succeed. A filter tests the written identity or difference
+by the same rule. A repeated variable uses one catalog key. Projection
+groups by structural names, preserving aliases as separate answers.
+For each nonempty group the existential across those named assignments
+has support if any row does and opposition if every row does. Keep the
+supporting rows and the opposing reasons per row. No candidate means
+no group. A catalog search says nothing about unnamed individuals.
+
+These operations are monotone in both components and run on the final
+closure. Projection never feeds a rule. No unfinished product can
+certify a group. A denial constraint reports any assignment with a
+supported body, including one that also has opposition. A stopped scan
+cannot certify the absence of another violation.

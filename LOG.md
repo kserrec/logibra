@@ -2800,3 +2800,7 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 
 - All eight recursive groups agree on the verdicts, conflicts, first witnesses and alternatives of the reference and incremental operations. Both certificates replay. The four-cycle went from 160 to 88 ground reports, 2,949,293 to 1,466,301 units, 64,482 to 29,917 shared certificate bytes and 47.412 to 19.616 ms CPU in a paired run. The chain went from 128 to 72 reports and the diamond from 96 to 62.
 - Independent review checked the proof for skipping. Removing wakeups, cancellation, the TFL fallback or deduplication failed a focused test. A cancellation on a batch boundary reported the previous round. The next round now owns that poll. Reporting all components at every assignment initially survived the test. Requiring the exact remaining components caught it and the restored test passed.
+
+### Step 25.1
+
+- The [policy](docs/support.md) preserves every source of each sign and excludes refutation and contraposition. The [two classical controls](test/test_support_policy.ml) confirmed refusal on direct and rule-created conflicts, including reordered duplicates and an unrelated goal. All eight recursive groups passed. Step 25.2 is split by inference family before implementation so each addition has a separate proof and check.
