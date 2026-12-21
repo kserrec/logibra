@@ -91,26 +91,28 @@ type index = {
   edges:Tuples.t;
 }
 
+(* Supplied keys can repeat the entire spelling at each coordinate.
+   Pay for the key before the ordered lookup, even on a miss. *)
 let index_symbols b ~names ~classes ~relations (m:t) =
   let bad ()=Infer.engine_error "Invalid or duplicate structure coordinate" in
   let inside i=0<=i && i<m.size in
   let keys xs=List.fold_left (fun map x -> Atomic.Atoms.add x () map) Atomic.Atoms.empty xs in
   let names=keys names and classes=keys classes in
   let owner=List.fold_left (fun map (a,i) ->
-      pay b 16;
+      pay b (16 + String.length (fst a));
       if not (inside i && Atomic.Atoms.mem a names) || Atomic.Atoms.mem a map then bad ();
       Atomic.Atoms.add a i map) Atomic.Atoms.empty m.owners in
   if Atomic.Atoms.cardinal owner<>Atomic.Atoms.cardinal names then
     Infer.engine_error "Every name needs an owner";
   let unary=List.fold_left (fun map ((a,i) as k) ->
-      pay b 16;
+      pay b (16 + String.length (fst a));
       if not (inside i && Atomic.Atoms.mem a classes) || Members.mem k map then bad ();
       Members.add k map) Members.empty m.members in
   let rec coordinates n = function
     | [] -> n=0
     | i::rest -> n>0 && inside i && coordinates (n-1) rest in
-  let edges=List.fold_left (fun map (((_,arity) as r,coords) as k) ->
-      pay b 32;
+  let edges=List.fold_left (fun map (((name,arity) as r,coords) as k) ->
+      pay b (32 + String.length name);
       if not (Keys.mem r relations && coordinates arity coords) || Tuples.mem k map
       then bad ();
       Tuples.add k map) Tuples.empty m.tuples in
@@ -127,14 +129,15 @@ let holds b m formula =
       else if guard i && body i<>every then not every else scan (i+1)
     in scan 0 in
   let pair v x y =
-    pay b 2;
+    pay b (2 + String.length v.base);
     let args=if v.reverse then [y;x] else [x;y] in
     Tuples.mem ((v.base,2),args) m.edges in
   let rec member i t =
     pay b 1;
     match t with
-    | Member a when fixed a -> Atomic.Atoms.find a m.owner=i
-    | Member a -> Members.mem (a,i) m.unary
+    | Member a ->
+        pay b (String.length (fst a));
+        if fixed a then Atomic.Atoms.find a m.owner=i else Members.mem (a,i) m.unary
     | Not t -> not (member i t)
     | All ts -> List.for_all (member i) ts
     | Diagonal v -> pair v i i
@@ -142,10 +145,10 @@ let holds b m formula =
         quantify every (fun j -> member j t) (fun j -> List.for_all (fun v -> pair v i j) verbs) in
   match formula with
   | Dyad c -> quantify c.every (fun i -> member i c.subject) (fun i -> member i c.predicate)
-  | Block ((_,arity as r),positive,first::rest) ->
+  | Block ((name,arity as r),positive,first::rest) ->
       let tuple=Array.make arity 0 in
       let rec objects = function
-        | [] -> pay b arity;Tuples.mem (r,Array.to_list tuple) m.edges
+        | [] -> pay b (arity + String.length name);Tuples.mem (r,Array.to_list tuple) m.edges
         | s::ss -> quantify s.all (fun j -> member j s.test)
             (fun j -> tuple.(s.role-1)<-j;objects ss) in
       quantify first.all (fun i -> member i first.test)

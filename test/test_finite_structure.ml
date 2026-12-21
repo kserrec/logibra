@@ -59,6 +59,26 @@ let () =
       (match evaluate ~limit:500 ~structure ~premises:[] ~goal:(p "+X+(R+X+X+X+X+X)") () with
       | Error {kind=Resource_limit;_} -> () | _ -> failwith "work cap");
       check (get (evaluate ~structure ~premises:[] ~goal:(p "+X+X") ())).goal_holds "recovery");
+  test "long coordinates and repeated lookups share the evaluation budget" (fun () ->
+      let check_cost make =
+        let trial n =
+          let structure,goal=make (String.make n 'R') in
+          evaluate ~limit:20000 ~structure ~premises:[] ~goal:(p goal) () in
+        (match trial 1024 with
+         | Error {kind=Resource_limit;_} -> () | _ -> failwith "uncharged symbol");
+        check (get (trial 1)).goal_holds "short name after refusal" in
+      let full=List.init 8 (fun i -> ("A",false),i) in
+      let carrier={empty with size=8;members=full} in
+      check_cost (fun name ->
+          {carrier with owners=[(name,true),7];tuples=[("R",3),[7;7;7]]},
+          "+A+(R+A±"^name^"*)");
+      check_cost (fun name ->
+          {carrier with members=((name,false),7)::full;tuples=[("R",3),[7;7;7]]},
+          "+A+(R+A+"^name^")");
+      check_cost (fun name ->
+          {carrier with tuples=[(name,3),[7;7;7]]},"+A+("^name^"+A+A)");
+      check_cost (fun name ->
+          {carrier with tuples=[(name,2),[7;7]]},"+A+("^name^"+A)"));
   test "reader acceptance census over 256 independently assigned choices" (fun () ->
       let open Tfl.Scoped in
       let rule=Each {binder="r";guard="+Reader-Staff";

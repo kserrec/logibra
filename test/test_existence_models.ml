@@ -34,6 +34,36 @@ let () =
           let same=i=0 && existing in
           check (r.premises_hold=[same;not same;existing;true;i=0] && r.goal_holds)
             "identity or order") [0,true;0,false;1,true;1,false]);
+  test "the work limit covers supplied keys before indexing, including misses" (fun () ->
+      let goal key=Plain ("±a*+"^key) in
+      let check_keys make =
+        let trial n =
+          let structure,field=make (String.make n 'R') in
+          evaluate ~max_work:20000 ~policy:Free ~structure ~premises:[] ~goal:(goal field) () in
+        ignore (refused Resource_limit (trial 1024));
+        check (ok (trial 1)).goal_holds "short keys after refusal" in
+      let carrier=model ~size:32 ~owners:["a",0] [] in
+      let check_unknown make =
+        let unknown n=
+          let structure=make (String.make n 'b') in
+          evaluate ~max_work:1000 ~policy:Free ~structure ~premises:[] ~goal:(goal "P") () in
+        ignore (refused Resource_limit (unknown 1024));
+        ignore (refused Outside_fragment (unknown 1)) in
+      check_unknown (fun key -> {carrier with owners=[(key,true),0]});
+      check_unknown (fun key -> {carrier with members=[(key,false),0]});
+      check_unknown (fun key -> {carrier with tuples=[(key,2),[0;0]]});
+      check_keys (fun key ->
+          {carrier with members=List.init 32 (fun i -> (key,false),i)},key);
+      check_keys (fun key ->
+          {carrier with tuples=List.init 32 (fun i -> (key,2),[0;i])},"("^key^"±a*)"));
+  test "every supplied carrier stops at 32 points before indexing owners" (fun () ->
+      let supplied policy size =
+        let structure=model ~size ~owners:["a",31] ["S",31] in
+        evaluate ~policy ~structure ~premises:[] ~goal:(Plain "±a*+S") () in
+      List.iter (fun policy ->
+          check (ok (supplied policy 32)).goal_holds "last admissible owner";
+          List.iter (fun n -> ignore (refused Resource_limit (supplied policy n))) [-1;33])
+        [Free;Model_adaptive ["S"];Language_adaptive]);
   test "reject malformed models and unsupported combinations at their source" (fun () ->
       List.iter (fun structure ->
           ignore (refused Outside_fragment (evaluate ~policy:Free ~structure ~premises:[]

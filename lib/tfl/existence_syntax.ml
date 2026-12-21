@@ -84,6 +84,7 @@ let restrictions b policy premises goal =
           Safe.refuse_limit "Required classes and premises exceed the argument limits" in
       List.iter reserve fields;
       List.iter (fun p -> reserve (text p)) premises;
+      let module Terms=Set.Make(struct type t=Ast.term let compare=compare end) in
       let rec read number seen acc = function
         | [] -> Ok (List.rev acc)
         | field::rest ->
@@ -92,15 +93,14 @@ let restrictions b policy premises goal =
             let* seen=Safe.guard ~where (fun () ->
                 pay b (128 + 4 * String.length field);
                 if not (general term) then Infer.engine_error "Expected a general class or its complement";
-                let name,positive=match term with
-                  | Neg t -> fst (key t),false | t -> fst (key t),true in
+                let name,_=key (base term) in
                 if Infer.is_proterm_name name then Infer.engine_error "A proterm is a fixed name";
-                if Atomic.Atoms.mem (name,positive) seen then Infer.engine_error "Repeated required class";
-                Atomic.Atoms.add (name,positive) () seen)
+                if Terms.mem term seen then Infer.engine_error "Repeated required class";
+                Terms.add term seen)
               |> Result.map_error (Safe.locate field range) in
             let r={number;field;term;location=Source.span_of_range field range} in
             read (number+1) seen (r::acc) rest in
-      read 1 Atomic.Atoms.empty [] fields
+      read 1 Terms.empty [] fields
 
 let prepare b policy ~premises ~goal =
   let* restrictions=restrictions b policy premises goal in

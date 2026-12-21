@@ -59,6 +59,21 @@ let () =
                 forms) forms)
         [["S"],[3];["(−S)"],[12];["P"],[5];["(−P)"],[10];
          ["S";"(−S)";"P";"(−P)"],[3;12;5;10]]);
+  test "proof lines identify each required class in source order" (fun () ->
+      let open Tfl.Answer_policy in
+      let policy=Model_adaptive ["S";"(−S)";"P"] and goal=Plain "−S+P" in
+      let c=(ok (ask ~policy ~premises:[] ~goal ())).certificate in
+      match c.answer with
+      | Compared ({base;_} as sides) ->
+          let ids=List.filter_map (fun l -> match l.origin with
+              | Required i -> Some i | _ -> None) base.lines in
+          check (ids=[1;2;3]) "lost requirement number";
+          let lines=List.map (fun l -> if l.origin=Required 2 then
+              {l with origin=Required 1} else l) base.lines in
+          let answer=Compared {sides with base={base with lines}} in
+          check (not (ok (verify ~policy ~premises:[] ~goal {c with answer})))
+            "accepted duplicate number"
+      | _ -> failwith "expected a mixed model");
   test "restriction proofs cannot be reused under another policy" (fun () ->
       let open Tfl.Answer_policy in
       let policy=Model_adaptive ["S"] and premises=[Plain "−S+P"] and goal=Plain "+S+P" in

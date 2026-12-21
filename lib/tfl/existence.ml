@@ -65,14 +65,16 @@ let alternatives policy ~deny s =
   if denied then List.map (fun x -> [{x with claim=G.deny x.claim}]) conjuncts
   else [conjuncts]
 
-(* Visit the product lazily. A model needs one path. A refutation
-   must close every path in the same order, including repeated fields. *)
-let branches b a side visit =
+let field_choices a side =
   let choices=alternatives a.policy in
   let extra=match side with
     | Base -> []
     | With_query | With_denial -> [choices ~deny:(side=With_denial) a.goal] in
-  let fields=List.map (choices ~deny:false) a.premises @ extra in
+  List.map (choices ~deny:false) a.premises @ extra
+
+(* Only search and refutation replay visit the product. A refutation
+   must close every path in the same order, including repeated fields. *)
+let branches b a side visit =
   let rec walk acc = function
     | [] ->
         pay b (64 * List.length acc);
@@ -81,7 +83,28 @@ let branches b a side visit =
         List.find_map (fun lines ->
             pay b 64;
             walk (List.rev_append lines acc) rest) options in
-  walk (List.rev (header a)) fields
+  walk (List.rev (header a)) (field_choices a side)
+
+(* A model supplies its own path. An asserted field has a single block,
+   and each alternative of a denial is one line with a distinct origin.
+   A matching prefix therefore never needs to be reconsidered. *)
+let matches_path b a side lines =
+  let rec consume actual = function
+    | [] -> Some actual
+    | x::xs ->
+        match actual with
+        | y::ys when x=y -> pay b 64; consume ys xs
+        | _ -> None in
+  let rec check remaining = function
+    | [] -> remaining=[]
+    | options::rest ->
+        pay b 64;
+        match List.find_map (consume remaining) options with
+        | None -> false
+        | Some suffix -> check suffix rest in
+  match consume lines (header a) with
+  | None -> false
+  | Some remaining -> check remaining (field_choices a side)
 
 let problem b a lines =
   G.compile ~declared:a.relations b (List.map (fun x -> x.claim) lines)
@@ -125,11 +148,8 @@ let replay b a c =
     let verify lines = G.verify_consistency b (problem b a lines) in
     match value with
     | Model w ->
-        let found=branches b a side (fun lines ->
-            if w.lines<>lines then None
-            else Some (verify lines (Model w.evidence) &&
-                       satisfies b a c.atoms side w.evidence)) in
-        found=Some true
+        matches_path b a side w.lines &&
+        verify w.lines (Model w.evidence) && satisfies b a c.atoms side w.evidence
     | Closed proofs ->
         let remaining=ref proofs in
         let failed=branches b a side (fun lines ->

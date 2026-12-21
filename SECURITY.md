@@ -150,6 +150,21 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-20**. The [Phase 8 follow-up](docs/phase-8-review.md)
+  found two avoidable costs in local verification and evaluation.
+  A supplied model now selects its exact alternatives directly.
+  Refutations still require every alternative. The shared finite
+  evaluator charges for symbol bytes before indexing coordinates and
+  during repeated lookups. Long-key tests cover owners, memberships
+  and tuples, including recovery after refusal. Both opam manifests
+  passed lint. All 74 installed versions matched the lock. None
+  fell in the 23 applicable package ranges in the
+  [OCaml security advisory snapshot](https://github.com/ocaml/security-advisories/tree/70c753ab9a58d30003c3edf6cf15c2e7d2846d48/advisories).
+  The snapshot had 39 entries with package ranges, one website
+  advisory and two empty files. Checked 237 installation entries,
+  read-only CI permissions and action pins. The package, lock and
+  workflow did not change.
+
 - **2026-12-20**. Reviewed [Phase 8](docs/existence.md) from the
   typed OCaml fields through the proof verifier. The operation has no
   file, network or process entry point of its own. A denied conjunction

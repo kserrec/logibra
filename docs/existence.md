@@ -138,8 +138,10 @@ premise IDs starting at one, question ID zero and Unicode spans.
 
 A call admits at most 1,024 premises, 1 MiB of combined source and
 65,536 bytes per field. `~max_work` can reduce the shared allowance
-of eight million units. A failed validation or exhausted operation
-returns a structured error and no truth value.
+of eight million units. Indexing an owner, class membership or tuple
+charges for the bytes in its symbol each time it occurs. A failed
+validation or exhausted operation returns a structured error and no
+truth value.
 
 ## Asking and checking
 
@@ -269,10 +271,16 @@ To assert a conjunction add all its requirements. To deny one,
 branch once for each requirement, denying that one alone. Negating
 a denied field restores the entire conjunction. These are exact
 by the truth conditions of conjunction and negation. A model
-can satisfy several branches. One is sufficient. To prove
-impossibility check every branch in order, including repeated
-premises. The verifier reconstructs each case and refuses a lost,
-altered or extra branch.
+can satisfy several branches. One is sufficient. The verifier checks
+the header and consumes each field in source order. An assertion
+must match its complete block of lines. A denial selects exactly
+one line by origin and claim. This takes at most three alternatives
+per field, regardless of which path the model supplies. The model
+must satisfy both the selected path and the original statements.
+
+To prove impossibility check every branch in order, including
+repeated premises. The verifier reconstructs each case and refuses
+a lost, altered or extra branch.
 
 For example, `+S+S` and `−S+P` establish both that S and P are
 inhabited and that every S is P. Deny these three conjuncts in
@@ -297,7 +305,9 @@ four regions S∩P, S∖P, P∖S and the outside matters. Keeping one
 point per inhabited region preserves all eight dyads and both
 import conditions. Thus the [16-model comparison](../test/test_import.ml)
 is exhaustive for these 256 forms, including their use as
-premises and questions. It also checks the three subject-import
+premises and questions. For all 128 single commitments it fixes
+each region to be empty or occupied and tests the formula as a
+premise and as a question. It also checks the three subject-import
 squares of p. 237. The [restriction cases](../test/test_restricted.ml)
 select only the allowed occupancies before comparing truth sets.
 
@@ -306,4 +316,5 @@ the six premise options are facts at one name or universals.
 One owner plus at most one witness or counterexample for the
 question suffices. This bound is specific to that test set.
 For the measurements and additional checks see the
-[Phase 8 record](../LOG.md#step-87).
+[Phase 8 record](../LOG.md#step-87) and the
+[follow-up review](phase-8-review.md).

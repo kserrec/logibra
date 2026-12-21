@@ -2892,3 +2892,11 @@ files matched the tested copy. The full suite includes the ordinary
 differential and model checks. The separate long inference gates
 were not repeated. All new meanings require an explicit policy
 and the shared index extraction preserves existing judgments.
+
+### Phase 8 follow-up review
+
+The [review record](docs/phase-8-review.md) covers all seven steps.
+Model verification now follows the supplied alternatives directly.
+The shared finite evaluator charges for repeated symbol bytes.
+The record includes the revised work measurements and the independent
+checks for single commitments and overlapping spellings.

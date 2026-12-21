@@ -19,29 +19,34 @@ let structure mask:Tfl.Finite_structure.t =
     [1,["S";"P"];2,["S"];4,["P"];8,[]];
   {size= !size;owners=[];members= !members;tuples=[]}
 
-let forms =
+let forms,single =
   let result=ref [] in
   let commitments positive negative =
-    [Inhabited,positive,true; Empty,positive,false;
+    [Unspecified,0,false; Inhabited,positive,true; Empty,positive,false;
      Complement_inhabited,negative,true; Complement_empty,negative,false] in
   let bodies=["−S+P",2,false; "−S−P",1,false; "+S+P",1,true; "+S−P",2,true;
               "−(−S)+P",8,false; "−(−S)−P",4,false;
               "+(−S)+P",4,true; "+(−S)−P",8,true] in
   List.iter (fun (subject,s,a) ->
       List.iter (fun (predicate,p,b) ->
-          List.iter (fun (body,region,c) ->
-              List.iter (fun denied ->
-                  let claim=with_import ~subject ~predicate ~denied body in
-                  let truth mask =
-                    let has bits=mask land bits<>0 in
-                    (has s=a && has p=b && has region=c)<>denied in
-                  result:=(claim,truth):: !result) [false;true]) bodies)
+          if subject<>Unspecified || predicate<>Unspecified then
+            List.iter (fun (body,region,c) ->
+                List.iter (fun denied ->
+                    let claim=with_import ~subject ~predicate ~denied body in
+                    let truth mask =
+                      let has bits=mask land bits<>0 in
+                      (has s=a && has p=b && has region=c)<>denied in
+                    result:=(claim,truth):: !result) [false;true]) bodies)
         (commitments 5 10)) (commitments 3 12);
-  !result
+  List.partition (function
+      | Imported f,_ -> f.subject_import<>Unspecified && f.predicate_import<>Unspecified
+      | _ -> false) !result
 
 let () =
-  test "all 256 polarities and commitments on all 16 occupancy models" (fun () ->
-      check (List.length (List.sort_uniq compare (List.map fst forms))=256) "formula count";
+  test "all two-sided and single commitments on all 16 occupancy models" (fun () ->
+      let unique fs=List.length (List.sort_uniq compare (List.map fst fs)) in
+      check (unique forms=256 && unique single=128) "formula count";
+      let forms=forms @ single in
       List.iter (fun mask ->
           let r=ok (evaluate ~policy ~structure:(structure mask) ~premises:(List.map fst forms)
               ~goal:(Plain "−S+P") ()) in
@@ -82,6 +87,18 @@ let () =
               let r=ok (ask ~policy ~premises:[p] ~goal:q ()) in
               if verdict r.certificate.answer<>wanted then
                 failwith (Printf.sprintf "forms %d and %d" i j)) truths) truths);
+  test "one commitment on either side works as a premise and as a question" (fun () ->
+      (* Each pair fixes one region to be occupied or empty. Together
+         they determine all truth values, including on the empty carrier. *)
+      List.iter (fun mask ->
+          let choose (bit,yes,no)=Plain (if mask land bit=0 then no else yes) in
+          let facts=List.map choose [1,"+S+P","−S−P";2,"+S−P","−S+P";
+                                     4,"+(−S)+P","−(−S)−P";8,"+(−S)−P","−(−S)+P"] in
+          List.iter (fun (claim,truth) ->
+              let holds=truth mask in
+              expect facts claim (if holds then Yes else No);
+              expect (claim::facts) (List.hd facts) (if holds then Yes else Conflict))
+            single) regions);
   test "bare, explicit and conditional readings give different judgments" (fun () ->
       let a=Plain "−S+P" and i=Plain "+S+P" and empty=Plain "−S−S" in
       let strong=with_import "−S+P" and weak=with_import ~denied:true "+S−P" in
@@ -119,7 +136,10 @@ let () =
            check (List.map origin [s;p;body]=[Subject_import 0;Predicate_import 0;Source 0])
              "lost source of a commitment";
            List.iter (fun proofs -> reject {c with answer=Compared {sides with positive=Closed proofs}})
-             [[s;p];[s;p;p];[p;s;body];[s;p;body;body]]
+             [[s;p];[s;p;p];[p;s;body];[s;p;body;body]];
+           let damaged x={x with evidence=Tfl.Ground_terms.Separate (1,1,[])} in
+           List.iter (fun proofs -> reject {c with answer=Compared {sides with positive=Closed proofs}})
+             [[damaged s;p;body];[s;damaged p;body];[s;p;damaged body]]
        | _ -> failwith "missing import cases");
       ignore (refused Resource_limit (ask ~max_work:(r.work-1) ~policy ~premises ~goal ()));
       check (ok (ask ~max_work:r.work ~policy ~premises ~goal ())=r) "recovery");
@@ -133,4 +153,40 @@ let () =
       let premises=List.init 40 (fun _ -> neg) @ ps in
       ignore (refused Resource_limit (ask ~max_work:100000 ~policy ~premises ~goal ()));
       expect [Plain "+S+P";goal] neg No);
+  test "a supplied model selects one complete path without searching its siblings" (fun () ->
+      (* Empty S satisfies either denial of inhabited S. The claims
+         coincide but each choice has its own source occurrence. *)
+      let neg=with_import ~predicate:Inhabited ~denied:true "−S+S" in
+      let premises=List.init 12 (fun _ -> neg) and goal=Plain "−A+B" in
+      let r=run premises goal in
+      let c=r.certificate in
+      let later l=match l.origin with
+        | Subject_import i -> {l with origin=Predicate_import i}
+        | _ -> l in
+      match c.answer with
+      | Compared ({base;positive=Model p;negative=Model q} as sides) ->
+          let choose w={w with lines=List.map later w.lines} in
+          let base=choose base in
+          let check_path lines expected =
+            let answer=Compared {base={base with lines};
+                                 positive=Model (choose p);negative=Model (choose q)} in
+            check (ok (verify ~max_work:r.work ~policy ~premises ~goal {c with answer})=expected)
+              "model path" in
+          check_path base.lines true;
+          let change_last f=match List.rev base.lines with
+            | l::rest -> List.rev_append rest (f l)
+            | [] -> failwith "missing import lines" in
+          (* A tautology keeps the empty model valid. Only the check
+             against the source can reject this replacement. *)
+          let tautology=List.find (fun l -> l.origin=Vocabulary ("A",false)) base.lines in
+          (* Denying the body is a legal choice, but the empty model
+             cannot witness an S outside S. *)
+          let wrong_path={origin=Source 12;claim=Tfl.Ground_terms.classify (Harness.p "+S−S")} in
+          List.iter (fun lines -> check_path lines false)
+            [[];List.tl base.lines;change_last (fun _ -> []);change_last (fun l -> [l;l]);
+             change_last (fun l -> [{l with origin=Predicate_import 1}]);
+             change_last (fun l -> [{l with claim=tautology.claim}]);
+             change_last (fun _ -> [wrong_path])];
+          check (sides.base.lines<>base.lines) "unchanged choice"
+      | _ -> failwith "expected three models");
   finish "import models"
