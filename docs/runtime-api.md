@@ -618,3 +618,35 @@ Each group has its ordered list of structural `values` and all
 base even when no rows exist. With `~columns:[]` any supported rows
 contribute to a single empty tuple. See [the named existential distinction](filters.md#coverage-and-projection)
 and the [worked application](../examples/reading_list.ml).
+
+## Named support
+
+Use `cmd` set to `support` with exactly `program` and `query`.
+Each example is one engine request.
+
+```jsonl
+{"cmd":"support","program":"±a*+Reader\n±a*−Reader","query":"±a*+Reader"}
+{"cmd":"support","program":"±a*+Reader\n@term Flag","query":{"goal":"±a*+Flag","rules":[{"body":["±?x+Reader"],"head":"±?x+Flag"}]}}
+{"cmd":"support","program":"±a*+Reader\n±a*−Reader","query":{"conditions":["±?x+Reader"],"columns":["?x"]}}
+```
+
+A question string abbreviates a `goal` object. Pass `conditions`
+together with `columns` for a selection. Objects accept optional
+`rules` and an integer `max_work` from 1 through 8,000,000. Reject
+duplicates, unknown fields and mixed requests. The same object is
+one argument to [the human command](command-line.md#support).
+
+A success carries `profile` equal to `named-support-0.1`, `work` and
+the [evidence](support.md#identity-evidence). `inputs`, `declarations`
+and `rules` retain the sources. `identities` records each representative
+and positive link. Each entry in `steps` supplies a key and either a
+premise ID, reflexivity or a rule instance with its parents. Step,
+premise and rule IDs start at one. Assignment indices start at zero.
+
+Direct answers give the original `query`, normalized `question`,
+`state`, `support` and `opposition`. Each side gives `reason` equal to
+`derived` with step IDs or `no-derivation` with an empty list.
+Selections give `conditions`, `columns`, `complete`, `rows` and
+`groups`. Each row includes a binding and the separate checks.
+A disputed result is successful. A failed compilation, rejected
+field or unfinished search yields no four-state result.

@@ -138,3 +138,12 @@ only when the opponents list covers its entire membership. Empty
 columns give a single group if there is any assignment. An empty
 catalog with a variable gives no rows or groups. Recheck with
 `Support_query.verify ~rules program conditions ~columns report`.
+
+## Process interfaces
+
+Use [the command or REPL](command-line.md#support) for human results
+and [the engine](runtime-api.md#named-support) for structured records.
+The operation name explicitly selects this policy for one request.
+The next classical query still checks consistency. Missing proofs
+appear as empty step lists. A stopped evaluation cannot establish
+that a list is empty.

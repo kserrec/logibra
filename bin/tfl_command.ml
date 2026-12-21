@@ -34,6 +34,7 @@ let usage =
   tfl query [--json] FILE.tfl PROPOSITION
   tfl ask [--json] FILE.tfl PROPOSITION
   tfl signed-ask [--json] FILE.tfl PROPOSITION
+  tfl support [--json] FILE.tfl QUESTION-OR-JSON
   tfl signed-find [--json] [--max-work N] FILE.tfl QUERY
   tfl signed-consistency [--json] FILE.tfl
   tfl signed-equivalence [--json] LEFT RIGHT
@@ -63,6 +64,8 @@ let repl_help =
       Check consistency and both sides using only unary atoms in the program.
   signed-ask PROPOSITION
       Check both sides under signed unary class semantics.
+  support QUESTION-OR-JSON
+      Keep independent evidence for each sign, including disputed facts.
   signed-find [--max-work N] QUERY
       Check each named object, for example signed-find ±?who+Reader.
   signed-consistency
@@ -551,6 +554,7 @@ type request =
   | Query of string
   | Ask of string
   | Signed_ask of string
+  | Support of string
   | Signed_find of int * string
   | Signed_consistency
   | Describe of string
@@ -559,6 +563,7 @@ let request_labels = function
   | Query _ -> ("query", "query")
   | Ask _ -> ("ask", "query")
   | Signed_ask _ -> ("signed-ask", "query")
+  | Support _ -> ("support", "query")
   | Signed_find _ -> ("signed-find", "query")
   | Signed_consistency -> ("signed-consistency", "program")
   | Describe _ -> ("describe", "term")
@@ -570,6 +575,12 @@ let evaluate loaded = function
   | Ask source ->
       Tfl.Runtime.ask (Tfl.Source_file.runtime loaded) source
       |> locate_program_failure loaded |> Result.map (ask_presentation loaded)
+  | Support source ->
+      Support_view.text (Tfl.Source_file.runtime loaded) source
+      |> locate_program_failure loaded
+      |> Result.map (fun (v:Support_view.view) ->
+          v.status, String.concat "\n" (List.rev (List.rev_map escape_terminal_field v.lines)),
+          file_field loaded :: v.fields)
   | Signed_ask source ->
       Signed.ask (Tfl.Source_file.runtime loaded) source
       |> locate_program_failure loaded |> Result.map (signed_ask_presentation loaded)
@@ -762,6 +773,7 @@ let parse_repl_command line =
   | "ask" -> request (fun source -> Ask source)
   | "describe" -> request (fun source -> Describe source)
   | "consistency" -> takes_no_argument Repl_consistency
+  | "support" -> request (fun source -> Support source)
   | "signed-ask" -> request (fun source -> Signed_ask source)
   | "signed-find" ->
       let limit, source = match command_and_argument argument with
@@ -990,6 +1002,7 @@ let main () =
   | Ok (json, [ "check"; path ]) -> run_check ~json path
   | Ok (json, [ "query"; path; source ]) -> run_request ~json path (Query source)
   | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)
+  | Ok (json, [ "support"; path; source ]) -> run_request ~json path (Support source)
   | Ok (json, [ "signed-ask"; path; source ]) ->
       run_request ~json path (Signed_ask source)
   | Ok (json, ("signed-find" :: args)) ->

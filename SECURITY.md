@@ -150,6 +150,15 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-20**. Reviewed the [support operation](docs/support.md)
+  from guarded compilation through JSON and terminal rendering.
+  Duplicate and misplaced fields are refused. A 100-assignment probe
+  amplified a long variable name across the retained proofs. Each
+  recorded binding now charges both names against the shared work
+  limit. The command tests check visible escaping of zero-width
+  characters in proof lines and recovery after a malformed request.
+  These are work bounds, with no hard process memory guarantee.
+
 - **2026-12-20**. The [Phase 7 review](docs/phase-7-review.md)
   found that a large fixed vocabulary made each binary search step
   scan the owner list. Search now shares the remaining names across

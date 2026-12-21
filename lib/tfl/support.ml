@@ -29,9 +29,12 @@ type index = {
   mutable count:int
 }
 
-let literal (o:Runtime.occurrence) (p:Ast.prop) =
-  let outside () = reject ~span:o.span (Printf.sprintf "line %d" o.span.start_pos.line)
-      o.text "Support requires explicitly signed ground facts" in
+let literal program (o:Runtime.occurrence) (p:Ast.prop) =
+  let outside () =
+    let s = List.nth (Runtime.statements program) (o.id-1) in
+    raise (Reject {kind=Outside_fragment;where=Some (Printf.sprintf "line %d" s.line);
+      message="Support requires explicitly signed ground facts";span=Some s.span;
+      source_line=Some s.source_line;pos=None;end_pos=None}) in
   let left = match p.subject with
     | {sign=Wild;term=Atom {name;singular};_} -> name,singular
     | _ -> outside () in
@@ -67,7 +70,7 @@ let index budget program =
   let declared = List.filter_map (fun (d:Declarations.declaration) -> d.statement_id)
       (Runtime.declarations program) in
   let facts = List.filter_map (fun ((o:Runtime.occurrence),p) ->
-      if List.mem o.id declared then None else Some (o,literal o p))
+      if List.mem o.id declared then None else Some (o,literal program o p))
       (Runtime.premises program) in
   let links = Support_identity.forest budget ctx.catalog facts in
   let db = {ctx;links;by_key=Keys.empty;reversed=[];count=0} in
@@ -99,7 +102,7 @@ let close budget db rules =
             rule.conditions in
         let conclusion = instantiate budget rule.output values in
         if List.for_all Option.is_some parents then (
-          let binding = List.map (fun (x,e) -> x,e.Object_catalog.key) values in
+          let binding = binding budget values in
           let proof = Applied {round;rule_id=rule.id;assignment;binding;
                                parents=List.map Option.get parents} in
           Hashtbl.add fired instance ();

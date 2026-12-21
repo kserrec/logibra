@@ -171,20 +171,30 @@ let ground pattern assignment =
   {symbol=pattern.predicate;positive=pattern.sign;
    names=if pattern.reverse then List.rev names else names}
 
+let binding budget assignment =
+  List.map (fun (variable,entry) ->
+      let key = entry.Object_catalog.key in
+      (* Both strings recur in every serialized proof or answer row. *)
+      pay budget (64 + 4 * (String.length variable + String.length (fst key)));
+      variable,key) assignment
+
 let weight key =
   let symbol = match key.symbol with Identity -> 0 | Class n | Edge n -> String.length n in
   List.fold_left (fun cost (name,_) -> cost+String.length name) (64+symbol) key.names
 
-let render budget key =
-  pay budget (4 * weight key);
+let print_key key =
   let atom (name,singular) = Ast.Atom {name;singular} in
   let subject,predicate = match key.symbol,key.names with
     | Class name,[x] -> x,atom (name,false)
     | Edge name,[x;y] -> x,Ast.Rel {head=atom (name,false);objects=[Infer.st Wild (atom y)]}
     | Identity,[x;y] -> x,atom y
     | _ -> invalid_arg "Invalid ground key" in
-  let text = Notation.print_proposition {subject=Infer.st Wild (atom subject);
-      predicate=Infer.st (if key.positive then Plus else Minus) predicate} in
+  Notation.print_proposition {subject=Infer.st Wild (atom subject);
+      predicate=Infer.st (if key.positive then Plus else Minus) predicate}
+
+let render budget key =
+  pay budget (4 * weight key);
+  let text = print_key key in
   Option.iter (fun f -> raise (Reject f)) (Safe.source_too_large ~where:"ground rule" text);
   text
 

@@ -1617,4 +1617,40 @@ let () =
           check
             (contains (string_field "message" first_error) "\\xFF")
             "failure message visibly escapes the malformed path byte"));
+  test "support keeps both reasons, reports all four statuses and recovers in the REPL" (fun () ->
+      with_temp "±a*+Reader\n±a*−Reader\n±b*+Book\n" (fun path ->
+          let dir=Filename.dirname path in
+          let q="±a*+Reader" in
+          let code,human=run_from dir ["support";path;q] in
+          check (code=5 && contains human "both  Support #1  Opposition #2" &&
+                 contains human "line 1" && contains human "line 2") "lost sides";
+          List.iter (fun (query,state,code) ->
+              let status,output=run_from dir ["support";"--json";path;query] in
+              let r=json output in
+              check (status=code && string_field "state" r=state &&
+                     string_field "profile" r="named-support-0.1") "support state")
+            [q,"both",5; "±b*+Book","supported-only",0; "±b*−Book","opposed-only",1;
+             "±a*+Book","neither",1];
+          let code,out,err=run_from_input_streams dir ["repl";"--json";path]
+              ("support {bad}\nsupport "^q^"\nask "^q^"\nquit\n") in
+          match json_records out with
+          | [_;bad;both;classic;_] ->
+              check (code=0 && err="" && not (bool_field "ok" bad) &&
+                     string_field "state" both="both" && int_field "command_exit_status" both=5
+                     && int_field "command_exit_status" classic=5 &&
+                     Yojson.Safe.Util.member "state" classic=`Null) "profile contamination"
+          | _ -> failwith "session desynchronized"));
+  test "support preserves the original diagnostic and escapes human evidence" (fun () ->
+      with_temp "±a*+P\n  −P+Q\n" (fun path ->
+          let code,out=run_from (Filename.dirname path) ["support";"--json";path;"±a*+P"] in
+          let member=Yojson.Safe.Util.member in
+          let err=json out |> member "errors" |> Yojson.Safe.Util.index 0 in
+          check (code=2 && member "source" err=`String path && member "line" err=`Int 2
+                 && member "column" err=`Int 3 && member "source_line" err=`String "  −P+Q")
+            "lost original statement");
+      let q="±\"a\u{200B}b\"*+P" in
+      with_temp q (fun path ->
+          let code,out=run_from (Filename.dirname path) ["support";path;q] in
+          check (code=0 && contains out "\\u{200B}" && not (contains out "\u{200B}"))
+            "raw control in proof"));
   finish "tfl command tests"

@@ -15,7 +15,7 @@
 The `tfl` executable is the human-facing interface for one complete TFL source file and
 for an interactive session over that file. It is separate from the long-lived `logibra-engine`
 JSON-lines process documented in [runtime-api.md](runtime-api.md). The interfaces call the
-same total `Tfl.Runtime` operations and cannot change a logical result.
+same guarded library operations on programs compiled by `Tfl.Runtime`.
 
 The public command name is exactly `tfl`. During source development, `opam exec --` selects
 an opam environment and `dune exec` launches a build-tree target; neither prefix is part of
@@ -75,6 +75,7 @@ tfl check [--json] FILE.tfl
 tfl query [--json] FILE.tfl PROPOSITION
 tfl ask [--json] FILE.tfl PROPOSITION
 tfl signed-ask [--json] FILE.tfl PROPOSITION
+tfl support [--json] FILE.tfl QUESTION-OR-JSON
 tfl signed-find [--json] [--max-work N] FILE.tfl QUERY
 tfl signed-consistency [--json] FILE.tfl
 tfl signed-equivalence [--json] LEFT RIGHT
@@ -190,6 +191,26 @@ Input or resource failure before enumeration exits 2 without rows.
 See the [grammar and scope](query-variables.md) for the meaning of
 the placeholder and the distinction from existential assertions.
 
+### `support`
+
+Use the [named support operation](support.md) to inspect a dispute.
+For a file containing both `±a*+Reader` and `±a*−Reader`, run
+
+```sh
+tfl support library.tfl '±a*+Reader'
+tfl support --json library.tfl '{"conditions":["±?who+Reader"],"columns":["?who"]}'
+```
+
+The first command prints `both` and cites each proof by number.
+Follow those numbers to the original lines or rule applications.
+The second lists the named bindings, including opposed and disputed
+rows. In the REPL omit `tfl`, the flag and the filename. For a direct
+question, `supported-only` exits 0, `opposed-only` and `neither` exit 1,
+and `both` exits 5. A complete selection exits 0. Classical `ask` on
+the same disputed premises exits 5 and withholds every ordinary answer,
+including answers unrelated to the dispute. See the
+[request fields](runtime-api.md#named-support) for adding rules.
+
 ### Signed class commands
 
 Use [signed unary classes](signed-terms.md) when a description contains
@@ -244,6 +265,7 @@ physical input line:
 query PROPOSITION
 ask PROPOSITION
 signed-ask PROPOSITION
+support QUESTION-OR-JSON
 signed-find [--max-work N] QUERY
 signed-consistency
 signed-equivalence LEFT <=> RIGHT
@@ -313,7 +335,7 @@ failure record, and exits with status `2` or `4`.
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, or proposition input failed. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
-| `5` | `conflict` | `ask`, `signed-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. |
+| `5` | `conflict` | `ask`, `signed-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. A direct `support` question found both signs and returns both proofs. |
 
 An operation can produce useful output with a nonzero status. In particular, `describe`
 can return supported answers with status `3`, and `query` can return an exact open-world

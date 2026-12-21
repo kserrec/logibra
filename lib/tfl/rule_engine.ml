@@ -112,7 +112,7 @@ let evaluate mode cancelled budget supplied ~source ~rules ~goal =
       within rule.output (fun () -> ignore (render budget conclusion));
       if List.for_all ((=) Yes) statuses && not (Hashtbl.mem seen pair) then (
         Hashtbl.add seen pair ();
-        let binding = List.map (fun (x,e) -> x,e.Object_catalog.key) assignment in
+        let binding = binding budget assignment in
         let step = {rule_id=rule.id;assignment=index;binding;parents;conclusion} in
         enabled.(rule.id) <- step :: enabled.(rule.id))
       else if List.exists2 (fun p status -> status<>Yes && schedule.stable p.predicate)

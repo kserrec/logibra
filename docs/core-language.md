@@ -629,6 +629,18 @@ obversion and contraposition, with conversion and double negation absorbed by ca
 form and a 64-node cap. A found `rewrite` path is a sound equivalence witness. A missing
 path is not a complete proof of non-equivalence.
 
+### 10.5 Named support
+
+The opt-in [named support profile](support.md) operates on signed
+ground facts, declarations and separate rule fields. It leaves the
+grammar of a TFL file intact. With both signs of Reader(a) and only
+the positive sign of Book(b), `support` gives `both` for Reader(a),
+`supported-only` for Book(b), and `neither` for Book(a). A request for
+the negative sign of Book(b) gives `opposed-only`. Each side cites
+its own evidence. Classical `ask` first checks consistency and reports
+the premise conflict for all four requests. No conclusion follows
+from the dispute alone in either operation.
+
 ## 11. English readings
 
 Readings are deterministic audit text, not semantics. The mechanics appendix gives every

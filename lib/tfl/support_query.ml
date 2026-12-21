@@ -29,9 +29,7 @@ let product budget db ~where conditions =
 let row budget db product index =
   pay budget (128 + 32 * List.length product.variables);
   let assignment = product.at index in
-  let binding = List.map (fun (v,e) ->
-      pay budget (String.length v + String.length (fst e.Object_catalog.key));
-      v,e.key) assignment in
+  let binding = binding budget assignment in
   let checks = List.map (fun p ->
       let key = instantiate budget p assignment in
       inspect budget db key) product.patterns in

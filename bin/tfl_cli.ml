@@ -149,6 +149,18 @@ let cmd_consistency =
 let cmd_equivalence =
   equivalence_request "equivalence" Tfl.Runtime.equivalent equivalence_fields
 
+let cmd_support json =
+  let keys = Yojson.Safe.Util.keys json in
+  if List.length keys<>3 || List.sort String.compare keys<>["cmd";"program";"query"] then
+    error "support expects exactly cmd, program and query"
+  else with_string_field "program" json (fun source ->
+      with_compiled_program source (fun program ->
+          match member "query" json with
+          | None -> error "missing support query"
+          | Some query ->
+              Support_view.request program query
+              |> runtime_response "support" (fun v -> v.Support_view.fields)))
+
 let cmd_signed_ask =
   program_request "signed-ask" "query"
     (fun p q -> Tfl.Runtime.Signed.ask p q) signed_ask_fields
@@ -220,6 +232,7 @@ let commands =
     ("describe", cmd_describe);
     ("consistency", cmd_consistency);
     ("equivalence", cmd_equivalence);
+    ("support", cmd_support);
     ("signed-ask", cmd_signed_ask);
     ("signed-find", cmd_signed_find);
     ("signed-consistency", cmd_signed_consistency);
@@ -267,6 +280,7 @@ let usage program_name =
   {"cmd":"consistency","program":"+-Socrates*+Man\n+-Socrates*-Man"}
   {"cmd":"equivalence","left":"-Dog+Mammal","right":"-(−Mammal)+(−Dog)"}
   {"cmd":"signed-ask","program":"−X+(+Y+Z)","query":"−X+Y"}
+  {"cmd":"support","program":"±a*+Reader\n±a*−Reader","query":"±a*+Reader"}
   {"cmd":"signed-find","program":"±Ada*+Reader","query":"±?who+Reader","max_work":20000}
   {"cmd":"signed-consistency","program":"±Ada*+(+Reader−Staff)"}
   {"cmd":"signed-equivalence","left":"+a+a","right":"−(−a)+a"}

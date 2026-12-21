@@ -2820,3 +2820,9 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 ### Step 25.2d
 
 - The [selection checks](test/test_support_query.ml) cover all 16 pairs of signed row states. A disputed difference filter preserves both aliases and all four assignments. Empty products, delayed opposition, altered rows and exhaustion before projection had their expected separate outcomes. All eleven focused fact, rule and query groups passed.
+
+### Step 25.2e
+
+- [Human](docs/command-line.md#support) and [engine](docs/runtime-api.md#named-support) clients share a request decoder and evidence records. The language reference distinguishes explicit support from classical conflict. All 38 command groups and 127 engine checks passed, including exact statuses, both proof references, malformed requests, terminal escaping, selection and session recovery.
+- Independent review found repeated variable names omitted from the cost of each proof and a missing source excerpt for an unsupported second line. The shared binding charge and original statement locations now cover those cases. The reviewed tests exercise three large widths and an indented second line.
+- One of six deliberate changes survived the original tests. A four-round cycle now detects stopping after one round. All six failed the intended tests on a second pass and all restored controls passed. The final independent review found no further issues in these corrections.

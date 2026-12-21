@@ -850,4 +850,30 @@ let () =
   check "a request after non-object JSON is still processed"
     (field "ok" replies.(4) = "true");
 
+  let support_rows = run [
+    {|{"cmd":"support","program":"±a*+P","query":"±a*+P","query":"±a*−P"}|};
+    {|{"cmd":"support","program":"±a*+P","query":"±a*+P","max_work":1}|};
+    {|{"cmd":"support","program":"±a*+P","query":{"goal":"±a*+P","goal":"±a*−P"}}|};
+    {|{"cmd":"support","program":"±a*+P","query":{"goal":"±a*+P","max_work":1}}|};
+    {|{"cmd":"support","program":"±a*+P\n±a*−P","query":"±a*+P"}|};
+    {|{"cmd":"support","program":"±a*+P\n@term Q","query":{"goal":"±a*+Q","rules":[{"body":["±?x+P"],"head":"±?x+Q"}]}}|};
+    {|{"cmd":"support","program":"±a*+P\n±a*−P","query":{"conditions":["±?x+P"],"columns":["?x"]}}|}
+  ] |> Array.of_list in
+  check "invalid support fields and budget exhaustion withhold the state"
+    (Array.for_all (fun r -> field "state" r="<absent>") (Array.sub support_rows 0 4) &&
+     Array.for_all (fun r -> field "error" r="support expects exactly cmd, program and query")
+       (Array.sub support_rows 0 2) &&
+     Array.for_all (fun r -> field "ok" r="false") (Array.sub support_rows 2 2) &&
+     List.map (fun i -> Yojson.Safe.from_string support_rows.(i)
+          |> Yojson.Safe.Util.member "errors" |> Yojson.Safe.Util.index 0
+          |> Yojson.Safe.Util.member "class") [2;3] =
+       [`String "syntactic";`String "resource_limit"]);
+  check "independent reasons survive protocol recovery"
+    (field "state" support_rows.(4)="both" &&
+     field "support" support_rows.(4)={|{"reason":"derived","steps":[1]}|} &&
+     field "opposition" support_rows.(4)={|{"reason":"derived","steps":[2]}|});
+  check "support rule and selection operations"
+    (field "state" support_rows.(5)="supported-only" &&
+     field "opposition" support_rows.(5)={|{"reason":"no-derivation","steps":[]}|} &&
+     field "groups" support_rows.(6)={|[{"values":[{"name":"a","singular":true}],"members":[0],"state":"both","witnesses":[0],"opponents":[0]}]|});
   Printf.printf "cli boundary: %d checks passed\n" !checks
