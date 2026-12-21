@@ -487,3 +487,8 @@
  (name test_restricted)
  (modules test_restricted)
  (libraries tfl test_support))
+
+(test
+ (name test_import)
+ (modules test_import)
+ (libraries tfl test_support))

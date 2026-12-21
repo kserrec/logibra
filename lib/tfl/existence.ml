@@ -23,6 +23,7 @@ let header a =
   let anchor k = line (Vocabulary k) (dyad Minus (atom k) Plus (atom k)) in
   let anchors=List.map anchor (a.names @ a.classes) in
   match a.policy with
+  | Language_adaptive -> Infer.engine_error "Explicit import currently supports direct evaluation only"
   | Free ->
       let x=atom existence in
       let top=Neg (conjunction x (Neg x)) in
@@ -40,7 +41,7 @@ let free_claim (p:prop) =
 
 let assumptions a side =
   let source s =
-    let p=match a.policy with Free -> free_claim s.prop | Model_adaptive _ -> s.prop in
+    let p=match a.policy with Free -> free_claim s.prop | Model_adaptive _ | Language_adaptive -> s.prop in
     line (Source s.id) p in
   let extra = match side with
     | Base -> []

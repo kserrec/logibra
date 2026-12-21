@@ -2860,3 +2860,7 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 ### Step 8.5
 
 - Every pair of eight dyads under five different restriction lists agreed with independent enumeration of all 16 two-class occupancies. All 320 comparisons replayed. Class-only witnesses did not become facts at a chosen name. Reusing evidence under a changed restriction or Free failed. All 16 existence groups passed.
+
+### Step 8.6
+
+- [Direct checks](test/test_import.ml) compared 256 distinct formulas against all 16 region occupancies, including no points, for 4,096 agreements. Both ordinary signs and complemented classes were checked. Cross-policy import, import on names or edges and a missing commitment were refused. All 19 existence groups passed.

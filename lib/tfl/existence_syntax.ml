@@ -6,8 +6,13 @@ module G = Ground_terms
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
 
-type policy = Free | Model_adaptive of string list
-type statement = Plain of string
+type policy = Free | Model_adaptive of string list | Language_adaptive
+type commitment = Unspecified | Inhabited | Empty | Complement_inhabited | Complement_empty
+type statement =
+  | Plain of string
+  | Imported of {
+      body:string; subject_import:commitment; predicate_import:commitment; denied:bool
+    }
 type source = { id:int; written:statement; span:Source.span; prop:prop }
 type restriction = { number:int; field:string; location:Source.span; term:term }
 type argument = {
@@ -22,7 +27,9 @@ type evaluation = {
 let profile = function
   | Free -> "free-terms-0.1"
   | Model_adaptive _ -> "restricted-classes-0.1"
-let text = function Plain s -> s
+  | Language_adaptive -> "explicit-import-0.1"
+let text = function Plain s -> s | Imported f -> f.body
+let base = function Neg t -> t | t -> t
 let existence = "X",false
 let atom (name,singular) = Atom {name;singular}
 let key = function
@@ -46,18 +53,26 @@ let validate p =
       ignore (G.classify p)
   | _ -> outside ()
 
-let parse b ~where written =
+let parse b policy ~where written =
   let s=text written in
   let* {Source.value=prop;range}=Safe.parse_located ~where s in
   Safe.guard ~where (fun () ->
       pay b (128 + 4 * String.length s);
       validate prop;
+      (match written with
+       | Plain _ -> ()
+       | Imported f ->
+           if policy<>Language_adaptive then Infer.engine_error "Import requires Language_adaptive";
+           if not (general prop.subject.term && general prop.predicate.term) then
+             Infer.engine_error "Import requires two general classes";
+           if f.subject_import=Unspecified && f.predicate_import=Unspecified then
+             Infer.engine_error "Specify at least one import condition");
       prop,Source.span_of_range s range,written)
   |> Result.map_error (Safe.locate s range)
 
 let restrictions b policy premises goal =
   match policy with
-  | Free -> Ok []
+  | Free | Language_adaptive -> Ok []
   | Model_adaptive fields ->
       if fields=[] then Infer.engine_error "Expected at least one required class";
       let remaining=ref (Safe.max_argument_bytes - String.length (text goal)) in
@@ -89,16 +104,16 @@ let restrictions b policy premises goal =
 
 let prepare b policy ~premises ~goal =
   let* restrictions=restrictions b policy premises goal in
-  let parse=parse b in
+  let parse=parse b policy in
   let* ps,q=Statements.read_inputs ~bytes:(fun s -> String.length (text s))
       ~overflow:"Existence argument exceeds one MiB" parse parse premises goal in
   let keys=ref Atomic.Atoms.empty and relations=ref G.Relations.empty in
   (match policy with
+   | Language_adaptive -> ()
    | Free -> keys:=Atomic.Atoms.singleton existence ()
    | Model_adaptive _ ->
        List.iter (fun r ->
-           let t=match r.term with Neg t -> t | t -> t in
-           keys:=Atomic.Atoms.add (key t) () !keys) restrictions);
+           keys:=Atomic.Atoms.add (key (base r.term)) () !keys) restrictions);
   let source id (prop,span,written) =
     Ast.iter_prop_atoms (fun role name singular ->
         pay b (64 + String.length name);
@@ -125,20 +140,23 @@ let compile ?max_work ~policy ~premises ~goal () =
 
 (* Direct interpretation of the original source, independent of the
    proof translation. Row numbers refer to the outer carrier. *)
+let inhabited b (m:F.index) t =
+  let k=key (base t) and positive=match t with Neg _ -> false | _ -> true in
+  let rec witness i =
+    i<m.n && (pay b (8 + String.length (fst k));
+              F.Members.mem (k,i) m.unary=positive || witness (i+1)) in
+  witness 0
+
 let index b a (structure:F.t) =
   if a.policy=Free && structure.size=0 then
     Infer.engine_error "Free terms need a nonempty outer domain";
   let m=F.index_symbols b ~names:a.names ~classes:a.classes ~relations:a.relations structure in
   List.iter (fun r ->
-      let t,positive=match r.term with Neg t -> t,false | t -> t,true in
-      let rec witness i =
-        if i=m.n then Infer.engine_error (Printf.sprintf "Required class %d is empty" r.number);
-        pay b (8 + String.length r.field);
-        if F.Members.mem (key t,i) m.unary<>positive then witness (i+1) in
-      witness 0) a.restrictions;
+      if not (inhabited b m r.term) then
+        Infer.engine_error (Printf.sprintf "Required class %d is empty" r.number)) a.restrictions;
   m
 
-let holds b policy (m:F.index) source =
+let body_holds b policy (m:F.index) source =
   let p=source.prop in
   let existing i=policy<>Free || F.Members.mem (existence,i) m.unary in
   let owner t=Atomic.Atoms.find (key t) m.owner in
@@ -168,6 +186,21 @@ let holds b policy (m:F.index) source =
           if existing i && member i p.subject.term && signed (member i p.predicate.term)<>every
           then not every else scan (i+1)) in
       scan 0
+
+let holds b policy m source =
+  let body=body_holds b policy m source in
+  let meets t = function
+    | Unspecified -> true
+    | Inhabited -> inhabited b m (base t)
+    | Empty -> not (inhabited b m (base t))
+    | Complement_inhabited -> inhabited b m (Neg (base t))
+    | Complement_empty -> not (inhabited b m (Neg (base t))) in
+  match source.written with
+  | Plain _ -> body
+  | Imported f ->
+      let asserted=body && meets source.prop.subject.term f.subject_import &&
+                          meets source.prop.predicate.term f.predicate_import in
+      asserted<>f.denied
 
 let evaluate ?max_work ~policy ~structure ~premises ~goal () =
   run ?max_work ~policy ~premises ~goal (fun b argument ->

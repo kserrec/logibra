@@ -1,5 +1,4 @@
 {
-  "3": "Fidelity dataset checks",
   "7": "Proof search and refutation",
   "8": "Guarded parsing and inference",
   "12": "Differential test corpus",
@@ -52,6 +51,5 @@
   "170": "Public query verdicts",
   "172": "Graph connection analysis",
   "174": "Model budget configuration",
-  "176": "Prompt overlap checks",
   "184": "Graphify project workflow"
 }

@@ -223,3 +223,36 @@ proof, take the witness of `+S+S`, apply `−S+P` at that point, and
 obtain `+S+P`. The denial `−S−P` would exclude that same point.
 No name was chosen. The domain restriction cannot justify
 `±a*+S` for an arbitrary a.
+
+## Explicit import
+
+`Language_adaptive` selects `explicit-import-0.1`. Interpret a
+`Plain` field just as in the ordinary profile. Allow empty classes,
+and an empty domain when no name requires an owner. To say that
+S exists and all S are P, write
+
+```ocaml
+let all_with_witness = Tfl.Existence.Imported {
+  body="−S+P"; subject_import=Inhabited;
+  predicate_import=Unspecified; denied=false
+}
+```
+
+An `Imported` field requires two general classes. For each **base**
+class choose `Inhabited`, `Empty`, `Complement_inhabited` or
+`Complement_empty`. The last means that every individual belongs
+to the class. The two choices apply independently of the signs
+in the dyad. For example the base subject of `−(−S)+P` is S. The
+four choices on each side, eight signed dyads and two outer
+polarities implement the 256 forms. Logibra also allows leaving
+one side `Unspecified` for a single commitment. Use `Plain` to
+leave both unspecified.
+
+Conjoin the chosen requirements with the body, then apply
+`denied` to that **entire** conjunction. The denial in the example
+holds when S is empty or some S lies outside P. The second condition
+alone misses the empty case. To express the conditional reading
+“if S exists, all S are P”, deny the conjunction of S being
+inhabited and `+S−P`. Only this policy accepts import fields.
+In every supplied structure a single commitment needs at most
+one scan of the domain.
