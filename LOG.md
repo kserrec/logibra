@@ -2920,3 +2920,7 @@ checks for single commitments and overlapping spellings.
 
 - [Eleven groups](test/test_numerical_rules.ml) passed, including Murphree's examples on pp. 357–361, the next value after each, removal of the maximum and maxima that are themselves derived.
 - 10,395 questions over pairs and 20,000 over sampled triples from 54 claims matched the separate closure. All 6,612 settled outcomes held in every one of the 6,561 bounded models that satisfied the premises. Swapped parents, a changed remainder and the wrong rule name failed verification.
+
+### Step 9.5
+
+- [Twelve rule groups](test/test_numerical_rules.ml) and six model groups passed. Direct counting compared exact counts over the same 525 models and seven values. A minimum or maximum alone leaves the exact count underived, with a countermodel for each. Reordering, repeating or dropping a half failed verification. The formula printed in 2019 for exactly three holds with two.

@@ -60,6 +60,32 @@ let () =
       (* The maximum and the part can both be derived first. *)
       expect "derived" [count 3 "−M+Q";count 4 "−M−Q";count 6 "+K+P";count 1 "−K+M"]
         (count 2 "−M+P"));
+  test "an exact count needs both bounds" (fun () ->
+      let three=[exactly 3 "+S+P"] in
+      expect "derived" three (exactly 3 "+P+S");
+      expect "derived" three (count 3 "+S+P");
+      expect "derived" three (count 3 "−S−P");
+      expect "denied" three (exactly 2 "+S+P");
+      expect "denied" three (exactly 4 "+S+P");
+      expect "denied" three (exactly 0 "+S+P");
+      fails [count 3 "+S+P"] (exactly 3 "+S+P") [region ["S";"P"] 4];
+      fails [count 3 "−S−P"] (exactly 3 "+S+P") [region ["S";"P"] 2];
+      (* The formula printed in 2019 for exactly three allows two. *)
+      fails [count 2 "+S+P";count 3 "−S−P"] (exactly 3 "+S+P") [region ["S";"P"] 2];
+      expect "derived" [count 0 "−S−P"] (exactly 0 "+S+P");
+      expect "conflict" [exactly 3 "+S+P";exactly 4 "+S+P"] (count 0 "−A+B");
+      (* Ten members with six in P leave exactly four outside it. *)
+      let ten=[exactly 10 "+M+M";exactly 6 "+M+P"] in
+      expect "derived" ten (count 4 "−M+P");
+      expect "derived" ten (count 4 "+M−P");
+      expect "derived" ten (exactly 4 "+M−P");
+      let c=run ten (exactly 4 "+M−P") in
+      match c.outcome with
+      | Derived [a;b] ->
+          List.iter (fun outcome ->
+              check (not (ok (verify ~premises:ten ~goal:(exactly 4 "+M−P") {c with outcome}))) "halves")
+            [Derived [b;a];Derived [a;a];Derived [a];Derived [b;b]]
+      | _ -> failwith "expected two lines");
   test "zero and one give the ordinary dyads" (fun () ->
       expect "derived" [count 0 "−M+P";count 0 "−S+M"] (count 0 "−S+P");
       expect "derived" [count 0 "−M+P";count 1 "+S+M"] (count 1 "+S+P");
@@ -189,7 +215,7 @@ let () =
           | _ -> ()) r.lines;
       check (List.exists (fun l -> match l.rule with Remainder _ -> true | _ -> false) r.lines)
         "no remainder line";
-      check (c.outcome=Derived last && last=3) "expected three lines";
+      check (c.outcome=Derived [last] && last=3) "expected three lines";
       List.iter (fun n ->
           reject "value" (edit n (fun l -> {l with claim={l.claim with value=l.claim.value+1}}));
           reject "side" (edit n (fun l -> {l with claim=deny l.claim}));
@@ -201,7 +227,7 @@ let () =
       reject "own parent" (edit 3 (fun l -> {l with rule=Particular (3,3)}));
       reject "source" (edit 1 (fun l -> {l with rule=Source 0}));
       List.iter (fun outcome -> reject "outcome" {c with outcome})
-        [Denied 3;Derived 1;Derived 4;Conflict (3,1);Not_derived];
+        [Denied 3;Derived [1];Derived [4];Derived [];Derived [3;3];Conflict (3,1);Not_derived];
       reject "invented failure" {c with lines=[];outcome=Not_derived};
       check (not (ok (verify ~premises ~goal:(count 20 "+S+P") c))) "stale goal";
       check (not (ok (verify ~premises:(List.rev premises) ~goal c))) "stale premises");

@@ -22,7 +22,7 @@ have separate model interpretations, checked proofs and
 [comparison results](LOG.md#step-87). Ordinary denoting names keep
 their existing meaning.
 
-**Next is [Step 9.5](#phase-9--murphree-numerical-term-logic)**,
+**Next is [Step 9.6](#phase-9--murphree-numerical-term-logic)**,
 the first unstarted step in document order.
 
 Phases 1–5 shipped
@@ -953,7 +953,7 @@ existence inferences whose denotation conditions have not been met.
 
 **9.4 · Apply the dictum de aliquo. ✅ COMPLETE.** [A maximum membership](docs/numerical-terms.md#rules) limits the rest of a class. A part larger than its maximum is a conflict. [Checks](LOG.md#step-94).
 
-**9.5** Add exact counts as premises and questions. Require both halves in a proof.
+**9.5 · Add exact counts. ✅ COMPLETE.** [Both halves](docs/numerical-terms.md#exact-counts) are needed in a proof, and either half can be denied. [Checks](LOG.md#step-95).
 
 **9.6** Add compound class terms as counted classes. Admit only the simplification
 from an intersection to its parts at value zero. Test one red non-tall

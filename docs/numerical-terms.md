@@ -196,3 +196,11 @@ A conclusion weaker than the last line is also derived. The number of
 bounds can grow with the square of the number of classes. All work
 shares one budget, and an exhausted budget returns an error in place
 of `Not_derived`.
+
+## Exact counts
+
+`exactly 3 "+S+P"` asserts `+3S+P` and `−3S−P` together. As a premise
+it supplies both lines. As a question it is derived only with a line
+for each half, in that order, and denied by the denial of either. An
+exact zero is the single line `−0S−P`. There is no direct denial of an
+exact count as a premise, since that is a choice between two bounds.

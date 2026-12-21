@@ -12,7 +12,7 @@ type rule =
 type line = { number:int; claim:claim; rule:rule }
 
 type outcome =
-  | Derived of int
+  | Derived of int list  (* one line for each claim of the question *)
   | Denied of int
   | Conflict of int * int
   | Not_derived
@@ -58,9 +58,6 @@ let remainder x y =
 
 module Partners = Map.Make(Int)
 module Literals = Map.Make(struct type t=cls let compare=compare end)
-
-let mentioned a =
-  List.concat_map (fun (s:source) -> [s.claim.left;s.claim.right]) (a.premises @ [a.goal])
 
 (* Classes are numbered in order of appearance. A complement differs in
    the last bit, so the search never compares a spelling again. *)
@@ -134,8 +131,8 @@ let search b argument =
     try
       for i=0 to size/2-1 do add false 0 (2*i) (2*i+1) Identity done;
       List.iter (fun (s:source) ->
-          let c=s.claim in
-          add (c.side=At_least) c.value (code c.left) (code c.right) (Source s.id))
+          List.iter (fun c ->
+              add (c.side=At_least) c.value (code c.left) (code c.right) (Source s.id)) s.claims)
         argument.premises;
       while not (Queue.is_empty queue) do
         let e=Queue.pop queue in
@@ -178,7 +175,7 @@ let trim b lines roots =
   kept,fun i -> rename.(i)
 
 let decide b argument =
-  let goal=argument.goal.claim in
+  let goals=argument.goal.claims in
   let closed,bound,lines=search b argument in
   let proof roots make =
     let lines,rename=trim b lines roots in
@@ -190,10 +187,11 @@ let decide b argument =
   match closed with
   | Some (l,u) -> proof [l;u] (function [l;u] -> Conflict (l,u) | _ -> assert false)
   | None ->
-      match establishes goal,establishes (deny goal) with
-      | Some i,_ -> proof [i] (function [i] -> Derived i | _ -> assert false)
-      | None,Some i -> proof [i] (function [i] -> Denied i | _ -> assert false)
-      | None,None -> {argument;lines=[];outcome=Not_derived}
+      let found=List.filter_map establishes goals in
+      if List.compare_lengths found goals=0 then proof found (fun ids -> Derived ids)
+      else match List.find_map (fun c -> establishes (deny c)) goals with
+        | Some i -> proof [i] (function [i] -> Denied i | _ -> assert false)
+        | None -> {argument;lines=[];outcome=Not_derived}
 
 (* Check every line against its stated parents. The search is not used
    for a positive outcome. [Not_derived] is a claim about exhausting the
@@ -209,7 +207,7 @@ let replay b argument c =
     let valid=l.number=Hashtbl.length known+1 && (match l.rule with
         | Source i ->
             (match List.find_opt (fun (s:source) -> pay b 1; s.id=i) argument.premises with
-             | Some s -> s.claim=l.claim | None -> false)
+             | Some s -> List.mem l.claim s.claims | None -> false)
         | Identity -> l.claim=claim At_most 0 l.claim.left (complement l.claim.left)
         | Universal (x,y) -> from universal x y
         | Particular (x,y) -> from particular x y
@@ -219,8 +217,10 @@ let replay b argument c =
   let settles i c=match Hashtbl.find_opt known i with Some x -> entails x c | None -> false in
   c.argument=argument && List.for_all line c.lines &&
   match c.outcome with
-  | Derived i -> settles i argument.goal.claim
-  | Denied i -> settles i (deny argument.goal.claim)
+  | Derived ids ->
+      List.compare_lengths ids argument.goal.claims=0 &&
+      List.for_all2 settles ids argument.goal.claims
+  | Denied i -> List.exists (fun c -> settles i (deny c)) argument.goal.claims
   | Conflict (l,u) ->
       (match Hashtbl.find_opt known l,Hashtbl.find_opt known u with
        | Some l,Some u -> conflicting l u | _ -> false)

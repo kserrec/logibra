@@ -8,7 +8,7 @@ let refused kind = function
 let region classes size={classes;size}
 let truth ?(premises=[]) model goal=
   let r=ok (evaluate ~model ~premises ~goal ()) in r.premises_hold,r.goal_holds
-let claim s=(ok (compile ~premises:[] ~goal:s ())).goal.claim
+let claim s=List.hd (ok (compile ~premises:[] ~goal:s ())).goal.claims
 
 let () =
   test "the four forms and their denials at every nearby count" (fun () ->
@@ -18,6 +18,8 @@ let () =
         let expect value body wanted =
           check (snd (truth model (count value body))=wanted) (Printf.sprintf "%d %s" value body);
           check (snd (truth model (count ~denied:true value body))=not wanted) "denial" in
+        check (snd (truth model (exactly n "+S+P"))=(sp=n)) "exact";
+        check (snd (truth model (exactly n "+S−P"))=(s=n)) "exact exception";
         expect n "−S+P" (s<=n); expect n "−S−P" (sp<=n);
         expect (n+1) "+S+P" (sp>=n+1); expect (n+1) "+S−P" (s>=n+1);
         expect n "−(−S)+P" (1<=n); expect (n+1) "+(−S)+P" (p>=n+1)
@@ -49,6 +51,7 @@ let () =
       List.iter (fun n -> refused Outside_fragment (compile ~premises:[] ~goal:(goal n) ()))
         [0;-1;min_int];
       refused Outside_fragment (compile ~premises:[] ~goal:(count (-1) "−S+P") ());
+      refused Outside_fragment (compile ~premises:[] ~goal:(exactly 2 "−S+P") ());
       ignore (ok (compile ~premises:[] ~goal:(count 0 "−S+P") ())));
   test "refuse forms outside the counted dyads" (fun () ->
       List.iter (fun body ->
