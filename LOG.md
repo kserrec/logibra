@@ -2816,3 +2816,7 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 ### Step 25.2c
 
 - All ten support groups passed. The [recursive tests](test/test_support_rules.ml) covered every input subset of two signed memberships under mutual positive propagation and a one-way negative rule. Both disputed guards and aliases fire. Earlier parent IDs, independent witnesses, altered evidence, a local conflict created by a rule and an incomplete lookup were checked.
+
+### Step 25.2d
+
+- The [selection checks](test/test_support_query.ml) cover all 16 pairs of signed row states. A disputed difference filter preserves both aliases and all four assignments. Empty products, delayed opposition, altered rows and exhaustion before projection had their expected separate outcomes. All eleven focused fact, rule and query groups passed.

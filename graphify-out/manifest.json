@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797814198.4018064,
-    "seen": 1797814226.6088185,
-    "ast_hash": "a28998c475935c1111d5cbcf800ea023",
+    "mtime": 1797814294.2962651,
+    "seen": 1797814312.7099597,
+    "ast_hash": "ad787228ba955145e87709698c1e42dc",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797814198.2255425,
-    "seen": 1797814226.6088264,
-    "ast_hash": "fa2ab825bf10c3e536469241b37dcf71",
+    "mtime": 1797814294.1495023,
+    "seen": 1797814312.7099662,
+    "ast_hash": "d2f6d0c22a351f7188aa18c0f596afc8",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1369,9 +1369,9 @@
     "semantic_hash": ""
   },
   "docs/support.md": {
-    "mtime": 1797814197.6377947,
-    "seen": 1797814226.609022,
-    "ast_hash": "1482639198a5657e9e81df3f40baa423",
+    "mtime": 1797814293.751257,
+    "seen": 1797814312.7101393,
+    "ast_hash": "05f62c5b6bfb4595fb009283a6333563",
     "semantic_hash": ""
   },
   "lib/tfl/support.ml": {
@@ -1396,6 +1396,18 @@
     "mtime": 1797814182.4445622,
     "seen": 1797814226.6087267,
     "ast_hash": "f84777b8d1647ce2f18b35816f156a41",
+    "semantic_hash": ""
+  },
+  "lib/tfl/support_query.ml": {
+    "mtime": 1797814257.163702,
+    "seen": 1797814312.709617,
+    "ast_hash": "6f420f259be99259ca5989f1e8e81fd9",
+    "semantic_hash": ""
+  },
+  "test/test_support_query.ml": {
+    "mtime": 1797814280.8490615,
+    "seen": 1797814312.7098794,
+    "ast_hash": "bcff5c6e5cd0b65a4640e9abc52c701b",
     "semantic_hash": ""
   }
 }

@@ -126,3 +126,15 @@ application does not enumerate every combination of alternative parents.
 For example Reader(a), ¬Flag(a) and Book(b) with Reader(x) ⇒ Flag(x)
 give both signs for Flag(a), support only for Book(b) and neither sign
 for Book(a). Classical rule feedback stops at the new conflict.
+
+## Selection
+
+Call `Tfl.Support_query.select ~rules program conditions ~columns`.
+Use rule body strings as conditions. Each named substitution has
+an index, binding, the two sets of reasons for each check, and the
+conjunction state. Groups list all member indices in catalog order,
+the supporting witnesses, and the opposed rows. A group is opposed
+only when the opponents list covers its entire membership. Empty
+columns give a single group if there is any assignment. An empty
+catalog with a variable gives no rows or groups. Recheck with
+`Support_query.verify ~rules program conditions ~columns report`.
