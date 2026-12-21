@@ -4,7 +4,7 @@ include Existence_syntax
 open Answer_policy
 open Ast
 
-type origin = Vocabulary of Atomic.atom | Carrier | Source of int
+type origin = Vocabulary of Atomic.atom | Carrier | Required of int | Source of int
 type line = { origin:origin; claim:G.claim }
 type 'a branch = { lines:line list; evidence:'a }
 type certificate = {
@@ -18,17 +18,20 @@ let dyad s subject t predicate = {subject=Infer.st s subject;predicate=Infer.st 
 let conjunction a b = Compound [Infer.st Plus a; Infer.st Plus b]
 
 let header a =
-  (match a.policy with Free -> () | Model_adaptive _ ->
-     Infer.engine_error "Restricted models currently support direct evaluation only");
   (* A tautology mentions every symbol even when it occurs only in the
      question. None of these tautologies puts an outer owner into X. *)
   let anchor k = line (Vocabulary k) (dyad Minus (atom k) Plus (atom k)) in
   let anchors=List.map anchor (a.names @ a.classes) in
-  let x=atom existence in
-  let top=Neg (conjunction x (Neg x)) in
-  line Carrier (dyad Plus top Plus top) :: anchors
+  match a.policy with
+  | Free ->
+      let x=atom existence in
+      let top=Neg (conjunction x (Neg x)) in
+      line Carrier (dyad Plus top Plus top) :: anchors
+  | Model_adaptive _ ->
+      List.map (fun r -> line (Required r.number) (dyad Plus r.term Plus r.term))
+        a.restrictions @ anchors
 
-let translate (p:prop) =
+let free_claim (p:prop) =
   let restrict s = {s with term=conjunction (atom existence) s.term} in
   match p.subject.sign,p.predicate.term with
   | Wild,Atom {singular=true;_} -> {p with predicate=restrict p.predicate}
@@ -36,7 +39,9 @@ let translate (p:prop) =
   | (Plus|Minus),_ -> {p with subject=restrict p.subject}
 
 let assumptions a side =
-  let source s=line (Source s.id) (translate s.prop) in
+  let source s =
+    let p=match a.policy with Free -> free_claim s.prop | Model_adaptive _ -> s.prop in
+    line (Source s.id) p in
   let extra = match side with
     | Base -> []
     | With_query -> [source a.goal]

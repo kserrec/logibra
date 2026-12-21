@@ -2856,3 +2856,7 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 ### Step 8.4
 
 - [Three groups](test/test_restricted.ml) checked empty, mixed and full classes, unnamed witnesses, coincident names, invalid restrictions, spans and aggregate limits. The eleven free-term and seven supplied-structure groups also passed.
+
+### Step 8.5
+
+- Every pair of eight dyads under five different restriction lists agreed with independent enumeration of all 16 two-class occupancies. All 320 comparisons replayed. Class-only witnesses did not become facts at a chosen name. Reusing evidence under a changed restriction or Free failed. All 16 existence groups passed.

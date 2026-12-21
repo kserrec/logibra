@@ -212,3 +212,14 @@ a starred name denotes in that domain, identity is equality, its
 denial is difference and X is an ordinary class. All S being P
 entails some S being P under the restriction on S. Under a restriction
 on P alone, take D = {u}, P = {u}, S = ∅ as a countermodel.
+
+Use the same `ask` and `verify` calls with the same restriction
+list. A requirement C contributes a numbered `Required` line
+`+C+C`. Each such line has exactly the models where C is inhabited.
+These lines apply during consistency and both question checks.
+No global existence assumption is added for other classes. The
+ground bound gains one possible witness per requirement. For a
+proof, take the witness of `+S+S`, apply `−S+P` at that point, and
+obtain `+S+P`. The denial `−S−P` would exclude that same point.
+No name was chosen. The domain restriction cannot justify
+`±a*+S` for an arbitrary a.
