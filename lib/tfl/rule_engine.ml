@@ -18,7 +18,10 @@ type certificate = {
   rounds : round list; answer : G.answer;
 }
 type report = { evidence : certificate; work : int }
-let profile = "acyclic-rules-0.1"
+type mode = Acyclic | Recursive
+let profile = function
+  | Acyclic -> "acyclic-rules-0.1"
+  | Recursive -> "positive-rules-0.1"
 exception Invalid
 let require p = if not p then raise Invalid
 
@@ -46,10 +49,11 @@ let each budget plan visit =
         visit rule index assignment
       done) plan.rules
 
-let evaluate budget supplied ~source ~rules ~goal =
+let evaluate mode budget supplied ~source ~rules ~goal =
+  let profile = profile mode in
   let initial = context budget (program budget source) in
   let plan = prepare budget initial rules in
-  check_order initial plan.rules;
+  (match mode with Acyclic -> check_order initial plan.rules | Recursive -> ());
   let question = query budget initial goal in
   let pending = ref [] in
   Option.iter (fun proof ->
@@ -121,12 +125,12 @@ let evaluate budget supplied ~source ~rules ~goal =
   in
   loop initial [] Keys.empty []
 
-let ask ?max_work ~source ~rules ~goal () =
+let ask ?(mode=Acyclic) ?max_work ~source ~rules ~goal () =
   run ?max_work (fun budget ->
-      let evidence = evaluate budget None ~source ~rules ~goal in
+      let evidence = evaluate mode budget None ~source ~rules ~goal in
       {evidence; work=budget.limit-budget.remaining})
 
-let verify ?max_work ~source ~rules ~goal proof =
+let verify ?(mode=Acyclic) ?max_work ~source ~rules ~goal proof =
   run ?max_work (fun budget ->
-      try ignore (evaluate budget (Some proof) ~source ~rules ~goal); true
+      try ignore (evaluate mode budget (Some proof) ~source ~rules ~goal); true
       with Invalid -> false)

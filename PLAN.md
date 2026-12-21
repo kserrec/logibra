@@ -13,7 +13,7 @@ Phases 17–21 are also complete as the intervening database milestones.
 
 **Phase 22 is complete.** The [finite rule contract](docs/finite-rules.md)
 and [uncertain facts example](docs/rule-alternatives.md) guide implementation.
-**Next is [Step 24.1](#phase-24--positive-recursion)**,
+**Next is [Step 24.2](#phase-24--positive-recursion)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -868,10 +868,10 @@ and a rule application can be replayed from the evidence.
 
 ### Phase 24 — Positive recursion
 
-**24.1** Build a simple least-fixed-point reference. Add only new signed ground facts
-until none change. Prove termination by the finite space from 22.2. Track one finite
-derivation per new fact separately from alternative justifications. A cycle with no
-seed derives nothing. Test self-loops, diamonds, mutual recursion and exhaustion.
+**24.1 · Establish positive recursion. ✅ COMPLETE.** The
+[reference evaluator](docs/rules.md#reference-evaluator) and
+[comparisons](LOG.md#step-241) check finite closure, multiple proofs,
+cyclic feedback and conflicts.
 
 **24.2** Add component ordering and propagation from changed facts when justified by
 measurements. Compare closure, conflicts and witness proofs with 24.1. Identify any

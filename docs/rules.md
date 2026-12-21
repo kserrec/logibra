@@ -75,3 +75,32 @@ generated premise an unambiguous earlier derivation. Replay reconstructs
 the exact sources, rechecks the models and refutations and repeats
 grounding to detect missing instances, extra heads and incomplete rounds.
 It uses no inference search. A refusal withholds the entire answer.
+
+## Positive recursion workload
+
+Run every directed two-name graph against an independent path test,
+a four-name diamond with two proofs, a cycle through TFL and opposing
+heads that force a separation or a conflict. Expect stable endpoint sets,
+one finite derivation per key, and replayable alternative witnesses.
+A short work allowance must withhold the answer. Measure the cost of
+rechecking every instance before choosing an optimization.
+
+## Reference evaluator
+
+Use `~mode:Recursive` on both `Rule_engine.ask` and `verify` to admit
+positive cycles and TFL feedback. The default remains `Acyclic`.
+Each scan reads the preceding consistent snapshot, beginning with no
+rule outputs. The first producer of each signed key is its derivation.
+A later instance giving that key is recorded as an alternative only once.
+Its parents may refer to an earlier derivation of the same key. No proof
+path is part of a key. With I finite instances and H possible heads,
+at most I applications can be recorded, and at most |H| growing scans
+and one final scan occur by the [finite bound](finite-rules.md#feedback-and-stopping).
+A conflict stops before reading the new batch. No instance can justify
+its own first application.
+
+For nonempty graph paths use the two records in the
+[executable example](../test/test_rule_recursion.ml). The first copies
+edges into Path and the second extends a path by an edge. The empty
+graph gives no paths. A return to a source needs a loop or cycle. The
+base Edge relation stays independent of Path.
