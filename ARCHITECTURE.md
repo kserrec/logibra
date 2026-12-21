@@ -135,6 +135,12 @@ Numbers in parentheses refer to the original port steps.
   **`signed_replay.ml`** checks models and case trees directly on the
   original syntax. `Tfl.Runtime.Signed` verifies each report before
   returning it and accepts reports for separate replay.
+- **`existence_syntax.ml`** validates the [existence policies](docs/existence.md)
+  and evaluates a supplied structure using the shared coordinate index.
+  **`existence.ml`** generates ground obligations for each policy,
+  replays all required branches and checks returned models on the
+  original statements. The [public API](lib/tfl/existence.mli) requires
+  a policy on every request.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

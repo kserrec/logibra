@@ -2864,3 +2864,31 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 ### Step 8.6
 
 - [Direct checks](test/test_import.ml) compared 256 distinct formulas against all 16 region occupancies, including no points, for 4,096 agreements. Both ordinary signs and complemented classes were checked. Cross-policy import, import on names or edges and a missing commitment were refused. All 19 existence groups passed.
+
+### Step 8.7
+
+- The [public interface](lib/tfl/existence.mli) fixes the policy in the request and evidence. The [proof checker](lib/tfl/existence.ml) generates ground obligations and requires every refuted alternative. All 65,536 ordered pairs of the 256 formulas agreed with the independent truth sets. All three subject-import squares and the nine-branch double denial passed. Removing an alternative or adding a spurious proof failed verification.
+- A separate client linked against the clean staged package checked all 24 [comparison cells](docs/existence.md#which-questions-change) against the real operations, including the ordinary signed control. All 18 explicitly selected certificates verified. The documented OCaml examples compiled and ran.
+- Another independent client tried 1,024 subsets of ten signed facts at two names, with 15 questions each. It enumerated both possible outer sizes through two points, all owner assignments, existing subsets, property subsets and directed edges. The 1,032 labelled interpretations suffice for these fixed-name facts because restricting to the owners preserves them. All 15,360 results agreed, including 7,050 conflicts, 3,846 Yes, 1,202 No and 3,262 Open.
+- Six targeted changes to restriction enforcement, complement interpretation, whole denial, proof generation, extra branches and case coverage all failed their tests. All restored controls passed with the original hashes. Independent review found no remaining blockers. The [security record](SECURITY.md#audit-history) covers the resource checks and package review.
+
+| Timed argument | Answer | Work units | Certificate bytes | CPU microseconds |
+|---|---|---:|---:|---:|
+| Free, A(t) to some existing A | Open | 12,138 | 547 | 124.77 |
+| Same with E!t | Yes | 13,961 | 611 | 158.47 |
+| All S are P to some S is P, require S | Yes | 9,570 | 427 | 78.31 |
+| Same dyads under Language_adaptive without import | Open | 7,057 | 330 | 48.46 |
+| Inhabited S and all S are P to the universal with both classes inhabited | Yes | 16,842 | 528 | 133.37 |
+
+All five completed and verified at the exact limit. All five refused
+one unit below it. Bytes use OCaml Marshal with sharing. Times are
+local medians per call over eleven batches of 100 including parsing,
+proof construction and replay. They describe this workload only.
+
+On the locked OCaml 4.14.5 switch a clean Dune build took 18 seconds.
+Three forced runs of all 75 Dune test executables passed in 101, 95
+and 97 seconds. The 191 checked source, package, test and example
+files matched the tested copy. The full suite includes the ordinary
+differential and model checks. The separate long inference gates
+were not repeated. All new meanings require an explicit policy
+and the shared index extraction preserves existing judgments.

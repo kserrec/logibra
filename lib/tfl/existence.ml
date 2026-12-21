@@ -4,7 +4,9 @@ include Existence_syntax
 open Answer_policy
 open Ast
 
-type origin = Vocabulary of Atomic.atom | Carrier | Required of int | Source of int
+type origin =
+  | Vocabulary of Atomic.atom | Carrier | Required of int | Source of int
+  | Subject_import of int | Predicate_import of int
 type line = { origin:origin; claim:G.claim }
 type 'a branch = { lines:line list; evidence:'a }
 type certificate = {
@@ -23,7 +25,7 @@ let header a =
   let anchor k = line (Vocabulary k) (dyad Minus (atom k) Plus (atom k)) in
   let anchors=List.map anchor (a.names @ a.classes) in
   match a.policy with
-  | Language_adaptive -> Infer.engine_error "Explicit import currently supports direct evaluation only"
+  | Language_adaptive -> anchors
   | Free ->
       let x=atom existence in
       let top=Neg (conjunction x (Neg x)) in
@@ -39,20 +41,49 @@ let free_claim (p:prop) =
   | Wild,_ -> p
   | (Plus|Minus),_ -> {p with subject=restrict p.subject}
 
-let assumptions a side =
-  let source s =
-    let p=match a.policy with Free -> free_claim s.prop | Model_adaptive _ | Language_adaptive -> s.prop in
-    line (Source s.id) p in
-  let extra = match side with
+let commitment origin t condition =
+  let positive t = line origin (dyad Plus t Plus t) in
+  let negative t = line origin (dyad Minus t Minus t) in
+  match condition with
+  | Unspecified -> []
+  | Inhabited -> [positive (base t)]
+  | Empty -> [negative (base t)]
+  | Complement_inhabited -> [positive (Neg (base t))]
+  | Complement_empty -> [negative (Neg (base t))]
+
+(* Each field contributes either one conjunction or one alternative
+   per denied conjunct. Only the question changes sides. *)
+let alternatives policy ~deny s =
+  let body=if policy=Free then free_claim s.prop else s.prop in
+  let assertion=line (Source s.id) body in
+  let denied,conjuncts = match s.written with
+    | Plain _ -> deny,[assertion]
+    | Imported f ->
+        let subject=commitment (Subject_import s.id) body.subject.term f.subject_import in
+        let predicate=commitment (Predicate_import s.id) body.predicate.term f.predicate_import in
+        f.denied<>deny,subject @ predicate @ [assertion] in
+  if denied then List.map (fun x -> [{x with claim=G.deny x.claim}]) conjuncts
+  else [conjuncts]
+
+(* Visit the product lazily. A model needs one path. A refutation
+   must close every path in the same order, including repeated fields. *)
+let branches b a side visit =
+  let choices=alternatives a.policy in
+  let extra=match side with
     | Base -> []
-    | With_query -> [source a.goal]
-    | With_denial ->
-        let q=source a.goal in
-        [{q with claim=G.deny q.claim}] in
-  header a @ List.map source a.premises @ extra
+    | With_query | With_denial -> [choices ~deny:(side=With_denial) a.goal] in
+  let fields=List.map (choices ~deny:false) a.premises @ extra in
+  let rec walk acc = function
+    | [] ->
+        pay b (64 * List.length acc);
+        visit (List.rev acc)
+    | options::rest ->
+        List.find_map (fun lines ->
+            pay b 64;
+            walk (List.rev_append lines acc) rest) options in
+  walk (List.rev (header a)) fields
 
 let problem b a lines =
-  pay b (64 * List.length lines);
   G.compile ~declared:a.relations b (List.map (fun x -> x.claim) lines)
 
 (* Convert row IDs only after Ground_terms has validated the model.
@@ -76,22 +107,37 @@ let satisfies b a atoms side (model:G.model) =
   | With_denial -> not (holds b a.policy m a.goal)
 
 let solve b a side =
-  let lines=assumptions a side in
-  match G.consistency b (problem b a lines) with
-  | Model evidence -> Ok (Model {lines;evidence})
-  | Closed evidence -> Ok (Closed [{lines;evidence}])
+  let excluded=ref [] in
+  let candidate lines =
+    match G.consistency b (problem b a lines) with
+    | Model evidence -> Some {lines;evidence}
+    | Closed evidence ->
+        excluded:={lines;evidence}:: !excluded;
+        None in
+  match branches b a side candidate with
+  | Some w -> Ok (Model w)
+  | None -> Ok (Closed (List.rev !excluded))
 
 let atoms a = List.sort compare (a.names @ a.classes)
 
 let replay b a c =
   let check side value =
-    let lines=assumptions a side in
-    let verify = G.verify_consistency b (problem b a lines) in
+    let verify lines = G.verify_consistency b (problem b a lines) in
     match value with
-    | Model w -> w.lines=lines && verify (Model w.evidence) &&
-        satisfies b a c.atoms side w.evidence
-    | Closed [p] -> p.lines=lines && verify (Closed p.evidence)
-    | Closed _ -> false in
+    | Model w ->
+        let found=branches b a side (fun lines ->
+            if w.lines<>lines then None
+            else Some (verify lines (Model w.evidence) &&
+                       satisfies b a c.atoms side w.evidence)) in
+        found=Some true
+    | Closed proofs ->
+        let remaining=ref proofs in
+        let failed=branches b a side (fun lines ->
+            match !remaining with
+            | p::rest when p.lines=lines && verify lines (Closed p.evidence) ->
+                remaining:=rest; None
+            | _ -> Some ()) in
+        failed=None && !remaining=[] in
   a=c.argument && atoms a=c.atoms &&
   match c.answer with
   | Inconsistent p -> check Base (Closed p)

@@ -17,8 +17,13 @@ and [uncertain facts example](docs/rule-alternatives.md) explain the
 includes integrity checks and keeps both sides of a dispute. See the
 [final checks](LOG.md#step-253).
 
-**Next is [Step 8.7](#phase-8--free-terms-and-other-existence-policies)**,
-the first unstarted step in document order. Phase 8 remains unstarted.
+**Phase 8 is complete.** The [existence policies](docs/existence.md)
+have separate model interpretations, checked proofs and
+[comparison results](LOG.md#step-87). Ordinary denoting names keep
+their existing meaning.
+
+**Next is [Step 9.1](#phase-9--murphree-numerical-term-logic)**,
+the first unstarted step in document order. Phase 9 remains unstarted.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -933,8 +938,7 @@ failure. Freeze the selected profile in source, runtime and evidence before eval
 
 **8.6 · Interpret explicit import and denial. ✅ COMPLETE.** [Import fields](docs/existence.md#explicit-import) keep the dyad separate from each class commitment and whole-formula polarity. [Checks](LOG.md#step-86).
 
-**8.7** Check import proofs, including every denial alternative. Compare the
-three policies with independent models and the ordinary denoting profile.
+**8.7 · Check explicit import and whole denials. ✅ COMPLETE.** The [branch proof](docs/existence.md#proof-and-coverage) covers every denial alternative. All three profiles have independent checks and an ordinary control. [Checks](LOG.md#step-87).
 
 **Acceptance.** Profile selection accounts for every changed result. Reject identity or
 existence inferences whose denotation conditions have not been met.

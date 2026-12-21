@@ -20,7 +20,10 @@ these three artifacts is a contract defect to resolve explicitly; the current OC
 does not win merely because it is current.
 
 The [ordinary TFL table](ordinary-tfl.md) records source readings,
-operation guarantees and proposals for later profiles.
+operation guarantees and proposals for later profiles. The separate
+[existence policies](existence.md) require explicit selection by an
+OCaml caller. In particular, the class X has its ordinary meaning
+in a core file. A star continues to require a denoting individual.
 
 ## 1. Scope and layers
 

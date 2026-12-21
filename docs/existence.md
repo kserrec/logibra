@@ -256,3 +256,54 @@ alone misses the empty case. To express the conditional reading
 inhabited and `+S−P`. Only this policy accepts import fields.
 In every supplied structure a single commitment needs at most
 one scan of the domain.
+
+### Proof and coverage
+
+An inhabited term T contributes `+T+T`. An empty one contributes
+`−T−T`. For a condition on the complement take T to be the
+complement of the base atom. These generated requirements have
+origins `Subject_import` and `Predicate_import` with the same input
+ID as the body. They apply only within the scope of that statement.
+
+To assert a conjunction add all its requirements. To deny one,
+branch once for each requirement, denying that one alone. Negating
+a denied field restores the entire conjunction. These are exact
+by the truth conditions of conjunction and negation. A model
+can satisfy several branches. One is sufficient. To prove
+impossibility check every branch in order, including repeated
+premises. The verifier reconstructs each case and refuses a lost,
+altered or extra branch.
+
+For example, `+S+S` and `−S+P` establish both that S and P are
+inhabited and that every S is P. Deny these three conjuncts in
+turn. The first conflicts with the written witness. The second
+conflicts with that witness after applying the inclusion. The
+third supplies an S outside P, contradicting the inclusion.
+With only `−S+P`, the empty model leaves the first branch open.
+
+With d denied import fields on one side, including the question
+when relevant, there are at most 3 to the power d combinations.
+Visit the alternatives in source order, building one set of
+requirements at a time. Each branch is a finite ground problem
+and inherits the proof and witness bounds above. Retaining all
+refutations can use exponential space. One budget covers the
+product, every ground check, all evidence and replay. A work
+refusal leaves no answer.
+
+### Independent checks
+
+For two general classes and no names, only occupancy of the
+four regions S∩P, S∖P, P∖S and the outside matters. Keeping one
+point per inhabited region preserves all eight dyads and both
+import conditions. Thus the [16-model comparison](../test/test_import.ml)
+is exhaustive for these 256 forms, including their use as
+premises and questions. It also checks the three subject-import
+squares of p. 237. The [restriction cases](../test/test_restricted.ml)
+select only the allowed occupancies before comparing truth sets.
+
+For [the free-term comparisons](../test/test_free_terms.ml),
+the six premise options are facts at one name or universals.
+One owner plus at most one witness or counterexample for the
+question suffices. This bound is specific to that test set.
+For the measurements and additional checks see the
+[Phase 8 record](../LOG.md#step-87).

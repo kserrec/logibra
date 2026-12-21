@@ -674,3 +674,24 @@ with its zero-based assignment index, binding, state and checks.
 All three records have `ok` set to true. Errors before the scan
 return no report. A limited scan preserves the states of the
 violations already checked.
+
+## Alternative existence policies
+
+The [OCaml interface](../lib/tfl/existence.mli) takes a mandatory
+`policy`, a list of premise fields and a goal field on each call.
+Use `Tfl.Existence.compile` for validation, `evaluate` for one
+supplied interpretation, `ask` for unrestricted decisions and
+`verify` for checking a certificate against the original input.
+
+| Policy | Evidence profile | Reading |
+|---|---|---|
+| `Free` | `free-terms-0.1` | [Quantify over X](existence.md#free-terms) within a nonempty outer domain. |
+| `Model_adaptive classes` | `restricted-classes-0.1` | [Require a witness](existence.md#restricted-models) for each listed class. |
+| `Language_adaptive` | `explicit-import-0.1` | [Add existence conditions](existence.md#explicit-import) inside selected formulas. |
+
+The [worked example](existence.md#asking-and-checking) shows how
+to inspect and replay a result. A supplied model can be inadmissible
+under the selected restrictions. A proof request on inconsistent
+premises instead returns a checked conflict. These typed operations
+have no file directive or process command. Existing process commands
+retain their original denotation and consistency rules.

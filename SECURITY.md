@@ -150,6 +150,18 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-20**. Reviewed [Phase 8](docs/existence.md) from the
+  typed OCaml fields through the proof verifier. The operation has no
+  file, network or process entry point of its own. A denied conjunction
+  can require exponentially many cases. The evaluator walks them one at
+  a time, charging the same work allowance for branching, ground checks
+  and verification. In a separate client of the staged package, 126
+  malformed, oversized or work-limited requests returned structured
+  refusals and nine subsequent checks verified. Both manifests passed
+  lint. Checked the 237 staged installation entries, the unchanged
+  locked dependency and CI configuration, and the phase diff for
+  common credential patterns. This limited pattern scan found no matches.
+
 - **2026-12-20**. Reviewed the [support operation](docs/support.md)
   from guarded compilation through JSON and terminal rendering.
   Duplicate and misplaced fields are refused. A 100-assignment probe

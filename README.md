@@ -57,6 +57,17 @@ records which interpretation applies. These operations are library APIs.
 See the [roadmap](PLAN.md) for the limits and remaining work.
 The former regulatory-verification product and proposed human study remain retired.
 
+## When does a name supply a witness?
+
+In ordinary TFL, `±a*+Reader` establishes `+Reader+Reader`. Under
+the explicit [free-term policy](docs/existence.md#free-terms), add
+`±a*+X` to establish that a counts as an existing witness. With
+only the first premise the question stays open. The same
+[OCaml interface](docs/runtime-api.md#alternative-existence-policies)
+can require an inhabited class throughout a model or attach that
+requirement to a single statement. Existing files and commands
+keep the ordinary meaning.
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).

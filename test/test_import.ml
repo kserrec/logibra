@@ -63,4 +63,74 @@ let () =
       List.iter (fun goal -> ignore (refused Outside_fragment (compile ~policy ~premises:[] ~goal ())))
         [with_import "±s*+P";with_import "−S+p*";with_import "±s*+(R±p*)";
          with_import ~subject:Unspecified "−S+P"]);
+  let open Tfl.Answer_policy in
+  let run premises goal =
+    let r=ok (ask ~policy ~premises ~goal ()) in
+    check (ok (verify ~policy ~premises ~goal r.certificate)) "replay";
+    r in
+  let expect premises goal result =
+    check (verdict (run premises goal).certificate.answer=result) "wrong import verdict" in
+  test "all 65536 ordered formula pairs agree with the 16-region-table valuations" (fun () ->
+      let truths=List.mapi (fun i (f,test) ->
+          let bits=List.fold_left (fun bits m -> if test m then bits lor (1 lsl m) else bits)
+              0 regions in
+          i,f,bits) forms in
+      List.iter (fun (i,p,ps) ->
+          List.iter (fun (j,q,qs) ->
+              let wanted=if ps=0 then Conflict else if ps land qs=ps then Yes
+                else if ps land qs=0 then No else Open in
+              let r=ok (ask ~policy ~premises:[p] ~goal:q ()) in
+              if verdict r.certificate.answer<>wanted then
+                failwith (Printf.sprintf "forms %d and %d" i j)) truths) truths);
+  test "bare, explicit and conditional readings give different judgments" (fun () ->
+      let a=Plain "−S+P" and i=Plain "+S+P" and empty=Plain "−S−S" in
+      let strong=with_import "−S+P" and weak=with_import ~denied:true "+S−P" in
+      expect [a] i Open;
+      expect [strong] i Yes;
+      expect [empty] strong No;
+      expect [empty] weak Yes;
+      expect [empty] (Plain "+S−P") No;
+      expect [empty;strong] i Conflict;
+      expect [with_import ~denied:true "−S+P"] (Plain "+S−P") Open;
+      expect [with_import ~denied:true "−S+P";Plain "+S+S"] (Plain "+S−P") Yes;
+      expect [with_import ~denied:true "−S+P";a] empty Yes;
+      expect [Plain "±a*−X"] (Plain "±a*+a*") Yes;
+      expect [Plain "±a*+b*";Plain "±a*+(R±a*)"] (Plain "±b*+(R₂₁±a*)") Yes);
+  test "the three subject-import squares retain both contradictory pairs and subalternation"
+    (fun () ->
+      let explicit s=with_import s and conditional opposite=with_import ~denied:true opposite in
+      let a="−S+P" and e="−S−P" and i="+S+P" and o="+S−P" in
+      List.iter (fun (a,e,i,o) ->
+          List.iter (fun (x,y) -> expect [x] y No) [a,o;o,a;e,i;i,e;a,e;e,a];
+          expect [a] i Yes; expect [e] o Yes; expect [i] o Open; expect [o] i Open)
+        [explicit a,explicit e,conditional e,conditional a;
+         explicit a,conditional i,explicit i,conditional a;
+         conditional o,explicit e,conditional e,explicit o]);
+  test "all ways a conjunction can fail must have distinct replayable refutations" (fun () ->
+      let goal=with_import ~predicate:Inhabited "−S+P" in
+      let premises=[Plain "+S+S";Plain "−S+P"] in
+      let r=run premises goal in
+      let c=r.certificate in
+      let reject c=check (not (ok (verify ~policy ~premises ~goal c))) "incomplete proof" in
+      check (not (ok (verify ~policy ~premises ~goal:(with_import "−S+P") c))) "lost import";
+      (match c.answer with
+       | Compared ({positive=Closed [s;p;body];_} as sides) ->
+           let origin x=(List.hd (List.rev x.lines)).origin in
+           check (List.map origin [s;p;body]=[Subject_import 0;Predicate_import 0;Source 0])
+             "lost source of a commitment";
+           List.iter (fun proofs -> reject {c with answer=Compared {sides with positive=Closed proofs}})
+             [[s;p];[s;p;p];[p;s;body];[s;p;body;body]]
+       | _ -> failwith "missing import cases");
+      ignore (refused Resource_limit (ask ~max_work:(r.work-1) ~policy ~premises ~goal ()));
+      check (ok (ask ~max_work:r.work ~policy ~premises ~goal ())=r) "recovery");
+  test "two denied premises require the complete product, or a refusal" (fun () ->
+      let neg=with_import ~predicate:Inhabited ~denied:true "−S+P" in
+      let goal=Plain "−S+P" in
+      let ps=[Plain "+S+P";goal;neg;neg] in
+      (match (run ps goal).certificate.answer with
+       | Inconsistent proofs -> check (List.length proofs=9) "pruned proof"
+       | _ -> failwith "lost conflict");
+      let premises=List.init 40 (fun _ -> neg) @ ps in
+      ignore (refused Resource_limit (ask ~max_work:100000 ~policy ~premises ~goal ()));
+      expect [Plain "+S+P";goal] neg No);
   finish "import models"
