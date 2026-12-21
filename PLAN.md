@@ -11,8 +11,8 @@ The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
 links to the typed APIs and the [final checks](LOG.md#step-7f9).
 Phases 17–21 are also complete as the intervening database milestones.
 
-[Step 22.1](docs/rule-boundary.md) establishes which questions TFL can
-already answer. **Next is [Step 22.2](#phase-22--determine-what-actually-needs-a-rule)**,
+[Step 22.2](docs/finite-rules.md) specifies finite feedback over named facts.
+**Next is [Step 22.3](#phase-22--determine-what-actually-needs-a-rule)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -833,13 +833,13 @@ Reserve a separate finite operation for reusable proofs through named edges.
 A path through an unnamed middle shows what that restriction costs. The
 [checks](LOG.md#step-221) preserve the distinction between paths and direct edges.
 
-**22.2** Specify range restriction, positive bodies including explicitly signed facts,
-allowed heads, grounding, evidence and interactions with logical identity. Begin with
-a finite catalog and a finite set of possible ground outputs. No invented names,
-terms of increasing depth, negative tests for missing proofs or recursive use of
-incomplete search. Define when TFL results may trigger rules and when rule outputs
-feed back. Require monotonicity of the combined consequence operation and a finite
-bound, or keep the stages separate. Test a feedback cycle and a newly created conflict.
+**22.2 · Specify finite feedback over named facts. ✅ COMPLETE.**
+The [rule contract](docs/finite-rules.md) fixes range restriction, signed heads
+and bodies, logical identity, grounding and replay. Only established conditions
+fire. Consistency checks separate rounds. Monotonicity and the finite head set
+bound growth. [Hand-grounded tests](LOG.md#step-222) check a cycle through TFL
+and a new conflict under identity. The rule language and evaluator remain
+in Phases 23 and 24.
 
 **22.3** Fix the meaning of a rule on uncertain facts. In 21.3 either a or b is a
 reader. Give each name a rule that triggers the same alert if that person reads.

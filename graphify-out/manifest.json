@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797810825.8915308,
-    "seen": 1797810839.961298,
-    "ast_hash": "5c711da728f79bda3c45d5fa186c408c",
+    "mtime": 1797811789.896034,
+    "seen": 1797811806.4452176,
+    "ast_hash": "994a5b048bfa42869697a5a993446246",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797810825.7424529,
-    "seen": 1797810839.9613025,
-    "ast_hash": "bb371e17d9f0739717469b1e153524cc",
+    "mtime": 1797811789.7810328,
+    "seen": 1797811806.4452288,
+    "ast_hash": "c0b34a0f38f29ded6572ddd29ec0eb5f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1291,9 +1291,21 @@
     "semantic_hash": ""
   },
   "docs/rule-boundary.md": {
-    "mtime": 1797810778.563324,
-    "seen": 1797810839.961388,
-    "ast_hash": "11909e3039c716e517a242c572b68a3c",
+    "mtime": 1797811789.6551716,
+    "seen": 1797811806.4454863,
+    "ast_hash": "709388a1f7533682a3705606cf07c63b",
+    "semantic_hash": ""
+  },
+  "test/test_rule_feedback.ml": {
+    "mtime": 1797811612.8143013,
+    "seen": 1797811806.44502,
+    "ast_hash": "ed2f6e0468b0d00d0db1b069a8683fce",
+    "semantic_hash": ""
+  },
+  "docs/finite-rules.md": {
+    "mtime": 1797811789.5299,
+    "seen": 1797811806.4453633,
+    "ast_hash": "1a527d05f59497f21057b5a5a8acb144",
     "semantic_hash": ""
   }
 }

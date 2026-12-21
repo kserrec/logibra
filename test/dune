@@ -422,3 +422,8 @@
  (name test_rule_boundary)
  (modules test_rule_boundary)
  (libraries tfl test_support))
+
+(test
+ (name test_rule_feedback)
+ (modules test_rule_feedback)
+ (libraries tfl test_support))

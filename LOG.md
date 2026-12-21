@@ -2744,3 +2744,11 @@ work allowance was checked again one unit below it. Bytes sum OCaml
 check included separately for the join. These are local size measurements.
 Counting each split and clash in the positive refutations gives 72 nodes
 for all Edge answers, 30,072 for all Path answers and 554 for Path(a,d).
+
+### Step 22.2
+
+- The [finite rule contract](docs/finite-rules.md) allows feedback in rounds on consistent premises with the catalog fixed. Every growing round adds at least one previously unrecorded signed head. A conflict stops the operation before any rule can read the conflicting batch.
+- The [seven new groups](test/test_rule_feedback.ml) check hand-grounded traces. An unseeded cycle produced nothing. Seeding it produced Linked and then Accepted, in either rule order. The two opposite edges forced a difference and enabled Alert in the next round. With identity, each edge alone was consistent but both orders of the batch gave a premise conflict even on the unrelated alert question.
+- All 41 independent comparisons agreed across 11,388 model evaluations including repeated snapshots. All 42 successful ground questions and 19 consistency checks replayed. The three deliberate refusals were an exhausted budget, an unknown object and an unsupported quantified edge. Reports with the wrong sign or a later snapshot failed replay.
+- Across these checks the successful reports charged 562,175 work units and their result fields totaled 5,257 bytes using OCaml `Marshal.No_sharing`. Median CPU time was 2.724 ms across 11 runs of the ground calls including refusals, excluding compilation, separate verification and model enumeration. These figures measure the existing operations on the examples. The future rule evaluator has no measurements yet.
+- All 35 focused groups passed. A clean OCaml 4.14.5 build took 12 seconds and all 62 Dune tests passed in 93 seconds. This step adds a specification and tests. No production grammar, inference or interface change.

@@ -143,9 +143,10 @@ cannot refute the existential.
 
 Keep both readings available through explicit operations. The future
 named operation must never make Edge transitive, invent a middle name
-or infer a negative answer from a missing proof. The separate questions
-of rule admission, feedback and reasoning across alternatives remain
-in [Steps 22.2 and 22.3](../PLAN.md#phase-22--determine-what-actually-needs-a-rule).
+or infer a negative answer from a missing proof. The
+[finite rule contract](finite-rules.md) specifies admission and feedback.
+[Step 22.3](../PLAN.md#phase-22--determine-what-actually-needs-a-rule)
+compares support for a rule body with reasoning across alternatives.
 
 ## Reproduce the checks
 
