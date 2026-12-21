@@ -2808,3 +2808,7 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 ### Step 25.2a
 
 - [Three direct groups](test/test_support_facts.ml) and two policy controls passed. Reordering two supporting occurrences and one denial preserves both sides. An unrelated fact still has support. The same input triggers classical conflict. Opposite edge orientations, unsupported premises, altered evidence and one-unit shortfalls have separate checks.
+
+### Step 25.2b
+
+- Five [fact groups](test/test_support_facts.ml) and the classical controls passed. Positive chains transported both edge and membership signs. A negative identity survived symmetry and failed to propagate transitively. Dropping the positive path invalidated the report. No rule can create an identity.

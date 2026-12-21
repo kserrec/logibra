@@ -17,7 +17,7 @@ let () =
           let neither=check_state k "±a*+Book" Neither in
           let origins ids = List.map (fun id ->
               match (List.nth both.evidence.steps (id-1)).reason with
-              | Written o -> o.text) ids in
+              | Written o -> o.text | _ -> failwith "expected written occurrence") ids in
           check (origins both.result.support=[reader;reader] &&
                  origins both.result.opposition=[denial] &&
                  plus.result.support=minus.result.opposition &&
@@ -41,4 +41,22 @@ let () =
       check (not (ok (verify k reader {r with result={r.result with opposition=[1]}})))
         "forged opposition";
       check (not (ok (verify k (reader^" ") r))) "changed source");
+  test "positive identity paths transport both signs, retaining disputed equality" (fun () ->
+      let k=compile ["±a*+b*";"±c*+b*";"±a*−c*";reader;"±c*−Reader";
+                     "±b*+(Edge±a*)";"±c*−(Edge±b*)";"@object d*"] in
+      let r=check_state k "±c*+a*" Both in
+      ignore (check_state k "±a*−a*" Both);
+      ignore (check_state k "±b*+Reader" Both);
+      ignore (check_state k "±a*+(Edge±c*)" Both);
+      ignore (check_state k "±d*+Reader" Neither);
+      ignore (check_state k "±d*+d*" Supported_only);
+      let link=List.assoc ("c",true) r.evidence.identities in
+      check (link.root=("a",true) && link.via=Some (("b",true),2)) "identity path";
+      check (not (ok (verify k "±c*+a*" {r with evidence={r.evidence with identities=[]}})))
+        "lost equality justification");
+  test "negative identity is symmetric only and opposing facts never imply difference" (fun () ->
+      let k=compile ["±a*−b*";"±b*−c*";reader;"±c*−Reader"] in
+      ignore (check_state k "±b*−a*" Supported_only);
+      ignore (check_state k "±a*−c*" Neither);
+      ignore (check_state k "±b*+Reader" Neither));
   finish "support facts"

@@ -12,16 +12,16 @@ let name = function
 let profile = "named-support-0.1"
 let opposite k = {k with positive=not k.positive}
 
-type reason = Written of Runtime.occurrence
+type reason = Written of Runtime.occurrence | Reflexive of Atomic.atom
 type step = { id:int; conclusion:key; reason:reason }
 type evidence = {
   profile:string; inputs:Runtime.occurrence list; declarations:Declarations.declaration list;
-  steps:step list
+  steps:step list; identities:(Atomic.atom * Support_identity.link) list
 }
 type answer = { question:key; support:int list; opposition:int list; state:state }
 type report = { evidence:evidence; query:string; result:answer; work:int }
 type index = {
-  ctx:context; mutable by_key:int list Keys.t; mutable reversed:step list;
+  ctx:context; links:Support_identity.link Atomic.Atoms.t; mutable by_key:int list Keys.t; mutable reversed:step list;
   mutable count:int
 }
 
@@ -40,34 +40,43 @@ let literal (o:Runtime.occurrence) (p:Ast.prop) =
        names=List.map (fun (a:Ground_terms.participant) -> a.key) participants}
   | Unary _ ->
       match p.predicate.term with
-      | Atom {name;singular=false} when not (Infer.is_proterm_name name) ->
+      | Atom {name;singular} when singular || Infer.is_proterm_name name ->
+          {symbol=Identity;positive;names=[left;name,singular]}
+      | Atom {name;singular=false} ->
           {symbol=Class name;positive;names=[left]}
       | _ -> outside ()
 
 let lookup budget db k =
-  pay budget (weight k);
-  match Keys.find_opt k db.by_key with Some ids -> ids | None -> []
+  let canonical = Support_identity.canonical db.links k in
+  pay budget (weight k + weight canonical);
+  match Keys.find_opt canonical db.by_key with Some ids -> ids | None -> []
 
 let record budget db conclusion reason =
   let prior = lookup budget db conclusion in
   db.count <- db.count+1;
   let step = {id=db.count;conclusion;reason} in
   db.reversed <- step :: db.reversed;
-  db.by_key <- Keys.add conclusion (step.id::prior) db.by_key
+  db.by_key <- Keys.add (Support_identity.canonical db.links conclusion) (step.id::prior) db.by_key
 
 let index budget program =
   let ctx = context budget program in
-  let db = {ctx;by_key=Keys.empty;reversed=[];count=0} in
   let declared = List.filter_map (fun (d:Declarations.declaration) -> d.statement_id)
       (Runtime.declarations program) in
-  List.iter (fun ((o:Runtime.occurrence),p) ->
-      if not (List.mem o.id declared) then record budget db (literal o p) (Written o))
-    (Runtime.premises program);
+  let facts = List.filter_map (fun ((o:Runtime.occurrence),p) ->
+      if List.mem o.id declared then None else Some (o,literal o p))
+      (Runtime.premises program) in
+  let links = Support_identity.forest budget ctx.catalog facts in
+  let db = {ctx;links;by_key=Keys.empty;reversed=[];count=0} in
+  List.iter (fun (o,key) -> record budget db key (Written o)) facts;
+  Atomic.Atoms.iter (fun x (link:Support_identity.link) ->
+      if link.via=None then
+        record budget db {symbol=Identity;positive=true;names=[x;x]} (Reflexive x)) links;
   db
 
 let evidence db = {
   profile;inputs=List.map fst (Runtime.premises db.ctx.program);
-  declarations=Runtime.declarations db.ctx.program;steps=List.rev db.reversed
+  declarations=Runtime.declarations db.ctx.program;steps=List.rev db.reversed;
+  identities=Atomic.Atoms.bindings db.links
 }
 
 let inspect budget db question =
@@ -82,7 +91,6 @@ let ask ?max_work program text =
   run ?max_work (fun budget ->
       let db = index budget program in
       let p = parse budget db.ctx ~where:"query" text in
-      if p.predicate=Identity then error p "Identity requires the identity operation";
       bind (ref []) ~introduce:false p;
       let result = inspect budget db (ground p []) in
       {evidence=evidence db;query=text;result;work=budget.limit-budget.remaining})

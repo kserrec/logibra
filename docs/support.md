@@ -101,3 +101,14 @@ reconstructs the complete supported set from the supplied inputs and
 checks the record. This deterministic replay includes both empty sides.
 Every occurrence has its own reason ID. The existing eight-million-unit
 allowance applies to one call. `~max_work` can reduce it.
+
+## Identity evidence
+
+`evidence.identities` is a forest. For a non-root name, `via` records
+the parent name and the one-based positive identity premise connecting
+them. Follow the path to the representative named by `root`. Reflexivity
+at that root has its own proof. To compare two facts follow this path
+separately at every argument. Preserve role order for edges. Compare
+identity arguments without regard to order. The original occurrences
+and substituted question retain their own spellings. A disputed equality
+transports both signs and never collapses the catalog.
