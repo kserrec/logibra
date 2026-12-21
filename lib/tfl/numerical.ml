@@ -37,7 +37,7 @@ let conflicting a c =
    lines as premises, since either class can be the middle term. *)
 let sides c = if c.left=c.right then [c.left,c.right] else [c.left,c.right;c.right,c.left]
 let universal x y =
-  if x.side<>At_most || y.side<>At_most then []
+  if x.side<>At_most || y.side<>At_most || x.value+y.value>max_bound then []
   else List.concat_map (fun (m,p) ->
       List.filter_map (fun (s,n) ->
           if n=complement m then Some (claim At_most (x.value+y.value) s p) else None)
@@ -89,6 +89,7 @@ let search b argument =
   let find table i j=Partners.find_opt j table.(i) in
   let add least amount i j why =
     pay b 24;
+    if amount>max_bound then Safe.refuse_limit "A derived bound exceeds the exact range";
     let table=if least then lower else upper in
     let stronger=match find table i j with
       | None -> true

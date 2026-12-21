@@ -152,8 +152,11 @@ rerunning the dependency audit and full test gates.
 
 - **2026-12-21**. Reviewed [Phase 9](docs/numerical-terms.md) from the
   typed fields through the proof checker. It has no file, network or
-  process entry point and adds no dependency. Values stop at 10¹², so
-  sums over the admitted premises fit a 63-bit integer. Parsing, class
+  process entry point and adds no dependency. Values stop at 10¹²
+  and derived bounds at 10¹⁸. The first version lacked the second limit.
+  A supplied certificate could add a line to itself until the value
+  wrapped below zero, and `verify` then accepted a false conclusion.
+  `ask` was not seen to produce such a proof. Both now stop at the limit. Parsing, class
   comparison, region counting, rule application and replay share one
   budget charged by symbol size. Tests cover values around the limit,
   exact exhaustion, recovery and forged certificates. The dependency

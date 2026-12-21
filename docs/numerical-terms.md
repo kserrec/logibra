@@ -148,9 +148,11 @@ proof to fail. Exhaust and retry the budget.
 One statement has a value from 0 to 10¹² and a level-zero dyad with
 a `+` or `−` subject over general class names, their complements and
 signed intersections.
-All arithmetic is on integers. 1,024 premises of maximal value stay below
-10¹⁶, so sums over a machine word of 63 bits cannot overflow within
-the limits. Larger or malformed values are refused.
+All arithmetic is on integers. A proof can use a line repeatedly, so
+derived bounds have their own limit of 10¹⁸, checked at every step. Two
+such values still add up exactly in 63 bits. Beyond it `ask`
+returns a limit error and `verify` rejects the line. Larger or
+malformed input values are refused.
 
 Excluded here: fractions, percentages and the subjective m of the
 2019 papers (Phase 10), counts on relational objects and collective
@@ -228,5 +230,8 @@ with evidence profile `numerical-terms-0.1`. There is no file
 directive or process command. Files keep the inherited levels.
 Chains link every class to every later one, so a single connected
 chain of about 80 statements fits the default budget and one of 120
-does not. Unconnected premises cost far less. The
+does not. Unconnected premises cost far less. Contradictory minimum and
+maximum memberships can also tighten each other by a small amount in
+every round. With large values that exhausts the budget and returns
+an error in place of `Conflict`. The
 [checks](../LOG.md#step-96) list the comparisons and measurements.

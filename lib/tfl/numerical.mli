@@ -8,7 +8,7 @@ type statement =
 
 val count : ?denied:bool -> int -> string -> statement
 val exactly : int -> string -> statement
-val max_value : int
+val max_value : int  (** The largest value in a statement. *)
 
 type cls = Class of string | Both of literal list
 and literal = { cls:cls; positive:bool }

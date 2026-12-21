@@ -2942,3 +2942,9 @@ checks for single commitments and overlapping spellings.
 All five refused one unit below their work. Times are local means of
 200 calls on OCaml 4.14.5 and describe this workload only. Existing
 inference is unchanged, so the two long inference gates were not repeated.
+
+### Phase 9 follow-up
+
+- **A forged certificate could prove a false conclusion.** The first checker bounded input values and assumed that each premise is added once. Adding a line to itself 23 times wrapped the value below zero, and `verify` accepted `−0A+B` from `−5A+B` and an unrelated maximum. Derived bounds now stop at 10¹⁸ in both the search and the checker. The forged proof is a test.
+- Contradictory memberships that tighten each other in small steps end in a conflict for small values and a limit error for large ones, never in `Not_derived`.
+- Another 8,000 questions compared intersections with values up to five against 400 sampled region models each. All 4,538 settled outcomes held in the models that satisfied their premises. [Eighteen rule groups](test/test_numerical_rules.ml) passed.

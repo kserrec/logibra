@@ -326,6 +326,67 @@ let () =
           let one=count 1 "+S+P" in
           verify ~premises ~goal (run [one] one))
         ~original:(count 1 "+S+P") ~respelled:(count 1 "+ S+P"));
+  test "repeated use of a line cannot wrap its value" (fun () ->
+      let a={cls=Class "A";positive=true} and b={cls=Class "B";positive=true} in
+      let premises=[count max_value "−A+A";count 5 "−A+B"] and goal=count 0 "−A+B" in
+      let argument=ok (compile ~premises ~goal ()) in
+      let rec double number value lines =
+        if value<0 then number,value,lines
+        else double (number+1) (2*value)
+            ({number=number+1;claim=claim At_most (2*value) a (complement a);
+              rule=Universal (number,number)}::lines) in
+      let first={number=1;claim=claim At_most max_value a (complement a);rule=Source 1} in
+      let n,wrapped,lines=double 1 max_value [first] in
+      check (n<30 && wrapped<0) "no wrapped value";
+      let lines=List.rev lines @
+        [{number=n+1;claim=claim At_most 5 a (complement b);rule=Source 2};
+         {number=n+2;claim=claim At_most (wrapped+5) a (complement b);rule=Universal (n+1,n)}] in
+      check (not (ok (verify ~premises ~goal {argument;lines;outcome=Derived [n+2]}))) "wrapped proof";
+      (* The same doubling is accepted while its values stay exact. *)
+      let goal=count max_value "−A+A" in
+      let argument=ok (compile ~premises ~goal ()) in
+      let lines=List.filteri (fun i _ -> i<5) lines in
+      check (ok (verify ~premises ~goal {argument;lines;outcome=Derived [1]})) "exact doubling");
+  test "slowly tightening memberships end in a conflict or a limit" (fun () ->
+      let argument n=[count n "−A−A";count n "−(−A)−(−A)";count (n+1) "+B+B";
+                      count n "+(−B)+(−B)";count (n/3) "+A+B"] in
+      List.iter (fun n -> expect "conflict" (argument n) (count 1 "+C+C")) [3;10;60];
+      let large=argument (max_value-1) in
+      match ask ~premises:large ~goal:(count 1 "+C+C") () with
+      | Error {kind=Resource_limit;_} -> ()
+      | Ok {certificate={outcome=Conflict _;_};_} -> ()
+      | _ -> failwith "missed conflict was reported as an outcome");
+  test "sampled intersections agree with counts above one" (fun () ->
+      let terms=[|"A",(fun r -> r land 1=1);"B",(fun r -> r land 2=2);"C",(fun r -> r land 4=4);
+                  "(+A−B)",(fun r -> r land 3=1);"(+A+B)",(fun r -> r land 3=3);
+                  "(+C+(−(+A+B)))",(fun r -> r land 4=4 && r land 3<>3)|] in
+      let random=Random.State.make [|97|] and settled=ref 0 in
+      let int=Random.State.int random in
+      let pick ()=
+        let x,inx=terms.(int 6) and y,iny=terms.(int 6) in
+        let least=int 2=0 and plus=int 2=0 in
+        let n=int 5+(if least then 1 else 0) in
+        count n ((if least then "+" else "−")^x^(if plus then "+" else "−")^y),
+        fun sizes ->
+          let total=ref 0 in
+          Array.iteri (fun r k ->
+              (* A universal bounds what falls outside its predicate. *)
+              if inx r && iny r=(plus=least) then total:= !total+k) sizes;
+          if least then !total>=n else !total<=n in
+      let models=List.init 400 (fun _ -> Array.init 8 (fun _ -> int 5*int 2)) in
+      for _=1 to 8000 do
+        let ps=[pick ();pick ();pick ()] in
+        let q,holds=pick () in
+        let answer=name (run (List.map fst ps) q).outcome in
+        if answer<>"not derived" then (
+          incr settled;
+          List.iter (fun m ->
+              if List.for_all (fun (_,f) -> f m) ps &&
+                 (answer="conflict" || holds m<>(answer="derived")) then failwith "counted intersection")
+            models)
+      done;
+      Printf.printf "intersections: 8000 questions, %d settled\n" !settled;
+      check (!settled>1000) "too few settled questions");
   test "large values, long chains and work limits" (fun () ->
       let n=Tfl.Numerical_syntax.max_value in
       let chain size value=List.init size (fun i ->

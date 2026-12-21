@@ -6,8 +6,12 @@ let pay = Derive.consume_work
 
 let profile = "numerical-terms-0.1"
 
-(* Sums of 1,024 admitted values stay far below max_int on 64 bits. *)
 let max_value = 1_000_000_000_000
+
+(* A proof can use a line any number of times, so the number of premises
+   does not bound a sum. The sum of two values up to this one still fits
+   in 63 bits. *)
+let max_bound = 1_000_000_000_000_000_000
 
 type statement =
   | Count of { value:int; body:string; denied:bool }
