@@ -157,15 +157,15 @@
     "semantic_hash": ""
   },
   "lib/tfl/runtime.ml": {
-    "mtime": 1797784407.6583226,
-    "seen": 1797784546.1139538,
-    "ast_hash": "f8ef3c4f3abc5eb7eaf5634b547f8347",
+    "mtime": 1797812818.801392,
+    "seen": 1797812990.9680219,
+    "ast_hash": "14e4d54bb89d68471dc6a581f11f469f",
     "semantic_hash": ""
   },
   "lib/tfl/runtime.mli": {
-    "mtime": 1797784407.6585767,
-    "seen": 1797784546.1139593,
-    "ast_hash": "a2deeea9d90a69849f0f5dc2739abbef",
+    "mtime": 1797812819.012707,
+    "seen": 1797812990.968025,
+    "ast_hash": "9d59c27b9028d0ccd24099364fc09a6c",
     "semantic_hash": ""
   },
   "lib/tfl/safe.ml": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797812463.58981,
-    "seen": 1797812478.8448098,
-    "ast_hash": "ba8c245041f05a3fc8bbd4796bb57c5f",
+    "mtime": 1797812971.0104783,
+    "seen": 1797812990.9684439,
+    "ast_hash": "52abd3e79be10d28f30cfed709ff1dd9",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797812412.2030325,
-    "seen": 1797812478.8448222,
-    "ast_hash": "7764878c6e2d31a9d1b2835e4b667215",
+    "mtime": 1797812971.366487,
+    "seen": 1797812990.9684505,
+    "ast_hash": "92636c29ee5da8322c87802982792639",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1318,6 +1318,24 @@
     "mtime": 1797812393.8469837,
     "seen": 1797812478.845075,
     "ast_hash": "415c90ff9ffc37687ec576110265d2af",
+    "semantic_hash": ""
+  },
+  "lib/tfl/rule_syntax.ml": {
+    "mtime": 1797812925.374838,
+    "seen": 1797812990.9680138,
+    "ast_hash": "81dc58e5e19ed962b026f311bc71cc35",
+    "semantic_hash": ""
+  },
+  "test/test_rule_syntax.ml": {
+    "mtime": 1797812950.743979,
+    "seen": 1797812990.9683104,
+    "ast_hash": "6ed16e94adb6ca7d37a5f6491e33e9bc",
+    "semantic_hash": ""
+  },
+  "docs/rules.md": {
+    "mtime": 1797812971.0084782,
+    "seen": 1797812990.968592,
+    "ast_hash": "be971cb951d9e80eeb0dc5b52a5fa964",
     "semantic_hash": ""
   }
 }

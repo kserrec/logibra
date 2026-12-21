@@ -2776,3 +2776,8 @@ and one unit below it.
 All 48 focused groups passed. A clean OCaml 4.14.5 build took 12 seconds
 and all 63 Dune tests passed in 95 seconds. This closes Phase 22 with tests
 and documentation. The rule parser and evaluator remain in Phases 23–24.
+
+### Step 23.1
+
+- [Rule validation](docs/rules.md) reuses the core lexer, fixed-name catalog and ground profile. Added read-only access to validated premise occurrences and the existing ground preparation operation.
+- Six [test groups](test/test_rule_syntax.ml) passed, including reversed roles, negative conditions, ground heads, source locations, cycles, incompatible premises and overflow. The two-name join counts eight assignments. No change to TFL file parsing or existing judgments.

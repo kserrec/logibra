@@ -136,6 +136,9 @@ val consistency_status_name : consistency_status -> string
 val compile : string -> (program, Safe.failure list) result
 val statements : program -> statement list
 
+(** Validated premise trees paired with their original occurrences. *)
+val premises : program -> (occurrence * Ast.prop) list
+
 (** Fixed names written in individual term positions, in first mention
     order. Aliases stay distinct. Queries cannot extend this list. *)
 val named_objects : program -> Object_catalog.entry list
@@ -239,6 +242,10 @@ end
 (** Explicit profile for signed unary claims and named binary facts.
     Tuples in the evidence use source roles and zero-based model rows. *)
 module Ground : sig
+  (** Prepare all ground claims under the caller's shared work allowance. *)
+  val prepare : Derive.work_budget -> program ->
+    (Ground_terms.problem * Ground_source.t list, Safe.failure) result
+
   type 'a report = {
     profile : string;
     inputs : occurrence list;

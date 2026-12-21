@@ -348,6 +348,7 @@ let compile source =
   | exception error -> Error [ Safe.unexpected ~where:"program" error ]
 
 let statements program = program.compiled_statements
+let premises program = List.combine program.origins program.compiled_props
 let named_objects program = program.named_objects
 let declarations program = Declarations.entries program.symbols
 
