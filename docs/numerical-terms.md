@@ -69,6 +69,7 @@ obversion are built into that representation.
 | Dictum de omni, particular | `−xM+P`, `+uS+M` with u > x | `+(u−x)S+P` | pp. 355–356 |
 | Dictum de aliquo | `+uM+P`, `−xM−M` with u ≤ x | `−(x−u)M+P` | pp. 357–359 |
 | Identity | nothing | `−0M+M` | ordinary TFL |
+| [Simplify](#counted-intersections) | nothing | `−0(+A+B)+A` | ordinary TFL |
 | Weakening | `+uS+P` or `−xS+P` | any smaller u or larger x | order of the integers |
 
 A minimum membership is the premise `+uS+S`, a maximum the premise
@@ -145,7 +146,8 @@ proof to fail. Exhaust and retry the budget.
 ## Boundary
 
 One statement has a value from 0 to 10¹² and a level-zero dyad with
-a `+` or `−` subject over general class names or their complements.
+a `+` or `−` subject over general class names, their complements and
+signed intersections.
 All arithmetic is on integers. 1,024 premises of maximal value stay below
 10¹⁶, so sums over a machine word of 63 bits cannot overflow within
 the limits. Larger or malformed values are refused.
@@ -164,7 +166,7 @@ model lists the size of each region, meaning the things with exactly
 the given classes. Unlisted regions are empty.
 
 ```ocaml
-open Tfl.Numerical_syntax
+open Tfl.Numerical
 let nearby = evaluate
   ~model:[{classes=["M"];size=11};{classes=["S"];size=15}]
   ~premises:[count 11 "−M+P"; count 15 "−S+M"]
@@ -204,3 +206,27 @@ it supplies both lines. As a question it is derived only with a line
 for each half, in that order, and denied by the denial of either. An
 exact zero is the single line `−0S−P`. There is no direct denial of an
 exact count as a premise, since that is a choice between two bounds.
+
+## Counted intersections
+
+`count 1 "+(+Red−Tall)+Ball"` counts single things that are red, not
+tall and balls. Order, repeats and nested positive intersections do
+not matter. The one extra rule, taken from ordinary TFL, is **Simplify**:
+an intersection has no members outside any of its parts, for example
+`−0(+Red−Tall)+Red`. The intersection above therefore gives a red ball
+and a ball that is not tall. Those two conclusions as separate premises
+do not give it back.
+
+Building an intersection from its parts is outside the rules. All
+but 2 A are B and all but 3 A are D do imply that all but 5 A are both,
+but the outcome is `Not_derived`.
+
+## Interface and limits
+
+The [OCaml interface](../lib/tfl/numerical.mli) is `Tfl.Numerical`,
+with evidence profile `numerical-terms-0.1`. There is no file
+directive or process command. Files keep the inherited levels.
+Chains link every class to every later one, so a single connected
+chain of about 80 statements fits the default budget and one of 120
+does not. Unconnected premises cost far less. The
+[checks](../LOG.md#step-96) list the comparisons and measurements.

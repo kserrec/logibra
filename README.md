@@ -68,6 +68,14 @@ can require an inhabited class throughout a model or attach that
 requirement to a single statement. Existing files and commands
 keep the ordinary meaning.
 
+## What do counts add?
+
+If all but 11 M are P and at least 30 S are M, at least 19 S are P.
+The [counted statements](docs/numerical-terms.md) of Murphree's
+Numerical Term Logic derive that number with a proof that can be checked.
+A question the rules cannot settle is reported as not derived, which is
+different from a model showing that it fails. This is an OCaml interface.
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).

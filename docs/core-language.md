@@ -24,6 +24,8 @@ operation guarantees and proposals for later profiles. The separate
 [existence policies](existence.md) require explicit selection by an
 OCaml caller. In particular, the class X has its ordinary meaning
 in a core file. A star continues to require a denoting individual.
+[Counted statements](numerical-terms.md) are a further OCaml interface.
+They do not reinterpret the quantity levels below.
 
 ## 1. Scope and layers
 

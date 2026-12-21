@@ -2924,3 +2924,21 @@ checks for single commitments and overlapping spellings.
 ### Step 9.5
 
 - [Twelve rule groups](test/test_numerical_rules.ml) and six model groups passed. Direct counting compared exact counts over the same 525 models and seven values. A minimum or maximum alone leaves the exact count underived, with a countermodel for each. Reordering, repeating or dropping a half failed verification. The formula printed in 2019 for exactly three holds with two.
+
+### Step 9.6
+
+- Added signed intersections, the simplification rule and the [public interface](lib/tfl/numerical.mli). [Seven model groups](test/test_numerical_models.ml) and [fifteen rule groups](test/test_numerical_rules.ml) passed.
+- On 6,000 sampled arguments at zero and one, including intersections and complements, no settled outcome disagreed with the complete ordinary decision. They settled 3,658 alike. The ordinary decision settled another 744 that these rules leave underived.
+- The first round of deliberate faults left several checker faults undetected, because each edited proof also broke a later line. Forged proofs with a single unsupported line now cover them. All 29 faults failed the final tests and the unmodified control passed.
+
+| Timed argument | Outcome | Lines | Work units | Certificate bytes | CPU microseconds |
+|---|---|---:|---:|---:|---:|
+| All but 11 and all but 15 to all but 26 | Derived | 3 | 2,241 | 207 | 36 |
+| The same to all but 25 | Not derived | 0 | 1,880 | 155 | 17 |
+| Murphree's sorites, p. 356 | Derived | 7 | 5,021 | 343 | 47 |
+| 11 and 15 of at most 20 to at least 6 | Derived | 5 | 3,597 | 273 | 30 |
+| Exactly 10 with 6 in P to exactly 4 outside | Derived | 6 | 3,435 | 275 | 27 |
+
+All five refused one unit below their work. Times are local means of
+200 calls on OCaml 4.14.5 and describe this workload only. Existing
+inference is unchanged, so the two long inference gates were not repeated.

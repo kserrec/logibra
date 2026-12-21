@@ -86,6 +86,30 @@ let () =
               check (not (ok (verify ~premises:ten ~goal:(exactly 4 "+M−P") {c with outcome}))) "halves")
             [Derived [b;a];Derived [a;a];Derived [a];Derived [b;b]]
       | _ -> failwith "expected two lines");
+  test "intersections keep one witness for all their parts" (fun () ->
+      let red=[count 1 "+(+Red−Tall)+Ball"] in
+      expect "derived" red (count 1 "+Red+Ball");
+      expect "derived" red (count 1 "+Ball−Tall");
+      let separate=[count 1 "+Red+Ball";count 1 "+Ball−Tall"] in
+      fails separate (count 1 "+(+Red−Tall)+Ball")
+        [region ["Red";"Tall";"Ball"] 1;region ["Ball"] 1];
+      (* Counts pass from the whole to a part, never back. *)
+      expect "derived" [count 5 "+(+A+B)+C";count 2 "−B+D"] (count 3 "+C+D");
+      fails [count 3 "−(+A+B)+C"] (count 3 "−A+C") [region ["A"] 4];
+      expect "derived" [count 3 "−A+C"] (count 3 "−(+A+B)+C");
+      expect "derived" [] (count 0 "−(+A−B)−B");
+      expect "conflict" [count 1 "+(+A−A)+C"] (count 1 "+C+C");
+      expect "derived" [count 0 "−A+B"] (count 0 "−(+A+D)+B");
+      (* This needs both parts at once, which is outside the rules. *)
+      expect "not derived" [count 2 "−A+B";count 3 "−A+D"] (count 5 "−A+(+B+D)");
+      let premises=red and goal=count 1 "+Red+Ball" in
+      let c=run premises goal in
+      List.iter (fun left ->
+          let lines=List.map (fun l ->
+              if l.rule=Simplify then {l with claim=claim At_most 0 left l.claim.right} else l) c.lines in
+          check (not (ok (verify ~premises ~goal {c with lines}))) "invented part")
+        [{cls=Class "Ball";positive=true};{cls=Class "Red";positive=true}];
+      check (List.exists (fun l -> l.rule=Simplify) c.lines) "no simplification");
   test "zero and one give the ordinary dyads" (fun () ->
       expect "derived" [count 0 "−M+P";count 0 "−S+M"] (count 0 "−S+P");
       expect "derived" [count 0 "−M+P";count 1 "+S+M"] (count 1 "+S+P");
@@ -196,6 +220,28 @@ let () =
       done;
       Printf.printf "triples: 20000 questions, %d settled\n" !settled;
       check (!settled>3000) "too few settled questions");
+  test "zero and one never disagree with the complete signed decision" (fun () ->
+      let terms=["A";"B";"C";"(+A−B)";"(+A+B)";"(−(+B+C))"] in
+      let bodies=List.concat_map (fun x -> List.concat_map (fun y ->
+          List.map (fun (q,s) -> q^x^s^y) ["−","+";"−","−";"+","+";"+","−"]) terms) terms in
+      let bodies=Array.of_list bodies in
+      let counted s=count (if String.starts_with ~prefix:"+" s then 1 else 0) s in
+      let random=Random.State.make [|96|] and agreed=ref 0 and weaker=ref 0 in
+      let pick ()=bodies.(Random.State.int random (Array.length bodies)) in
+      for _=1 to 6000 do
+        let premises=[pick ();pick ();pick ()] and goal=pick () in
+        let budget=Tfl.Derive.create_work_budget () in
+        let ordinary=match Tfl.Signed_terms.compile budget (List.map p (premises @ ["−A+A";"−B+B";"−C+C"])) with
+          | Ok program -> Tfl.Answer_policy.verdict (Tfl.Signed_terms.ask budget program (p goal))
+          | Error _ -> failwith "outside 7A" in
+        match (run (List.map counted premises) (counted goal)).outcome,ordinary with
+        | Derived _,(Yes | Conflict) | Denied _,(No | Conflict) | Conflict _,Conflict -> incr agreed
+        | Not_derived,Open -> ()
+        | Not_derived,_ -> incr weaker
+        | _ -> failwith (String.concat "; " (premises @ [goal]))
+      done;
+      Printf.printf "7A: 6000 questions, %d settled alike, %d settled only by 7A\n" !agreed !weaker;
+      check (!agreed>1000 && !weaker>0) "weak comparison");
   test "every part of a proof is checked" (fun () ->
       let premises=[count 11 "−M+P";count 30 "+S+M"] and goal=count 19 "+S+P" in
       let c=run premises goal in
@@ -231,6 +277,55 @@ let () =
       reject "invented failure" {c with lines=[];outcome=Not_derived};
       check (not (ok (verify ~premises ~goal:(count 20 "+S+P") c))) "stale goal";
       check (not (ok (verify ~premises:(List.rev premises) ~goal c))) "stale premises");
+  test "a forged proof with one unsupported line is rejected" (fun () ->
+      let lit ?(positive=true) name={cls=Class name;positive} in
+      let forged premises goal lines outcome =
+        let argument=ok (compile ~premises ~goal ()) in
+        let lines=List.mapi (fun i (claim,rule) -> {number=i+1;claim;rule}) lines in
+        {argument;lines;outcome} in
+      let check_forged wanted premises goal lines outcome =
+        check (ok (verify ~premises ~goal (forged premises goal lines outcome))=wanted) "forged proof" in
+      let s=lit "S" and p=lit "P" and m=lit "M" and q=lit "Q" in
+      let not_p=complement p in
+      let two=[count 2 "+S+P"] and three=count 3 "+S+P" in
+      (* A source must supply the exact claim. *)
+      check_forged false two three [claim At_least 3 s p,Source 1] (Derived [1]);
+      check_forged true two (count 1 "+S+P") [claim At_least 2 s p,Source 1] (Derived [1]);
+      (* A bound on the Ms that are Q is no maximum for M. *)
+      let premises=[count 5 "−M−Q";count 3 "+M+P"] in
+      let part x=[x,Source 1;claim At_least 3 m p,Source 2;claim At_most 2 m not_p,Remainder (1,2)] in
+      check_forged false premises (count 2 "−M+P") (part (claim At_most 5 m q)) (Derived [3]);
+      check_forged true [count 5 "−M−M";count 3 "+M+P"] (count 2 "−M+P")
+        (part (claim At_most 5 m m)) (Derived [3]);
+      (* Only a named part can be simplified out. *)
+      let both={cls=Both (List.sort compare [s;m]);positive=true} in
+      let simple part=[claim At_most 0 both (complement part),Simplify] in
+      check_forged true [] (count 0 "−(+S+M)+S") (simple s) (Derived [1]);
+      check_forged false [] (count 0 "−(+S+M)+P") (simple p) (Derived [1]);
+      check_forged false [] (count 5 "+(+S+M)−S")
+        [claim At_least 5 both (complement s),Simplify] (Derived [1]);
+      (* A minimum cannot act as a universal, or exceed its maximum. *)
+      check_forged false [count 0 "−M+P";count 1 "+S−M"] (count 1 "−S+P")
+        [claim At_most 0 m not_p,Source 1;claim At_least 1 s (complement m),Source 2;
+         claim At_most 1 s not_p,Universal (1,2)] (Derived [3]);
+      check_forged false [count 5 "−M−M";count 6 "+M+P"] (count 0 "−M+P")
+        [claim At_most 5 m m,Source 1;claim At_least 6 m p,Source 2;
+         claim At_most (-1) m not_p,Remainder (1,2)] (Derived [3]);
+      (* A minimum of zero is not a line, and a failure has no lines. *)
+      let premises=[count 2 "−M+P";count 2 "+S+M"] in
+      let shared=[claim At_most 2 m not_p,Source 1;claim At_least 2 s m,Source 2] in
+      check_forged true premises (count 2 "+S+M") shared (Derived [2]);
+      check_forged false premises (count 2 "+S+M")
+        (shared @ [claim At_least 0 s p,Particular (1,2)]) (Derived [2]);
+      check_forged true premises (count 1 "+S+P") [] Not_derived;
+      check_forged false premises (count 1 "+S+P") shared Not_derived;
+      let c=forged premises (count 2 "+S+M") shared (Derived [2]) in
+      let c={c with lines=List.map (fun l -> {l with number=l.number+1}) c.lines;outcome=Derived [3]} in
+      check (not (ok (verify ~premises ~goal:(count 2 "+S+M") c))) "line numbers";
+      check_sources (fun ~premises ~goal ->
+          let one=count 1 "+S+P" in
+          verify ~premises ~goal (run [one] one))
+        ~original:(count 1 "+S+P") ~respelled:(count 1 "+ S+P"));
   test "large values, long chains and work limits" (fun () ->
       let n=Tfl.Numerical_syntax.max_value in
       let chain size value=List.init size (fun i ->

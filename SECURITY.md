@@ -150,6 +150,15 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-21**. Reviewed [Phase 9](docs/numerical-terms.md) from the
+  typed fields through the proof checker. It has no file, network or
+  process entry point and adds no dependency. Values stop at 10¹², so
+  sums over the admitted premises fit a 63-bit integer. Parsing, class
+  comparison, region counting, rule application and replay share one
+  budget charged by symbol size. Tests cover values around the limit,
+  exact exhaustion, recovery and forged certificates. The dependency
+  audit was not repeated because the package and lock did not change.
+
 - **2026-12-20**. The [Phase 8 follow-up](docs/phase-8-review.md)
   found two avoidable costs in local verification and evaluation.
   A supplied model now selects its exact alternatives directly.

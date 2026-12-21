@@ -6,6 +6,7 @@ include Numerical_syntax
 type rule =
   | Source of int
   | Identity
+  | Simplify  (* an intersection has no members outside its parts *)
   | Universal of int * int
   | Particular of int * int
   | Remainder of int * int
@@ -62,14 +63,16 @@ module Literals = Map.Make(struct type t=cls let compare=compare end)
 (* Classes are numbered in order of appearance. A complement differs in
    the last bit, so the search never compares a spelling again. *)
 let number b a =
-  let cost {cls=Class name;_} = pay b (32 + 4 * String.length name) in
-  let map=List.fold_left (fun map l ->
-      cost l;
-      if Literals.mem l.cls map then map
-      else Literals.add l.cls (2 * Literals.cardinal map) map) Literals.empty (mentioned a) in
+  let rec add map l =
+    pay b (32 + 8 * weight l);
+    if Literals.mem l.cls map then map
+    else
+      let map=Literals.add l.cls (2 * Literals.cardinal map) map in
+      match l.cls with Class _ -> map | Both parts -> List.fold_left add map parts in
+  let map=List.fold_left add Literals.empty (mentioned a) in
   let names=Array.of_list (List.rev (Literals.fold (fun cls i xs -> (i,cls)::xs) map [])) in
   Array.sort compare names;
-  let code l=Literals.find l.cls map + if l.positive then 0 else 1 in
+  let code l=pay b (8 * weight l); Literals.find l.cls map + if l.positive then 0 else 1 in
   let literal i={cls=snd names.(i/2);positive=i land 1=0} in
   2 * Array.length names,code,literal
 
@@ -130,6 +133,11 @@ let search b argument =
   let closed =
     try
       for i=0 to size/2-1 do add false 0 (2*i) (2*i+1) Identity done;
+      for i=0 to size/2-1 do
+        match (literal (2*i)).cls with
+        | Class _ -> ()
+        | Both parts -> List.iter (fun p -> add false 0 (2*i) (code p lxor 1) Simplify) parts
+      done;
       List.iter (fun (s:source) ->
           List.iter (fun c ->
               add (c.side=At_least) c.value (code c.left) (code c.right) (Source s.id)) s.claims)
@@ -148,7 +156,7 @@ let search b argument =
   closed,bound,List.rev_map line !entries
 
 let parents = function
-  | Source _ | Identity -> []
+  | Source _ | Identity | Simplify -> []
   | Universal (x,y) | Particular (x,y) | Remainder (x,y) -> [x;y]
 
 (* Keep only the ancestors of the cited lines and number them again. *)
@@ -170,7 +178,7 @@ let trim b lines roots =
           | Universal (x,y) -> Universal (rename.(x),rename.(y))
           | Particular (x,y) -> Particular (rename.(x),rename.(y))
           | Remainder (x,y) -> Remainder (rename.(x),rename.(y))
-          | (Source _ | Identity) as r -> r in
+          | (Source _ | Identity | Simplify) as r -> r in
         Some {l with number= !next;rule})) lines in
   kept,fun i -> rename.(i)
 
@@ -199,8 +207,7 @@ let decide b argument =
 let replay b argument c =
   let known=Hashtbl.create 64 in
   let line l =
-    let size {cls=Class name;_}=String.length name in
-    pay b (64 + 2 * (size l.claim.left + size l.claim.right));
+    pay b (64 + 8 * (weight l.claim.left + weight l.claim.right));
     let get=Hashtbl.find_opt known in
     let from f x y=match get x,get y with
       | Some x,Some y -> List.mem l.claim (f x y) | _ -> false in
@@ -209,10 +216,15 @@ let replay b argument c =
             (match List.find_opt (fun (s:source) -> pay b 1; s.id=i) argument.premises with
              | Some s -> List.mem l.claim s.claims | None -> false)
         | Identity -> l.claim=claim At_most 0 l.claim.left (complement l.claim.left)
+        | Simplify ->
+            l.claim.side=At_most && l.claim.value=0 &&
+            List.exists (fun (whole,outside) -> match whole with
+                | {cls=Both parts;positive=true} -> List.mem (complement outside) parts
+                | _ -> false) (sides l.claim)
         | Universal (x,y) -> from universal x y
         | Particular (x,y) -> from particular x y
         | Remainder (x,y) -> from remainder x y) in
-    if valid then Hashtbl.add known l.number l.claim;
+    Hashtbl.add known l.number l.claim;
     valid in
   let settles i c=match Hashtbl.find_opt known i with Some x -> entails x c | None -> false in
   c.argument=argument && List.for_all line c.lines &&

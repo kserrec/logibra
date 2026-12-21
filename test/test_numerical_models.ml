@@ -32,6 +32,18 @@ let () =
       same 3 ["−S−P";"−P−S";"−S+(−P)";"−P+(−S)"];
       same 3 ["+S+P";"+P+S";"+S−(−P)";"+P−(−S)"];
       check (claim (count 3 "−S+P")<>claim (count 3 "−P+S")) "invalid conversion");
+  test "intersections count single things in all their parts" (fun () ->
+      let model=[region ["Red";"Tall"] 2;region ["Red"] 3;region ["Tall"] 4;region [] 5] in
+      List.iter (fun (body,n) ->
+          check (snd (truth model (exactly n body))) body;
+          check (not (snd (truth model (exactly (n+1) body)))) body)
+        ["+(+Red−Tall)+Red",3;"+(+Red+Tall)+Tall",2;"+(−(+Red+Tall))+Red",3;
+         "+(−Red−Tall)−Red",5;"+(−(+Red+Tall))−Red",9;"+(+Red+(−(+Red+Tall)))−Tall",3;"+(+Red−(+Red+Tall))−Tall",3];
+      let same a c=check (claim (count 2 a)=claim (count 2 c)) (a^" "^c) in
+      same "+(+A−B)+C" "+C+(−B+A)";
+      same "+(+A+(+B+D))+C" "+(+D+A+B+A)+C";
+      same "+(+A+A)+C" "+A+C";
+      check (claim (count 2 "+(+A+(−(+B+D)))+C")<>claim (count 2 "+(+A−B−D)+C")) "De Morgan");
   test "denial changes the value by one in both directions" (fun () ->
       List.iter (fun (value,body,value',body') ->
           check (claim (count ~denied:true value body)=claim (count value' body')) body;
@@ -56,7 +68,7 @@ let () =
   test "refuse forms outside the counted dyads" (fun () ->
       List.iter (fun body ->
           refused Outside_fragment (compile ~premises:[] ~goal:(count 2 body) ()))
-        ["+S^2+P";"±a*+P";"+S+a*";"+a*+S";"+S'+P";"+S+(R+P)";"+(+A+B)+P";"+[+p+q]+r"];
+        ["+S^2+P";"±a*+P";"+S+a*";"+a*+S";"+S'+P";"+S+(R+P)";"+(+A^1+B)+P";"+(+A+b*)+P";"+[+p+q]+r"];
       match compile ~premises:[count 1 "+A+B";count 2 "+S^1+P"] ~goal:(count 1 "+A+B") () with
       | Error e -> check (e.where=Some "premise 2" && e.span<>None) "lost location"
       | Ok _ -> failwith "accepted a level");

@@ -15,8 +15,10 @@ type statement =
 let count ?(denied=false) value body = Count {value;body;denied}
 let exactly value body = Exactly {value;body}
 
-type cls = Class of string
-type literal = { cls:cls; positive:bool }
+(* An intersection is one class. Its parts are sorted, without repeats
+   or nested intersections, so spelling order does not matter. *)
+type cls = Class of string | Both of literal list
+and literal = { cls:cls; positive:bool }
 type side = At_least | At_most
 
 (* The number of things in both classes. Conversion and obversion leave
@@ -39,19 +41,34 @@ let deny c = match c.side with
 
 let body = function Count {body;_} | Exactly {body;_} -> body
 
-let rec literal = function
-  | Neg t -> complement (literal t)
+let rec weight l = match l.cls with
+  | Class name -> 1 + String.length name
+  | Both parts -> List.fold_left (fun n l -> n + weight l) 1 parts
+
+let rec literal b = function
+  | Neg t -> pay b 1; complement (literal b t)
   | Atom {name;singular=false} when not (Infer.is_proterm_name name) ->
       {cls=Class name;positive=true}
-  | _ -> Infer.engine_error "Counts require general classes or their complements"
+  | Compound parts ->
+      let parts=List.concat_map (fun (s:signed_term) ->
+          if s.sign=Wild || s.level<>0 then
+            Infer.engine_error "An intersection needs + or − parts without levels";
+          match literal b s.term with
+          | {cls=Both parts;positive} when positive=(s.sign=Plus) -> parts
+          | l -> [if s.sign=Plus then l else complement l]) parts in
+      pay b (8 * List.fold_left (fun n l -> n + weight l) 0 parts);
+      (match List.sort_uniq compare parts with
+       | [l] -> l
+       | parts -> {cls=Both parts;positive=true})
+  | _ -> Infer.engine_error "Counts require general classes, intersections or complements"
 
 (* An exact count asserts a minimum and a maximum of one intersection.
    At least zero says nothing, so an exact zero is only the maximum. *)
-let interpret written (p:prop) =
+let interpret b written (p:prop) =
   Infer.validate_prop p;
   if p.subject.level<>0 || p.predicate.level<>0 then
     Infer.engine_error "A quantity level is not a count";
-  let s=literal p.subject.term and t=literal p.predicate.term in
+  let s=literal b p.subject.term and t=literal b p.predicate.term in
   let t=if p.predicate.sign=Plus then t else complement t in
   match written,p.subject.sign with
   | _,Wild -> Infer.engine_error "A counted subject needs + or −"
@@ -74,7 +91,7 @@ let parse b ~where written =
       if value<0 then Infer.engine_error "A count cannot be negative";
       if value>max_value then
         Safe.refuse_limit (Printf.sprintf "A count cannot exceed %d" max_value);
-      written,Source.span_of_range s range,interpret written prop)
+      written,Source.span_of_range s range,interpret b written prop)
   |> Result.map_error (Safe.locate s range)
 
 let prepare b ~premises ~goal =
@@ -103,8 +120,10 @@ let mentioned a =
   List.concat_map (fun s -> let c=List.hd s.claims in [c.left;c.right]) (a.premises @ [a.goal])
 
 let index b a regions =
-  let known=List.fold_left (fun set {cls=Class name;_} ->
-      pay b (16 + String.length name); Names.add name set) Names.empty (mentioned a) in
+  let rec names set l = match l.cls with
+    | Class name -> pay b (16 + String.length name); Names.add name set
+    | Both parts -> List.fold_left names set parts in
+  let known=List.fold_left names Names.empty (mentioned a) in
   if List.compare_length_with regions region_limit>0 then
     Safe.refuse_limit (Printf.sprintf "A model cannot exceed %d regions" region_limit);
   let module Regions=Set.Make(Names) in
@@ -124,10 +143,11 @@ let index b a regions =
   regions
 
 let holds b regions s =
-  let mem names l =
-    let {cls=Class name;positive}=l in
-    pay b (4 + String.length name);
-    Names.mem name names=positive in
+  let rec mem names l =
+    let inside=match l.cls with
+      | Class name -> pay b (4 + String.length name); Names.mem name names
+      | Both parts -> pay b 4; List.for_all (mem names) parts in
+    inside=l.positive in
   let c=List.hd s.claims in
   let total=List.fold_left (fun n (names,size) ->
       if mem names c.left && mem names c.right then n+size else n) 0 regions in

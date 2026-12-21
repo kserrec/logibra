@@ -675,6 +675,18 @@ All three records have `ok` set to true. Errors before the scan
 return no report. A limited scan preserves the states of the
 violations already checked.
 
+## Counted statements
+
+The [OCaml interface](../lib/tfl/numerical.mli) `Tfl.Numerical` applies
+[Murphree's counts](numerical-terms.md) under the evidence profile
+`numerical-terms-0.1`. Use `compile` for validation, `evaluate` to
+count one supplied model, `ask` to derive by the rules and `verify`
+to check a certificate against the original statements. `Not_derived`
+means that the rules were exhausted. It never claims that the
+conclusion fails to follow. An exhausted budget is a separate error.
+Counts have no file directive or process command, and the levels
+`^1` to `^3` keep their inherited meaning.
+
 ## Alternative existence policies
 
 The [OCaml interface](../lib/tfl/existence.mli) takes a mandatory

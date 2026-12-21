@@ -17,12 +17,13 @@ and [uncertain facts example](docs/rule-alternatives.md) explain the
 includes integrity checks and keeps both sides of a dispute. See the
 [final checks](LOG.md#step-253).
 
-**Phase 8 is complete.** The [existence policies](docs/existence.md)
-have separate model interpretations, checked proofs and
-[comparison results](LOG.md#step-87). Ordinary denoting names keep
-their existing meaning.
+**Phases 8 and 9 are complete.** The [existence policies](docs/existence.md)
+have separate model interpretations and checked proofs. [Counted
+statements](docs/numerical-terms.md) follow Murphree's rules and keep
+derivability separate from truth in a supplied model. Ordinary names
+and quantity levels keep their existing meaning.
 
-**Next is [Step 9.6](#phase-9--murphree-numerical-term-logic)**,
+**Next is [Step 10.1](#phase-10--szabolcsi-and-peterson-quantities)**,
 the first unstarted step in document order.
 
 Phases 1–5 shipped
@@ -955,9 +956,7 @@ existence inferences whose denotation conditions have not been met.
 
 **9.5 · Add exact counts. ✅ COMPLETE.** [Both halves](docs/numerical-terms.md#exact-counts) are needed in a proof, and either half can be denied. [Checks](LOG.md#step-95).
 
-**9.6** Add compound class terms as counted classes. Admit only the simplification
-from an intersection to its parts at value zero. Test one red non-tall
-individual against two separate ones, and the zero and one cases against 7A.
+**9.6 · Count intersections. ✅ COMPLETE.** [One witness](docs/numerical-terms.md#counted-intersections) carries all parts, and simplification is the only added rule. [Checks](LOG.md#step-96).
 
 **Acceptance.** A user can distinguish derivability by Murphree's rules from a claim
 about all models with specified cardinalities. Unsupported arithmetic is explicit.
