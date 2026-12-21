@@ -638,8 +638,13 @@ the positive sign of Book(b), `support` gives `both` for Reader(a),
 `supported-only` for Book(b), and `neither` for Book(a). A request for
 the negative sign of Book(b) gives `opposed-only`. Each side cites
 its own evidence. Classical `ask` first checks consistency and reports
-the premise conflict for all four requests. No conclusion follows
-from the dispute alone in either operation.
+the premise conflict for all four requests. The dispute alone cannot
+establish an unrelated claim in either operation.
+
+[Integrity constraints](support.md#integrity-constraints) report named
+assignments supporting all the forbidden conditions. They add no new
+premises. A partial scan lists the violations established so far and
+identifies the unchecked remainder.
 
 ## 11. English readings
 
@@ -671,7 +676,7 @@ These are implementation or procedure limits, not language truths:
 | Non-atomic inference | 400-line expansion threshold, node-size slack and 8,000,000 term-node work units shared across one argument | A completed miss is `unknown`. Work exhaustion is `resource_limit` with no verdict. |
 | Numerical inference | Three sufficient conditions only | A failed condition is `unknown`; invalidity is undecided. |
 | Numerical consistency | Not implemented | `consistent=true, complete=false, numerical=true` is an abstention. |
-| Contradictory support | Argument checker returns the first supported side | No `both` result exists yet; check consistency separately and do not claim four-state behavior. |
+| Contradictory support | Argument checker returns the first supported side | Only the separate [named support operation](support.md) returns `both`. Check consistency separately when using the argument checker. |
 | Term query | Restricted rules, 300-line expansion threshold, 60 for comparisons | Per-answer proof and incomplete set with reason `bounded-term-saturation`. |
 | Truth-table equivalence | At most 16 atoms, 8,388,608 estimated DNF bytes, and 8,388,608 estimated AST-node visits | Any exceeded budget falls back to incomplete bounded rewrite search. |
 | Rewrite equivalence | Immediate-rule closure, 64 nodes | A path proves equivalence; no path does not prove non-equivalence. |

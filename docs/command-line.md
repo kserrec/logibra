@@ -194,11 +194,11 @@ the placeholder and the distinction from existential assertions.
 ### `support`
 
 Use the [named support operation](support.md) to inspect a dispute.
-For a file containing both `±a*+Reader` and `±a*−Reader`, run
+For [the disputed example](../examples/disputed.tfl), run
 
 ```sh
-tfl support library.tfl '±a*+Reader'
-tfl support --json library.tfl '{"conditions":["±?who+Reader"],"columns":["?who"]}'
+tfl support examples/disputed.tfl '±a*+Reader'
+tfl support --json examples/disputed.tfl '{"conditions":["±?who+Reader"],"columns":["?who"]}'
 ```
 
 The first command prints `both` and cites each proof by number.
@@ -210,6 +210,20 @@ and `both` exits 5. A complete selection exits 0. Classical `ask` on
 the same disputed premises exits 5 and withholds every ordinary answer,
 including answers unrelated to the dispute. See the
 [request fields](runtime-api.md#named-support) for adding rules.
+
+To check [integrity constraints](support.md#integrity-constraints), give
+one array of forbidden conditions per constraint. For the same file, run
+
+```sh
+tfl support --json examples/disputed.tfl '{"constraints":[["±?who+Reader","±?who−Reader"]]}'
+```
+
+A complete scan exits 0 when clear or 5 when it finds violations.
+A partial scan exits 3 even when it has already found a violation.
+Check `complete` before treating the list as exhaustive. A failure
+before enumeration has no violation list. In the REPL the same request
+uses the last successfully loaded file. A failed `reload` preserves
+the previous facts and their source locations.
 
 ### Signed class commands
 
@@ -330,12 +344,12 @@ failure record, and exits with status `2` or `4`.
 
 | Status | Name | Meaning |
 |---:|---|---|
-| `0` | `success` | The file checked, rendering succeeded, a query received positive support or a named enumeration completed without conflict. |
+| `0` | `success` | The file checked, rendering succeeded, a query received positive support or a named enumeration completed without conflict. A support selection finished or a complete integrity scan found no violations. |
 | `1` | `logical-non-entailment` | A complete query method established the contradictory or found support for neither side, or the compared propositions disagree. |
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, or proposition input failed. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
-| `5` | `conflict` | `ask`, `signed-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. A direct `support` question found both signs and returns both proofs. |
+| `5` | `conflict` | `ask`, `signed-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. A direct `support` question found both signs and returns both proofs. A completed integrity scan found one or more violations. |
 
 An operation can produce useful output with a nonzero status. In particular, `describe`
 can return supported answers with status `3`, and `query` can return an exact open-world

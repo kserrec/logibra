@@ -467,3 +467,8 @@
  (name test_support_query)
  (modules test_support_query)
  (libraries tfl test_support))
+
+(test
+ (name test_support_integrity)
+ (modules test_support_integrity)
+ (libraries tfl test_support))

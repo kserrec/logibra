@@ -83,6 +83,27 @@ It checks all nine assignments of reader and book. Keeping only the
 reader column returns Ada once. The evidence retains Blue and Gold
 and shows which facts support each answer.
 
+## Inspect a disputed fact
+
+Use [the support command](docs/command-line.md#support) on the
+[disputed example](examples/disputed.tfl). These queries deliberately
+exit with status 5.
+
+```bash
+opam exec -- dune exec tfl -- support examples/disputed.tfl '±a*+Reader'
+opam exec -- dune exec tfl -- support examples/disputed.tfl '{"constraints":[["±?who+Reader","±?who−Reader"]]}'
+```
+
+The first prints `both`. Lines 1 and 4 support the question and line 2
+opposes it. The second reports one violation at a. Under this operation
+Book(b) still has support and Book(a) has neither sign. Classical `ask`
+reports the premise conflict even for the unrelated book question.
+
+The [named rule API](docs/rules.md) also supports recursive rules,
+including reachability through cycles. Rules are separate inputs.
+Use [the support profile](docs/support.md) when you need to retain
+independent proofs for disputed facts.
+
 ## What TFL is intended to provide
 
 TFL programs state classifications, exclusions, facts, relations, and rules. Queries ask

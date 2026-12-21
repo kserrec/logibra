@@ -53,7 +53,7 @@ Exit statuses:
   2  input, file, usage, or compile failure
   3  incomplete search
   4  internal failure
-  5  conflict in a checked answer
+  5  conflict in a checked answer or a completed scan with violations
 |}
 
 let repl_help =
@@ -65,7 +65,7 @@ let repl_help =
   signed-ask PROPOSITION
       Check both sides under signed unary class semantics.
   support QUESTION-OR-JSON
-      Keep independent evidence for each sign, including disputed facts.
+      Inspect each sign or check denial constraints against named facts.
   signed-find [--max-work N] QUERY
       Check each named object, for example signed-find ±?who+Reader.
   signed-consistency

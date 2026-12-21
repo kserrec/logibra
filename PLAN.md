@@ -11,9 +11,13 @@ The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
 links to the typed APIs and the [final checks](LOG.md#step-7f9).
 Phases 17–21 are also complete as the intervening database milestones.
 
-**Phase 22 is complete.** The [finite rule contract](docs/finite-rules.md)
-and [uncertain facts example](docs/rule-alternatives.md) guide implementation.
-**Next is [Step 25.3](#phase-25--conflict-tolerant-querying-and-integrity-constraints)**,
+**Phases 22–25 are complete.** The [finite rule contract](docs/finite-rules.md)
+and [uncertain facts example](docs/rule-alternatives.md) explain the
+[named rule operations](docs/rules.md). The [support profile](docs/support.md)
+includes integrity checks and keeps both sides of a dispute. See the
+[final checks](LOG.md#step-253).
+
+**Next is [Step 8.1](#phase-8--free-terms-and-other-existence-policies)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -897,9 +901,11 @@ preserve the Step 6.7 conflict result. Implement each licensed family below.
 
 **25.2e · Expose both sides in the command, REPL and engine ✅ COMPLETE.** See the [support contract](docs/support.md) and [checks](LOG.md#step-252e).
 
-**25.3** Add integrity constraints and return established violations with original
-sources. Keep incompleteness of the violation list explicit. Compare session status
-against a fresh check now and after Phase 28.
+**25.3 · Check named integrity constraints. ✅ COMPLETE.** Return
+[established violations](docs/support.md#integrity-constraints) with
+their sources, completed count and first unchecked assignment. The
+[session comparison](LOG.md#step-253) covers successful and failed
+reloads. Repeat it after incremental edits in Step 28.3.
 
 **Acceptance.** A disputed claim retains both proofs where permitted. Classical mode
 reports the conflict. Neither mode supplies arbitrary answers. Explain the distinction
@@ -1095,7 +1101,9 @@ session. Start with atomic rebuilds. Preserve the last good snapshot on failure.
 
 **28.3** Invalidate only affected names, indexes, rule components, consistency results
 and proofs where measured cost justifies it. Include retraction of the last external
-support for a recursive cycle.
+support for a recursive cycle. Repeat the [Step 25.3 comparison](LOG.md#step-253)
+against fresh integrity checks after each edit, including partial scans,
+failed updates, source locations and proof references.
 
 **Acceptance.** Randomized edit sequences match fresh compilation after every successful
 change. Failed updates never mix old answers with new locations.

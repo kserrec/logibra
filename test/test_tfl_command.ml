@@ -1653,4 +1653,53 @@ let () =
           let code,out=run_from (Filename.dirname path) ["support";path;q] in
           check (code=0 && contains out "\\u{200B}" && not (contains out "\u{200B}"))
             "raw control in proof"));
+  test "integrity in a loaded session matches fresh checks across atomic reloads" (fun () ->
+      let open Yojson.Safe.Util in
+      with_temp "±a*+Reader\n±b*+Book\n" (fun path ->
+          let dir=Filename.dirname path in
+          let spec limit=Printf.sprintf {|{"constraints":[["±?x+Reader","±?x−Reader"]]%s}|} limit in
+          let fresh q =
+            let status,out=run_from dir ["support";"--json";path;q] in
+            let r=json out in
+            check (status=int_field "exit_status" r) "process status";
+            r in
+          let session=start_session dir ["repl";"--json";path] in
+          let command line=send session line; event session in
+          let compare_with reference query expected status =
+            let r=command ("support "^query) in
+            check (member "integrity" r=`String expected && member "ok" r=`Bool true &&
+                   member "command_exit_status" r=`Int status &&
+                   member "exit_status" reference=`Int status &&
+                   member "command_status" r=member "status" reference) "session status";
+            List.iter (fun k -> check (member k r=member k reference) ("different "^k))
+              ["integrity";"checked";"total";"next";"complete";"violations";"steps";
+               "constraints";"inputs";"identities";"work";"declarations";"rules"] in
+          Fun.protect ~finally:(fun () -> ignore (stop_session session)) (fun () ->
+              ignore (event session);
+              let all=spec "" in
+              let clean=fresh all in
+              compare_with clean all "clear" 0;
+              replace_file path "±a*+Reader\n\n  ±a*−Reader\n±b*+Book\n";
+              let disputed=fresh all in
+              compare_with clean all "clear" 0;
+              ignore (command "reload");
+              compare_with disputed all "violations" 5;
+              let start=member "inputs" disputed |> index 1 |> member "span" |> member "start" in
+              check (member "line" start=`Int 3 && member "column" start=`Int 3) "original source";
+              let limited=spec (Printf.sprintf {|,"max_work":%d|} (int_field "work" disputed-1)) in
+              let partial=fresh limited in
+              compare_with partial limited "incomplete" 3;
+              check (member "complete" partial=`Bool false && member "checked" partial=`Int 1 &&
+                     member "total" partial=`Int 2 && member "assignment" (member "next" partial)=`Int 1 && List.length (member "violations" partial |> to_list)=1) "partial";
+              let code,human=run_from dir ["support";path;limited] in
+              check (code=3 && contains human "Integrity incomplete" &&
+                     contains human "Violation of constraint 1" && contains human "line 3")
+                "incomplete human response";
+              replace_file path "±a*+\n";
+              check (member "ok" (command "reload")=`Bool false) "invalid replacement accepted";
+              compare_with disputed all "violations" 5;
+              replace_file path "±b*+Book\n±a*−Reader\n";
+              ignore (command "reload");
+              compare_with (fresh all) all "clear" 0;
+              ignore (command "quit"))));
   finish "tfl command tests"

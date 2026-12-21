@@ -9,7 +9,7 @@ let check_state k text state =
   r
 let () =
   test "each sign retains its sources even when the classical program conflicts" (fun () ->
-      List.iter (fun lines ->
+      List.iter (fun (lines,expected) ->
           let k=compile lines in
           let both=check_state k reader Both in
           let plus=check_state k book Supported_only in
@@ -18,13 +18,13 @@ let () =
           let origins ids = List.map (fun id ->
               match (List.nth both.evidence.steps (id-1)).reason with
               | Written o -> o.text | _ -> failwith "expected written occurrence") ids in
-          check (origins both.result.support=[reader;reader] &&
+          check (both.result.support=expected && origins both.result.support=[reader;reader] &&
                  origins both.result.opposition=[denial] &&
                  plus.result.support=minus.result.opposition &&
                  neither.result.support=[] && neither.result.opposition=[]) "wrong reasons";
           let classical=ok (Tfl.Runtime.Ground.ask k book) in
           check (Tfl.Answer_policy.verdict classical.result.answer=Conflict) "classical leak")
-        [[reader;book;denial;reader]; [denial;reader;reader;book]]);
+        [[reader;book;denial;reader],[1;4]; [denial;reader;reader;book],[2;3]]);
   test "ground edges keep role order and the predicate decides polarity" (fun () ->
       let k=compile ["±b*+(Edge₂₁±a*)";"±a*−(Edge±b*)";"±b*+(Edge−a*)"] in
       ignore (check_state k "±a*+(Edge±b*)" Both);

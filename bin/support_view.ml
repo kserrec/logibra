@@ -5,6 +5,7 @@ open Rule_syntax
 open Support
 open Runtime_json
 module Q = Support_query
+module I = Integrity
 
 type view = {
   status:Command_status.t; lines:string list; fields:(string * Yojson.Safe.t) list
@@ -76,8 +77,9 @@ let why (s:step) =
     | _ -> "" in
   Printf.sprintf "#%d  %s%s" s.id fact origin
 let row_text (r:Q.row) =
+  let condition i a = Printf.sprintf "Condition %d  %s" (i+1) (explain a) in
   Printf.sprintf "Row %d  %s  %s  %s" r.index (show_binding r.binding) (name r.state)
-    (String.concat " | " (List.map explain r.checks))
+    (String.concat " | " (List.mapi condition r.checks))
 let group_text (g:Q.group) =
   Printf.sprintf "Group (%s)  %s  rows %s"
     (String.concat ", " (List.map show_atom g.values)) (name g.state)
@@ -97,6 +99,29 @@ let selection (s:Q.selection) =
     ["conditions",strings s.conditions;"columns",strings s.columns;
      "rows",list row s.rows;"groups",list group s.groups;"complete",`Bool true]
     s.evidence s.work
+
+let integrity (r:I.report) =
+  let status,result,next,detail = match r.coverage with
+    | Complete ->
+        let status,label = if r.violations=[] then Command_status.Success,"clear"
+          else Command_status.Conflict,"violations" in
+        status,label,`Null,[]
+    | Incomplete s ->
+        let next = `Assoc ["constraint",`Int s.constraint_id;"assignment",`Int s.assignment;
+                           "reason",`Assoc (failure_fields s.reason)] in
+        let note = Printf.sprintf "Unchecked from constraint %d, assignment %d  %s"
+            s.constraint_id s.assignment s.reason.message in
+        Command_status.Incomplete_search,"incomplete",next,[note] in
+  let summary = Printf.sprintf "Integrity %s  checked %d of %d assignments  violations found %d"
+      result r.checked r.total (List.length r.violations) in
+  let violation (v:I.violation) =
+    `Assoc ["constraint",`Int v.constraint_id;"row",row v.row] in
+  let describe (v:I.violation) =
+    Printf.sprintf "Violation of constraint %d  %s" v.constraint_id (row_text v.row) in
+  view status (summary :: detail @ List.rev (List.rev_map describe r.violations))
+    ["integrity",`String result;"constraints",list strings r.constraints;
+     "complete",`Bool (r.coverage=Complete);"checked",`Int r.checked;"total",`Int r.total;
+     "next",next;"violations",list violation r.violations] r.evidence r.work
 
 let bad message = reject ~kind:Syntactic "support request" "" message
 let fields allowed = function
@@ -121,21 +146,24 @@ let request program (json:Yojson.Safe.t) =
   run (fun _ ->
       let p = match json with
         | `String _ -> ["goal",json]
-        | _ -> fields ["goal";"rules";"conditions";"columns";"max_work"] json in
+        | _ -> fields ["goal";"rules";"conditions";"columns";"constraints";"max_work"] json in
       let rules = match List.assoc_opt "rules" p with
         | None -> [] | Some v -> array rule v in
       let max_work = match List.assoc_opt "max_work" p with
         | None -> Derive.default_max_work
         | Some (`Int n) when n>0 && n<=Derive.default_max_work -> n
         | _ -> bad "Expected max_work between 1 and 8000000" in
-      match List.assoc_opt "goal" p with
-      | Some q when not (List.mem_assoc "conditions" p || List.mem_assoc "columns" p) ->
+      let projection = List.mem_assoc "conditions" p || List.mem_assoc "columns" p in
+      match List.assoc_opt "goal" p,List.assoc_opt "constraints" p,projection with
+      | Some q,None,false ->
           direct (get (ask ~max_work ~rules program (string q)))
-      | Some _ -> bad "A support goal cannot include projection fields"
-      | None ->
+      | None,Some cs,false ->
+          integrity (get (I.check ~max_work ~rules program (array (array string) cs)))
+      | None,None,true ->
           let conditions = array string (field "conditions" p) in
           let columns = array string (field "columns" p) in
-          selection (get (Q.select ~max_work ~rules program conditions ~columns)))
+          selection (get (Q.select ~max_work ~rules program conditions ~columns))
+      | _ -> bad "Expected one support goal, selection or list of constraints")
 
 let text program source =
   if String.length source > Safe.max_argument_bytes then

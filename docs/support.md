@@ -147,3 +147,58 @@ The operation name explicitly selects this policy for one request.
 The next classical query still checks consistency. Missing proofs
 appear as empty step lists. A stopped evaluation cannot establish
 that a list is empty.
+
+## Integrity constraints
+
+A **denial constraint** lists conditions that must never all have
+support at the same named assignment. To flag anyone recorded as
+both a reader and a non-reader, use
+
+```ocaml
+let denials = [["±?who+Reader"; "±?who−Reader"]]
+let result = Tfl.Integrity.check program denials
+```
+
+Pass optional `~rules` and `~max_work` as for a direct question.
+Use `Integrity.verify` with the same arguments and the returned report
+to check it again. The nonempty list contains nonempty rule bodies.
+Every body needs a signed class or edge fact. Identity and difference
+are filters. Each constraint has its own variables. The list admits
+up to 1,024 fields in total and 1 MiB of field text with the usual
+65,536-byte limit per field. Rules have their own field allowance.
+One work budget covers preparation, rule closure and the scan.
+
+Validate the entire list before scanning. Compute rule closure once.
+For each constraint visit its [selection](#selection) rows in order.
+An assignment violates that constraint exactly when all the written
+signs have evidence, even when there is also evidence opposing them.
+Opposition alone never triggers a violation. Nothing is inferred from a
+constraint and a violation leaves the facts in place. A single forbidden
+fact such as `±a*+Reader` needs no dispute to trigger. Missing evidence
+certifies no fact about the world.
+
+Each constraint with v variables tries n to the power v assignments
+over n names. A fixed constraint has one trial. An empty catalog gives
+zero trials for each constraint with variables. Iterate the product
+by index and refuse an unrepresentable total before enumeration.
+The scan visits each row once, testing every condition against the
+closed evidence and retaining only the matches. Each violation records
+the one-based constraint number, zero-based index within that constraint,
+binding and both sets of reasons for every condition. Aliases remain
+separate bindings. Follow the shared identity and step tables back to
+the original source lines.
+
+A complete scan with zero matches is clear for those constraints on
+those names. A refusal during validation or closure yields an error.
+Once enumeration starts, a work or generated-field limit leaves the
+current row and all later rows unchecked. Return only complete matches,
+the number checked, the total, the first unchecked position and the
+reason. A partial scan can establish violations. It can never certify
+that the list is exhaustive, even if the list is empty.
+
+On Reader(a), its denial, Book(b) and another Reader(a), the example
+reports one violation at a, citing lines 1 and 4 for the positive
+condition and line 2 for the negative one. The row at b has no support
+for Reader. Adding a second constraint forbidding Book gives a second
+violation at b. Stopping just before finishing that row leaves three
+of the four assignments checked and only the first violation established.

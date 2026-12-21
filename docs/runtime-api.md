@@ -649,4 +649,28 @@ Direct answers give the original `query`, normalized `question`,
 Selections give `conditions`, `columns`, `complete`, `rows` and
 `groups`. Each row includes a binding and the separate checks.
 A disputed result is successful. A failed compilation, rejected
-field or unfinished search yields no four-state result.
+field or unfinished direct or selection search withholds the result.
+
+### Integrity records
+
+Use `constraints` in place of a goal or selection. Pass a nonempty
+array of [denial constraints](support.md#integrity-constraints). For example
+
+```jsonl
+{"cmd":"support","program":"±a*+Reader\n±a*−Reader","query":{"constraints":[["±?x+Reader","±?x−Reader"]]}}
+```
+
+The report repeats `constraints` and the shared proof tables.
+Each entry in `violations` has a one-based `constraint` and a `row`
+with its zero-based assignment index, binding, state and checks.
+`checked` and `total` count assignments across all constraints.
+
+| `integrity` | `complete` | `violations` | `next` |
+|---|---|---|---|
+| `clear` | true | Empty | null |
+| `violations` | true | All established matches | null |
+| `incomplete` | false | All matches in the checked prefix, possibly empty | First unchecked `constraint`, `assignment` and diagnostic `reason` |
+
+All three records have `ok` set to true. Errors before the scan
+return no report. A limited scan preserves the states of the
+violations already checked.

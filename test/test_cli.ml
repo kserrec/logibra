@@ -876,4 +876,29 @@ let () =
     (field "state" support_rows.(5)="supported-only" &&
      field "opposition" support_rows.(5)={|{"reason":"no-derivation","steps":[]}|} &&
      field "groups" support_rows.(6)={|[{"values":[{"name":"a","singular":true}],"members":[0],"state":"both","witnesses":[0],"opponents":[0]}]|});
+  let denial fields =
+    Printf.sprintf {|{"cmd":"support","program":"±a*+P\n±a*−Q\n±b*+P","query":{"constraints":[["±?x+Q","±?x−Q"]],"rules":[{"body":["±?x+P"],"head":"±?x+Q"}]%s}}|} fields in
+  let integrity=run [denial {|,"goal":"±a*+P"|};denial {|,"columns":[]|};
+                     denial {|,"constraints":[]|};denial ""] |> Array.of_list in
+  check "mixed or duplicate constraint requests withhold all findings"
+    (Array.for_all (fun r -> field "ok" r="false" && field "violations" r="<absent>")
+       (Array.sub integrity 0 3));
+  let complete=Yojson.Safe.from_string integrity.(3) in
+  let open Yojson.Safe.Util in
+  let violation=member "violations" complete |> index 0 in
+  let first=member "row" violation |> member "checks" |> index 0 in
+  check "a rule creates a disputed violation with both proof references"
+    (member "integrity" complete=`String "violations" && member "complete" complete=`Bool true &&
+     member "constraint" violation=`Int 1 && member "state" first=`String "both" &&
+     member "steps" (member "opposition" first)=`List [`Int 2] &&
+     member "steps" (member "support" first)=`List [`Int 6] &&
+     (member "steps" complete |> index 5 |> member "rule")=`Int 1);
+  let limit=to_int (member "work" complete)-1 in
+  let limited=run [denial (Printf.sprintf {|,"max_work":%d|} limit)]
+      |> List.hd |> Yojson.Safe.from_string in
+  check "an unfinished suffix has its own status even with known violations"
+    (member "ok" limited=`Bool true && member "complete" limited=`Bool false &&
+     member "integrity" limited=`String "incomplete" && member "checked" limited=`Int 1 &&
+     member "total" limited=`Int 2 && member "violations" limited=`List [violation] &&
+     (member "next" limited |> member "reason" |> member "class")=`String "resource_limit");
   Printf.printf "cli boundary: %d checks passed\n" !checks

@@ -238,14 +238,18 @@ let check_order ctx rules =
   | None -> ()
   | Some bad -> error bad.output "Possible feedback through TFL requires positive recursion"
 
-let validate_sources sources =
+let validate_fields iter =
   let count = ref 0 and left = ref Safe.max_argument_bytes in
   let field s =
     incr count;
     if !count > Safe.max_argument_premises || String.length s > !left then
       Safe.refuse_limit "Rule fields exceed the argument limits";
     left := !left - String.length s in
-  List.iter (fun r -> field r.head; List.iter field r.body) sources
+  iter field
+
+let validate_sources sources =
+  validate_fields (fun field ->
+      List.iter (fun r -> field r.head; List.iter field r.body) sources)
 
 let prepare budget ctx sources =
   validate_sources sources;
