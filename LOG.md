@@ -2909,3 +2909,9 @@ checks for single commitments and overlapping spellings.
 ### Step 9.2
 
 - Added [source validation and direct counting](lib/tfl/numerical_syntax.ml) over region sizes. [Six groups](test/test_numerical_models.ml) passed. They cover the four forms and their denials over 525 models and seven values, equivalent forms, the largest value and its neighbours, malformed models and recovery after a limit.
+
+### Step 9.3
+
+- The [rules](lib/tfl/numerical.ml) keep the strongest bound per intersection and stop when none improves. [Nine groups](test/test_numerical_rules.ml) passed, covering Murphree's syllogisms, sorites, minimum memberships and their nearest failures.
+- For 9,646 questions over every pair of 52 small claims the outcome matched a separate table closure. Each of the 1,394 settled outcomes held in all 6,561 models of zero to two members per region. That bounded comparison tests soundness. It establishes nothing about the unsettled questions.
+- Changing any value, side, class, parent, rule, source or outcome failed verification. The unrelated premise of [Step 9.1](#step-91) leaves the invalid conclusion underived.

@@ -1,0 +1,219 @@
+(* Lines derived by the dictum de omni from counted premises. The search
+   keeps the strongest bound found for each intersection. It ends when
+   no rule improves one, so finding nothing is a fact about the rules. *)
+include Numerical_syntax
+
+type rule =
+  | Source of int
+  | Identity
+  | Universal of int * int
+  | Particular of int * int
+type line = { number:int; claim:claim; rule:rule }
+
+type outcome =
+  | Derived of int
+  | Denied of int
+  | Conflict of int * int
+  | Not_derived
+type certificate = { argument:argument; lines:line list; outcome:outcome }
+type report = { certificate:certificate; work:int }
+
+(* A line settles a claim about the same intersection when its bound is
+   at least as strong. *)
+let entails a c =
+  a.side=c.side && a.left=c.left && a.right=c.right &&
+  (match a.side with At_least -> a.value>=c.value | At_most -> a.value<=c.value)
+
+let conflicting a c =
+  a.side=At_least && c.side=At_most && a.left=c.left && a.right=c.right && a.value>c.value
+
+(* Each rule is a sum of signed values. Return every reading of the two
+   lines as premises, since either class can be the middle term. *)
+let sides c = if c.left=c.right then [c.left,c.right] else [c.left,c.right;c.right,c.left]
+let universal x y =
+  if x.side<>At_most || y.side<>At_most then []
+  else List.concat_map (fun (m,p) ->
+      List.filter_map (fun (s,n) ->
+          if n=complement m then Some (claim At_most (x.value+y.value) s p) else None)
+        (sides y)) (sides x)
+let particular x y =
+  if x.side<>At_most || y.side<>At_least || y.value<=x.value then []
+  else List.concat_map (fun (m,p) ->
+      List.filter_map (fun (s,n) ->
+          if n=m then Some (claim At_least (y.value-x.value) s (complement p)) else None)
+        (sides y)) (sides x)
+
+module Pairs = Map.Make(struct type t=int * int let compare=compare end)
+module Partners = Map.Make(Int)
+module Literals = Map.Make(struct type t=cls let compare=compare end)
+
+let mentioned a =
+  List.concat_map (fun (s:source) -> [s.claim.left;s.claim.right]) (a.premises @ [a.goal])
+
+(* Classes are numbered in order of appearance. A complement differs in
+   the last bit, so the search never compares a spelling again. *)
+let number b a =
+  let cost {cls=Class name;_} = pay b (32 + 4 * String.length name) in
+  let map=List.fold_left (fun map l ->
+      cost l;
+      if Literals.mem l.cls map then map
+      else Literals.add l.cls (2 * Literals.cardinal map) map) Literals.empty (mentioned a) in
+  let names=Array.of_list (List.rev (Literals.fold (fun cls i xs -> (i,cls)::xs) map [])) in
+  Array.sort compare names;
+  let code l=Literals.find l.cls map + if l.positive then 0 else 1 in
+  let literal i={cls=snd names.(i/2);positive=i land 1=0} in
+  2 * Array.length names,code,literal
+
+type entry = { id:int; least:bool; amount:int; a:int; b:int; why:rule }
+
+exception Closed of int * int
+
+let search b argument =
+  let size,code,literal=number b argument in
+  let entries=ref [] and next=ref 1 and queue=Queue.create () in
+  (* Both directions of a pair are indexed, and hold the same entry. *)
+  let lower=Array.make (max 1 size) Partners.empty in
+  let upper=Array.make (max 1 size) Partners.empty in
+  let find table i j=Partners.find_opt j table.(i) in
+  let add least amount i j why =
+    pay b 24;
+    let table=if least then lower else upper in
+    let stronger=match find table i j with
+      | None -> true
+      | Some e -> if least then amount>e.amount else amount<e.amount in
+    if stronger then (
+      pay b 64;
+      let e={id= !next;least;amount;a=min i j;b=max i j;why} in
+      incr next; entries:=e:: !entries;
+      table.(i) <- Partners.add j e table.(i);
+      table.(j) <- Partners.add i e table.(j);
+      Queue.add e queue;
+      match find lower i j,find upper i j with
+      | Some l,Some u when l.amount>u.amount -> raise (Closed (l.id,u.id))
+      | _ -> ()) in
+  let current e=
+    match find (if e.least then lower else upper) e.a e.b with
+    | Some e' -> e'.id=e.id | None -> false in
+  let joins e i j =
+    (* Read e as a statement about i whose other side is j. *)
+    if e.least then
+      (* At least e.amount things are i and j. All but some of j are not k. *)
+      Partners.iter (fun k u ->
+          pay b 4;
+          if e.amount>u.amount then
+            add true (e.amount-u.amount) i (k lxor 1) (Particular (u.id,e.id))) upper.(j)
+    else (
+      (* At most e.amount things are i outside m, where j is non-m. *)
+      let m=j lxor 1 in
+      Partners.iter (fun k u ->
+          pay b 4;
+          add false (e.amount+u.amount) i k (Universal (u.id,e.id))) upper.(m);
+      (* And at least l.amount things are both k and j. *)
+      Partners.iter (fun k l ->
+          pay b 4;
+          if l.amount>e.amount then
+            add true (l.amount-e.amount) k (i lxor 1) (Particular (e.id,l.id))) lower.(j)) in
+  let closed =
+    try
+      for i=0 to size/2-1 do add false 0 (2*i) (2*i+1) Identity done;
+      List.iter (fun (s:source) ->
+          let c=s.claim in
+          add (c.side=At_least) c.value (code c.left) (code c.right) (Source s.id))
+        argument.premises;
+      while not (Queue.is_empty queue) do
+        let e=Queue.pop queue in
+        if current e then (joins e e.a e.b; if e.a<>e.b then joins e e.b e.a)
+      done;
+      None
+    with Closed (l,u) -> Some (l,u) in
+  let bound side c =
+    find (if side=At_least then lower else upper) (code c.left) (code c.right) in
+  let line e =
+    {number=e.id;rule=e.why;
+     claim=claim (if e.least then At_least else At_most) e.amount (literal e.a) (literal e.b)} in
+  closed,bound,List.rev_map line !entries
+
+let parents = function
+  | Source _ | Identity -> []
+  | Universal (x,y) | Particular (x,y) -> [x;y]
+
+(* Keep only the ancestors of the cited lines and number them again. *)
+let trim b lines roots =
+  let table=Array.of_list lines in
+  let used=Array.make (Array.length table+1) false in
+  List.iter (fun i -> used.(i) <- true) roots;
+  for i=Array.length table downto 1 do
+    pay b 1;
+    if used.(i) then List.iter (fun j -> used.(j) <- true) (parents table.(i-1).rule)
+  done;
+  let rename=Array.make (Array.length table+1) 0 and next=ref 0 in
+  let kept=List.filter_map (fun l ->
+      if not used.(l.number) then None
+      else (
+        pay b 32;
+        incr next; rename.(l.number) <- !next;
+        let rule=match l.rule with
+          | Universal (x,y) -> Universal (rename.(x),rename.(y))
+          | Particular (x,y) -> Particular (rename.(x),rename.(y))
+          | r -> r in
+        Some {l with number= !next;rule})) lines in
+  kept,fun i -> rename.(i)
+
+let decide b argument =
+  let goal=argument.goal.claim in
+  let closed,bound,lines=search b argument in
+  let proof roots make =
+    let lines,rename=trim b lines roots in
+    {argument;lines;outcome=make (List.map rename roots)} in
+  let establishes c=
+    match bound c.side c with
+    | Some e when (if e.least then e.amount>=c.value else e.amount<=c.value) -> Some e.id
+    | _ -> None in
+  match closed with
+  | Some (l,u) -> proof [l;u] (function [l;u] -> Conflict (l,u) | _ -> assert false)
+  | None ->
+      match establishes goal,establishes (deny goal) with
+      | Some i,_ -> proof [i] (function [i] -> Derived i | _ -> assert false)
+      | None,Some i -> proof [i] (function [i] -> Denied i | _ -> assert false)
+      | None,None -> {argument;lines=[];outcome=Not_derived}
+
+(* Check every line against its stated parents. The search is not used
+   for a positive outcome. [Not_derived] is a claim about exhausting the
+   rules, so it is accepted only after exhausting them again. *)
+let replay b argument c =
+  let known=Hashtbl.create 64 in
+  let line l =
+    let size {cls=Class name;_}=String.length name in
+    pay b (64 + 2 * (size l.claim.left + size l.claim.right));
+    let get=Hashtbl.find_opt known in
+    let from f x y=match get x,get y with
+      | Some x,Some y -> List.mem l.claim (f x y) | _ -> false in
+    let valid=l.number=Hashtbl.length known+1 && (match l.rule with
+        | Source i ->
+            (match List.find_opt (fun (s:source) -> pay b 1; s.id=i) argument.premises with
+             | Some s -> s.claim=l.claim | None -> false)
+        | Identity -> l.claim=claim At_most 0 l.claim.left (complement l.claim.left)
+        | Universal (x,y) -> from universal x y
+        | Particular (x,y) -> from particular x y) in
+    if valid then Hashtbl.add known l.number l.claim;
+    valid in
+  let settles i c=match Hashtbl.find_opt known i with Some x -> entails x c | None -> false in
+  c.argument=argument && List.for_all line c.lines &&
+  match c.outcome with
+  | Derived i -> settles i argument.goal.claim
+  | Denied i -> settles i (deny argument.goal.claim)
+  | Conflict (l,u) ->
+      (match Hashtbl.find_opt known l,Hashtbl.find_opt known u with
+       | Some l,Some u -> conflicting l u | _ -> false)
+  | Not_derived -> c.lines=[] && (decide b argument).outcome=Not_derived
+
+let ask ?max_work ~premises ~goal () =
+  run ?max_work ~premises ~goal (fun b argument ->
+      let certificate=decide b argument in
+      (match certificate.outcome with
+       | Not_derived -> ()
+       | _ -> if not (replay b argument certificate) then failwith "Numerical proof failed replay");
+      {certificate;work=b.limit-b.remaining})
+
+let verify ?max_work ~premises ~goal certificate =
+  run ?max_work ~premises ~goal (fun b argument -> replay b argument certificate)

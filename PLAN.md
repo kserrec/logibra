@@ -22,7 +22,7 @@ have separate model interpretations, checked proofs and
 [comparison results](LOG.md#step-87). Ordinary denoting names keep
 their existing meaning.
 
-**Next is [Step 9.3](#phase-9--murphree-numerical-term-logic)**,
+**Next is [Step 9.4](#phase-9--murphree-numerical-term-logic)**,
 the first unstarted step in document order.
 
 Phases 1–5 shipped
@@ -949,9 +949,7 @@ existence inferences whose denotation conditions have not been met.
 
 **9.2 · Evaluate counted statements. ✅ COMPLETE.** [Exact values](docs/numerical-terms.md#checking-one-supplied-model) stay separate from quantity levels, and denial moves them by one. [Checks](LOG.md#step-92).
 
-**9.3** Implement the dictum de omni for universals and particulars with checkable
-lines. Compare the published chains, their nearest failures and independent
-region counts. Say when the rules finish without an answer.
+**9.3 · Apply the dictum de omni. ✅ COMPLETE.** [Checked lines](docs/numerical-terms.md#asking-by-the-rules) carry each value to its premises. Finishing without an answer is reported separately from non-entailment. [Checks](LOG.md#step-93).
 
 **9.4** Add the dictum de aliquo for a maximum membership. Test the published
 arguments, a maximum smaller than a stated part, and removal of the maximum.

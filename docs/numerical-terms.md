@@ -175,3 +175,24 @@ Here both premises are true, as is the goal. Change the first region
 to the classes S and M, and the goal becomes false. That model shows that the
 conclusion does not follow. Only the supplied model is evaluated.
 At most 1,024 regions are accepted, each with a size up to 10¹².
+
+## Asking by the rules
+
+`Tfl.Numerical.ask ~premises ~goal ()` derives lines until no rule
+improves a bound. The certificate holds only the lines the outcome
+needs. Each line names a premise, an identity, or a rule and its two
+parents. The signed values of the parents add up to the signed value
+of the line, as in Murphree's rule on p. 355. `verify` recomputes
+every line from the original statements without searching. For `Not_derived`
+there is nothing to recompute, so `verify` runs the rules again.
+
+For `−11M+P` and `+30S+M` with the question `+19S+P` the certificate is
+
+1. `−11M+P`, premise 1
+2. `+30S+M`, premise 2
+3. `+19S+P`, particular dictum from 1 and 2, −11 + 30 = 19
+
+A conclusion weaker than the last line is also derived. The number of
+bounds can grow with the square of the number of classes. All work
+shares one budget, and an exhausted budget returns an error in place
+of `Not_derived`.
