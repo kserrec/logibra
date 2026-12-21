@@ -22,8 +22,8 @@ have separate model interpretations, checked proofs and
 [comparison results](LOG.md#step-87). Ordinary denoting names keep
 their existing meaning.
 
-**Next is [Step 9.1](#phase-9--murphree-numerical-term-logic)**,
-the first unstarted step in document order. Phase 9 remains unstarted.
+**Next is [Step 9.2](#phase-9--murphree-numerical-term-logic)**,
+the first unstarted step in document order.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -945,15 +945,24 @@ existence inferences whose denotation conditions have not been met.
 
 ### Phase 9 — Murphree Numerical Term Logic
 
-**9.1** Pin Murphree (1998) and later tableaux. Specify the four polarities, at least,
-at most, all but, strictness, exact counts, negation and zero/one boundaries.
+**9.1 · Pin Murphree's rules. ✅ COMPLETE.** The [numerical contract](docs/numerical-terms.md) follows the 1998 paper. It rejects the closure condition printed in the 2019 tableaux, which accepts an invalid argument. [Checks](LOG.md#step-91).
 
-**9.2** Implement signed numerical syntax and exact arithmetic with bounded input.
-Keep quantities in equality keys and evidence. Test adjacent counts and overflow.
+**9.2** Implement counted statements with bounded exact values and whole denial.
+Evaluate them on one supplied model. Test adjacent values, zero and one,
+and values at and beyond the limit.
 
-**9.3** Implement one tableau rule family per step with numerical vectors, side
-conditions and failed closures. Compare published examples and independent small
-cardinality models. Test categorical and compound special cases at zero and one.
+**9.3** Implement the dictum de omni for universals and particulars with checkable
+lines. Compare the published chains, their nearest failures and independent
+region counts. Say when the rules finish without an answer.
+
+**9.4** Add the dictum de aliquo for a maximum membership. Test the published
+arguments, a maximum smaller than a stated part, and removal of the maximum.
+
+**9.5** Add exact counts as premises and questions. Require both halves in a proof.
+
+**9.6** Add compound class terms as counted classes. Admit only the simplification
+from an intersection to its parts at value zero. Test one red non-tall
+individual against two separate ones, and the zero and one cases against 7A.
 
 **Acceptance.** A user can distinguish derivability by Murphree's rules from a claim
 about all models with specified cardinalities. Unsupported arithmetic is explicit.

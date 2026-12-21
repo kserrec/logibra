@@ -2900,3 +2900,8 @@ Model verification now follows the supplied alternatives directly.
 The shared finite evaluator charges for repeated symbol bytes.
 The record includes the revised work measurements and the independent
 checks for single commitments and overlapping spellings.
+
+### Step 9.1
+
+- Read Murphree (1998) in full and both 2019 tableau papers. The [contract](docs/numerical-terms.md) fixes the four forms, denial, zero and one, and the two dicta. The 2020 tableau paper was not accessible.
+- A direct count confirmed that the printed zero-sum closure accepts `−25S+L` from `−6C+L`, `−20S+C` and an unrelated `+1X+Y`. A model with 26 exceptions satisfies all three premises. All 6,561 assignments of zero to two members to the eight regions of three classes respected the adopted rules.
