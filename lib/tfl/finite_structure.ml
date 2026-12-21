@@ -91,11 +91,11 @@ type index = {
   edges:Tuples.t;
 }
 
-let index b problem (m:t) =
+let index_symbols b ~names ~classes ~relations (m:t) =
   let bad ()=Infer.engine_error "Invalid or duplicate structure coordinate" in
   let inside i=0<=i && i<m.size in
   let keys xs=List.fold_left (fun map x -> Atomic.Atoms.add x () map) Atomic.Atoms.empty xs in
-  let names=keys problem.names and classes=keys problem.classes in
+  let names=keys names and classes=keys classes in
   let owner=List.fold_left (fun map (a,i) ->
       pay b 16;
       if not (inside i && Atomic.Atoms.mem a names) || Atomic.Atoms.mem a map then bad ();
@@ -111,10 +111,13 @@ let index b problem (m:t) =
     | i::rest -> n>0 && inside i && coordinates (n-1) rest in
   let edges=List.fold_left (fun map (((_,arity) as r,coords) as k) ->
       pay b 32;
-      if not (Keys.mem r problem.relations && coordinates arity coords) || Tuples.mem k map
+      if not (Keys.mem r relations && coordinates arity coords) || Tuples.mem k map
       then bad ();
       Tuples.add k map) Tuples.empty m.tuples in
   {n=m.size;owner;unary;edges}
+
+let index b problem =
+  index_symbols b ~names:problem.names ~classes:problem.classes ~relations:problem.relations
 
 let holds b m formula =
   let quantify every guard body =

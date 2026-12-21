@@ -17,7 +17,7 @@ and [uncertain facts example](docs/rule-alternatives.md) explain the
 includes integrity checks and keeps both sides of a dispute. See the
 [final checks](LOG.md#step-253).
 
-**Next is [Step 8.2](#phase-8--free-terms-and-other-existence-policies)**,
+**Next is [Step 8.3](#phase-8--free-terms-and-other-existence-policies)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -923,7 +923,7 @@ failure. Freeze the selected profile in source, runtime and evidence before eval
 
 **8.1 · Pin the existence policies. ✅ COMPLETE.** The [source record](docs/existence.md) distinguishes the published tests from the local identity convention. [Checks](LOG.md#step-81).
 
-**8.2** Add free-term syntax, validity conditions and direct model interpretation.
+**8.2 · Interpret free names on a supplied domain. ✅ COMPLETE.** [Direct evaluation](docs/existence.md#checking-one-supplied-model) fixes the profile and distinguishes outer owners from membership in X. [Checks](LOG.md#step-82).
 
 **8.3** Check free-term proofs and compare independent models, including
 substitution, passives, identity and witness rules with absent names.

@@ -2842,3 +2842,8 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 
 - Checked the 2020 article, the tableau paper posted in 2023 for the 2024 issue, and the 2022 treatment of import. The [comparison](docs/existence.md#which-questions-change) fixes the denotation conditions before implementation. Each policy has separate syntax and proof steps.
 - Probed the unchanged signed operation. A name with a property supplied a witness, self-identity followed, positive identity transferred a property and a bare inclusion left its particular open. All 19 signed runtime and decision groups passed.
+
+### Step 8.2
+
+- Added [source validation](lib/tfl/existence_syntax.ml) and shared the existing finite structure index through an explicit symbol list. The original finite operation still supplies its own vocabulary.
+- [Four model groups](test/test_existence_models.ml), 18 existing finite groups and 19 signed groups passed. Tested empty X, distinct and shared owners, directed tuples, invalid structures, unsupported mixtures and input limits.

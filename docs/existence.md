@@ -104,3 +104,39 @@ quantified edges, complex descriptions, numerical levels and mixtures
 with other extensions. Every operation checks the combined argument
 vocabulary including the question. The single-structure operation
 and the unrestricted entailment operation have distinct meanings.
+
+## Checking one supplied model
+
+Use `Tfl.Existence.compile ~policy ~premises ~goal ()` for validation.
+A `Plain` field contains a single TFL proposition. The core lexer
+handles signs, quoted names and whitespace. Use + or − on general
+subjects and predicates, ± on starred subjects and starred objects
+in tuples. A class predicate is atomic. A starred predicate on a
+general subject tests that individual's membership in the quantified
+region. For instance `+X+a*` says that a exists under Free. A repeated
+class or name keeps its meaning across all fields. A binary relation
+has its own namespace and respects the [role order](named-relations.md).
+
+```ocaml
+open Tfl.Existence
+let structure : Tfl.Finite_structure.t =
+  { size=1; owners=[("a",true),0]; members=[("A",false),0]; tuples=[] }
+let absent = evaluate ~policy:Free ~structure
+  ~premises:[Plain "±a*+A"] ~goal:(Plain "+A+A") ()
+```
+
+`absent` returns a true premise and a false goal. Adding membership
+`("X",false),0` makes the goal true. This input specifies all
+coordinates of a [finite structure](finite-universe.md). Missing facts
+in that structure are false. Unknown coordinates, repeated entries
+and missing owners are errors. The supplied carrier has at most 32
+points. Free requires at least one and always includes X in the
+vocabulary. `X*` is a name, distinct from X. Every class dyad visits
+at most the size of the carrier. Tuple and membership lookups use
+ordered indexes. The result includes the exact input, profile,
+premise IDs starting at one, question ID zero and Unicode spans.
+
+A call admits at most 1,024 premises, 1 MiB of combined source and
+65,536 bytes per field. `~max_work` can reduce the shared allowance
+of eight million units. A failed validation or exhausted operation
+returns a structured error and no truth value.

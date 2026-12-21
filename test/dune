@@ -472,3 +472,8 @@
  (name test_support_integrity)
  (modules test_support_integrity)
  (libraries tfl test_support))
+
+(test
+ (name test_existence_models)
+ (modules test_existence_models)
+ (libraries tfl test_support))
