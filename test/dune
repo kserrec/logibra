@@ -457,3 +457,8 @@
  (name test_support_facts)
  (modules test_support_facts)
  (libraries tfl test_support))
+
+(test
+ (name test_support_rules)
+ (modules test_support_rules)
+ (libraries tfl test_support))

@@ -12,11 +12,15 @@ let name = function
 let profile = "named-support-0.1"
 let opposite k = {k with positive=not k.positive}
 
-type reason = Written of Runtime.occurrence | Reflexive of Atomic.atom
+type application = {
+  round:int; rule_id:int; assignment:int; binding:(string * Atomic.atom) list;
+  parents:(key * int) list
+}
+type reason = Written of Runtime.occurrence | Reflexive of Atomic.atom | Applied of application
 type step = { id:int; conclusion:key; reason:reason }
 type evidence = {
   profile:string; inputs:Runtime.occurrence list; declarations:Declarations.declaration list;
-  steps:step list; identities:(Atomic.atom * Support_identity.link) list
+  rules:source list; steps:step list; identities:(Atomic.atom * Support_identity.link) list
 }
 type answer = { question:key; support:int list; opposition:int list; state:state }
 type report = { evidence:evidence; query:string; result:answer; work:int }
@@ -73,8 +77,45 @@ let index budget program =
         record budget db {symbol=Identity;positive=true;names=[x;x]} (Reflexive x)) links;
   db
 
-let evidence db = {
-  profile;inputs=List.map fst (Runtime.premises db.ctx.program);
+let instantiate budget p assignment =
+  within p (fun () ->
+      let k = ground p assignment in
+      ignore (render budget k);
+      k)
+
+(* Every instance is used at most once. Parents are IDs in the previous
+   snapshot, so even the proof of a duplicate head is acyclic. *)
+let close budget db rules =
+  let plan = prepare budget db.ctx rules in
+  let fired = Hashtbl.create 32 in
+  let rec loop round =
+    let batch = ref [] in
+    let visit (rule:rule) assignment values =
+      let instance = rule.id,assignment in
+      if not (Hashtbl.mem fired instance) then (
+        let parents = List.map (fun p ->
+            let key = instantiate budget p values in
+            match lookup budget db key with [] -> None | id::_ -> Some (key,id))
+            rule.conditions in
+        let conclusion = instantiate budget rule.output values in
+        if List.for_all Option.is_some parents then (
+          let binding = List.map (fun (x,e) -> x,e.Object_catalog.key) values in
+          let proof = Applied {round;rule_id=rule.id;assignment;binding;
+                               parents=List.map Option.get parents} in
+          Hashtbl.add fired instance ();
+          batch := (conclusion,proof) :: !batch))
+    in
+    Rule_engine.each budget plan [plan.rules] (fun _ -> ()) visit;
+    let changed = ref false in
+    List.iter (fun (key,reason) ->
+        if lookup budget db key=[] then changed := true;
+        record budget db key reason) (List.rev !batch);
+    if !changed then loop (round+1)
+  in
+  loop 1
+
+let evidence db rules = {
+  profile;rules;inputs=List.map fst (Runtime.premises db.ctx.program);
   declarations=Runtime.declarations db.ctx.program;steps=List.rev db.reversed;
   identities=Atomic.Atoms.bindings db.links
 }
@@ -87,13 +128,14 @@ let inspect budget db question =
   let support = ids question and opposition = ids (opposite question) in
   {question;support;opposition;state=state (support<>[]) (opposition<>[])}
 
-let ask ?max_work program text =
+let ask ?max_work ?(rules=[]) program text =
   run ?max_work (fun budget ->
       let db = index budget program in
       let p = parse budget db.ctx ~where:"query" text in
       bind (ref []) ~introduce:false p;
+      close budget db rules;
       let result = inspect budget db (ground p []) in
-      {evidence=evidence db;query=text;result;work=budget.limit-budget.remaining})
+      {evidence=evidence db rules;query=text;result;work=budget.limit-budget.remaining})
 
-let verify ?max_work program text report =
-  Result.map (fun checked -> checked=report) (ask ?max_work program text)
+let verify ?max_work ?rules program text report =
+  Result.map (fun checked -> checked=report) (ask ?max_work ?rules program text)

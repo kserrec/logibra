@@ -13,7 +13,7 @@ Phases 17–21 are also complete as the intervening database milestones.
 
 **Phase 22 is complete.** The [finite rule contract](docs/finite-rules.md)
 and [uncertain facts example](docs/rule-alternatives.md) guide implementation.
-**Next is [Step 25.2c](#phase-25--conflict-tolerant-querying-and-integrity-constraints)**,
+**Next is [Step 25.2d](#phase-25--conflict-tolerant-querying-and-integrity-constraints)**,
 the first unstarted step in document order. Phase 8 remains unstarted.
 
 Phases 1–5 shipped
@@ -891,8 +891,7 @@ preserve the Step 6.7 conflict result. Implement each licensed family below.
 
 **25.2b · Transport support along positive identity ✅ COMPLETE.** See the [support contract](docs/support.md) and [checks](LOG.md#step-252b).
 
-**25.2c** Close explicit signed rules under recursion on both support components.
-Test a conflict created by a rule and independent conclusions.
+**25.2c · Close signed recursive support ✅ COMPLETE.** See the [support contract](docs/support.md) and [checks](LOG.md#step-252c).
 
 **25.2d** Revisit identity filters, joins and projection on both support components.
 

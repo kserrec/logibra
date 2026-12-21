@@ -112,3 +112,17 @@ separately at every argument. Preserve role order for edges. Compare
 identity arguments without regard to order. The original occurrences
 and substituted question retain their own spellings. A disputed equality
 transports both signs and never collapses the catalog.
+
+## Rules in support mode
+
+Pass `~rules` to both `Support.ask` and `Support.verify` using the
+[rule field records](rules.md#input-fields). A body uses one reason for
+each signed condition from the preceding snapshot. An application cites
+its rule, assignment index, substitution, round and parent keys and IDs.
+It is recorded once even if it adds a duplicate head. Duplicate written
+facts and distinct applications remain separately inspectable. A single
+application does not enumerate every combination of alternative parents.
+
+For example Reader(a), ¬Flag(a) and Book(b) with Reader(x) ⇒ Flag(x)
+give both signs for Flag(a), support only for Book(b) and neither sign
+for Book(a). Classical rule feedback stops at the new conflict.

@@ -2812,3 +2812,7 @@ and documentation. The rule parser and evaluator remain in Phases 23–24.
 ### Step 25.2b
 
 - Five [fact groups](test/test_support_facts.ml) and the classical controls passed. Positive chains transported both edge and membership signs. A negative identity survived symmetry and failed to propagate transitively. Dropping the positive path invalidated the report. No rule can create an identity.
+
+### Step 25.2c
+
+- All ten support groups passed. The [recursive tests](test/test_support_rules.ml) covered every input subset of two signed memberships under mutual positive propagation and a one-way negative rule. Both disputed guards and aliases fire. Earlier parent IDs, independent witnesses, altered evidence, a local conflict created by a rule and an incomplete lookup were checked.
