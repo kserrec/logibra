@@ -26,8 +26,8 @@ explicitly. Ordinary names and quantity levels keep their existing meaning.
 Szabolcsi's subjective quantities stay blocked until the 2008 book can
 be read.
 
-**Next is [Step 11.1](#phase-11--exact-monadic-counting)**,
-the first unstarted step in document order.
+**Next is [Step 11.2](#phase-11--exact-monadic-counting)**, choosing a
+procedure for [exact monadic counting](docs/exact-counting.md).
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -981,18 +981,35 @@ checked proof or a stated procedural limit. Each disagreement selects a visible 
 
 ### Phase 11 — Exact monadic counting
 
-**11.1** Define unary set and cardinality semantics for the admitted numerical subset.
-Specify finite versus unrestricted models, complements, emptiness, singulars, ratios
-and zero denominators. Establish which constraints admit a terminating procedure.
+**11.1 · Define the models and counts. ✅ COMPLETE.** The [contract](docs/exact-counting.md)
+gives a finite witness bound for unrestricted Murphree counts and a
+decision argument for all four readings over finite domains.
+[Checks](LOG.md#step-111) include a sharp bound the rules leave open.
 
 **11.2** Compare exact integer constraints on membership regions with alternatives.
 Account for exponential region growth and proof-checking cost. Choose a procedure
 only for the justified subset. Test two strict majorities of the same finite class
 intersecting, and a pair of non-strict halves that can be disjoint.
 
-**11.3** Implement the first count family with independently checkable certificates
-or countermodels. Extend per justified family. Compare exhaustive small models and
-the published rule systems separately. Measure complexity and refusal behavior.
+For each of 11.3–11.6, require an independently checkable refutation or
+model for each completed check. Compare exhaustive small models and the
+published rule systems separately. Measure cost and test refusal and recovery.
+
+**11.3** Decide Murphree's bounds and exact counts. Prove the
+[five-exception bound](docs/exact-counting.md#a-bound-the-rules-leave-open),
+leave four open and cover both ways to deny an exact count.
+
+**11.4** Decide Szabolcsi's counts and comparisons. Distinguish starred
+and plain values. Prove that a proper subset has fewer members in finite
+models, allow ties under inclusion alone and refuse unrestricted comparisons.
+
+**11.5** Decide Szabolcsi's fractions. Recheck the two majority cases
+from 11.2. All S being P must leave a strict majority open until some S
+exists. Refuse a written denominator of zero.
+
+**11.6** Decide Peterson's fractions and five quantities. Repeat 11.5
+with import, including terms introduced by the question. Check “many”
+at and just below the supplied share and refuse it without that value.
 
 **Acceptance.** All in-fragment questions are decidable under the stated semantics.
 Resources and rule-set incompleteness remain separate from semantic non-entailment.

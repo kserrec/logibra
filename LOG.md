@@ -2997,3 +2997,36 @@ unchanged, so the two long inference gates were not repeated.
 
 - A fresh reviewer checked commit `2584d04` against region models: 814,937 outcomes, 746,650 of them with proofs citing Members or Include, with no unsound answer. It also tried 25,742,160 forged Members and Include lines and found no false line accepted. Comparing 4.28 million arguments with the parent commit showed no answer lost. Its one finding was wording: Include needs each pair compared in some statement, not both in one. [Quantities](docs/quantities.md#szabolcsis-counts) now says so.
 - The [test audit](docs/test-audit-quantities.md) reran the 42 earlier faults and added 35 more. Nine passed all four suites: three conflicts and a tighter `Within` maximum that the checker should refuse, two uncharged checker scans, a proportion conflict, an open answer with lines, and no check on the documented chain sizes. New tests catch each one. A cold review of those tests found a tenth, a maximum for another pair sharing a class, now also tested. Two survivors cannot make a proof wrong.
+
+## 2026-12-21
+
+### Step 11.1
+
+- The [counting contract](docs/exact-counting.md) shows why finite models
+  suffice for Murphree's constant bounds even on unrestricted domains.
+  The other three readings explicitly range over finite models. Solver
+  selection and implementation are pending.
+- A temporary OCaml check assigned each labelled individual one of the
+  eight membership patterns for A, B and D, over sizes zero through six.
+  Direct counts on all 299,593 assignments agreed with the existing
+  evaluators on the selected bounds, complements, exact counts, comparisons
+  and shares. Evaluations were reused across equal region sizes. Of 3,003
+  distinct size vectors, 210 had empty A and Peterson excluded the 553
+  missing an instance of A, B or D. The check used 1/3 for “many”.
+- Of 245,814 assignments satisfying `−2A+B` and `−3A+D`, none exceeded
+  five exceptions to B ∩ D and 310 exceeded four. The Murphree rules
+  returned `Not_derived` for five and their certificate verified.
+- An independent Python enumeration checked the witness bound on two
+  classes. For each of the 16 unions of the four regions it tested
+  minima of 1 and 2, maxima of 0, 1 and 2, and exact counts of 0, 1 and 2.
+  Capping each region at three preserves all eight tests, giving 256
+  size vectors. For every satisfiable branch, including
+  each way to deny equality, the minimum size was at most the sum of
+  its lower bounds. The 128³ ordered arguments with two premises gave
+  343,876 yes, 392,848 no, 1,031,724 open and 328,704 conflicts. These
+  are reference results for this small fragment.
+- All 47 groups passed across `test_numerical_models`, `test_numerical_rules`,
+  `test_szabolcsi` and `test_proportions` under OCaml 4.14.5. The active
+  switch lacked `qcheck-core`, so the checks used a temporary build of
+  the locked 0.91 from cached source. This was a design step with no
+  inference changes.
