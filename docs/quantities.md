@@ -115,6 +115,9 @@ They differ on empty classes. Peterson presupposes an instance of
 every term (pp. 107–108). A model with an empty term is therefore
 inadmissible. Szabolcsi's universals hold of an empty class, so
 “more than 1/2” never follows from “all” without a witness.
+The [exact operation](exact-counting.md#asking-about-fractions)
+checks Szabolcsi's fractions over all finite sizes. It can prove that
+two strict majorities meet *inside* the subject class.
 
 Peterson's rules for three terms (p. 111):
 

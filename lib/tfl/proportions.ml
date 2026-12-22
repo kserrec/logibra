@@ -345,3 +345,43 @@ let ask ?max_work ~system ~premises ~goal () =
 
 let verify ?max_work ~system ~premises ~goal certificate =
   run ?max_work ~system ~premises ~goal (fun b argument -> replay b argument certificate)
+
+module Exact = struct
+  (* On a member of S the row contributes m, less d if it is in T.
+     Model checking compares the two ratios without a large product. *)
+  let row b c : Counting_decision.row =
+    pay b 32;
+    let coefficient mem =
+      if not (mem c.subject) then 0
+      else if mem c.predicate then c.numerator-c.denominator
+      else c.numerator in
+    let holds size =
+      let whole=size [c.subject] in
+      if whole=0 then not c.strict
+      else
+        let part=size [c.subject;c.predicate] in
+        let order=compare_ratio (part,whole) (ratio c) in
+        if c.strict then order>0 else order>=0 in
+    {bound=(if c.strict then -1 else 0);coefficient;holds}
+
+  let problem b domain a : statement Counting_decision.problem =
+    if domain<>Exact_counting.Finite then
+      Infer.engine_error "Shares require finite models";
+    if a.system<>Szabolcsi then
+      Infer.engine_error "Exact fractions currently require Szabolcsi's reading";
+    let source (s:source) : statement Exact_counting.source =
+      {id=s.id;written=s.written;span=s.span;second_span=None} in
+    {reading=a.profile;scope=domain;
+     inputs=List.map source a.premises;question=source a.goal;
+     vocabulary=Counting_decision.vocabulary b (mentioned a);
+     facts=List.map (fun (s:source) -> row b s.claim) a.premises;
+     query=[row b a.goal.claim]}
+
+  let ask ?max_work ?(domain=Exact_counting.Finite) ~system ~premises ~goal () =
+    run ?max_work ~system ~premises ~goal (fun b a ->
+        Counting_decision.ask b (problem b domain a))
+
+  let verify ?max_work ?(domain=Exact_counting.Finite) ~system ~premises ~goal certificate =
+    run ?max_work ~system ~premises ~goal (fun b a ->
+        Counting_decision.verify b (problem b domain a) certificate)
+end

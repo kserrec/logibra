@@ -3,7 +3,8 @@
 **Decision · Step 11.1.** Ask what holds in every model of a numerical
 argument. *Monadic* means that each class describes one individual at
 a time. The [exact operation](#asking-and-replaying) is available for
-Murphree's and Szabolcsi's counts. The ordinary `ask` operations search by particular rules,
+Murphree's counts and Szabolcsi's counts and fractions.
+The ordinary `ask` operations search by particular rules,
 and `evaluate` checks one supplied model.
 
 ## A bound the rules leave open
@@ -218,8 +219,8 @@ of nonnegative integer region sizes. A state records the bounds still
 to be met. A successful path gives a model. For an impossible branch
 the checker needs only a set of states that contains the start, excludes
 success and covers every possible next digit. This handles all four
-readings above, one at a time. Start implementation with Murphree in
-11.3. No solver package or change to the rule operations is needed.
+readings above, one at a time. No solver package or change to the rule
+operations is needed.
 
 ### Why this procedure
 
@@ -453,3 +454,27 @@ a tie and a single A outside B gives a strict difference. The two
 comparison fields have separate spans in the certificate. The
 [checks](../LOG.md#step-114) include overlapping counts, plain and
 starred values and denials that allow equality.
+
+### Asking about fractions
+
+Use [Proportions.Exact](../lib/tfl/proportions.mli) for finite models.
+Choose the system on both calls. This example asks whether two strict
+majorities [overlap inside M](#two-majorities-of-the-same-class).
+
+```ocaml
+open Tfl.Proportions
+let system = Szabolcsi
+let majority body = {quantity=More_than (1,2); body}
+let premises = [majority "+M+P"; majority "+M+S"]
+let goal = {quantity=Some_of; body="+(+M+P)+S"}
+let result = Exact.ask ~system ~premises ~goal ()
+let checked = Result.bind result (fun report ->
+    Exact.verify ~system ~premises ~goal report.certificate)
+```
+
+The answer is `Yes`. With `At_least (1,2)` in both premises it is
+`Open`. Under Szabolcsi, `Every` on `+A+B` leaves a strict majority
+open too. An empty A satisfies the premise and fails the question.
+Adding `Some_of` on `+A+A` establishes the majority. A written zero
+denominator or an unrestricted domain returns `Outside_fragment`.
+See the [fraction checks](../LOG.md#step-115).

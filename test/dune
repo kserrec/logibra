@@ -522,3 +522,8 @@
  (name test_exact_comparisons)
  (modules test_exact_comparisons)
  (libraries tfl test_support))
+
+(test
+ (name test_exact_shares)
+ (modules test_exact_shares)
+ (libraries tfl test_support))

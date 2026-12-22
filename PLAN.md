@@ -26,8 +26,8 @@ explicitly. Ordinary names and quantity levels keep their existing meaning.
 Szabolcsi's subjective quantities stay blocked until the 2008 book can
 be read.
 
-**Next is [Step 11.5](#phase-11--exact-monadic-counting)**, deciding
-Szabolcsi's fractions.
+**Next is [Step 11.6](#phase-11--exact-monadic-counting)**, deciding
+Peterson's fractions and five quantities.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1005,10 +1005,11 @@ and rejects fractional populations. [Checks](LOG.md#step-113).
 distinguishes plain and starred values, strict inclusion and ties.
 It refuses unrestricted comparisons. [Checks](LOG.md#step-114).
 
-**11.5** Decide Szabolcsi's fractions. Recheck [overlap within the
-subject class](docs/exact-counting.md#two-majorities-of-the-same-class)
-for strict and weak halves. All S being P must leave a strict majority
-open until some S exists. Refuse a written denominator of zero.
+**11.5 · Decide Szabolcsi's fractions. ✅ COMPLETE.**
+[Proportions.Exact](docs/exact-counting.md#asking-about-fractions)
+checks overlap inside the subject class for strict and weak halves.
+All S being P leaves a strict majority open until some S exists.
+A written denominator of zero is refused. [Checks](LOG.md#step-115).
 
 **11.6** Decide Peterson's fractions and five quantities. Repeat 11.5
 with import, including terms introduced by the question. Check “many”

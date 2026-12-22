@@ -3134,3 +3134,17 @@ OCaml 4.14.5. No runtime or test code changed.
   and 34 CPU microseconds in one local call. A lower work allowance
   stopped the check and a fresh request recovered. Replay also rejected
   a changed second span, changed spelling and a different domain.
+
+### Step 11.5
+
+- The [fraction tests](test/test_exact_shares.ml) agreed with direct
+  counts on 1,024 ordered pairs for a single subject and a signed
+  predicate. Sizes zero through five cover every tested threshold and
+  interval. The rules settled 416 with no disagreement. All five new
+  groups, 14 earlier exact groups and ten existing share groups passed.
+- All four combinations of strict and weak halves gave the expected
+  overlap inside M. The rules left all four unresolved. Replay checked
+  the three-state refutation and distinguished shares one person apart
+  in a population of a trillion. The strict pair used 4,244 work units,
+  195 certificate bytes and 41 CPU microseconds in one local call.
+  Search and replay stopped at low budgets and a fresh call succeeded.
