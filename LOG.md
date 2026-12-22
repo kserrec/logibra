@@ -3269,3 +3269,36 @@ OCaml 4.14.5. No runtime or test code changed.
 - OCaml 4.14.5 built the install targets. All 183 groups in 19
   relevant suites passed twice. The full development suite passed
   on OCaml 4.14.4. No change to production code or dependencies.
+
+### Step 13.1
+
+- The [modal contract](docs/modal-tfl.md) fixes two placements of
+  necessity and possibility. The [indexed interpretation](docs/modal-tfl.md#which-interpretations-count)
+  uses a shared nonempty domain, changing classes and access to
+  every world. The published strength ranking cannot license
+  arbitrary changes of scope. The 1988 and 2020 fifth conditions
+  disagree on the argument in footnote 7 of the 2020 paper.
+- Two temporary checks used two labelled people in two worlds,
+  with world 0 actual. Python evaluated quantifiers over individual
+  memberships. OCaml used set intersection and union for modal
+  predicates and Boolean operations on complete statements.
+  For each of A, E, I and O, all four axioms held on all 256
+  interpretations of S and P. Denying twice restored the reading.
+  Moving necessity from statement to predicate failed in 17, 17,
+  12 and 12 cases respectively. Moving possibility from predicate
+  to statement failed in 12, 12, 17 and 17.
+- Assigning S, M and P independently gave 4,096 interpretations.
+  Of 125 choices of placement and force on the two premises and
+  conclusion of Barbara, 39 had no counterexample at this size.
+  These included all twelve entries of Table 5 and nine of Table 6
+  (plain Barbara occurs twice). Both orders of necessity and
+  possibility in the footnote pattern survived. Replacing the
+  necessary major by a plain one gave 121 countermodels. The
+  [three invalid variants](docs/modal-tfl.md#barbara-as-a-discriminator)
+  II(r), I(d) and II(d) had 108, 176 and 176 countermodels.
+  The enumeration proves no general completeness result.
+- OCaml 4.14.5 passed 39 groups across statement scope, statements,
+  signed terms, existence models and counted syntax. Both ordinary
+  readers refused all eight proposed modal spellings tried. Ordinary
+  dyads and quoted operator names still parsed in the core. This
+  step changed documentation only. The modal reader comes next.

@@ -35,8 +35,9 @@ cover all four readings.
 support general decisions for aligned blocks, finite decisions and
 checked local derivations. See the [final checks](LOG.md#step-123a).
 
-**Next is [Step 13.1](#phase-13--modal-tfl)**, defining the readings
-of necessity and possibility against the published sources.
+**Next is [Step 13.2](#phase-13--modal-tfl)**, implementing the
+[two placements](docs/modal-tfl.md#placement-and-denial) of necessity
+and possibility. Step 13.1 fixes the readings and source cases.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1059,14 +1060,25 @@ without justification.
 
 ### Phase 13 — Modal TFL
 
-**13.1** Pin Englebretsen (1988) and the 2020 tableaux. Define necessity and possibility
-applied to a statement (de dicto) or attributed to a thing (de re). State frame, domain,
-identity and import assumptions. These are alethic readings only.
+**13.1 · Define the two modal readings. ✅ COMPLETE.**
+The [modal contract](docs/modal-tfl.md) distinguishes Englebretsen
+(1988) from the 2020 tableaux. It fixes the frame, domain, identity
+and import assumptions for the indexed rules. [Checks](LOG.md#step-131)
+cover scope changes, both fifth conditions and the two Barbaras.
+These are alethic readings only.
 
-**13.2** Implement Unicode and ASCII placement, canonical forms and distinct readings.
+**13.2** Implement Unicode and ASCII placement, canonical forms, denial
+and distinct readings. Check [all twenty forms](docs/modal-tfl.md#acceptance-cases),
+including source spans and rejection of unsupported combinations.
 
-**13.3** Check modal strength and the first tableau rules against source cases and
-independent countermodels where available. Add permitted assertoric mixtures separately.
+**13.3** Check the four strength axioms and the first
+[tableau rules](docs/modal-tfl.md#first-proof-checks). Start with
+the wholly modal cases of Tables 5–6 and the revised diamond rule.
+Check both indices on replay and compare with independent countermodels.
+
+**13.3a** Add the listed mixtures with plain claims separately.
+Check the remaining table entries, the assertoric controls and the
+mixed placements in Diagram 13. Distinguish Diagrams 14–16.
 
 **Acceptance.** Scope survives printing and replay. Proofs identify the licensed
 calculus and its limits. No obligation, permission, tense or probability is implied.
