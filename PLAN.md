@@ -31,8 +31,8 @@ decides Murphree's counts, Szabolcsi's counts, comparisons and fractions,
 and Peterson's fractions and five quantities. The [final checks](LOG.md#step-116)
 cover all four readings.
 
-**Next is [Step 12.1](#phase-12--numerical-relations)**, specifying and
-parsing counts in subject and object positions.
+**Next is [Step 12.2](#phase-12--numerical-relations)**, evaluating counted
+relations on a supplied structure or universe.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1027,8 +1027,9 @@ Resources and rule-set incompleteness remain separate from semantic non-entailme
 
 ### Phase 12 — Numerical relations
 
-**12.1** Specify and parse counts in distinct subject and object positions. Preserve
-which objects are counted, their possible sharing and the order of quantification.
+**12.1 · Specify and parse counted positions. ✅ COMPLETE.**
+[Counted](docs/numerical-relations.md#counted-positions) keeps a quantity
+and a tuple role per binder in scope order. [Checks](LOG.md#step-121).
 
 **12.2** Extend 7F's supplied-universe evaluator with exact counts. Compare a teachers,
 books and students example against exhaustive enumeration, then vary sharing, count

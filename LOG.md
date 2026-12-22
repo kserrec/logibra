@@ -3187,3 +3187,14 @@ OCaml 4.14.5. No runtime or test code changed.
   A second reviewer checked the added examples. The revised suites caught
   all 50 faults. All 81 groups in the eight relevant suites passed twice.
   The install targets built. No production code or language changes.
+
+### Step 12.1
+
+- [Counted positions](docs/numerical-relations.md#counted-positions)
+  preserve order, tuple roles and individual prefix spans. The tests
+  distinguish exact zero, vacuous universals, predicate quality and
+  numbers inside quoted names. Counts on parts, arity drift, malformed
+  numbers, levels and over-budget inputs were refused.
+- Five [parser groups](test/test_counted.ml) passed along with 12
+  polyadic, eight supplied-structure, eleven finite and seven numerical
+  model groups. The original parser still refuses inline counts.
