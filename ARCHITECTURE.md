@@ -156,6 +156,14 @@ Numbers in parentheses refer to the original port steps.
   reads the counts in binary. The [evidence](lib/tfl/exact_counting.ml)
   gives region populations or closed sets of residual bounds. Replay
   recounts the original classes or checks every possible next digit.
+- **`counted.ml`** reads [numerical relations](docs/numerical-relations.md)
+  with the core tokenizer, term parser and polyadic role checks.
+  **`counted_finite.ml`** uses the finite interpretation and rank
+  enumeration to count participants in binding order.
+  **`counted_rules.ml`** checks a chain of local transformations.
+  **`counted_general.ml`** decides aligned blocks over arbitrary
+  domains by keeping the possible joint truth values for each
+  choice of class sizes. Each operation has its own evidence.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

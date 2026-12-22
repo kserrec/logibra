@@ -542,3 +542,8 @@
  (name test_counted_rules)
  (modules test_counted_rules)
  (libraries tfl test_support))
+
+(test
+ (name test_counted_general)
+ (modules test_counted_general)
+ (libraries tfl test_support))

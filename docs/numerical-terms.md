@@ -156,11 +156,13 @@ such values still add up exactly in 63 bits. Beyond it `ask`
 returns a limit error and `verify` rejects the line. Larger or
 malformed input values are refused.
 
-Excluded here: fractions, percentages and the subjective m of the
-2019 papers (Phase 10), counts on relational objects and collective
-subjects (Murphree §4.3.2, Phase 12), starred names, quantity levels,
-proterms, compound statements and the existence policies of Phase 8.
-Proof by assuming the denial is also excluded.
+For counts on relational objects see the separate
+[numerical relations](numerical-relations.md#limited-derivations)
+operation for Murphree §4.3.2. Collective subjects remain excluded.
+This monadic system also excludes fractions, percentages and the
+subjective m of the 2019 papers (Phase 10), starred names, quantity
+levels, proterms, compound statements, the existence policies of
+Phase 8 and proof by assuming the denial.
 
 ## Checking one supplied model
 

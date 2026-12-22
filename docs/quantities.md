@@ -97,7 +97,10 @@ operations and evidence as `Tfl.Numerical` with the profile
 Use [Szabolcsi.Exact](exact-counting.md#comparing-two-counts) to
 decide the same questions over every finite size.
 
-**Excluded.** Table 4 and Table 8 count relational objects (Phase 12).
+**Excluded here.** Tables 4 and 8 count relational objects. The
+[numerical relations guide](numerical-relations.md#what-each-step-preserves)
+checks a corrected reading of Table 4 and explains why Table 8
+still lacks a numerical interpretation.
 “Most” and “few” are both printed as a `−` form with a value below half,
 so nothing distinguishes them, and “many”, “enough”, “almost n” and
 similar forms name unspecified values. They stay blocked until the

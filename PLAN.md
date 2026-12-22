@@ -31,8 +31,12 @@ decides Murphree's counts, Szabolcsi's counts, comparisons and fractions,
 and Peterson's fractions and five quantities. The [final checks](LOG.md#step-116)
 cover all four readings.
 
-**Next is [Step 12.3a](#phase-12--numerical-relations)**, deciding
-aligned counted blocks without a supplied domain size.
+**Phase 12 is complete.** [Numerical relations](docs/numerical-relations.md#general-decisions)
+support general decisions for aligned blocks, finite decisions and
+checked local derivations. See the [final checks](LOG.md#step-123a).
+
+**Next is [Step 13.1](#phase-13--modal-tfl)**, defining the readings
+of necessity and possibility against the published sources.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1042,11 +1046,12 @@ varying scope, sharing and empty restrictions.
 the teachers proof, exact weakening and the limits of role exchange.
 [Independent checks](LOG.md#step-123).
 
-**12.3a** Assess a separate general
-decision path using [two-variable logic with counting](https://arxiv.org/abs/cs/0411031)
-where the translation fits. Do not transfer the ordinary two-variable finite-model
-bound or assume proportional comparisons fit. Decide aligned counted blocks
-over arbitrary domains and compare all three judgments on one example.
+**12.3a · Decide aligned counted blocks. ✅ COMPLETE.**
+[Counted_general](docs/numerical-relations.md#general-decisions)
+decides aligned blocks over arbitrary domains. The
+[two-variable assessment](docs/numerical-relations.md#where-two-variable-counting-fits)
+distinguishes binary translation from the implemented procedure.
+[Checks](LOG.md#step-123a) compare all three judgments on one example.
 
 **Acceptance.** Distinguish a general decision, a decision for a stated finite universe
 and a limited derivation on the same example. Never move a count across a role or scope

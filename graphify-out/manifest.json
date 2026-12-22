@@ -505,9 +505,9 @@
     "semantic_hash": "6a47d64fcc136324ca395065a707ef76"
   },
   "ARCHITECTURE.md": {
-    "mtime": 1797956395.622903,
-    "seen": 1797956397.348829,
-    "ast_hash": "af8c7e2546ea403f43d4593d33ba6c19",
+    "mtime": 1797976817.7692685,
+    "seen": 1797976857.9348617,
+    "ast_hash": "4cd110e5cd7c02f7baaa9dd01adaa324",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797958683.0935938,
-    "seen": 1797958703.0942676,
-    "ast_hash": "fd26a6d413af5b60bbd8b944bc64abc3",
+    "mtime": 1797976837.3165157,
+    "seen": 1797976857.934867,
+    "ast_hash": "9da7a2ae17c3550bb4211ce2e8c8f765",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,15 +529,15 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797957022.1360157,
-    "seen": 1797957071.581988,
-    "ast_hash": "3d14fb2bfce255a6c8465ec3fddb7e81",
+    "mtime": 1797976817.9182703,
+    "seen": 1797976857.9348724,
+    "ast_hash": "d0709ea83265b331642007a42219f8c5",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797957021.9710152,
-    "seen": 1797957071.5819914,
-    "ast_hash": "ff23f516cb0d28600dfef6371a111e21",
+    "mtime": 1797976817.715268,
+    "seen": 1797976857.9348745,
+    "ast_hash": "85105b3b669e44e22dc405504b4a5a95",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -1159,9 +1159,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/binary_form.ml": {
-    "mtime": 1797794180.4853842,
-    "seen": 1797797256.6262312,
-    "ast_hash": "568ec6381f7a0248889142c1d7b5eaa8",
+    "mtime": 1797975944.057839,
+    "seen": 1797976857.934343,
+    "ast_hash": "46e92e2554a9dc01c8e7f61df1620f24",
     "semantic_hash": ""
   },
   "lib/tfl/binary_tableau.ml": {
@@ -1231,9 +1231,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/finite_structure.ml": {
-    "mtime": 1797819241.371072,
-    "seen": 1797819887.0264459,
-    "ast_hash": "459761168aff4382172f6eaec949ac14",
+    "mtime": 1797975928.5893786,
+    "seen": 1797976857.9344118,
+    "ast_hash": "51fabe914d339a5e1ea341c579c2f943",
     "semantic_hash": ""
   },
   "test/test_finite_structure.ml": {
@@ -1243,15 +1243,15 @@
     "semantic_hash": ""
   },
   "docs/finite-universe.md": {
-    "mtime": 1797819665.80237,
-    "seen": 1797819887.0274196,
-    "ast_hash": "bea9403c5b0cab82c937ae64dce1c4cf",
+    "mtime": 1797976102.8740592,
+    "seen": 1797976857.9349844,
+    "ast_hash": "7a4b3028db27bd876fe12824905ba9d1",
     "semantic_hash": ""
   },
   "lib/tfl/finite.ml": {
-    "mtime": 1797787738.3648124,
-    "seen": 1797787762.047284,
-    "ast_hash": "e9eb8e4c5a62d4c513908304830daa9a",
+    "mtime": 1797975928.6393802,
+    "seen": 1797976857.934409,
+    "ast_hash": "fd3b0b2813a516319468a4a5109b1495",
     "semantic_hash": ""
   },
   "test/test_finite.ml": {
@@ -1489,15 +1489,15 @@
     "semantic_hash": ""
   },
   "docs/numerical-terms.md": {
-    "mtime": 1797956395.6829033,
-    "seen": 1797956397.3521209,
-    "ast_hash": "2091aaf81440e34698449107aab4a931",
+    "mtime": 1797976817.817269,
+    "seen": 1797976857.9349992,
+    "ast_hash": "d367a18f1973bb34ac5fb19b49217381",
     "semantic_hash": ""
   },
   "docs/quantities.md": {
-    "mtime": 1797957021.8140144,
-    "seen": 1797957071.5821226,
-    "ast_hash": "4a8d85dab9fd1ed3e743c1832e4c2f42",
+    "mtime": 1797976817.8682697,
+    "seen": 1797976857.9350197,
+    "ast_hash": "f6ce239aed6ae3d0c00cecd6900bdf58",
     "semantic_hash": ""
   },
   "docs/test-audit-quantities.md": {
@@ -1618,6 +1618,84 @@
     "mtime": 1797958674.3051283,
     "seen": 1797958703.0944154,
     "ast_hash": "3f46406e6c11091cc271a171b7d1c27e",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counted.ml": {
+    "mtime": 1797975785.0205946,
+    "seen": 1797976857.934359,
+    "ast_hash": "1e77c37e6654783b60448023a71c538c",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counted.mli": {
+    "mtime": 1797975785.0185945,
+    "seen": 1797976857.9343622,
+    "ast_hash": "cc47e06874a742bf271f3d86c66b5fcc",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counted_finite.ml": {
+    "mtime": 1797975981.6989195,
+    "seen": 1797976857.9343646,
+    "ast_hash": "e7495f4118cb60783cb1a825927eada5",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counted_finite.mli": {
+    "mtime": 1797975989.1991284,
+    "seen": 1797976857.934367,
+    "ast_hash": "c1f73971d113dcc89e4c59ce1890db91",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counted_general.ml": {
+    "mtime": 1797976494.0456793,
+    "seen": 1797976857.9343696,
+    "ast_hash": "6d350d1d89a7c4187251b909c37cd1ed",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counted_general.mli": {
+    "mtime": 1797976466.4762335,
+    "seen": 1797976857.934372,
+    "ast_hash": "8483917c6390234a564fa30c626afe9d",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counted_rules.ml": {
+    "mtime": 1797976224.7387815,
+    "seen": 1797976857.9343743,
+    "ast_hash": "410ae6c99f390cd50d2d6dfcb6faaa0f",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counted_rules.mli": {
+    "mtime": 1797976213.160539,
+    "seen": 1797976857.9343767,
+    "ast_hash": "4adfd17d8faad20c7b8b81e080917bfc",
+    "semantic_hash": ""
+  },
+  "test/test_counted.ml": {
+    "mtime": 1797975828.718156,
+    "seen": 1797976857.9346173,
+    "ast_hash": "ee9022d394a2438827bd97243d58793d",
+    "semantic_hash": ""
+  },
+  "test/test_counted_finite.ml": {
+    "mtime": 1797976040.0274913,
+    "seen": 1797976857.9346201,
+    "ast_hash": "bb1b3b023b59d305220944cac90f1bae",
+    "semantic_hash": ""
+  },
+  "test/test_counted_general.ml": {
+    "mtime": 1797976712.3498852,
+    "seen": 1797976857.9346228,
+    "ast_hash": "14e5cc197d897923624659a091b9fb76",
+    "semantic_hash": ""
+  },
+  "test/test_counted_rules.ml": {
+    "mtime": 1797976292.1081336,
+    "seen": 1797976857.9346254,
+    "ast_hash": "baf9c1683c22dbfd9440305959804810",
+    "semantic_hash": ""
+  },
+  "docs/numerical-relations.md": {
+    "mtime": 1797976775.771728,
+    "seen": 1797976857.9349964,
+    "ast_hash": "10990b5ae2aae5dac57056b13c8d0ea2",
     "semantic_hash": ""
   }
 }

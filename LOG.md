@@ -3226,3 +3226,32 @@ OCaml 4.14.5. No runtime or test code changed.
   a countermodel to weakening inside equality, the corrected 2025
   Table 4, altered steps, refusal and recovery. Five rule groups and
   the 33 counted syntax, finite and Murphree rule groups passed.
+
+### Step 12.3a
+
+- [Counted_general](docs/numerical-relations.md#general-decisions)
+  decides aligned blocks over arbitrary domains. The [test](test/test_counted_general.ml)
+  compares three judgments. From exactly two books, one follows in
+  general, at size two and by weakening. Three is open in general,
+  false at size two and underived. Both questions conflict at size
+  one. The general implication took 4,610 work units and 316 bytes
+  of OCaml Marshal evidence.
+- An independent binary census matched all 9,604 pairs of 98
+  statements on 3,431 populations. These enumerate zero to six
+  objects and multisets of up to six subject row sums. For the
+  tested thresholds through two, retaining up to three hits and
+  three misses per row suffices. Larger rows can be padded to six
+  on a side with at least three. Keeping up to three relevant
+  subjects for each of two outer comparisons preserves both truths.
+  Higher arities and multiple premises have separate focused tests.
+- Automatic replay caught a search that took a numerically larger
+  mask even when it omitted a premise. Search now looks up only the
+  two masks satisfying every premise. Tests cover both directions,
+  shared class sizes across prefixes, altered proofs, malformed
+  trees, unsupported mixtures, work refusal and recovery.
+- OCaml 4.14.5 built the install targets. All 174 groups across
+  19 relevant suites passed, including 22 in the four new suites.
+  All five [examples](docs/numerical-relations.md) compiled and
+  returned the documented results. Phase 12 adds explicit OCaml
+  operations. File syntax, CLI, existing inference behavior and
+  dependencies stay the same.

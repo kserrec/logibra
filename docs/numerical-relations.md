@@ -214,3 +214,144 @@ consistency. For example, a shared book suffices for each student
 but this operation does not exchange those binders. The size-two
 decision proves that implication. The [tests](../test/test_counted_rules.ml)
 also reject changes of role and stronger counts.
+
+## General decisions
+
+Use [Counted_general](../lib/tfl/counted_general.mli) for a decision
+over **all domains**, including infinite ones and the empty domain.
+The profile `counted-aligned-0.1` requires every premise and the
+question to use the same relation, the same ordered tuple roles and
+the same single class name in each position. The class names for
+different positions must be distinct. Their members can overlap.
+The counts and the predicate sign may differ freely.
+
+```ocaml
+open Tfl
+let premises = ["+1T+(G+=2B+1S)"]
+let goal = "+1T+(G+3B+1S)"
+let result = Counted_general.ask ~premises ~goal ()
+let checked = Result.bind result (fun report ->
+    Counted_general.verify ~premises ~goal report.certificate)
+let answer = Result.map (fun report ->
+    Answer_policy.verdict report.Counted_general.certificate.answer) result
+```
+
+Keep the premise that **some teacher gave exactly two books**, each
+to at least one student. Vary only the minimum in the question.
+
+| Some teacher gave at least… | General decision | Size one | Size two | Limited rules |
+|---|---|---|---|---|
+| One book | Yes | Conflict | Yes | Derived |
+| Three books | Open | Conflict | No | Not derived |
+
+For the second row, give one teacher two books and one student to
+receive them. This meets the premise and falsifies the question.
+Add a second teacher who gives the same student those books and a
+third. Both statements now hold, so the general answer is open.
+A domain of size two cannot contain three distinct books. Size one
+already contradicts the premise. The limited rules establish only
+the weakening in the first row. [Both rows are tested](../test/test_counted_general.ml).
+
+The six-premise proof above uses unary side premises and changes
+class names. A general request for that proof returns
+`Outside_fragment`. A finite request at size 50 exceeds the
+[universe limits](finite-universe.md). Neither refusal casts doubt
+on the five local implications. Repeated class names across roles,
+fixed references, compound restrictions, different orders and
+different verbs also fall outside the general procedure.
+
+### Why the general procedure terminates
+
+Give each source one bit, premises first and the question last.
+For a fixed choice of the first few participants, a **mask** records
+the simultaneous truth values of the remaining blocks. For fixed
+sizes of all remaining classes, collect the masks possible as the
+relation varies. Call that set a **family**. Keep separate families
+for different size choices unless their entire sets of masks agree.
+
+1. With every participant fixed there is one tuple. It can be absent
+   or present, so the first family contains the all-zero and all-one
+   masks. Predicate negation is applied later.
+2. Work from the last participant back to the first. Fix one child
+   family D. Start with the all-zero count vector at class size zero.
+   To add a member, extend each reachable vector once for every mask
+   in D. Immediately before counting the subject, flip the bits of
+   negative predicates. Count successes for minima and equalities,
+   failures for exception bounds. Cap a minimum at its threshold and
+   the other counters at their threshold plus one. Larger values
+   have exactly the same effect under every further increment.
+3. At each size, test every vector against the bounds to get a new
+   family. Stop increasing this size when two successive **sets of
+   counter vectors** agree. The next transition is the same function,
+   so every later set agrees. Equal masks alone would be insufficient.
+   For example, one and two successes both fail a minimum of three.
+4. At the root, keep only masks satisfying every premise. No such
+   mask means conflict. Otherwise the possible question bits give
+   yes, no or open.
+
+Let L be the largest cap at this position. In a list of at least
+L × |D| children some mask occurs at least L times. Duplicating it
+leaves the capped vector unchanged. In a list longer than L × |D|
+some mask occurs more than L times and one copy can be removed.
+This proves equality of successive sets by size L × |D|. Even an
+infinite list can be reduced to that size. Keep at most L copies
+of each mask and fill the remaining positions with copies of a
+mask occurring infinitely often. This works for every earlier
+prefix with the **same** new size.
+
+For completeness, proceed by induction from the tuple. In any
+interpretation every prefix shares the remaining class sizes.
+By induction one child family covers all those prefixes. At a
+finite size choose the corresponding child masks, or use the
+reduction above at an infinite size. This preserves all source
+truths together. Conversely every generated choice can be realized.
+Choose one representative vector of sizes per family. Give each
+role a class of that size and reuse each member at its index under
+every prefix. Different paths specify different ordered tuples, so
+the chosen relation entries are independent. Distinct class names
+let us take disjoint copies for this construction. Overlap in the
+original interpretation poses no restriction on the construction.
+Changing the order or reusing a class name could invalidate that
+independence or the choice of sizes.
+
+For m sources there are at most 2ᵐ masks and 2^(2ᵐ) families at a
+layer. For each family, at most L × |D| + 1 sizes need testing,
+each with at most the product of (cap + 1) over all sources in
+vectors. Each vector has |D| extensions with m counters, plus
+ordered map operations. The implementation uses at most
+`Sys.int_size − 2` source bits (61 on a 64-bit build). Both the
+bit limit and an exhausted work budget give `Resource_limit`.
+
+A witness tree has one list per prefix and one Boolean per tuple.
+Replay checks a common length at each depth and counts directly,
+without caps. Unreachable later classes can be empty. A refutation
+lists the families at each layer, innermost first. Replay rebuilds
+them and checks that no root mask satisfies the requested side.
+The original sources and profile must also match. Each decision
+includes its own replay in the work budget.
+
+### Where two-variable counting fits
+
+For a binary block use variables x and y, with R(x,y) or R(y,x)
+according to the roles. For a class X and body P, a minimum counts
+x satisfying X(x) ∧ P(x) with ∃≥n. Equality uses ∃=n. An exception
+bound uses ∃≤n on X(x) ∧ ¬P(x). Zero is expressible by negating
+existence. Nest the object count inside the subject count and apply
+predicate negation to the object result. Unary restrictions use
+Boolean combinations. A fixed reference can use a unary predicate
+of size one, allowing different names to coincide. Check the empty
+domain separately under a nonempty-domain convention.
+
+This gives a route to a wider binary procedure. Both satisfiability
+and finite satisfiability for two-variable logic with counting are
+in NEXPTIME, and the logic lacks the finite model property
+([Pratt-Hartmann, §1](https://arxiv.org/pdf/cs/0411031#page=1)).
+For example, require exactly one successor per point, at most one
+predecessor per point and some point without a predecessor. The
+natural numbers with successor work. In a finite domain an injection
+into itself is surjective. The ordinary two-variable finite bound
+therefore cannot justify a counting decision. A tuple G(x,y,z)
+also needs all three variables simultaneously in this translation.
+No translation for ratios follows from fixed numerical thresholds.
+The implemented decision uses the narrower alignment argument above
+and requires no external solver.

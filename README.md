@@ -92,6 +92,14 @@ decides counts and comparisons. [Tfl.Proportions.Exact](docs/exact-counting.md#a
 decides fractions and Peterson's quantities. All three exact operations
 return evidence you can check against the original question and premises.
 
+[Numerical relations](docs/numerical-relations.md#general-decisions)
+let you count teachers, books and students in one statement. If a
+teacher gave exactly two books to at least one student each, did
+some teacher give three or more? The answer is open in general.
+There might be another teacher. On a domain of two individuals
+there cannot be three distinct books. The OCaml guide compares
+both decisions with a checked derivation.
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).
