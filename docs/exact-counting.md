@@ -171,8 +171,8 @@ each check translates with polynomial size to quantifier-free Boolean
 algebra with Presburger arithmetic. By Kuncak and Rinard
 [CADE 2007, §§2–3](https://people.csail.mit.edu/rinard/paper/cade07.pdf#page=5),
 satisfiable checks have polynomial-size witnesses using region sizes
-in binary. This gives no such bound on refutations. Step 11.2 chooses
-the procedure and how to check its evidence.
+in binary. This gives no such bound on refutations. The
+[chosen procedure](#deciding-the-region-counts) checks both kinds of evidence.
 
 Keep the rows separate. Even where the arithmetic stays linear, no
 mixed reading has been selected. Refuse comparisons between two unknown
@@ -210,3 +210,195 @@ only the upper bound of two, sizes two and one both work. With both
 bounds the answer is **yes**, with a lower bound of three alone **no**,
 and with that lower bound and the upper bound of two **conflict**.
 These cases catch a checker that drops one branch of the denial.
+
+## Deciding the region counts
+
+**Decision · Step 11.2.** Use a finite automaton over the binary digits
+of nonnegative integer region sizes. A state records the bounds still
+to be met. A successful path gives a model. For an impossible branch
+the checker needs only a set of states that contains the start, excludes
+success and covers every possible next digit. This handles all four
+readings above, one at a time. Start implementation with Murphree in
+11.3. No solver package or change to the rule operations is needed.
+
+### Why this procedure
+
+| Candidate | How to check an answer | Limitation |
+|---|---|---|
+| Enumerate individuals up to the sum of the lower bounds | Replay every size and membership assignment for a refutation | Complete for Murphree, but one input can already require 10¹² individuals. The witness argument does not cover shares or comparisons. |
+| Allow rational region sizes | A contradiction over the rationals excludes integers too | A feasible solution can require half a person. See below. |
+| Guess a small list of occupied regions using the [sparse witness bound](#why-the-checks-terminate) | Recounting a proposed model is cheap | To certify failure we would still need to cover every choice of region labels and refute its integer constraints, or check a proof of the combined encoding. |
+| Check binary digits on explicit regions | Recount a model or check closure of a finite set | The region table and the number of transitions can both be large. The same transition rule covers counts, comparisons and fixed shares. |
+
+**Test for integrality.** Let A and B each have exactly one member.
+Can exactly one person be in just one of them? No. The count is
+`2 − 2 × #(A ∩ B)`, hence zero or two. The question is
+`exactly 1 "+(−(+A+B))+(−(−A−B))"`. Assigning 1/2 each to A alone,
+B alone and both satisfies all three equations over the rationals.
+This case requires a refutation even though the premises have a model.
+
+### From an argument to inequalities
+
+Use the [three checks](../lib/tfl/answer_policy.ml) above. For each
+conjunctive branch, build `A x ≤ b`. The matrix A has one column per
+membership pattern and one row per bound. The vector x gives the
+region sizes and b the right sides.
+For a class T, let `[T]` be 1 on a pattern satisfying T and 0 elsewhere.
+
+| Requirement | Coefficient on each pattern | Right side |
+|---|---|---|
+| At most n in T | `[T]` | n |
+| At least n in T, including Peterson's required instances at n = 1 | `−[T]` | −n |
+| More in T than in V | `[V] − [T]` | −1 |
+| At least m/d of S in T | `m[S] − d[S ∩ T]` | 0 |
+| More than m/d of S in T | Same | −1 |
+
+Use both rows for equality. Deny any one row `a x ≤ b` by
+`(−a) x ≤ −b−1`. Keep separate branches for a denied equality as
+[above](#counts-and-their-denials). A model in either suffices.
+Refuting the denial requires evidence for every possible branch.
+Keep source order, the polarity and the originating occurrence of
+each row. Compute Peterson's required terms once from the original
+argument. Use one row per distinct required term in every branch.
+
+**Reduce the columns separately for each branch.** Try the empty
+model first. Then try one occupied region at a time, in increasing
+order of membership masks with the first sorted atom in the low bit.
+For each column intersect the positive sizes allowed by all rows, rounding
+lower bounds up and upper bounds down. A zero coefficient requires a
+nonnegative right side. Try the least allowed size if the interval
+survives. A miss proves nothing. Continue as follows.
+
+1. In a row with only nonnegative coefficients and right side zero,
+   every positive coefficient forces its region empty. Drop those columns.
+2. Drop a column with no negative entry. Deleting its individuals
+   cannot increase any left side. Of identical columns keep the first.
+3. Drop a column v if another remaining column w is at most v in every
+   row and smaller in at least one. All individuals of v can move to w.
+   Following replacements reaches a retained column by strict descent.
+
+These reductions preserve existence of a model. In the reverse direction
+put zero in every dropped position. Always consider the pattern outside
+every class, since a complement can require an individual there.
+
+### Reading one digit
+
+Start with the vector of bounds `c = b`. Stop successfully whenever
+every entry of c is nonnegative, since setting the remaining sizes to
+zero works. Otherwise write the remaining sizes as `x = e + 2y`, where
+e chooses one low bit per retained region. This gives the transition
+
+```text
+A(e + 2y) ≤ c    if and only if    A y ≤ floor((c − A e) / 2)
+```
+
+Round down in every coordinate, including `floor(−1/2) = −1`.
+The same bits serve every row. Choosing them independently would let
+each premise count a different population. This is the inequality
+construction in Nhat Minh Hoang, [Presburger Arithmetic, §3.1, pp. 3–4](https://www21.in.tum.de/teaching/sar/SS20/9.pdf#page=3),
+applied to all rows together.
+
+Only the sum `A e` matters for a transition. Start with the zero vector.
+For each retained column v in mask order, take the union of the current
+set of sums with a copy shifted by v. Visit the old set in insertion
+order, excluding new entries so v occurs at most once. Keep the first
+choice of bits for each sum. By induction this gives exactly the possible
+sums, including zero even when no columns remain.
+
+If a new sum already satisfies `A e ≤ b`, the bits themselves give a
+model for this branch. Verify it and stop this branch. Otherwise
+finish the whole set before using it to rule anything out.
+
+Visit states breadth first, once each, trying sums in insertion order.
+Store a predecessor and digit choice on first discovery. At success
+follow predecessors back to the start, beginning with zero sizes and
+applying `x = e + 2y` at each step. Conversely every integer solution
+has a finite binary expansion. Padding shorter numbers with high zeros
+gives a path to success. Merging equal states loses no possible suffix.
+
+For row i let Cᵢ be the sum of absolute coefficients after reduction
+and Bᵢ the larger of Cᵢ and the absolute initial bound. The initial
+coordinate and every possible digit sum lie between −Bᵢ and Bᵢ.
+Subtracting and halving stays in that interval, even after rounding down.
+Thus the graph is finite. Exhausting it without success proves impossibility.
+No fixed number of bits or independent domain cutoff enters the proof.
+
+### Checking the evidence
+
+Recompile from the original argument. Check its profile, context,
+occurrences, spans, branch identities and answer shape before accepting
+evidence. Do not trust a supplied matrix, list of regions to explore,
+transition table or verdict.
+
+* **Model.** List distinct full membership patterns with positive integer
+  sizes. Omitted patterns have size zero. Check the vocabulary, then count
+  directly on the original signed terms. Verify every premise and required
+  instance. After the base check also verify the appropriate branch and
+  truth value of the original question. Any valid model suffices.
+* **Refutation.** Rebuild the columns, reductions and possible digit sums.
+  Check a sorted set of distinct integer state vectors of the right width
+  within the stated bounds. Require b, reject any state with all entries
+  nonnegative and check that every successor of every listed state belongs
+  to the set. This proves by induction that no path reaches success.
+  The reachable states always supply such a set on failure. Extra states
+  are harmless if they pass every check. No search order is trusted.
+
+### Two majorities of the same class
+
+More than half of M are P and more than half of M are S. Must **some M
+be both**? Ask `Some_of` on `+(+M+P)+S`. The two counts sum to more than
+the size of M, so disjointness inside M is impossible. One person in all
+three classes satisfies both premises and the question.
+
+Here is the entire refutation of the denial under Szabolcsi. The denial
+forces the triple intersection empty. Outside M the two shares impose
+nothing, and removing a member of M in neither class helps both bounds.
+The remaining columns are `(−1,1,0)` for M with P alone and
+`(1,−1,0)` for M with S alone. Taking both gives the same digit sum
+as taking neither. The last coordinate records the denial.
+
+| State | Zero sum | P alone | S alone |
+|---|---|---|---|
+| 1 = (−1,−1,0) | 1 | 3 | 2 |
+| 2 = (−1,0,0) | 2 | 3 | 2 |
+| 3 = (0,−1,0) | 3 | 3 | 2 |
+
+State 1 is the start and every state has a negative entry. One strict and
+one weak half still force overlap. With **two weak halves**, the
+answer is open. Take two members of M, one in P alone and one in S
+alone. The one-person model above still satisfies the question.
+Both examples meet Peterson's requirements too, including an instance
+of M ∩ P from the question. Keep those requirements in his refutation.
+
+### Cost and acceptance
+
+With k atoms, generating the 2ᵏ patterns requires evaluating the terms
+on each. Pairwise comparison of columns can cost up to `m × 4ᵏ`
+coordinate comparisons for m rows. After reduction let r be the number
+of columns, D the number of distinct digit sums and N the number of
+states in a refutation.
+
+* D is at most 2ʳ and also at most the product of `1 + Cᵢ` over rows,
+  since each sum coordinate ranges from the sum of negative coefficients
+  to the sum of positive ones. There are at most `∏ᵢ (2Bᵢ + 1)` states.
+  Constructing the sums takes at most rD shifted vectors.
+* A refutation stores mN integers. Replay rebuilds the sums and checks
+  ND transitions, each with m coordinates and a set lookup. This can
+  cost as much as the search. Model checking only visits occupied
+  regions and the original statements. Charge integer widths, set
+  comparisons, predecessor storage and reconstruction as well.
+
+Check sizes before shifting, allocating or multiplying. Check intermediate
+integer operations, including subtraction before halving and doubling
+during reconstruction. Return a resource limit on overflow.
+Charge search and verification to the same [work budget](../lib/tfl/derive.ml).
+Independent replay has its own budget. Never treat a partial sum set
+or a stopped traversal as a refutation.
+
+Require the [five-exception example](#a-bound-the-rules-leave-open),
+the integrality test, exact denial in both directions and the majority
+cases to agree with independent counts. Reject a missing required state,
+an accepting state, a missing denial branch and a model with a changed
+count that falsifies a premise. Exhaust the budget during expansion and
+replay separately, then retry. The [design checks](../LOG.md#step-112)
+record prototype results and a case where constructing the sums is costly.

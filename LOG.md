@@ -3030,3 +3030,74 @@ unchanged, so the two long inference gates were not repeated.
   switch lacked `qcheck-core`, so the checks used a temporary build of
   the locked 0.91 from cached source. This was a design step with no
   inference changes.
+
+### Step 11.2
+
+Chose [binary digits of region sizes](docs/exact-counting.md#deciding-the-region-counts).
+The checks below used temporary Python and OCaml programs. The exact
+operation is still to be implemented.
+
+**Majorities.** For sizes zero through six, each labelled person could
+have any of the eight memberships in M, P and S. Directly counting
+members and nonmembers agreed with `Tfl.Proportions.evaluate` on all
+299,593 assignments, reusing the 3,003 distinct region vectors. The
+question was `Some_of` on `+(+M+P)+S`. The counts below include only
+admissible models satisfying both premises.
+
+| Shares of M in P and S | Models with a shared member in M, either system | Disjoint under Szabolcsi | Disjoint under Peterson |
+|---|---:|---:|---:|
+| Both more than half | 49,047 | 0 | 0 |
+| One more than half, one at least half, per order | 66,495 | 0 | 0 |
+| Both at least half | 101,331 | 16,225 | 10,764 |
+
+The [rule tests](test/test_proportions.ml) ask whether some S is P.
+The stronger question keeps the witness in M. The rules gave
+`Not_derived` for all eight versions of that question. Every certificate
+verified. The prototype returned open for the two weak halves under
+each reading and yes for the other six cases.
+
+**Refutations.** The prototype combined columns into distinct digit
+sums. A separate check enumerated bit choices directly on the retained
+columns. It accepted the evidence for all 24 checks of consistency and
+the two polarities. The checker rejected all 65 attempts to remove a
+single reachable state across six refutations. It also rejected all
+six additions of an accepting state. Changing one size in the two-person
+countermodel from one to two invalidated it under both readings.
+
+| Refuting disjoint strict majorities | Nonzero columns | Digit sums | States | Transitions to check using the sums |
+|---|---:|---:|---:|---:|
+| Szabolcsi, equal columns merged | 4 | 12 | 19 | 228 |
+| Szabolcsi, all reductions | 2 | 3 | 3 | 9 |
+| Peterson, equal columns merged | 7 | 112 | 538 | 60,256 |
+| Peterson, all reductions | 3 | 8 | 22 | 176 |
+
+**Integer counts.** Using the 128 claims and 256 size vectors of
+[11.1](#step-111), every ordered pair of one premise and one question
+agreed with enumeration. There were 1,826 yes, 2,056 no, 11,990 open
+and 512 conflicts. The [singleton example](docs/exact-counting.md#why-this-procedure)
+needed 40 states and 320 transitions to exclude one. Zero and two
+both had models. The [five-exception proof](docs/exact-counting.md#a-bound-the-rules-leave-open)
+took 12 states and 48 transitions. The same premises allowed five
+exceptions, refuting a bound of four.
+
+**Cost limit.** Requiring exactly one member per class permits a single
+occupied region. Trying that first avoids generating all digit sums.
+Making the first two classes disjoint defeats that shortcut. Building
+every sum before looking for a model exceeded the prototype's limit
+of 100,000 sums at six classes. Checking for a model during construction
+improved this case. The counts include the initial zero sum.
+
+| Classes | Full set of sums | Sums built before success with the early check |
+|---|---:|---:|
+| 4 | 443 | 32 |
+| 5 | 31,539 | 475 |
+| 6 | Limit | 32,014 |
+| 7 | Limit | Limit |
+
+At seven the early check still reached the limit despite a two-person
+model, one in the first class and one in all remaining classes. The
+next checks on integer rows at 10¹² and 10¹² + 1 passed. The latter is
+an internal threshold only. Digit sums are separate from OCaml work units.
+
+The four numerical suites from 11.1 again passed all 47 groups under
+OCaml 4.14.5. No runtime or test code changed.

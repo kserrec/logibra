@@ -26,8 +26,9 @@ explicitly. Ordinary names and quantity levels keep their existing meaning.
 Szabolcsi's subjective quantities stay blocked until the 2008 book can
 be read.
 
-**Next is [Step 11.2](#phase-11--exact-monadic-counting)**, choosing a
-procedure for [exact monadic counting](docs/exact-counting.md).
+**Next is [Step 11.3](#phase-11--exact-monadic-counting)**, implementing
+[exact decisions](docs/exact-counting.md#deciding-the-region-counts)
+for Murphree's counts.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -986,10 +987,10 @@ gives a finite witness bound for unrestricted Murphree counts and a
 decision argument for all four readings over finite domains.
 [Checks](LOG.md#step-111) include a sharp bound the rules leave open.
 
-**11.2** Compare exact integer constraints on membership regions with alternatives.
-Account for exponential region growth and proof-checking cost. Choose a procedure
-only for the justified subset. Test two strict majorities of the same finite class
-intersecting, and a pair of non-strict halves that can be disjoint.
+**11.2 · Select a decision procedure. ✅ COMPLETE.** A [finite automaton](docs/exact-counting.md#deciding-the-region-counts)
+reads integer region sizes in binary. The [prototype checks](LOG.md#step-112)
+distinguish strict majorities from weak halves, test refutations and
+measure the cost of checking them.
 
 For each of 11.3–11.6, require an independently checkable refutation or
 model for each completed check. Compare exhaustive small models and the
@@ -997,15 +998,18 @@ published rule systems separately. Measure cost and test refusal and recovery.
 
 **11.3** Decide Murphree's bounds and exact counts. Prove the
 [five-exception bound](docs/exact-counting.md#a-bound-the-rules-leave-open),
-leave four open and cover both ways to deny an exact count.
+leave four open, cover both ways to deny an exact count and reject
+the [fractional solution](docs/exact-counting.md#why-this-procedure)
+for two singleton classes.
 
 **11.4** Decide Szabolcsi's counts and comparisons. Distinguish starred
 and plain values. Prove that a proper subset has fewer members in finite
 models, allow ties under inclusion alone and refuse unrestricted comparisons.
 
-**11.5** Decide Szabolcsi's fractions. Recheck the two majority cases
-from 11.2. All S being P must leave a strict majority open until some S
-exists. Refuse a written denominator of zero.
+**11.5** Decide Szabolcsi's fractions. Recheck [overlap within the
+subject class](docs/exact-counting.md#two-majorities-of-the-same-class)
+for strict and weak halves. All S being P must leave a strict majority
+open until some S exists. Refuse a written denominator of zero.
 
 **11.6** Decide Peterson's fractions and five quantities. Repeat 11.5
 with import, including terms introduced by the question. Check “many”
