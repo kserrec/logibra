@@ -3121,3 +3121,16 @@ OCaml 4.14.5. No runtime or test code changed.
   used 5,853 work units, 251 bytes and 61 CPU microseconds. At four the
   figures were 2,563, 157 and 28. The singleton test used 44,644, 834 and
   320 respectively.
+
+### Step 11.4
+
+- [Exact comparisons](test/test_exact_comparisons.ml) agreed with direct
+  counts on all 9,216 ordered pairs of 96 claims under a premise limiting
+  the whole domain to two. The 15 region vectors include the empty domain
+  and people outside both classes. The rules settled 4,086 with no
+  disagreement. All four new groups, ten exact Murphree groups and eight
+  existing Szabolcsi groups passed.
+- Strict inclusion gave yes in 2,911 work units, 183 certificate bytes
+  and 34 CPU microseconds in one local call. A lower work allowance
+  stopped the check and a fresh request recovered. Replay also rejected
+  a changed second span, changed spelling and a different domain.

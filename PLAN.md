@@ -26,8 +26,8 @@ explicitly. Ordinary names and quantity levels keep their existing meaning.
 Szabolcsi's subjective quantities stay blocked until the 2008 book can
 be read.
 
-**Next is [Step 11.4](#phase-11--exact-monadic-counting)**, deciding
-Szabolcsi's counts and comparisons.
+**Next is [Step 11.5](#phase-11--exact-monadic-counting)**, deciding
+Szabolcsi's fractions.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1000,9 +1000,10 @@ published rule systems separately. Measure cost and test refusal and recovery.
 the five-exception bound, leaves four open, checks both denial branches
 and rejects fractional populations. [Checks](LOG.md#step-113).
 
-**11.4** Decide Szabolcsi's counts and comparisons. Distinguish starred
-and plain values. Prove that a proper subset has fewer members in finite
-models, allow ties under inclusion alone and refuse unrestricted comparisons.
+**11.4 · Decide Szabolcsi's counts and comparisons. ✅ COMPLETE.**
+[Szabolcsi.Exact](docs/exact-counting.md#comparing-two-counts)
+distinguishes plain and starred values, strict inclusion and ties.
+It refuses unrestricted comparisons. [Checks](LOG.md#step-114).
 
 **11.5** Decide Szabolcsi's fractions. Recheck [overlap within the
 subject class](docs/exact-counting.md#two-majorities-of-the-same-class)

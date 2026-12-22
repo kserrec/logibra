@@ -54,3 +54,27 @@ let evaluate ?max_work ~model ~premises ~goal () =
 let ask ?max_work ~premises ~goal () = run ?max_work ~premises ~goal ask
 let verify ?max_work ~premises ~goal certificate =
   run ?max_work ~premises ~goal (fun b a -> replay b a certificate)
+
+module Exact = struct
+  let problem b domain a =
+    if domain<>Exact_counting.Finite then
+      Infer.engine_error "Szabolcsi's counts require finite models";
+    (* The shared rule argument records the first span only. Recover
+       the other from its original, already validated source field. *)
+    let second_span = function
+      | More {right;_} ->
+          pay b (128+4*String.length right);
+          (match Safe.parse_located right with
+           | Ok located -> Some (Source.span_of_range right located.range)
+           | Error _ -> failwith "Validated comparison could not be located")
+      | Quantified _ | Exactly _ -> None in
+    Counting_decision.counts ~second_span ~scope:domain b a
+
+  let ask ?max_work ?(domain=Exact_counting.Finite) ~premises ~goal () =
+    run ?max_work ~premises ~goal (fun b a ->
+        Counting_decision.ask b (problem b domain a))
+
+  let verify ?max_work ?(domain=Exact_counting.Finite) ~premises ~goal certificate =
+    run ?max_work ~premises ~goal (fun b a ->
+        Counting_decision.verify b (problem b domain a) certificate)
+end

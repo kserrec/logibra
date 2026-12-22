@@ -94,6 +94,8 @@ not derived.
 operations and evidence as `Tfl.Numerical` with the profile
 `szabolcsi-counts-0.1`. For example `quantified 7 "−M+P"`,
 `quantified ~starred:true 3 "+S+P"` and `more "+S+P" "+M+P"`.
+Use [Szabolcsi.Exact](exact-counting.md#comparing-two-counts) to
+decide the same questions over every finite size.
 
 **Excluded.** Table 4 and Table 8 count relational objects (Phase 12).
 “Most” and “few” are both printed as a `−` form with a value below half,

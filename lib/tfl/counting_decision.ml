@@ -36,12 +36,18 @@ let count_row (c:Counts.claim) =
   | At_least ->
       {bound= -c.value;coefficient=(fun mem -> -pair mem);
        holds=(fun size -> number size>=c.value)}
-  | Above _ -> Infer.engine_error "This reading does not compare counts"
+  | Above (l,r) ->
+      (* An individual in both pairs contributes zero. A denied strict
+         comparison has already exchanged the pairs and allows a tie. *)
+      {bound= -c.value;
+       coefficient=(fun mem -> Bool.to_int (mem l && mem r) - pair mem);
+       holds=(fun size -> number size - size [l;r] >= c.value)}
 
-let counts b (a:_ Counts.argument) =
-  let source (s:_ Counts.source) = {id=s.id;written=s.written;span=s.span} in
+let counts ?(second_span=fun _ -> None) ~scope b (a:_ Counts.argument) =
+  let source (s:_ Counts.source) =
+    {id=s.id;written=s.written;span=s.span;second_span=second_span s.written} in
   let rows (s:_ Counts.source) = pay b 32; List.map count_row s.claims in
-  {reading=a.profile;scope=Unrestricted;inputs=List.map source a.premises;
+  {reading=a.profile;scope;inputs=List.map source a.premises;
    question=source a.goal;vocabulary=vocabulary b (Counts.mentioned a);
    facts=List.concat_map rows a.premises;query=rows a.goal}
 

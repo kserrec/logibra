@@ -40,9 +40,9 @@ let verify ?max_work ~premises ~goal certificate =
 module Exact = struct
   let ask ?max_work ~premises ~goal () =
     run ?max_work ~premises ~goal (fun b a ->
-        Counting_decision.ask b (Counting_decision.counts b a))
+        Counting_decision.ask b (Counting_decision.counts ~scope:Unrestricted b a))
 
   let verify ?max_work ~premises ~goal certificate =
     run ?max_work ~premises ~goal (fun b a ->
-        Counting_decision.verify b (Counting_decision.counts b a) certificate)
+        Counting_decision.verify b (Counting_decision.counts ~scope:Unrestricted b a) certificate)
 end

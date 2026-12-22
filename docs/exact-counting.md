@@ -3,7 +3,7 @@
 **Decision · Step 11.1.** Ask what holds in every model of a numerical
 argument. *Monadic* means that each class describes one individual at
 a time. The [exact operation](#asking-and-replaying) is available for
-Murphree's counts. The ordinary `ask` operations search by particular rules,
+Murphree's and Szabolcsi's counts. The ordinary `ask` operations search by particular rules,
 and `evaluate` checks one supplied model.
 
 ## A bound the rules leave open
@@ -432,3 +432,24 @@ Both calls accept `~max_work`. The report includes the work spent,
 including the automatic replay. The default ceiling is 8,000,000 units.
 Sizes and their total must fit in an OCaml integer. A result beyond
 capacity is a resource failure. See the [Murphree checks](../LOG.md#step-113).
+
+### Comparing two counts
+
+The [Szabolcsi interface](../lib/tfl/szabolcsi.mli) uses
+`Tfl.Szabolcsi.Exact.ask` and `Exact.verify` with the same evidence.
+They default to `Tfl.Exact_counting.Finite`. Passing
+`~domain:Tfl.Exact_counting.Unrestricted` returns `Outside_fragment`.
+
+```ocaml
+open Tfl.Szabolcsi
+let premises = [quantified 0 "−B+A"; quantified 0 "+A−B"]
+let goal = more "+A+A" "+B+B"
+let result = Exact.ask ~premises ~goal ()
+```
+
+Every B is A and some A is outside B, so there are more A than B.
+Omit the second premise and the answer is open. The empty model gives
+a tie and a single A outside B gives a strict difference. The two
+comparison fields have separate spans in the certificate. The
+[checks](../LOG.md#step-114) include overlapping counts, plain and
+starred values and denials that allow equality.

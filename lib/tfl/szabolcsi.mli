@@ -22,3 +22,11 @@ val ask : ?max_work:int -> premises:statement list -> goal:statement -> unit ->
   (statement Numerical.report,Safe.failure) result
 val verify : ?max_work:int -> premises:statement list -> goal:statement ->
   statement Numerical.certificate -> (bool,Safe.failure) result
+
+(** Decide over all finite sizes. An unrestricted request is refused. *)
+module Exact : sig
+  val ask : ?max_work:int -> ?domain:Exact_counting.domain -> premises:statement list ->
+    goal:statement -> unit -> (statement Exact_counting.report,Safe.failure) result
+  val verify : ?max_work:int -> ?domain:Exact_counting.domain -> premises:statement list ->
+    goal:statement -> statement Exact_counting.certificate -> (bool,Safe.failure) result
+end

@@ -1,7 +1,10 @@
 (** Semantic evidence for the numerical profiles. See docs/exact-counting.md. *)
 type domain = Unrestricted | Finite
 
-type 'w source = { id:int; written:'w; span:Source.span }
+type 'w source = {
+  id:int; written:'w; span:Source.span;
+  second_span:Source.span option;  (** The right dyad of a comparison. *)
+}
 type model = Class_terms.region list
 
 (** Sorted residual bounds, one vector per state. A proof contains one
