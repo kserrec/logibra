@@ -125,3 +125,92 @@ rebuilds the vocabulary and rechecks the claimed structures or all
 excluded ranks. Evaluation, decision and verification accept
 `~max_work`. One request pays for all its stages including automatic
 replay. A limit returns no verdict. See [the census](../LOG.md#step-122).
+
+## Limited derivations
+
+[Murphree, §4.3.2, pp. 359–360](https://projecteuclid.org/journals/notre-dame-journal-of-formal-logic/volume-39/issue-3/Numerical-Term-Logic/10.1305/ndjfl/1039182251.pdf#page=14)
+distinguishes several readings of a three-place relation. His sample
+proof on p. 360 gives the six premises and five applications of the
+dictum de omni below. Positive counts are minima. The book and
+student roles in that example are 2 and 3. We make the binding order
+explicit and do not infer distinct books across teachers or students.
+Group participants in braces and a requirement for globally separate
+objects are outside this interpretation.
+
+```ocaml
+open Tfl
+let premises = ["−3T+(G+4B−5S)"; "−2T+U"; "−0B+E";
+                "−7S+I"; "+50S+S"; "+10T+T"]
+let goal = "+5U+(G+4E+38I)"
+let result = Counted_rules.derive ~premises ~goal ()
+let checked = Result.bind result (fun report ->
+    Counted_rules.verify ~premises ~goal report.certificate)
+```
+
+| Line | Parents | Role | Result |
+|---|---|---|---|
+| 7 | 1, 6 | Teacher | `+7T+(G+4B−5S)` |
+| 8 | 7, 5 | Student | `+7T+(G+4B+45S)` |
+| 9 | 8, 2 | Teacher | `+5U+(G+4B+45S)` |
+| 10 | 9, 3 | Book | `+5U+(G+4E+45S)` |
+| 11 | 10, 4 | Student | `+5U+(G+4E+38I)` |
+
+For the student-first reading use `−3T+(G₁₃₂−5S+4B)` in line 1
+and `+5U+(G₁₃₂+38I+4E)` as goal. The same bounds follow within
+that order. Nothing here licenses a change of order. In particular,
+the four books for one student need not be the four for another.
+
+### What each step preserves
+
+Fix the earlier participants. Let P be the set of individuals for
+which the remaining block holds, including its original tuple roles.
+
+* **Population.** If X has at least m members and at most k fail P,
+  then at least m−k succeed. Require m > k. An exact population also
+  supplies the minimum.
+* **Transfer of a minimum.** From at least m successes in X, discard
+  at most k members outside Y. The remaining m−k belong to Y and
+  still succeed. Again require m > k.
+* **Transfer of an exception bound.** At most n failures in X and at
+  most k members of Y outside X give at most n+k failures in Y.
+  The direction of the class premise is reversed. A sum over 10¹²
+  cannot supply a permitted target by weakening.
+* **Weakening.** A positive equality gives its minimum. Decreasing a
+  minimum or increasing an exception allowance preserves truth.
+
+These set arguments work for infinite classes too. Each earlier
+minimum or exception bound is monotone in the success set. Each
+earlier exact count is a barrier. Two teachers with two books and one
+book respectively show why. Exactly one has at least two books, but
+both have at least one. Dropping the outer equality to a minimum
+first makes the inner weakening sound. The procedure also refuses to
+transport a change under negative predicate quality.
+
+A side premise `−kX+Y` bounds X outside Y. So does `+=kX−Y`.
+[Castro-Manzano, 2025, Table 4](https://www.scielo.org.mx/scielo.php?pid=S0188-66492025000100345&script=sci_arttext)
+requires care. Translating the prose with [exclusive counts](quantities.md#szabolcsis-counts)
+gives `−3A+(H+19C)`, `−8F+A`, `+=6C−L` and `−11F+(H+13L)`.
+The printed positive outer sign in the conclusion would require
+witnesses even when F is empty. The printed intermediate object
+count loses six before applying the exception premise. Use the
+original 19 until that transfer. Table 8 uses a subjective quantity
+whose size is unspecified. No number is supplied for it here.
+
+[Counted_rules](../lib/tfl/counted_rules.mli) selects
+`counted-rules-0.1`. For each positive relational premise matching
+the goal's verb and ordered roles, it first tries to produce the
+requested minima from equalities or the largest matching population.
+Then it changes restrictions directly toward the goal using the
+smallest available exception bound. Finally it weakens. At most
+three passes over the roles scan the unary premises, for quadratic
+work in the number of sources at fixed arity and length. Each
+generated line is parsed again under budget.
+
+A `Derived` result cites its first line and records every parent,
+role, rule and conclusion. Replay checks the local implications
+against the original occurrences. `Not_derived` means this search
+ran out of steps. Replay repeats that search. Neither result tests
+consistency. For example, a shared book suffices for each student
+but this operation does not exchange those binders. The size-two
+decision proves that implication. The [tests](../test/test_counted_rules.ml)
+also reject changes of role and stronger counts.

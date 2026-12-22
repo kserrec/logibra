@@ -3213,3 +3213,16 @@ OCaml 4.14.5. No runtime or test code changed.
   and work exhaustion with recovery. Install targets built and all
   86 groups across ten relevant suites passed. The shared helper
   extraction preserves the ordinary finite and binary interpretations.
+
+### Step 12.3
+
+- [Counted_rules](docs/numerical-relations.md#limited-derivations)
+  reproduced Murphree's five substitutions, including their order,
+  parents and roles, in 7,601 units and 587 bytes of OCaml Marshal
+  evidence. Each scope order works on its own. Crossed roles and each
+  claim one above a derived minimum were left underived.
+- The [tests](test/test_counted_rules.ml) checked 30 local implications
+  on all triples of subsets of three points, 15,360 cases. They include
+  a countermodel to weakening inside equality, the corrected 2025
+  Table 4, altered steps, refusal and recovery. Five rule groups and
+  the 33 counted syntax, finite and Murphree rule groups passed.

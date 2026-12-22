@@ -537,3 +537,8 @@
  (name test_counted_finite)
  (modules test_counted_finite)
  (libraries tfl test_support))
+
+(test
+ (name test_counted_rules)
+ (modules test_counted_rules)
+ (libraries tfl test_support))

@@ -31,8 +31,8 @@ decides Murphree's counts, Szabolcsi's counts, comparisons and fractions,
 and Peterson's fractions and five quantities. The [final checks](LOG.md#step-116)
 cover all four readings.
 
-**Next is [Step 12.3](#phase-12--numerical-relations)**, checking which
-transformations preserve counts in their original scopes.
+**Next is [Step 12.3a](#phase-12--numerical-relations)**, deciding
+aligned counted blocks without a supplied domain size.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1037,9 +1037,10 @@ checks a supplied structure or every interpretation of one size.
 [Enumeration](LOG.md#step-122) covers teachers, books and students,
 varying scope, sharing and empty restrictions.
 
-**12.3** Check source-supported transformations individually. Admit wider proof
-rules only with independent soundness checks. Test the published teachers
-argument, exact weakening and the limits of role exchange.
+**12.3 · Check source-supported transformations. ✅ COMPLETE.**
+[Counted_rules](docs/numerical-relations.md#limited-derivations) checks
+the teachers proof, exact weakening and the limits of role exchange.
+[Independent checks](LOG.md#step-123).
 
 **12.3a** Assess a separate general
 decision path using [two-variable logic with counting](https://arxiv.org/abs/cs/0411031)
