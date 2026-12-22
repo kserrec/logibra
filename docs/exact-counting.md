@@ -2,8 +2,8 @@
 
 **Decision · Step 11.1.** Ask what holds in every model of a numerical
 argument. *Monadic* means that each class describes one individual at
-a time. The [exact operation](#asking-and-replaying) is available for
-Murphree's counts and Szabolcsi's counts and fractions.
+a time. The [exact operation](#asking-and-replaying) supports all four
+[readings](#one-reading-for-the-whole-argument) below.
 The ordinary `ask` operations search by particular rules,
 and `evaluate` checks one supplied model.
 
@@ -478,3 +478,33 @@ open too. An empty A satisfies the premise and fails the question.
 Adding `Some_of` on `+A+A` establishes the majority. A written zero
 denominator or an unrestricted domain returns `Outside_fragment`.
 See the [fraction checks](../LOG.md#step-115).
+
+### Peterson's quantities
+
+Choose `Peterson` to require an instance of every original term,
+including terms that occur only in the question. The two majorities
+above still force overlap. Now `Every` alone also establishes `Most`
+for the same subject and predicate.
+
+```ocaml
+open Tfl.Proportions
+let system = Peterson {many=Some (1,3)}
+let premises = [{quantity=At_least (1,3); body="+A+B"}]
+let goal = {quantity=Many; body="+A+B"}
+let result = Exact.ask ~system ~premises ~goal ()
+let checked = Result.bind result (fun report ->
+    Exact.verify ~system ~premises ~goal report.certificate)
+```
+
+This gives `Yes`. Ten out of thirty qualify as many. Nine qualify as
+few. With `At_most (3,10)` in the premise the answer is `No`.
+Replay requires the supplied pair, even if a different pair would
+give the same ratio. With `many=None`, fixed fractions, `Every`,
+`Most` and `Some_of` remain available. `Many`, `Almost_all` and `Few`
+return `Outside_fragment`.
+
+For a question that changes consistency, assume every A is B and ask
+`Some_of` on `+(+A−B)+A`. Peterson requires a member of A outside B
+because that intersection appears as a term. The answer is `Conflict`.
+Szabolcsi allows the intersection to be empty and answers `No`.
+The [Peterson checks](../LOG.md#step-116) cover both readings.

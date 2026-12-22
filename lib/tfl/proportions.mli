@@ -58,7 +58,10 @@ val ask : ?max_work:int -> system:system -> premises:statement list -> goal:stat
 val verify : ?max_work:int -> system:system -> premises:statement list -> goal:statement ->
   certificate -> (bool,Safe.failure) result
 
-(** Decide Szabolcsi's fractions over all finite sizes. *)
+(** Decide fractions and Peterson's quantities over all finite sizes.
+    Under Peterson, terms from the question also require instances
+    when checking consistency. Replay requires the original system
+    and share for “many”, if supplied. *)
 module Exact : sig
   val ask : ?max_work:int -> ?domain:Exact_counting.domain -> system:system ->
     premises:statement list -> goal:statement -> unit ->

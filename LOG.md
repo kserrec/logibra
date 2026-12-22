@@ -3148,3 +3148,28 @@ OCaml 4.14.5. No runtime or test code changed.
   in a population of a trillion. The strict pair used 4,244 work units,
   195 certificate bytes and 41 CPU microseconds in one local call.
   Search and replay stopped at low budgets and a fresh call succeeded.
+
+### Step 11.6
+
+- [Peterson's exact operation](docs/exact-counting.md#petersons-quantities)
+  agreed with direct counts on all 1,600 ordered pairs in the
+  [share tests](test/test_exact_shares.ml). The rules settled 936
+  with no disagreement. At a threshold of one third replay accepted
+  ten of thirty as many and nine as few. A changed context, a missing
+  instance and a proof with a required state removed all failed replay.
+  The tests also cover a question that makes the base inconsistent.
+- Strict overlap with import took 31,713 work units, 562 certificate
+  bytes and 216 CPU microseconds in one local call. Both search and
+  replay stopped at low budgets. A fresh request succeeded. The same
+  Szabolcsi example used 4,244 units, 196 bytes and 45 microseconds.
+- Phase 11 closed with 28,224 exact questions across four exhaustive
+  families and 9,034 settled separately by the rules. The families
+  cover two atoms with bounded counts, comparisons through domain
+  size two and signed shares of a single subject at the tested thresholds.
+  Larger intersections, context changes and refusals have separate
+  focused tests. The totals exclude those tests.
+- OCaml 4.14.5 built the install targets. All 76 groups passed across
+  the answer policy, four existing numerical suites and three exact
+  suites. The four examples in the [guide](docs/exact-counting.md#asking-and-replaying)
+  compiled and returned yes. The new OCaml operations leave the existing
+  inference paths separate. No change to file syntax, CLI or dependencies.

@@ -26,8 +26,13 @@ explicitly. Ordinary names and quantity levels keep their existing meaning.
 Szabolcsi's subjective quantities stay blocked until the 2008 book can
 be read.
 
-**Next is [Step 11.6](#phase-11--exact-monadic-counting)**, deciding
-Peterson's fractions and five quantities.
+**Phase 11 is complete.** [Exact monadic counting](docs/exact-counting.md)
+decides Murphree's counts, Szabolcsi's counts, comparisons and fractions,
+and Peterson's fractions and five quantities. The [final checks](LOG.md#step-116)
+cover all four readings.
+
+**Next is [Step 12.1](#phase-12--numerical-relations)**, specifying and
+parsing counts in subject and object positions.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1011,9 +1016,11 @@ checks overlap inside the subject class for strict and weak halves.
 All S being P leaves a strict majority open until some S exists.
 A written denominator of zero is refused. [Checks](LOG.md#step-115).
 
-**11.6** Decide Peterson's fractions and five quantities. Repeat 11.5
-with import, including terms introduced by the question. Check “many”
-at and just below the supplied share and refuse it without that value.
+**11.6 · Decide Peterson's fractions and five quantities. ✅ COMPLETE.**
+[Proportions.Exact](docs/exact-counting.md#petersons-quantities)
+checks the same overlap with import, including terms introduced by the
+question. “Many” holds at the supplied share, fails just below it and
+is refused without it. [Checks](LOG.md#step-116).
 
 **Acceptance.** All in-fragment questions are decidable under the stated semantics.
 Resources and rule-set incompleteness remain separate from semantic non-entailment.

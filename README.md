@@ -87,7 +87,10 @@ for Murphree and more than three for Szabolcsi. “All S are P”
 gives “most S are P” for Peterson, who presupposes that S exists, and
 not for the others. The [comparison](docs/quantities.md) lists the
 differences, and each request selects its system. “Many” has no
-default value.
+default value. For finite models, [Tfl.Szabolcsi.Exact](docs/exact-counting.md#comparing-two-counts)
+decides counts and comparisons. [Tfl.Proportions.Exact](docs/exact-counting.md#asking-about-fractions)
+decides fractions and Peterson's quantities. All three exact operations
+return evidence you can check against the original question and premises.
 
 ## Ask which named people are Readers
 

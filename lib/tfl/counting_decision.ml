@@ -14,6 +14,7 @@ type row = {
 type 'w problem = {
   reading:string;
   scope:domain;
+  context:(int * int) option;
   inputs:'w source list;
   question:'w source;
   vocabulary:Names.t;
@@ -47,7 +48,7 @@ let counts ?(second_span=fun _ -> None) ~scope b (a:_ Counts.argument) =
   let source (s:_ Counts.source) =
     {id=s.id;written=s.written;span=s.span;second_span=second_span s.written} in
   let rows (s:_ Counts.source) = pay b 32; List.map count_row s.claims in
-  {reading=a.profile;scope;inputs=List.map source a.premises;
+  {reading=a.profile;scope;context=None;inputs=List.map source a.premises;
    question=source a.goal;vocabulary=vocabulary b (Counts.mentioned a);
    facts=List.concat_map rows a.premises;query=rows a.goal}
 
@@ -157,7 +158,7 @@ let verify b p (cert:_ certificate) =
      spans. Proofs and models are checked under budget, never compared. *)
   pay b (32+16*List.length p.inputs);
   cert.procedure=procedure && cert.profile=p.reading && cert.domain=p.scope &&
-  cert.premises=p.inputs && cert.goal=p.question &&
+  cert.many=p.context && cert.premises=p.inputs && cert.goal=p.question &&
   match cert.answer with
   | Inconsistent proof -> check Base (Closed proof)
   | Compared {positive=Closed _;negative=Closed _;_} -> false
@@ -169,7 +170,7 @@ let ask b p =
   match decide (solve b names p) with
   | Error _ -> failwith "Unexpected error deciding exact counts"
   | Ok answer ->
-      let certificate={procedure;profile=p.reading;domain=p.scope;
+      let certificate={procedure;profile=p.reading;domain=p.scope;many=p.context;
                        premises=p.inputs;goal=p.question;answer} in
       if not (verify b p certificate) then failwith "Exact counting evidence failed replay";
       {certificate;work=b.limit-b.remaining}

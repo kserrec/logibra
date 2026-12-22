@@ -23,6 +23,8 @@ let overlap=st Some_of "+(+M+P)+S"
 let all=st Every "+A+B"
 let majority=st (half true) "+A+B"
 let witness=st Some_of "+A+A"
+let peterson=Peterson {many=Some (1,3)}
+let unspecified=Peterson {many=None}
 
 let check_overlap system =
   List.iter (fun (p,s) ->
@@ -123,4 +125,67 @@ let () =
       | _ -> failwith "empty base impossible");
   test "all one-premise fixed fractions of one class" (fun () -> census Szabolcsi fractions);
   test "fractional work limit and recovery" (fun () -> limits Szabolcsi);
+  test "Peterson overlap with required instances" (fun () ->
+      check_overlap peterson;
+      expect unspecified Yes [all] majority;
+      expect unspecified Yes [all] (st Most "+A+B");
+      expect peterson Conflict [st Every "+A−A"] majority;
+      expect peterson No [st Every "+A−B"] (st Some_of "+A+B");
+      let q=st Some_of "+(+A−B)+A" in
+      expect Szabolcsi No [all] q;
+      expect peterson Conflict [all] q);
+  test "only outer signs are removed from imported terms" (fun () ->
+      let base goal model =
+        let c=(run peterson [] goal).certificate in
+        match c.answer with
+        | Inconsistent _ -> failwith "consistent question"
+        | Compared a ->
+            ok (Exact.verify ~system:peterson ~premises:[] ~goal
+                  {c with answer=Compared {a with base=model}}) in
+      let a=[region ["A"] 1] and ab=[region ["A";"B"] 1] in
+      let negative=st Every "+A−B" and inside=st Every "+A+(+A−B)" in
+      check (not (base negative a) && base negative ab) "B must exist";
+      check (base inside a && not (base inside ab)) "A outside B must exist";
+      let c=(run peterson [all;all] (st Some_of "+A−B")).certificate in
+      match c.answer with
+      | Compared {negative=Closed [states];_} ->
+          (* Two premises, two distinct imported terms and the question. *)
+          check (List.for_all (fun s -> List.length s=5) states) "duplicate import"
+      | _ -> failwith "missing refutation");
+  test "many includes the boundary, few lies below it" (fun () ->
+      let goal=st Many "+A+B" and few=st Few "+A+B" in
+      expect peterson Yes [st (At_least (1,3)) "+A+B"] goal;
+      expect peterson No [st (At_most (3,10)) "+A+B"] goal;
+      expect peterson No [goal] few;
+      expect peterson Yes [st (Fewer_than (1,3)) "+A+B"] few;
+      let c=(run peterson [] goal).certificate in
+      match c.answer with
+      | Compared a ->
+          let model p=Model [region ["A";"B"] p;region ["A"] (30-p)] in
+          let valid yes no =
+            let answer=Compared {a with positive=model no;negative=model yes} in
+            ok (Exact.verify ~system:peterson ~premises:[] ~goal {c with answer}) in
+          check (valid 10 9 && not (valid 9 9) && not (valid 10 10)) "one member"
+      | _ -> failwith "many needs both models");
+  test "Peterson context is explicit and bound to the evidence" (fun () ->
+      let c=(run peterson [all] majority).certificate in
+      let valid system cert=ok (Exact.verify ~system ~premises:[all] ~goal:majority cert) in
+      check (c.many=Some (1,3) && not (valid peterson {c with many=None})) "context";
+      List.iter (fun system -> check (not (valid system c)) "different reading")
+        [Szabolcsi;unspecified;Peterson {many=Some (2,6)};Peterson {many=Some (1,4)}];
+      List.iter (fun q ->
+          let goal=st q "+A+B" in
+          refused Safe.Outside_fragment (Exact.ask ~system:unspecified ~premises:[all] ~goal ());
+          refused Safe.Outside_fragment (Exact.ask ~system:unspecified ~premises:[goal] ~goal:all ()))
+        [Many;Almost_all;Few];
+      List.iter (fun q ->
+          refused Safe.Outside_fragment (Exact.ask ~system:(Peterson {many=Some q})
+                                           ~premises:[] ~goal:all ())) [0,1;1,2;2,3;1,0];
+      refused Safe.Outside_fragment (Exact.ask ~system:peterson ~premises:[all]
+                                       ~goal:(st (More_than (1,0)) "+A+B") ()));
+  test "Peterson fractions and words compared to direct counts" (fun () ->
+      census peterson (fractions @ [
+          Most,(fun p s -> 2*p>s);Many,(fun p s -> 3*p>=s);
+          Almost_all,(fun p s -> 3*p>2*s);Few,(fun p s -> 3*p<s)]));
+  test "Peterson work limit and recovery" (fun () -> limits peterson);
   finish "exact shares"

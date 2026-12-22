@@ -116,7 +116,7 @@ every term (pp. 107–108). A model with an empty term is therefore
 inadmissible. Szabolcsi's universals hold of an empty class, so
 “more than 1/2” never follows from “all” without a witness.
 The [exact operation](exact-counting.md#asking-about-fractions)
-checks Szabolcsi's fractions over all finite sizes. It can prove that
+checks both systems over all finite sizes. It can prove that
 two strict majorities meet *inside* the subject class.
 
 Peterson's rules for three terms (p. 111):
@@ -178,6 +178,9 @@ This derives TTI in the third figure. More than half of M are P and more than
 half are S, so some S is P. The proof has four lines: the two premises,
 Peterson's presupposition that an M exists, and the overlap. Without a value for
 “many” the words `Many`, `Almost_all` and `Few` are refused.
+For a decision over all finite sizes use
+[Exact.ask](exact-counting.md#petersons-quantities). Keep the same
+system and share when checking a certificate with `Exact.verify`.
 
 All 16,384 arguments of three terms over eight quantities agree with
 Peterson's four rules, 240 of them derived. The 4,000 moods and figures of

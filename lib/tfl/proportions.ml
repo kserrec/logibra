@@ -364,17 +364,30 @@ module Exact = struct
         if c.strict then order>0 else order>=0 in
     {bound=(if c.strict then -1 else 0);coefficient;holds}
 
+  (* Keep one existence row per original term, in first occurrence
+     order. Even a term introduced by the question constrains the base. *)
+  let imports b a =
+    let seen=ref Classes.empty in
+    List.filter_map (fun t ->
+        pay b (32 * weight t);
+        if Classes.mem t.cls !seen then None
+        else (
+          seen:=Classes.add t.cls () !seen;
+          Some Counting_decision.{
+            bound= -1;
+            coefficient=(fun mem -> if mem t then -1 else 0);
+            holds=(fun size -> size [t]>0)})) (terms a)
+
   let problem b domain a : statement Counting_decision.problem =
     if domain<>Exact_counting.Finite then
       Infer.engine_error "Shares require finite models";
-    if a.system<>Szabolcsi then
-      Infer.engine_error "Exact fractions currently require Szabolcsi's reading";
+    let context=match a.system with Szabolcsi -> None | Peterson {many} -> many in
     let source (s:source) : statement Exact_counting.source =
       {id=s.id;written=s.written;span=s.span;second_span=None} in
-    {reading=a.profile;scope=domain;
+    {reading=a.profile;scope=domain;context;
      inputs=List.map source a.premises;question=source a.goal;
      vocabulary=Counting_decision.vocabulary b (mentioned a);
-     facts=List.map (fun (s:source) -> row b s.claim) a.premises;
+     facts=List.map (fun (s:source) -> row b s.claim) a.premises @ imports b a;
      query=[row b a.goal.claim]}
 
   let ask ?max_work ?(domain=Exact_counting.Finite) ~system ~premises ~goal () =

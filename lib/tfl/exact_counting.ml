@@ -16,6 +16,7 @@ type 'w certificate = {
   procedure:string;
   profile:string;
   domain:domain;
+  many:(int * int) option;  (** Peterson's share as supplied, before reduction. *)
   premises:'w source list;
   goal:'w source;
   answer:(model,proof) Answer_policy.answer;

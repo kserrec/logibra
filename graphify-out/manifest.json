@@ -505,9 +505,9 @@
     "semantic_hash": "6a47d64fcc136324ca395065a707ef76"
   },
   "ARCHITECTURE.md": {
-    "mtime": 1797818326.8765597,
-    "seen": 1797819887.0271478,
-    "ast_hash": "f98f003239ccc7f5b7e78d388d567b02",
+    "mtime": 1797956395.622903,
+    "seen": 1797956397.348829,
+    "ast_hash": "af8c7e2546ea403f43d4593d33ba6c19",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797819759.496156,
-    "seen": 1797819887.0271647,
-    "ast_hash": "32e0e19aa6c14dc7d6b136ab82e34256",
+    "mtime": 1797957034.640062,
+    "seen": 1797957071.5819814,
+    "ast_hash": "4401053e4475155fc79562d21a2d975c",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,21 +529,21 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797818485.9392428,
-    "seen": 1797819887.0271847,
-    "ast_hash": "8083d3753625ab04509085f230e209db",
+    "mtime": 1797957022.1360157,
+    "seen": 1797957071.581988,
+    "ast_hash": "3d14fb2bfce255a6c8465ec3fddb7e81",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797818326.7307801,
-    "seen": 1797819887.0271933,
-    "ast_hash": "692d69855b690f37732f1330d345cd9e",
+    "mtime": 1797957021.9710152,
+    "seen": 1797957071.5819914,
+    "ast_hash": "ff23f516cb0d28600dfef6371a111e21",
     "semantic_hash": ""
   },
   "SECURITY.md": {
-    "mtime": 1797819759.1141567,
-    "seen": 1797819887.0272012,
-    "ast_hash": "21a2c006ad03bd5daecacc59d74b92ec",
+    "mtime": 1797875273.6034162,
+    "seen": 1797956362.3854215,
+    "ast_hash": "53135ff398f9ffc1c99ad8d6f021d1a1",
     "semantic_hash": ""
   },
   "data/README.md": {
@@ -607,9 +607,9 @@
     "semantic_hash": ""
   },
   "docs/core-language.md": {
-    "mtime": 1797818326.5828588,
-    "seen": 1797819887.0272977,
-    "ast_hash": "499ac51ccdb0c14760c0178e842b9575",
+    "mtime": 1797872772.9905484,
+    "seen": 1797956362.3865511,
+    "ast_hash": "399f6dcaea0276b3f2d000b4d8ccfcd7",
     "semantic_hash": ""
   },
   "docs/coverage-report-2026-08-02.md": {
@@ -685,9 +685,9 @@
     "semantic_hash": "fc175bf174ad360d0d7a9a4c9b539575"
   },
   "docs/runtime-api.md": {
-    "mtime": 1797818326.4491296,
-    "seen": 1797819887.0275671,
-    "ast_hash": "c7073aaaec333bc903981a07ff033da8",
+    "mtime": 1797875273.6028247,
+    "seen": 1797956362.389166,
+    "ast_hash": "e4dc6fe572103a5f568d88b3466099e6",
     "semantic_hash": ""
   },
   "docs/scope-and-predictions.md": {
@@ -1477,9 +1477,141 @@
     "semantic_hash": ""
   },
   "docs/phase-8-review.md": {
-    "mtime": 1797821466.378912,
-    "seen": 1797822399.0268948,
-    "ast_hash": "5a7493145a5aaacfa0674491ad9d02a2",
+    "mtime": 1797825190.333032,
+    "seen": 1797956362.3883026,
+    "ast_hash": "5570945bbd59401461c97a71b10f483d",
+    "semantic_hash": ""
+  },
+  "docs/exact-counting.md": {
+    "mtime": 1797957021.6540139,
+    "seen": 1797957071.5820553,
+    "ast_hash": "0c5712092c135cd01a5986502b4844f6",
+    "semantic_hash": ""
+  },
+  "docs/numerical-terms.md": {
+    "mtime": 1797956395.6829033,
+    "seen": 1797956397.3521209,
+    "ast_hash": "2091aaf81440e34698449107aab4a931",
+    "semantic_hash": ""
+  },
+  "docs/quantities.md": {
+    "mtime": 1797957021.8140144,
+    "seen": 1797957071.5821226,
+    "ast_hash": "4a8d85dab9fd1ed3e743c1832e4c2f42",
+    "semantic_hash": ""
+  },
+  "docs/test-audit-quantities.md": {
+    "mtime": 1797893089.306854,
+    "seen": 1797956362.3902287,
+    "ast_hash": "a3f99a6e8870600c006b7f44224d1382",
+    "semantic_hash": ""
+  },
+  "lib/tfl/class_terms.ml": {
+    "mtime": 1797874407.884233,
+    "seen": 1797956397.3328593,
+    "ast_hash": "6cc5ef9eb2fdf31322974ec08d70da62",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counting_decision.ml": {
+    "mtime": 1797956886.9075208,
+    "seen": 1797957071.5813575,
+    "ast_hash": "e28696c1a25f05117fd764a3b33781bc",
+    "semantic_hash": ""
+  },
+  "lib/tfl/counts.ml": {
+    "mtime": 1797877018.5960996,
+    "seen": 1797956397.332868,
+    "ast_hash": "8b5f6598be235eb250300dccd4bbd01a",
+    "semantic_hash": ""
+  },
+  "lib/tfl/exact_counting.ml": {
+    "mtime": 1797956886.8385205,
+    "seen": 1797957071.5813794,
+    "ast_hash": "eb537011c93739106d869de1ac9bd63c",
+    "semantic_hash": ""
+  },
+  "lib/tfl/numerical.ml": {
+    "mtime": 1797956506.151233,
+    "seen": 1797957071.5814307,
+    "ast_hash": "761076e7f13b5c6458509f3259df83fa",
+    "semantic_hash": ""
+  },
+  "lib/tfl/numerical.mli": {
+    "mtime": 1797956229.6134634,
+    "seen": 1797956397.3347065,
+    "ast_hash": "d80f5aa791585297c502141046d5a92e",
+    "semantic_hash": ""
+  },
+  "lib/tfl/proportions.ml": {
+    "mtime": 1797956886.9745212,
+    "seen": 1797957071.5814593,
+    "ast_hash": "8feea3789fe236546d5ce30f1cb1d61e",
+    "semantic_hash": ""
+  },
+  "lib/tfl/proportions.mli": {
+    "mtime": 1797956887.0385213,
+    "seen": 1797957071.5814626,
+    "ast_hash": "fc1f243cea40d970ad5123c0c39f04c5",
+    "semantic_hash": ""
+  },
+  "lib/tfl/region_automaton.ml": {
+    "mtime": 1797956169.7903254,
+    "seen": 1797956397.335482,
+    "ast_hash": "55e8a7fc9c9f928370856cec7eb9f3e8",
+    "semantic_hash": ""
+  },
+  "lib/tfl/szabolcsi.ml": {
+    "mtime": 1797956506.471234,
+    "seen": 1797957071.5815666,
+    "ast_hash": "fa49b6b9978f0bd3a60736ab27a12a06",
+    "semantic_hash": ""
+  },
+  "lib/tfl/szabolcsi.mli": {
+    "mtime": 1797956506.4732342,
+    "seen": 1797957071.58157,
+    "ast_hash": "84f2c1cbdaa16a605db1a68669337946",
+    "semantic_hash": ""
+  },
+  "test/test_exact_counts.ml": {
+    "mtime": 1797956431.9540086,
+    "seen": 1797957071.5816743,
+    "ast_hash": "b860fabaf3d0ac0bbf3be823fc123c46",
+    "semantic_hash": ""
+  },
+  "test/test_numerical_models.ml": {
+    "mtime": 1797874278.7249136,
+    "seen": 1797956397.3434205,
+    "ast_hash": "725c375a2e62d397c15e057a3b09cbe1",
+    "semantic_hash": ""
+  },
+  "test/test_numerical_rules.ml": {
+    "mtime": 1797891917.4615588,
+    "seen": 1797956397.3434253,
+    "ast_hash": "52bc7a0748d53aba37da0bd6fe4c2bfb",
+    "semantic_hash": ""
+  },
+  "test/test_proportions.ml": {
+    "mtime": 1797892955.7416072,
+    "seen": 1797956397.343911,
+    "ast_hash": "4797b18e05853ab59aad34f21ca8de28",
+    "semantic_hash": ""
+  },
+  "test/test_szabolcsi.ml": {
+    "mtime": 1797892955.7408235,
+    "seen": 1797956397.3470194,
+    "ast_hash": "79f1202270cee290fa06569138174834",
+    "semantic_hash": ""
+  },
+  "test/test_exact_comparisons.ml": {
+    "mtime": 1797956545.8783576,
+    "seen": 1797957071.5816708,
+    "ast_hash": "c1a2034bbf5a7d367d472a8dcf57c6c3",
+    "semantic_hash": ""
+  },
+  "test/test_exact_shares.ml": {
+    "mtime": 1797956916.292627,
+    "seen": 1797957071.5816777,
+    "ast_hash": "57a052ce598fae8cf59bd5a0e336d44b",
     "semantic_hash": ""
   }
 }
