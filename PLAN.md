@@ -35,8 +35,8 @@ cover all four readings.
 support general decisions for aligned blocks, finite decisions and
 checked local derivations. See the [final checks](LOG.md#step-123a).
 
-**Next is [Step 13.3](#phase-13--modal-tfl)**, checking the modal
-axioms, the first indexed proofs and their countermodels.
+**Next is [Step 13.3a](#phase-13--modal-tfl)**, checking the remaining
+mixtures of plain and modal claims.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1071,10 +1071,11 @@ These are alethic readings only.
 placements and keeps them distinct through denial.
 [Tests](test/test_modal.ml) cover all twenty forms and source spans.
 
-**13.3** Check the four strength axioms and the first
-[tableau rules](docs/modal-tfl.md#first-proof-checks). Start with
-the wholly modal cases of Tables 5–6 and the revised diamond rule.
-Check both indices on replay and compare with independent countermodels.
+**13.3 · Check indexed proofs and countermodels. ✅ COMPLETE.**
+The [tableau](docs/modal-tfl.md#running-and-replaying-a-proof)
+checks the four axioms, wholly modal cases and revised diamond
+condition. [Checks](docs/modal-tfl.md#proof-checks) cover both
+indices, branch scope and independent finite evaluation.
 
 **13.3a** Add the listed mixtures with plain claims separately.
 Check the remaining table entries, the assertoric controls and the

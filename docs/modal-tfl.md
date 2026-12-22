@@ -296,6 +296,68 @@ evidence including its formulas. Search can branch exponentially.
 The diagrams alone give no bound here on the number of fresh
 individuals and worlds. This contract makes no completeness claim.
 
+### Running and replaying a proof
+
+The [tableau procedure](../lib/tfl/modal_tableau.mli) checks one
+strength comparison with the same signed dyad on both sides, or a
+supported first-figure argument. For example, run the footnote 7
+argument and independently replay the returned certificate.
+
+```ocaml
+open Tfl
+let premises = ["[](-M+P)"; "<>(-S+M)"]
+let goal = "<>(-S+P)"
+let report = Modal_tableau.derive ~premises ~goal ()
+let checked = Result.bind report (fun r ->
+    Modal_tableau.verify ~premises ~goal r.certificate)
+```
+
+Here the outcome is `Derived` and replay returns `Ok true`.
+`Countermodel` is also checkable evidence. Look at the outcome to
+tell which result was verified. A certificate records the interpretation
+in its argument and the procedure as `castro-manzano-2020-indexed-0.1`.
+The roots are the source occurrences in order, then the denied goal.
+Each split reserves both line numbers but gives each branch only its
+own conclusion. Replay reconstructs every step from live lines, using
+the first unused index for each reusable rule and the next fresh
+index for each existential choice. The published strength and both
+fifth-condition counts are explanatory. Neither can close a branch.
+
+On an open, fully expanded path the positive facts give a candidate
+model. [Modal_model.evaluate](../lib/tfl/modal_model.mli) evaluates
+original claims directly, including the goal without denial.
+`members` lists distinct triples of class name, world and individual,
+with indices starting at zero. Omitted facts are false in that supplied
+interpretation. Every class mentioned in the list must occur in the
+argument. For instance, making **both** premises possible gives a
+counterexample with one individual in S at both worlds, in M only
+at world 1 and in P at neither. The major holds at 0 and the minor
+holds at 1. The goal fails at both.
+
+Derivation includes replay. A request shares at most 8,000,000 work
+units across reading, search and checking. Each path has at most
+128 line positions, including reserved ones. A limit returns
+`Resource_limit` with no verdict. An unsupported family returns
+`Outside_fragment`. On an admitted argument a stale certificate
+gives `Ok false`. These operations make no general decision guarantee.
+
+### Proof checks
+
+The [tableau tests](../test/test_modal_tableau.ml) independently
+use set operations on two labelled individuals at two worlds.
+Across all 256 assignments to S and P, the evaluator agrees on
+5,120 claim values. All 100 strength comparisons match the bounded
+test, with 52 proofs and 48 checked countermodels. The 16 wholly
+modal Barbara patterns within the two placements give seven proofs
+and nine countermodels. The independent check searches up to 4,096
+assignments of S, M and P per pattern. Only the closed trees establish
+validity beyond those assignments.
+
+Step 13.3 passed 52 groups across seven suites, including altered
+branches, wrong indices, invalid models and exhaustion followed by
+retry. The footnote proof took 9,727 work units including replay
+and its OCaml marshalled certificate occupied 1,117 bytes in this run.
+
 ## Acceptance cases
 
 1. Round-trip all four plain forms in each of five positions

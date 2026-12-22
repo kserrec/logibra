@@ -552,3 +552,8 @@
  (name test_modal)
  (modules test_modal)
  (libraries tfl test_support))
+
+(test
+ (name test_modal_tableau)
+ (modules test_modal_tableau)
+ (libraries tfl test_support))
