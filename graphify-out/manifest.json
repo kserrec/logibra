@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797957034.640062,
-    "seen": 1797957071.5819814,
-    "ast_hash": "4401053e4475155fc79562d21a2d975c",
+    "mtime": 1797958683.0935938,
+    "seen": 1797958703.0942676,
+    "ast_hash": "fd26a6d413af5b60bbd8b944bc64abc3",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -1573,9 +1573,9 @@
     "semantic_hash": ""
   },
   "test/test_exact_counts.ml": {
-    "mtime": 1797956431.9540086,
-    "seen": 1797957071.5816743,
-    "ast_hash": "b860fabaf3d0ac0bbf3be823fc123c46",
+    "mtime": 1797958355.284858,
+    "seen": 1797958703.0940497,
+    "ast_hash": "d7316ed70d4af166327c5e79141bb527",
     "semantic_hash": ""
   },
   "test/test_numerical_models.ml": {
@@ -1609,9 +1609,15 @@
     "semantic_hash": ""
   },
   "test/test_exact_shares.ml": {
-    "mtime": 1797956916.292627,
-    "seen": 1797957071.5816777,
-    "ast_hash": "57a052ce598fae8cf59bd5a0e336d44b",
+    "mtime": 1797958609.9275057,
+    "seen": 1797958703.0940523,
+    "ast_hash": "be00431cccd1a15253f56b948212e0a7",
+    "semantic_hash": ""
+  },
+  "docs/test-audit-exact-counting.md": {
+    "mtime": 1797958674.3051283,
+    "seen": 1797958703.0944154,
+    "ast_hash": "3f46406e6c11091cc271a171b7d1c27e",
     "semantic_hash": ""
   }
 }

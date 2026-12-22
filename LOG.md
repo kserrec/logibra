@@ -3173,3 +3173,17 @@ OCaml 4.14.5. No runtime or test code changed.
   suites. The four examples in the [guide](docs/exact-counting.md#asking-and-replaying)
   compiled and returned yes. The new OCaml operations leave the existing
   inference paths separate. No change to file syntax, CLI or dependencies.
+
+### Phase 11 review and test audit
+
+- The [independent checks](docs/test-audit-exact-counting.md) found no
+  wrong production answer or accepted false certificate. Direct enumeration
+  agreed on 390,625 arithmetic systems and 10,000 multi-premise questions
+  with a domain bound. Small models contradicted none of the completed
+  answers in 4,000 sampled share questions. Twenty-six Peterson requests
+  reached the work limit.
+- The three exact suites missed 17 of 48 deliberate faults. An independent
+  review found two more gaps involving “almost all” and nonzero state bounds.
+  A second reviewer checked the added examples. The revised suites caught
+  all 50 faults. All 81 groups in the eight relevant suites passed twice.
+  The install targets built. No production code or language changes.

@@ -59,6 +59,17 @@ let () =
       expect Yes [eq max_value] (upper max_value);
       expect Open [] (eq max_value);
       refused Safe.Resource_limit (Exact.ask ~premises:[] ~goal:(eq (max_value+1)) ()));
+  test "disjoint classes require simultaneous bits and large counts" (fun () ->
+      (* Three occupied regions must all be odd. A shared omission in
+         search and replay could otherwise certify a false conflict. *)
+      let disjoint=[eq 0;exactly 0 "+A+C";exactly 0 "+B+C"] in
+      let premises=singletons @ (exactly 1 "+C+C" :: disjoint) in
+      let universe="+(−(+A−A))+(−(+A−A))" in
+      expect Yes premises (count 3 universe);
+      expect Open premises (count 4 universe);
+      (* Neither a single region nor one bit per size can satisfy this. *)
+      let large=[exactly max_value "+A+A";exactly 1 "+B+B";eq 0] in
+      expect Yes large (count 1 "+B−A"));
   test "validate even irrelevant inputs" (fun () ->
       List.iter (fun s -> refused Safe.Outside_fragment
           (Exact.ask ~premises:[lower 3;upper 2;count 1 s] ~goal:(eq 1) ()))
@@ -72,6 +83,8 @@ let () =
       reject {c with procedure="rules"}; reject {c with profile="szabolcsi-counts-0.1"};
       reject {c with domain=E.Finite}; reject {c with goal={c.goal with id=1}};
       reject {c with premises=[]};
+      reject {c with answer=Inconsistent []};
+      reject {c with answer=Inconsistent [[]]};
       check_sources (fun ~premises ~goal -> Exact.verify ~premises ~goal c)
         ~original:goal ~respelled:(exactly 2 "+B+A");
       match c.answer with
@@ -92,7 +105,7 @@ let () =
               {c with answer=Compared {a with positive=Closed [proof]}} in
           let reject xs=check (not (ok (verify xs))) "invalid state set" in
           List.iteri (fun i _ -> reject (List.filteri (fun j _ -> i<>j) states)) states;
-          List.iter reject [head::states;List.rev states;[];[]::tail;
+          List.iter reject [head::states;List.rev states;[];[]::tail;[-1]::tail;
                             [min_int;0;0]::tail;List.sort compare ([0;0;0]::states)];
           let rec long=0::long in reject (long::tail);
           (* This budget covers parsing and the base model. Checking all
@@ -124,17 +137,54 @@ let () =
           check (not (ok (verify ~positive:(Model [ab 1]) ()))) "wrong denial";
           check (not (ok (verify ~negative:(Model [ab 2]) ()))) "wrong question";
           check (ok (verify ~positive:(Model [ab 3]) ())) "alternative model";
+          check (ok (verify ~base:[ab max_int] ())) "largest possible region";
+          check (ok (verify ~base:[ab (max_int-1);region [] 1] ())) "largest total";
           refused Safe.Resource_limit (verify ~base:[ab max_int;region [] 1] ())
       | _ -> failwith "wrong shape");
   test "whole request budget, expansion refusal and recovery" (fun () ->
       let premises=exceptions and goal=bound 5 in
       let r=run premises goal in
+      (* Four thousand units cover replay alone, or search alone.
+         Giving the automatic replay fresh fuel would let both finish. *)
+      check (ok (Exact.verify ~max_work:4000 ~premises ~goal r.certificate)) "separate replay";
+      refused Safe.Resource_limit (Exact.ask ~max_work:4000 ~premises ~goal ());
       refused Safe.Resource_limit (Exact.ask ~max_work:(r.work-1) ~premises ~goal ());
       let again=ok (Exact.ask ~max_work:r.work ~premises ~goal ()) in
       check (again=r) "work is deterministic";
       let many=List.init 80 (fun i -> count 1 (Printf.sprintf "+A%d+B" i)) in
       refused Safe.Resource_limit (Exact.ask ~premises:many ~goal ());
-      expect Yes premises goal)
+      expect Yes premises goal);
+  test "charge for repeated names in a supplied model" (fun () ->
+      let name=String.make 2048 'Z' in
+      let premises=[] and goal=count 1 ("+(+A+B+C+D+E+F+G)+"^name) in
+      let c=(run premises goal).certificate in
+      let verify ?max_work cert=Exact.verify ?max_work ~premises ~goal cert in
+      match c.answer with
+      | Compared a ->
+          let base=List.init 128 (fun mask ->
+              let parts=List.filteri (fun i _ -> mask land (1 lsl i)<>0)
+                  ["A";"B";"C";"D";"E";"F";"G"] in
+              region (name::parts) 1) in
+          let large={c with answer=Compared {a with base}} in
+          check (ok (verify ~max_work:100_000 c)) "small model";
+          refused Safe.Resource_limit (verify ~max_work:100_000 large);
+          check (ok (verify large)) "valid alternative model"
+      | _ -> failwith "expected a consistent question");
+  test "charge for reading and comparing wide proof states" (fun () ->
+      (* Empty A and a positive minimum on A outside A. The last
+         coordinate halves toward -1. All the other coordinates stay
+         zero, so every comparison can traverse the entire vector. *)
+      let width=128 and n=2350 in
+      let premises=List.init (width-1) (fun _ -> count 0 "−A−A") @ [count n "+A−A"] in
+      let goal=lower 1 in
+      let c=(run premises goal).certificate in
+      let states=List.init n (fun i ->
+          List.init width (fun j -> if j=width-1 then i-n else 0)) in
+      (* The full interval is closed too, but exceeds the default
+         budget. The short reachable proof still fits on retry. *)
+      let verify=Exact.verify ~premises ~goal in
+      refused Safe.Resource_limit (verify {c with answer=Inconsistent [states]});
+      check (ok (verify c)) "short proof after limit")
 
 (* Every Boolean class on two atoms, as the intersection of the
    complements of the excluded cells. At three or more members a cell

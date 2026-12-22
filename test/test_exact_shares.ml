@@ -101,6 +101,30 @@ let () =
       | Compared {positive=Closed [states];_} ->
           check (states=[[-1;-1;0];[-1;0;0];[0;-1;0]]) "worked proof"
       | _ -> failwith "missing proof");
+  test "closed sets must also respect both coordinate bounds" (fun () ->
+      let premises=halves true true and goal=overlap in
+      let c=(run Szabolcsi premises goal).certificate in
+      match c.answer with
+      | Compared ({positive=Closed [states];_} as a) ->
+          let accepts extra =
+            let positive=Closed [List.sort compare (states @ extra)] in
+            ok (Exact.verify ~system:Szabolcsi ~premises ~goal
+                  {c with answer=Compared {a with positive}}) in
+          (* On the first coordinate the bound is max(1,2). Both
+             extensions stay closed, but only the first is in range. *)
+          let edge=[[-2;-1;0];[-2;0;0]] in
+          check (accepts edge) "rejected valid extra states at the bound";
+          check (not (accepts ([-3;-1;0]::edge))) "accepted a state past the bound";
+          (* The last row of the reduced inequalities is zero in
+             every region. Copies at +1 lead back to the original set,
+             copies at -1 stay in the copy. Both unions are closed. *)
+          List.iter (fun z ->
+              let copy=List.map (function
+                  | [x;y;0] -> [x;y;z]
+                  | _ -> failwith "expected a zero final coordinate") states in
+              check (not (accepts copy)) "accepted a closed set outside the state bounds")
+            [-1;1]
+      | _ -> failwith "expected refutation");
   test "empty class and zero denominator are different" (fun () ->
       expect Szabolcsi Open [all] majority;
       expect Szabolcsi Yes [all;witness] majority;
@@ -118,10 +142,14 @@ let () =
       let c=(run system premises goal).certificate in
       match c.answer with
       | Compared a ->
-          let verify part =
-            let negative=Model [region ["A";"B"] part;region ["A"] (1_000_000_000_000-part)] in
+          let verify ?(whole=1_000_000_000_000) part =
+            let negative=Model [region ["A";"B"] part;region ["A"] (whole-part)] in
             ok (Exact.verify ~system ~premises ~goal {c with answer=Compared {a with negative}}) in
-          check (not (verify 333_333_333_000) && verify 333_333_333_001) "rounding"
+          check (not (verify 333_333_333_000) && verify 333_333_333_001) "rounding";
+          (* Exactly one cross product would overflow a signed OCaml
+             integer, reversing the comparison in each direction. *)
+          check (verify ~whole:10_000_000_000 5_000_000_000) "lost a true half";
+          check (not (verify ~whole:16_000_000_000 1_000_000_000)) "false sixteenth"
       | _ -> failwith "empty base impossible");
   test "all one-premise fixed fractions of one class" (fun () -> census Szabolcsi fractions);
   test "fractional work limit and recovery" (fun () -> limits Szabolcsi);
@@ -152,6 +180,16 @@ let () =
           (* Two premises, two distinct imported terms and the question. *)
           check (List.for_all (fun s -> List.length s=5) states) "duplicate import"
       | _ -> failwith "missing refutation");
+  test "all three context words use the supplied numerator" (fun () ->
+      let two_fifths=Peterson {many=Some (2,5)} in
+      let at share word expected =
+        let premises=[st (At_least share) "+A+B";st (At_most share) "+A+B"] in
+        let r=run two_fifths premises (st word "+A+B") in
+        check (r.certificate.many=Some (2,5)) "lost the supplied numerator";
+        check (E.verdict r=expected) "wrong threshold for two fifths" in
+      at (1,3) Many No; at (2,5) Many Yes;
+      at (1,3) Few Yes; at (2,5) Few No;
+      at (3,5) Almost_all No; at (2,3) Almost_all Yes);
   test "many includes the boundary, few lies below it" (fun () ->
       let goal=st Many "+A+B" and few=st Few "+A+B" in
       expect peterson Yes [st (At_least (1,3)) "+A+B"] goal;
