@@ -36,3 +36,13 @@ let evaluate ?max_work ~model ~premises ~goal () =
 let ask ?max_work ~premises ~goal () = run ?max_work ~premises ~goal ask
 let verify ?max_work ~premises ~goal certificate =
   run ?max_work ~premises ~goal (fun b a -> replay b a certificate)
+
+module Exact = struct
+  let ask ?max_work ~premises ~goal () =
+    run ?max_work ~premises ~goal (fun b a ->
+        Counting_decision.ask b (Counting_decision.counts b a))
+
+  let verify ?max_work ~premises ~goal certificate =
+    run ?max_work ~premises ~goal (fun b a ->
+        Counting_decision.verify b (Counting_decision.counts b a) certificate)
+end

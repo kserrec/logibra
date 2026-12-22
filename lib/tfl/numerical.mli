@@ -76,3 +76,12 @@ val ask : ?max_work:int -> premises:statement list -> goal:statement -> unit ->
 (** Recompute each line. For [Not_derived] run the rules again. *)
 val verify : ?max_work:int -> premises:statement list -> goal:statement ->
   statement certificate -> (bool,Safe.failure) result
+
+(** Decide over all models, including infinite ones, using the finite
+    witness bound. A resource failure gives no verdict. *)
+module Exact : sig
+  val ask : ?max_work:int -> premises:statement list -> goal:statement -> unit ->
+    (statement Exact_counting.report,Safe.failure) result
+  val verify : ?max_work:int -> premises:statement list -> goal:statement ->
+    statement Exact_counting.certificate -> (bool,Safe.failure) result
+end

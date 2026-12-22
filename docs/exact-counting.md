@@ -2,8 +2,8 @@
 
 **Decision · Step 11.1.** Ask what holds in every model of a numerical
 argument. *Monadic* means that each class describes one individual at
-a time. Start with Murphree's counts. The exact operation is planned.
-The existing `ask` operations search for proofs by particular rules,
+a time. The [exact operation](#asking-and-replaying) is available for
+Murphree's counts. The ordinary `ask` operations search by particular rules,
 and `evaluate` checks one supplied model.
 
 ## A bound the rules leave open
@@ -402,3 +402,33 @@ an accepting state, a missing denial branch and a model with a changed
 count that falsifies a premise. Exhaust the budget during expansion and
 replay separately, then retry. The [design checks](../LOG.md#step-112)
 record prototype results and a case where constructing the sums is costly.
+
+## Asking and replaying
+
+Use the [Murphree interface](../lib/tfl/numerical.mli) for unrestricted
+models. Counts, denials and exact questions use the same constructors
+as the rules. The example asks about the five applicants above.
+
+```ocaml
+open Tfl.Numerical
+let premises = [count 2 "−A+B"; count 3 "−A+D"]
+let goal = count 5 "−A+(+B+D)"
+let result = Exact.ask ~premises ~goal ()
+let verdict = Result.map Tfl.Exact_counting.verdict result
+let checked = Result.bind result (fun report ->
+    Exact.verify ~premises ~goal report.certificate)
+```
+
+The results are `Ok Tfl.Answer_policy.Yes` and `Ok true`. At four the
+verdict is `Open`. Inspect [the certificate](../lib/tfl/exact_counting.ml)
+for the model and countermodel. A closed check contains one sorted set
+of states per branch. When denying a positive exact count, the first
+set excludes smaller counts and the second excludes larger ones.
+The procedure is `exact-monadic-0.1`. Keep the original sources when
+replaying. A different occurrence, reading or domain invalidates the
+certificate. Replay accepts any valid evidence for those inputs.
+
+Both calls accept `~max_work`. The report includes the work spent,
+including the automatic replay. The default ceiling is 8,000,000 units.
+Sizes and their total must fit in an OCaml integer. A result beyond
+capacity is a resource failure. See the [Murphree checks](../LOG.md#step-113).

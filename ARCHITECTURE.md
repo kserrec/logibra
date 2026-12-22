@@ -150,6 +150,12 @@ Numbers in parentheses refer to the original port steps.
   Szabolcsi's statements into those bounds. **`proportions.ml`** has its
   own lines for shares, since a fraction of one class is no bound on
   another, and serves both Szabolcsi's fractions and Peterson.
+- **`counting_decision.ml`** turns the checked numerical argument into
+  [integer inequalities](docs/exact-counting.md#deciding-the-region-counts)
+  for each consistency and entailment check. **`region_automaton.ml`**
+  reads the counts in binary. The [evidence](lib/tfl/exact_counting.ml)
+  gives region populations or closed sets of residual bounds. Replay
+  recounts the original classes or checks every possible next digit.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

@@ -512,3 +512,8 @@
  (name test_import)
  (modules test_import)
  (libraries tfl test_support))
+
+(test
+ (name test_exact_counts)
+ (modules test_exact_counts)
+ (libraries tfl test_support))

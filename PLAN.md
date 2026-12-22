@@ -26,9 +26,8 @@ explicitly. Ordinary names and quantity levels keep their existing meaning.
 Szabolcsi's subjective quantities stay blocked until the 2008 book can
 be read.
 
-**Next is [Step 11.3](#phase-11--exact-monadic-counting)**, implementing
-[exact decisions](docs/exact-counting.md#deciding-the-region-counts)
-for Murphree's counts.
+**Next is [Step 11.4](#phase-11--exact-monadic-counting)**, deciding
+Szabolcsi's counts and comparisons.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -996,11 +995,10 @@ For each of 11.3–11.6, require an independently checkable refutation or
 model for each completed check. Compare exhaustive small models and the
 published rule systems separately. Measure cost and test refusal and recovery.
 
-**11.3** Decide Murphree's bounds and exact counts. Prove the
-[five-exception bound](docs/exact-counting.md#a-bound-the-rules-leave-open),
-leave four open, cover both ways to deny an exact count and reject
-the [fractional solution](docs/exact-counting.md#why-this-procedure)
-for two singleton classes.
+**11.3 · Decide Murphree's bounds and exact counts. ✅ COMPLETE.**
+[Numerical.Exact](docs/exact-counting.md#asking-and-replaying) proves
+the five-exception bound, leaves four open, checks both denial branches
+and rejects fractional populations. [Checks](LOG.md#step-113).
 
 **11.4** Decide Szabolcsi's counts and comparisons. Distinguish starred
 and plain values. Prove that a proper subset has fewer members in finite

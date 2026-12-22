@@ -3101,3 +3101,23 @@ an internal threshold only. Digit sums are separate from OCaml work units.
 
 The four numerical suites from 11.1 again passed all 47 groups under
 OCaml 4.14.5. No runtime or test code changed.
+
+## 2026-12-22
+
+### Step 11.3
+
+- [Numerical.Exact](docs/exact-counting.md#asking-and-replaying) checks
+  its answer before returning. The [tests](test/test_exact_counts.ml)
+  reproduced the 16,384 outcomes in 11.2. The rules settled 3,596 without
+  contradicting any of the 256 size vectors. The integer decision also
+  excluded the fractional solution for the singleton pair.
+- All 10 exact groups and 29 existing Murphree groups passed. Replay
+  rejected each deletion from the 12-state proof, missing denial branches,
+  changed sources and false models. A work unit below the required amount
+  stopped search with verification and independent replay separately.
+  Retrying with the measured budget succeeded.
+- Local OCaml 4.14.5 samples include automatic verification. Certificate
+  bytes use OCaml Marshal for measurement only. The five-exception proof
+  used 5,853 work units, 251 bytes and 61 CPU microseconds. At four the
+  figures were 2,563, 157 and 28. The singleton test used 44,644, 834 and
+  320 respectively.

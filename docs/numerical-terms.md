@@ -118,9 +118,9 @@ The question gets one of four results.
 Neither this rule set nor any other finite set of syllogistic rules
 should be presumed complete for numerical arguments (Pratt-Hartmann,
 [No Syllogisms for the Numerical Syllogistic](https://doi.org/10.1007/978-3-642-01748-3_13)).
-[Phase 11](../PLAN.md#phase-11--exact-monadic-counting) covers the exact
-decision. To show that a conclusion does not follow, evaluate one
-supplied model with the premises true and the question false.
+[Numerical.Exact.ask](exact-counting.md#asking-and-replaying) decides
+the same inputs over all models. A countermodel has the premises true
+and the question false.
 
 ## Acceptance workload
 
