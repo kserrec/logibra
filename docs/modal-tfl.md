@@ -1,9 +1,8 @@
 # Modal TFL
 
-**Step 13.1 sets the contract.** The spellings below are targets for
-the separate modal reader in Step 13.2. The ordinary parser, file
-language, commands and one-world statement operations keep their
-existing meanings.
+Use [Tfl.Modal](../lib/tfl/modal.mli) explicitly in OCaml. The ordinary
+parser, file language, commands and one-world statement operations
+keep their existing meanings.
 
 ## What has to stay the same?
 
@@ -127,7 +126,7 @@ in a sample cannot establish entailment.
 Use one ordinary nonsingular atomic class per position. Names,
 including quoted names, follow the core lexical rules. Each subject
 and each copula needs a sign. ASCII `-` aliases `−`. The modal reader
-will also accept `[]` for `□` and both `<>` and the printed lozenge
+also accepts `[]` for `□` and both `<>` and the printed lozenge
 `◊` for `◇`. Read an ASCII operator as a unit. Never replace symbols
 inside quoted names. Whitespace may separate tokens.
 
@@ -163,6 +162,30 @@ participant. Reject modal subjects, nested or repeated modalities,
 wild signs, levels, inline counts, relations, compound terms and
 statement connectives in this profile. Unsupported combinations
 must be refused even when other premises already contradict.
+
+### Reading a claim
+
+```ocaml
+open Tfl
+let result = Modal.parse "-Student+[]Enrolled"
+let forms = Result.map (fun (s:Modal.source) ->
+    s.canonical, s.reading, Modal.print (Modal.deny s.claim)) result
+```
+
+The three results are `−Student+□Enrolled`, “every Student is necessarily
+Enrolled” and `+Student+◇−Enrolled`. With `[](-Student+Enrolled)` the
+reading begins with “necessarily” and the denial is `◇(+Student−Enrolled)`.
+
+`Modal.compile ~premises ~goal ()` numbers premises from one and
+the goal at zero. Compilation checks the syntax of every occurrence.
+The proof procedure checks the allowed combinations separately.
+Reading takes linear work in source bytes. The original text, printed
+claim and printed denial must each fit the 65,536-byte source limit.
+The core argument limits and a shared work budget apply. The
+[syntax tests](../test/test_modal.ml) check all 20 forms, both
+negations, quoting, aliases, refusals and recovery. All 45 groups
+passed across the modal, statement scope, statement, signed term,
+existence model and counted syntax suites in Step 13.2.
 
 ## Which inferences are licensed?
 

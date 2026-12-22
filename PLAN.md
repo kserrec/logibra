@@ -35,9 +35,8 @@ cover all four readings.
 support general decisions for aligned blocks, finite decisions and
 checked local derivations. See the [final checks](LOG.md#step-123a).
 
-**Next is [Step 13.2](#phase-13--modal-tfl)**, implementing the
-[two placements](docs/modal-tfl.md#placement-and-denial) of necessity
-and possibility. Step 13.1 fixes the readings and source cases.
+**Next is [Step 13.3](#phase-13--modal-tfl)**, checking the modal
+axioms, the first indexed proofs and their countermodels.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1067,9 +1066,10 @@ and import assumptions for the indexed rules. [Checks](LOG.md#step-131)
 cover scope changes, both fifth conditions and the two Barbaras.
 These are alethic readings only.
 
-**13.2** Implement Unicode and ASCII placement, canonical forms, denial
-and distinct readings. Check [all twenty forms](docs/modal-tfl.md#acceptance-cases),
-including source spans and rejection of unsupported combinations.
+**13.2 · Read modal claims. ✅ COMPLETE.**
+[Modal](docs/modal-tfl.md#reading-a-claim) reads and prints both
+placements and keeps them distinct through denial.
+[Tests](test/test_modal.ml) cover all twenty forms and source spans.
 
 **13.3** Check the four strength axioms and the first
 [tableau rules](docs/modal-tfl.md#first-proof-checks). Start with
