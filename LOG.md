@@ -3198,3 +3198,18 @@ OCaml 4.14.5. No runtime or test code changed.
 - Five [parser groups](test/test_counted.ml) passed along with 12
   polyadic, eight supplied-structure, eleven finite and seven numerical
   model groups. The original parser still refuses inline counts.
+
+### Step 12.2
+
+- [Counted_finite](docs/numerical-relations.md#a-supplied-structure-or-a-supplied-size)
+  uses 7F's membership, interpretation space and rank replay. The
+  [independent census](test/test_counted_finite.ml) checked eight
+  truth values on all 16,384 two-point interpretations. All 131,072
+  agreed. Five decisions and their certificates also agreed with the
+  census. The two-book implication used 2,981,983 work units. Sharing
+  to separate choices used 3,058,075 and the open reverse used 2,896.
+- The tests cover a five-point countermodel, empty restrictions,
+  aliases, malformed tuples, forged ranks and intervals, size limits
+  and work exhaustion with recovery. Install targets built and all
+  86 groups across ten relevant suites passed. The shared helper
+  extraction preserves the ordinary finite and binary interpretations.

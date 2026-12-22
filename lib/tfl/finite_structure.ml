@@ -55,7 +55,7 @@ let parse ~where written =
        | _ -> scoped ())
   | _ -> scoped ()
 
-let symbols b sources =
+let collect_symbols b each =
   Safe.guard (fun () ->
       let symbols=ref Names.empty and atoms=ref Atomic.Atoms.empty and count=ref 0 in
       let add (v,n) =
@@ -72,12 +72,16 @@ let symbols b sources =
         | All ts -> List.iter visit ts
         | Diagonal v -> add (v.base,2)
         | Related (vs,_,t) -> List.iter (fun v -> add (v.base,2)) vs;visit t in
-      List.iter (fun s -> match s.formula with
-          | Dyad c -> visit c.subject;visit c.predicate
-          | Block (r,_,slots) -> add r;List.iter (fun s -> visit s.test) slots) sources;
+      each visit add;
       let names,classes=List.partition fixed (List.map fst (Atomic.Atoms.bindings !atoms)) in
       let relations=Keys.of_list (Names.bindings !symbols) in
       names,classes,relations)
+
+let symbols b sources =
+  collect_symbols b (fun visit add ->
+      List.iter (fun s -> match s.formula with
+          | Dyad c -> visit c.subject;visit c.predicate
+          | Block (r,_,slots) -> add r;List.iter (fun s -> visit s.test) slots) sources)
 
 let prepare b ~premises ~goal =
   let* ps,q=Scoped.inputs_with parse premises goal in
@@ -121,7 +125,7 @@ let index_symbols b ~names ~classes ~relations (m:t) =
 let index b problem =
   index_symbols b ~names:problem.names ~classes:problem.classes ~relations:problem.relations
 
-let holds b m formula =
+let interpretation b m =
   let quantify every guard body =
     let rec scan i =
       pay b 1;
@@ -143,6 +147,10 @@ let holds b m formula =
     | Diagonal v -> pair v i i
     | Related (verbs,every,t) ->
         quantify every (fun j -> member j t) (fun j -> List.for_all (fun v -> pair v i j) verbs) in
+  quantify,member
+
+let holds b m formula =
+  let quantify,member=interpretation b m in
   match formula with
   | Dyad c -> quantify c.every (fun i -> member i c.subject) (fun i -> member i c.predicate)
   | Block ((name,arity as r),positive,first::rest) ->

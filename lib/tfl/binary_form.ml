@@ -22,7 +22,7 @@ let verb = function
       {base;reverse=roles=[2;1]}
   | _ -> outside ()
 
-let compile (p:prop) =
+let compile_term,compile_part =
   let rec term = function
     | Atom {name;singular} -> Member (name,singular)
     | Neg t -> Not (term t)
@@ -34,7 +34,11 @@ let compile (p:prop) =
     if s.level<>0 || s.sign=Wild then outside ();
     negative s.sign (term s.term)
   in
-  {every=quantity p.subject; subject=term p.subject.term; predicate=part p.predicate}
+  term,part
+
+let compile (p:prop) =
+  {every=quantity p.subject; subject=compile_term p.subject.term;
+   predicate=compile_part p.predicate}
 
 let deny c = {c with every=not c.every;predicate=Not c.predicate}
 let edge v i j = if v.reverse then v.base,j,i else v.base,i,j

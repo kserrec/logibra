@@ -21,9 +21,8 @@ let guard f =
         Error (Safe.resource_failure "More than 131072 finite interpretations")) in
   result
 
-let space b size (argument:problem) =
+let space_for b size ~names ~classes ~relations =
   (* A named vocabulary over the empty domain has no owner assignment. *)
-  let names=argument.names in
   if size=0 && names<>[] then {size;names;bits=[];count=0}
   else
     let multiply n k = if k>0 && n>max_cases/k then raise Capacity else n*k in
@@ -32,19 +31,22 @@ let space b size (argument:problem) =
     let slots=Keys.fold (fun (_,arity) total ->
         let total=total+pow arity in
         if total>17 then raise Capacity else total)
-        argument.relations (multiply size (List.length argument.classes)) in
+        relations (multiply size (List.length classes)) in
     if slots>17 then raise Capacity;
     let count=multiply owners (1 lsl slots) in
     pay b (1+slots*16);
     let bits=ref [] in
     let emit f=bits:=f:: !bits in
-    List.iter (fun a -> for i=0 to size-1 do emit (Member (a,i)) done) argument.classes;
+    List.iter (fun a -> for i=0 to size-1 do emit (Member (a,i)) done) classes;
     Keys.iter (fun ((_,arity) as r) ->
         let rec coordinates rev n =
           if n=0 then emit (Edge (r,List.rev rev))
           else for i=0 to size-1 do coordinates (i::rev) (n-1) done
-        in coordinates [] arity) argument.relations;
+        in coordinates [] arity) relations;
     {size;names;bits=List.rev !bits;count}
+
+let space b size (argument:problem) =
+  space_for b size ~names:argument.names ~classes:argument.classes ~relations:argument.relations
 
 let unrank b (space:space) rank =
   pay b (1+List.length space.names + List.length space.bits);
@@ -67,31 +69,37 @@ let eligible b argument side structure =
   | With_query -> truth argument.goal
   | With_denial -> not (truth argument.goal)
 
-let search b (space:space) argument side =
+let search_with b (space:space) accepts side =
   let rec loop rank =
     if rank=space.count then Closed {exhausted=rank}
     else
       let structure=unrank b space rank in
-      if eligible b argument side structure then Model {rank;structure}
+      if accepts side structure then Model {rank;structure}
       else loop (rank+1)
   in loop 0
 
-let replay b (space:space) argument side = function
+let search b space argument = search_with b space (eligible b argument)
+
+let replay_with b (space:space) accepts side = function
   | Model {rank;structure} ->
       rank>=0 && rank<space.count && unrank b space rank=structure &&
-      eligible b argument side structure
+      accepts side structure
   | Closed {exhausted} ->
       let rec all i =
         i=exhausted ||
-        (not (eligible b argument side (unrank b space i)) && all (i+1)) in
+        (not (accepts side (unrank b space i)) && all (i+1)) in
       exhausted=space.count && all 0
 
-let valid b space argument answer =
-  let test=replay b space argument in
+let replay b space argument = replay_with b space (eligible b argument)
+
+let valid_with b space accepts answer =
+  let test=replay_with b space accepts in
   match answer with
   | Inconsistent p -> test Base (Closed p)
   | Compared {base;positive;negative} ->
       test Base (Model base) && test With_denial positive && test With_query negative
+
+let valid b space argument = valid_with b space (eligible b argument)
 
 let decide_in b space argument =
   let answer=decide (fun side -> Ok (search b space argument side)) |> Result.get_ok in

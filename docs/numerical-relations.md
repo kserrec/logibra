@@ -67,3 +67,61 @@ spellings. The [source limits](../lib/tfl/safe.ml) and shared work
 budget apply. Scanning is linear in bytes for a fixed depth and arity.
 Fractions, quantity levels, further nested relations and statements
 are outside this profile.
+
+## A supplied structure or a supplied size
+
+[Counted_finite](../lib/tfl/counted_finite.mli) uses the carrier,
+vocabulary, sparse structures, limits and rank order of
+[Phase 7F](finite-universe.md). Use `evaluate` for one fully specified
+structure, or `ask ~size` to quantify over all structures of that size.
+The profile on the result distinguishes `counted-structure-0.1` from
+`counted-universe-0.1`.
+
+```ocaml
+open Tfl
+let premises = ["+1T+(G+=2B+1S)"]
+let goal = "+1T+(G+1B+1S)"
+let result = Counted_finite.ask ~size:2 ~premises ~goal ()
+let checked = Result.bind result (Counted_finite.verify ~size:2 ~premises ~goal)
+```
+
+Some teacher gave exactly two books to at least one student each.
+The students may differ. The question requires at least one such
+book. At size two the answer is **yes**. Take both points as books,
+the first as teacher and the second as student. Include the tuples
+(0,0,1) and (0,1,1). At size one the answer is **conflict** because
+the premise requires two distinct books. No names are required.
+This vocabulary has 2⁶ possible class extensions and 2⁸ possible
+relations at size two, for 16,384 interpretations. At size three the
+enumeration exceeds the 131,072 interpretation limit.
+
+```ocaml
+open Tfl
+let structure : Finite_structure.t =
+  { size=5; owners=[];
+    members=[("T",false),0; ("B",false),1; ("B",false),2;
+             ("S",false),3; ("S",false),4];
+    tuples=[("G",3),[0;1;3]; ("G",3),[0;2;4]] }
+let result = Counted_finite.evaluate ~structure
+  ~premises:["+1T+(G₁₃₂−0S+1B)"] ~goal:"+1T+(G+1B−0S)" ()
+```
+
+Here each student receives a book, but no book reaches both students.
+Adding (0,1,4) makes the question true. With no students the premise
+still requires a teacher, and the question also requires a book.
+
+For each restricted point, recursively check its suffix and count
+one success (or one exception) at most. At the innermost point look
+up the ordered tuple. This proves the recursion by induction on
+the number of remaining roles. A missing fact is false only when
+evaluating a particular interpretation. A block with a roles can
+take nᵃ tuple lookups, plus restriction checks and key lengths.
+Stop when success or failure is settled.
+
+A finite decision checks the base, then each polarity, with the
+same rank enumeration as `Finite.ask`. A model gives a rank and its
+exact structure. A proof covers the entire interval of ranks. Replay
+rebuilds the vocabulary and rechecks the claimed structures or all
+excluded ranks. Evaluation, decision and verification accept
+`~max_work`. One request pays for all its stages including automatic
+replay. A limit returns no verdict. See [the census](../LOG.md#step-122).

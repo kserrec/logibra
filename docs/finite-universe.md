@@ -13,6 +13,8 @@ The syntax is [Scoped](scoped-proterms.md) with a further Plain
 option for a [polyadic](polyadic.md) dyad. A base used for relations
 has a single arity throughout. No file or command changes these
 semantics implicitly.
+For explicit counts on separate participants, use the
+[counted finite operations](numerical-relations.md#a-supplied-structure-or-a-supplied-size).
 
 1. `Finite_structure.evaluate` checks **one supplied interpretation**.
    Give the exact size, one assignment per fixed name and the true

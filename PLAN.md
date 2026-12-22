@@ -31,8 +31,8 @@ decides Murphree's counts, Szabolcsi's counts, comparisons and fractions,
 and Peterson's fractions and five quantities. The [final checks](LOG.md#step-116)
 cover all four readings.
 
-**Next is [Step 12.2](#phase-12--numerical-relations)**, evaluating counted
-relations on a supplied structure or universe.
+**Next is [Step 12.3](#phase-12--numerical-relations)**, checking which
+transformations preserve counts in their original scopes.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1031,15 +1031,21 @@ Resources and rule-set incompleteness remain separate from semantic non-entailme
 [Counted](docs/numerical-relations.md#counted-positions) keeps a quantity
 and a tuple role per binder in scope order. [Checks](LOG.md#step-121).
 
-**12.2** Extend 7F's supplied-universe evaluator with exact counts. Compare a teachers,
-books and students example against exhaustive enumeration, then vary sharing, count
-scope and empty restrictions.
+**12.2 · Extend 7F with exact counts. ✅ COMPLETE.**
+[Counted_finite](docs/numerical-relations.md#a-supplied-structure-or-a-supplied-size)
+checks a supplied structure or every interpretation of one size.
+[Enumeration](LOG.md#step-122) covers teachers, books and students,
+varying scope, sharing and empty restrictions.
 
-**12.3** Check source-supported transformations individually. Assess a separate general
+**12.3** Check source-supported transformations individually. Admit wider proof
+rules only with independent soundness checks. Test the published teachers
+argument, exact weakening and the limits of role exchange.
+
+**12.3a** Assess a separate general
 decision path using [two-variable logic with counting](https://arxiv.org/abs/cs/0411031)
 where the translation fits. Do not transfer the ordinary two-variable finite-model
-bound or assume proportional comparisons fit. Admit wider proof rules only with
-independent soundness checks.
+bound or assume proportional comparisons fit. Decide aligned counted blocks
+over arbitrary domains and compare all three judgments on one example.
 
 **Acceptance.** Distinguish a general decision, a decision for a stated finite universe
 and a limited derivation on the same example. Never move a count across a role or scope
