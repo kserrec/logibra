@@ -3582,3 +3582,14 @@ OCaml 4.14.5. No runtime or test code changed.
   for non-dogs and non-hounds and reverses again under a universal
   object. The converse direction stays open. Both plain RC and the
   shallower R† reject the combined construction.
+
+### Step 16.2h
+
+- All four Table 11 cases and the giraffe chain of Table 12 close
+  under the declared comparison. Without it, ordinary TFL and RC
+  find countermodels. Replaying without the declaration fails.
+- The opt-in tableau propagates transitive pairs and checks returned
+  structures by enumerating triples. It always branches on a fresh
+  point when transitivity is active. Reaching the cap refuses the
+  search. No completeness claim relies on a size bound for this case.
+- Eight Moss and 30 binary, scope and statement groups passed.

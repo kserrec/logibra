@@ -8,11 +8,11 @@ let refused kind = function
   | Error e when e.Safe.kind=kind -> ()
   | Error e -> failwith (Safe.kind_name e.kind^" "^e.message)
   | Ok _ -> failwith "Expected refusal"
-let run ?(domain=Allow_empty) fragment premises goal expected =
-  let r=ok (ask ~fragment ~domain ~premises ~goal ()) in
+let run ?(domain=Allow_empty) ?(transitive=[]) fragment premises goal expected =
+  let r=ok (ask ~transitive ~fragment ~domain ~premises ~goal ()) in
   check (verdict r.answer=expected) ("unexpected verdict for "^goal);
-  check (ok (verify ~fragment ~domain ~premises ~goal r)) ("replay "^goal);
-  if domain=Allow_empty then (
+  check (ok (verify ~transitive ~fragment ~domain ~premises ~goal r)) ("replay "^goal);
+  if domain=Allow_empty && transitive=[] then (
     let direct=ok (Binary.ask ~premises:(List.map (fun s -> s.tfl) r.argument.premises)
                        ~goal:r.argument.goal.tfl ()) in
     check (verdict direct.answer=expected) "direct binary verdict");
@@ -102,4 +102,22 @@ let () =
       example RC_dagger ["some(~A,all(B,~r))"] "all(~A,some(B,r))" No;
       refused Outside_fragment (read RC goal);
       refused Outside_fragment (read R_dagger goal));
+  test "RC(tr) Tables 11 and 12 need the comparison assumption" (fun () ->
+      List.iter (fun (p,q) ->
+          ignore (run ~transitive:["r"] RC_tr [p] q Yes);
+          example RC [p] q Open)
+        ["all(P,some(Q,r))","all(some(P,r),some(Q,r))";
+         "all(P,all(Q,r))","all(some(P,r),all(Q,r))";
+         "some(P,all(Q,r))","all(all(P,r),all(Q,r))";
+         "some(P,some(Q,r))","all(all(P,r),some(Q,r))"];
+      let premises=["all(Giraffe,all(Gnu,taller))";"some(Gnu,all(Lion,taller))";
+                    "some(Lion,some(Zebra,taller))"] in
+      let goal="all(Giraffe,some(Zebra,taller))" in
+      let r=run ~domain:Nonempty ~transitive:["taller"] RC_tr premises goal Yes in
+      check (not (ok (verify ~fragment:RC_tr ~domain:Nonempty ~premises ~goal r))) "lost axiom";
+      example RC premises goal Open;
+      List.iter (fun (fragment,transitive) ->
+          refused Outside_fragment (compile ~fragment ~transitive ~domain:Nonempty
+                                       ~premises ~goal ()))
+        [RC,["taller"];RC_tr,["tall"];RC_tr,["taller";"taller"]]);
   finish "Moss"

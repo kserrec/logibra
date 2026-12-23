@@ -1,8 +1,9 @@
-type fragment = A | S | S_dagger | R | R_dagger | RC | RC_dagger
+type fragment = A | S | S_dagger | R | R_dagger | RC | RC_dagger | RC_tr
 type domain = Allow_empty | Nonempty
 type source = { written:string; span:Source.span; tfl:string }
 type argument = {
-  fragment:fragment; domain:domain; premises:source list; goal:source;
+  fragment:fragment; domain:domain; transitive:string list;
+  premises:source list; goal:source;
 }
 type report = {
   argument:argument;
@@ -34,7 +35,7 @@ let admit fragment f =
       ((noun f.left && positive f.left) ||
        (noun f.right && positive f.right<>f.every))
   | R_dagger -> shallow f.left && shallow f.right && (noun f.left || noun f.right)
-  | RC -> positive_object f.left && positive_object f.right &&
+  | RC | RC_tr -> positive_object f.left && positive_object f.right &&
           (positive f.left || positive f.right)
   | RC_dagger -> true
 
@@ -165,14 +166,23 @@ let models b domain ps q side (m:Binary_form.model) =
   (domain=Allow_empty || m.size>0) && List.for_all true_of ps &&
   match side with Base -> true | With_denial -> not (true_of q) | With_query -> true_of q
 
-let run max_work fragment domain premises goal use =
+let comparative = function RC_tr -> true | _ -> false
+
+let run max_work transitive fragment domain premises goal use =
   if max_work<=0 then Error (Safe.resource_failure "No Moss work available")
   else Safe.guard (fun () ->
       if List.compare_length_with premises 64>0 then
         Safe.refuse_limit "Moss accepts up to 64 premises";
       let b=Derive.create_work_budget ~limit:(min max_work Derive.default_max_work) () in
+      if List.compare_length_with transitive 16>0 ||
+         List.exists (fun r -> String.length r>128) transitive then
+        Safe.refuse_limit "Expected up to 16 comparative names of at most 128 bytes";
+      if transitive<>[] && not (comparative fragment) then
+        Infer.engine_error "Transitivity requires a comparative profile";
+      if List.length (List.sort_uniq compare transitive)<>List.length transitive then
+        Infer.engine_error "Duplicate transitivity declaration";
       let* ps,q=Statements.inputs (parse b fragment) premises goal in
-      let argument={fragment;domain;premises=List.map (fun p -> p.source) ps;goal=q.source} in
+      let argument={fragment;domain;transitive;premises=List.map (fun p -> p.source) ps;goal=q.source} in
       let claims=List.map (fun p -> p.claim) ps in
       (* An existential over the empty conjunction supplies one
          arbitrary point without adding any named class or relation. *)
@@ -180,6 +190,10 @@ let run max_work fragment domain premises goal use =
         | Allow_empty -> claims
         | Nonempty -> Binary_form.{every=false;subject=All [];predicate=All []}::claims in
       let vocab,facts=Binary.obligations b claims q.claim in
+      List.iter (fun r ->
+          pay b (1+List.length vocab.verbs);
+          if not (List.mem r vocab.verbs) then
+            Infer.engine_error "Declared comparison is absent from the argument") transitive;
       let check_sources = function
         | Inconsistent _ -> true
         | Compared {base;positive;negative} ->
@@ -188,19 +202,25 @@ let run max_work fragment domain premises goal use =
             check With_denial positive && check With_query negative in
       Ok (use b argument vocab facts check_sources)) |> Result.join
 
-let compile ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal () =
-  run max_work fragment domain premises goal (fun _ a _ _ _ -> a)
+let compile ?(max_work=Derive.default_max_work) ?(transitive=[])
+    ~fragment ~domain ~premises ~goal () =
+  run max_work transitive fragment domain premises goal (fun _ a _ _ _ -> a)
 
-let solve=Binary_tableau.solve_with ~oldest_first:true
-let replay=Binary_tableau.verify_with ~oldest_first:true
+let policy transitive=Binary_tableau.{oldest_first=true;transitive}
 
-let ask ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal () =
-  run max_work fragment domain premises goal (fun b argument vocab facts check ->
-      let answer=Binary.checked_with solve replay b vocab facts in
+let ask ?(max_work=Derive.default_max_work) ?(transitive=[])
+    ~fragment ~domain ~premises ~goal () =
+  run max_work transitive fragment domain premises goal (fun b argument vocab facts check ->
+      let p=policy transitive in
+      let answer=Binary.checked_with (Binary_tableau.solve_with p)
+          (Binary_tableau.verify_with p) b vocab facts in
       if not (check answer) then failwith "Model fails Moss source evaluation";
       {argument;answer})
 
-let verify ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal report =
-  run max_work fragment domain premises goal (fun b argument vocab facts check ->
-      argument=report.argument && Binary.replay_with replay b vocab facts report.answer &&
+let verify ?(max_work=Derive.default_max_work) ?(transitive=[])
+    ~fragment ~domain ~premises ~goal report =
+  run max_work transitive fragment domain premises goal (fun b argument vocab facts check ->
+      argument=report.argument &&
+      Binary.replay_with (Binary_tableau.verify_with (policy transitive))
+        b vocab facts report.answer &&
       check report.answer)

@@ -53,12 +53,34 @@ let start claims =
   {seen=Demands.empty;n=0;owners=Atomic.Atoms.empty;unassigned=None;
    facts=Facts.empty;all=[];todo;witnesses=[]}
 
-let step_with ~oldest_first b vocab state =
+type policy = { oldest_first:bool; transitive:string list }
+let ordinary = {oldest_first=false;transitive=[]}
+
+(* Join each newly established pair with both ends of every known
+   path. The resulting literals go through the ordinary clash check.
+   Only first insertions propagate, including loops forced by cycles. *)
+let extend b relations n facts f todo =
+  match f with
+  | Edge (r,i,j) when List.mem r relations ->
+      Derive.consume_work b (8 + 16*n);
+      let add a k c rest =
+        if Facts.find_opt (Edge (r,a,k)) facts=Some true
+        then Literal (Edge c,true)::rest else rest in
+      let rec join k rest =
+        if k=n then rest
+        else join (k+1) (add j k (r,i,k) (add k i (r,k,j) rest)) in
+      join 0 todo
+  | _ -> todo
+
+let step_with policy b vocab state =
   let pay = Derive.consume_work b in
   let rec next s =
     pay 16;
     let choose rule use =
-      let count = if s.n<vocab.bound then s.n+1 else s.n in
+      (* The ordinary two-variable model bound does not cover
+         transitivity. Always include a fresh case under that axiom.
+         At the resource limit taking this case refuses the search. *)
+      let count = if s.n<vocab.bound || policy.transitive<>[] then s.n+1 else s.n in
       Branch (rule,count,fun i ->
           if i<s.n then use i s
           else (
@@ -84,7 +106,7 @@ let step_with ~oldest_first b vocab state =
                its own. Serve older requests first when checking Moss
                clauses so that a pending contradiction gets its turn. *)
             let req,rest =
-              if not oldest_first || rest=[] then req,rest
+              if not policy.oldest_first || rest=[] then req,rest
               else (
                 pay (2 * List.length s.witnesses);
                 match List.rev s.witnesses with
@@ -130,7 +152,11 @@ let step_with ~oldest_first b vocab state =
               | Literal (f,want) ->
                   match Facts.find_opt f s.facts with
                   | Some value -> if value=want then next s else Fail (Literal_clash f)
-                  | None -> next {s with facts=Facts.add f want s.facts}
+                  | None ->
+                      let facts=Facts.add f want s.facts in
+                      let todo=if want && policy.transitive<>[] then
+                          extend b policy.transitive s.n facts f todo else todo in
+                      next {s with facts;todo}
             in
             (* The denotation at a point is persistent. A registered
                universal is still applied to all later witnesses. *)
@@ -143,13 +169,13 @@ let step_with ~oldest_first b vocab state =
             | _ -> expand s
   in next state
 
-let step = step_with ~oldest_first:false
+let step = step_with ordinary
 
-let solve_with ~oldest_first b vocab claims =
+let solve_with policy b vocab claims =
   let rec search depth s =
     if depth>=depth_limit then
       Safe.refuse_limit (Printf.sprintf "Binary search reached branch depth %d" depth_limit);
-    match step_with ~oldest_first b vocab s with
+    match step_with policy b vocab s with
     | Fail f -> Closed (Clash f)
     | Done m -> Model m
     | Branch (rule,n,child) ->
@@ -161,14 +187,27 @@ let solve_with ~oldest_first b vocab claims =
         in cover 0 []
   in search 0 (start claims)
 
-let solve = solve_with ~oldest_first:false
+let solve = solve_with ordinary
 
-let verify_with ~oldest_first b vocab claims = function
-  | Model m -> satisfies b vocab claims m
+(* Independent of path propagation. Check every triple directly in
+   an already validated finite structure. *)
+let transitive_model b relations m =
+  let n=m.size in
+  List.for_all (fun r ->
+      Derive.consume_work b (1 + List.length m.facts + n*n + n*n*n);
+      let edge=Array.make_matrix n n false in
+      List.iter (function Edge (s,i,j) when r=s -> edge.(i).(j)<-true | _ -> ()) m.facts;
+      let points=List.init n Fun.id in
+      List.for_all (fun i -> List.for_all (fun j ->
+          not edge.(i).(j) || List.for_all (fun k ->
+              not edge.(j).(k) || edge.(i).(k)) points) points) points) relations
+
+let verify_with policy b vocab claims = function
+  | Model m -> satisfies b vocab claims m && transitive_model b policy.transitive m
   | Closed proof ->
       let rec check depth s p =
         depth<depth_limit &&
-        match step_with ~oldest_first b vocab s,p with
+        match step_with policy b vocab s,p with
         | Fail f,Clash g -> f=g
         | Branch (rule,n,child),Split (given,proofs) ->
             let rec cover i = function
@@ -178,4 +217,4 @@ let verify_with ~oldest_first b vocab claims = function
         | _ -> false
       in check 0 (start claims) proof
 
-let verify = verify_with ~oldest_first:false
+let verify = verify_with ordinary
