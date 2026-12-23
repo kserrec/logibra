@@ -49,7 +49,13 @@ checks the two syllogistic forms and the relational proof across
 eight profiles. See the [final checks](LOG.md#step-155) and
 [independent review](docs/test-audit-synthetic.md).
 
-**Next is [Step 16.3](#phase-16--moss-compatibility)**, checking all Moss translations.
+**Phase 16 is complete.** The [Moss reader](docs/moss.md) translates
+eleven source profiles, replays the evidence and distinguishes an
+open question from a resource refusal. See the
+[independent checks](docs/test-audit-moss.md#independent-comparisons).
+
+**Next is [Step 26.1](#phase-26--modules-and-imports)**, specifying module
+identity, exports and imports. Phases 17–25 were completed earlier.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1177,7 +1183,10 @@ checks](LOG.md#step-161).
 
 **16.2k · RC(tr,opp)† — converses with complements. ✅ COMPLETE.** [Checks](LOG.md#step-162k).
 
-**16.3** Compare all profiles, ship a runnable example, audit and review.
+**16.3 · Compare, demonstrate and review. ✅ COMPLETE.** The
+[worked example](docs/moss.md#try-an-argument) contrasts proofs and
+countermodels under different assumptions. See the
+[test audit](docs/test-audit-moss.md) and [checks](LOG.md#step-163).
 
 **Acceptance.** Every covered fragment can be imported or written, queried and
 explained within its own guarantees. Do not attribute stronger TFL results to Moss.

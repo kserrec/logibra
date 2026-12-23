@@ -14,11 +14,11 @@ let parse ~where text =
       {text;span=Source.span_of_range text range;prop;claim=compile prop})
   |> Result.map_error (Safe.locate text range)
 
+let assertions claims q = function
+  | Base -> claims | With_query -> q::claims | With_denial -> deny q::claims
+
 let obligations b claims q =
-  let vocab=vocabulary b (q::claims) in
-  let facts = function
-    | Base -> claims | With_query -> q::claims | With_denial -> deny q::claims in
-  vocab,facts
+  vocabulary b (q::claims),assertions claims q
 
 let run ?(limit=Derive.default_max_work) ~premises ~goal f =
   let* ps,q = Statements.inputs parse premises goal in

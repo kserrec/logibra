@@ -3539,7 +3539,8 @@ OCaml 4.14.5. No runtime or test code changed.
 - Both Moss groups passed. One hound that is a pet witnesses an
   overlap of pets and dogs after inclusion. Two overlaps with Pet can
   be witnessed separately. Re-reading the generated TFL returns the
-  same proofs and countermodels.
+  same verdicts. The witness order introduced in Step 16.2d can
+  change the proof shape or numbering of the individuals.
 
 ### Step 16.2c
 
@@ -3617,3 +3618,21 @@ OCaml 4.14.5. No runtime or test code changed.
   negative verbs and nested negated objects. The R* outer polarity
   test permits a negative noun opposite a positive clause. Confirmed
   that only the dagger variant accepts the negative object here.
+
+### Step 16.3
+
+- The [example](docs/moss.md#try-an-argument) shows a four-point
+  countermodel without transitivity and a checked proof with it.
+  Direct TFL also permits a compound intersection outside positive S.
+  The [source notes](docs/moss.md#reading-the-published-examples)
+  preserve the explicit readings and countermodels for Tables 8,
+  9 and 13.
+- [Independent review](docs/test-audit-moss.md) covered source
+  evaluation, the refusal boundary, witness order and evidence replay.
+  Fixed punctuation classification and removed redundant nonempty
+  witnesses. The test suite caught all 23 sampled faults after
+  strengthening the checks.
+- The forced development suite and subsequent incremental runs
+  passed. On OCaml 4.14.5 all 290 groups in the 28 related suites
+  passed twice. The install tree and guide examples passed their
+  checks. The graph and manifest include the reader and tests.

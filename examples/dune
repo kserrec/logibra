@@ -1,3 +1,3 @@
-(executable
- (name reading_list)
+(executables
+ (names reading_list moss)
  (libraries tfl))

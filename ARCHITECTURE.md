@@ -183,6 +183,13 @@ Numbers in parentheses refer to the original port steps.
   and relevance use the same assignment of premise roles. Direct
   verification reconstructs those roles and all closure pairs,
   including the two object positions in the relational rule.
+- **`moss.ml`** checks the [Moss source grammar](docs/moss.md),
+  preserves the original argument and reads the generated TFL back
+  through **`binary.ml`**. It selects oldest-first witness search
+  in **`binary_tableau.ml`**. Declared comparisons add transitive
+  closure and disable the ordinary small-model cutoff. Proof replay
+  reconstructs those choices. Models must also pass direct evaluation
+  of the source and a separate check of transitivity.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

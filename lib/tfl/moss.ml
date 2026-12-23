@@ -40,9 +40,11 @@ let admit fragment f =
           (positive f.left || positive f.right)
   | RC_dagger | RC_tr_dagger | RC_tr_opp_dagger -> true
 
-(* Keep the offsets of the source notation. Only name tokens are read
-   by the TFL lexer, so quoted names never introduce operators. *)
 let opposition = function RC_tr_opp | RC_tr_opp_dagger -> true | _ -> false
+
+(* The TFL lexer owns names, so quoted names never introduce operators.
+   A legal token in the wrong position is a syntax error, including
+   punctuation specific to the Moss reader. *)
 let read fragment transitive focus written =
   let open Notation in
   let cps=decode written and at=ref 0 in
@@ -53,13 +55,21 @@ let read fragment transitive focus written =
     if !at=n then -1 else cps.(!at) in
   let take c =
     if next ()=c then (incr at; true) else false in
-  let expect c message = if not (take c) then raise (Malformed message) in
-  let close ()=expect 41 "Expected ')'" in
-  let comma ()=expect 44 "Expected ','" in
-  let name () =
-    let quoted=next ()=34 in
+  let token () =
+    (match next () with
+     | 0x2c | 0x7e | 0xac | 0x2200 | 0x2203 | 0x207b ->
+         raise (Malformed "Misplaced Moss punctuation or operator")
+     | _ -> ());
     let t=first_token ~start:!at cps in
     focus:=Source.range ~start_offset:t.pos ~end_offset:t.end_pos;
+    t in
+  let misplaced message = ignore (token ()); raise (Malformed message) in
+  let expect c message = if not (take c) then misplaced message in
+  let close ()=expect (Char.code ')') "Expected ')'" in
+  let comma ()=expect (Char.code ',') "Expected ','" in
+  let name () =
+    let quoted=next ()=Char.code '"' in
+    let t=token () in
     at:=t.end_pos;
     match t.kind with
     | Tok_name {text;singular=false} when not (Infer.is_proterm_name text) ->
@@ -72,13 +82,13 @@ let read fragment transitive focus written =
     else match name () with
       | "all",false -> true | "some",false -> false
       | _ -> raise (Malformed "Expected all or some") in
-  let negative ()=take 126 || take 0xac in
+  let negative ()=take (Char.code '~') || take 0xac in
   let verb () =
     let negated=negative () in
     let first,quoted=name () in
     let start_offset= !focus.start_offset in
     let base,reverse=
-      if first="inv" && not quoted && take 40 then (
+      if first="inv" && not quoted && take (Char.code '(') then (
         let base=fst (name ()) in close ();
         base,true)
       else if take 0x207b then (
@@ -94,7 +104,7 @@ let read fragment transitive focus written =
   let rec term depth =
     if depth>24 then Safe.refuse_limit "Moss clauses exceed depth 24";
     let clause every =
-      expect 40 "Expected '('";
+      expect (Char.code '(') "Expected '('";
       let obj=term (depth+1) in comma ();
       let v=verb () in close ();
       Clause (every,obj,v) in
@@ -102,17 +112,17 @@ let read fragment transitive focus written =
     else
       let neg=negative () in
       let s,quoted=name () in
-      if not quoted && not neg && (s="all" || s="some") && next ()=40
+      if not quoted && not neg && (s="all" || s="some") && next ()=Char.code '('
       then clause (s="all")
       else Noun (s,neg) in
   ignore (next ());
   let start_offset= !at in
   let every=quantity () in
-  expect 40 "Expected '('";
+  expect (Char.code '(') "Expected '('";
   let left=term 0 in comma ();
   let right=term 0 in close ();
   let range=Source.range ~start_offset ~end_offset:!at in
-  if next ()<>(-1) then raise (Malformed "Unexpected trailing input");
+  if next ()<>(-1) then misplaced "Unexpected trailing input";
   focus:=range;
   let f={every;left;right} in
   if not (admit fragment f) then
@@ -200,12 +210,15 @@ let run max_work transitive fragment domain premises goal use =
       let* ps,q=Statements.inputs (parse b fragment transitive) premises goal in
       let argument={fragment;domain;transitive;premises=List.map (fun p -> p.source) ps;goal=q.source} in
       let claims=List.map (fun p -> p.claim) ps in
-      (* An existential over the empty conjunction supplies one
-         arbitrary point without adding any named class or relation. *)
-      let claims=match domain with
-        | Allow_empty -> claims
-        | Nonempty -> Binary_form.{every=false;subject=All [];predicate=All []}::claims in
-      let vocab,facts=Binary.obligations b claims q.claim in
+      (* An existential already supplies a point, including when it is
+         the denied goal. Only all-universal obligations need an extra
+         existential over the universe. Keep one shared vocabulary. *)
+      let universe=Binary_form.{every=false;subject=All [];predicate=All []} in
+      let require_point cs =
+        domain=Nonempty && List.for_all (fun c -> c.Binary_form.every) cs in
+      let with_point cs=if require_point cs then universe::cs else cs in
+      let vocab=Binary_form.vocabulary b (q.claim::with_point claims) in
+      let facts side=with_point (Binary.assertions claims q.claim side) in
       List.iter (fun r ->
           pay b (1+List.length vocab.verbs);
           if not (List.mem r vocab.verbs) then

@@ -119,6 +119,16 @@ must satisfy the rule in a single possible world? The OCaml example
 proves a lower bound of three and traces all six branches of the
 proof back to their premises.
 
+The [Moss example](docs/moss.md#try-an-argument) translates a question
+into TFL and checks the evidence. Every giraffe is taller than every
+gnu. Some gnu is taller than every lion, and some lion is taller than
+a zebra. Must every giraffe be taller than some zebra? Run the example
+to see what changes when you declare that the relation is transitive.
+
+```bash
+opam exec -- dune exec examples/moss.exe
+```
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).
