@@ -3775,3 +3775,21 @@ OCaml 4.14.5. No runtime or test code changed.
   passed three consecutive times and caught 33 isolated changes.
   This work changes the project interface and preserves inference
   behavior. The extended inference gates did not apply.
+
+### Phase 27 follow-up review
+
+- The [correctness and test review](docs/test-audit-projects.md#phase-27-follow-up)
+  reproduced a relative build failure in a deep working directory.
+  The loader now opens the selected directory directly and carries the
+  checked manifest as one value through graph loading. The
+  [security checks](SECURITY.md#audit-history) covered root selection,
+  diagnostic output, install contents, CI and locked dependencies.
+- The refactor preserved all compared results across 592 command cases.
+  The follow-up correction to work exhaustion changed twelve validation
+  messages. The reading club still costs 18,630 build units with the
+  same program, questions, proof sizes and replay outcomes. Compiler
+  source changes intentionally give projects a new fingerprint.
+- Three forced full runs passed during review, the last in 157 seconds.
+  All 96 focused groups passed three times on the final code. The tests
+  caught all 38 isolated changes after strengthening six cases.
+  Step 28.1 remains next.

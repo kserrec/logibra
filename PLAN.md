@@ -63,6 +63,8 @@ See the [reading club](docs/modules.md#questions-and-replay) and
 check the manifest and fingerprint the linked program and declared data.
 [Clean builds and independent checks](docs/test-audit-projects.md) cover
 relocation, changed inputs and configuration failures.
+The [follow-up review](docs/test-audit-projects.md#phase-27-follow-up)
+includes deep working directories, root types and work limits.
 **Next is [Step 28.1](#phase-28--incremental-sessions)**, adding atomic
 updates that preserve the last good snapshot on failure.
 

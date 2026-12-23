@@ -26,6 +26,16 @@ let () =
                             String.sub text (String.length text-n) n in
       let comment = "{/*c*/" ^ String.sub valid 1 (String.length valid-1) in
       List.iter reject [comment;trailing valid 1;trailing with_data 2];
+      let escaped_entry value =
+        Printf.sprintf
+          {|{"schema":"logibra-project-0.1","language":"core-0.1","profile":"positive-rules-0.1","entry":"%s.tfl","data":[]}|}
+          value in
+      List.iter (fun value ->
+          refused file Syntactic ~prefix:"Invalid JSON string for entry" (build (escaped_entry value)))
+        ["\\uDC00";"\\uDFFF";"\\uD800";"\\uD800\\u0041"];
+      put "📚.tfl" main;
+      let escaped = ok (build (escaped_entry "\\uD83D\\uDCDA")) in
+      check_eq escaped.fingerprint (ok (build (escaped_entry "📚"))).fingerprint;
       refused file Syntactic ~prefix:"Expected a comma or ] after data[1]"
         (build {|{"data":["a","b" "c"]}|});
       refused file Syntactic ~prefix:"Expected a comma or } after entry"
@@ -49,6 +59,28 @@ let () =
   test "all versions and module headers must match the requested language and profile" (fun () ->
     project (fun file build put _ ->
       let bad text = refused file Outside_fragment (build text) in
+      let fields = Yojson.Safe.Util.to_assoc (Yojson.Safe.from_string (manifest ())) in
+      List.iter (fun value ->
+          List.iter (fun (field,label) ->
+              let text = json (`Assoc ((field,`String value)::List.remove_assoc field fields)) in
+              let prefix = "Unsupported " ^ label ^ " " ^ json (`String value) in
+              refused file Outside_fragment ~prefix (build text))
+            ["schema","schema";"language","language";"profile","project profile"])
+        ["";" ";"\t\n";"future\"edition"];
+      refused file Syntactic ~prefix:"Unknown project member \"\"" (build "{\"\":1}");
+      List.iter (fun (escaped,decoded) ->
+          let message = "Unsupported project profile \"λ" ^ escaped ^ "\"" in
+          let text = manifest ~profile:("λ" ^ decoded) () in
+          let raw = build text in
+          refused file Outside_fragment ~prefix:message raw;
+          check ((Result.get_error raw).source_line=Some text) "source excerpt changed";
+          let original = "{\"λ" ^ escaped ^ "\":0}" in
+          refused file Syntactic ~prefix:("Unknown project member \"λ" ^ escaped ^ "\"")
+            (build original))
+        ["\\u009B","\u{009b}";"\\u00AD","\u{ad}";"\\u061C","\u{061c}";
+         "\\u180E","\u{180e}";"\\u200B","\u{200b}";"\\u2028","\u{2028}";
+         "\\u202E","\u{202e}";"\\u2069","\u{2069}";"\\uFEFF","\u{feff}";
+         "\\uDB40\\uDC61","\u{e0061}"];
       bad "{\"schema\":\"future\"}";
       bad "{\"schema\":\"logibra-project-0.1\",\"language\":\"core-0.2\"}";
       bad (manifest ~profile:"incremental-rules-0.1" ());
@@ -69,6 +101,12 @@ let () =
         ["";".";"/abs";"../other";"a/../../b";"a//b";"a/.";"a/..";"b/";"a\\b";"a\000b";"a\nb"];
       refused file File ~prefix:"data[0]" (build "{\"data\":[\"\\u002e\\u002e/out\"]}");
       refused file File ~prefix:"entry" (build (manifest ~entry:"../outside.tfl" ()));
+      List.iter (fun path ->
+          refused file Resource_limit ~prefix:"data[1]: Data path exceeds" (data ["a";path]);
+          refused file Resource_limit ~prefix:"entry: Module path exceeds"
+            (build (manifest ~entry:(path ^ ".tfl") ())))
+        [String.make 4097 'a'; String.concat "/" (List.init 129 (fun _ -> "a"));
+         String.concat "" (List.init 2048 (fun _ -> "./")) ^ "a"];
       List.iter (fun paths -> refused file Name_resolution (data paths))
         [["data";"./data"];["lib/../main.tfl"];["./logibra.json"]];
       put "main.tfl" (main ^ import);
@@ -80,6 +118,19 @@ let () =
       overlap ();
       List.iter (fun content -> put "lib/lib.tfl" content; overlap ())
         [dep;"malformed source";"\255\000"]));
+  test "diagnostic messages display controls in paths without rewriting the original inputs" (fun () ->
+    project (fun file build put _ ->
+      let name = "λ\u{2028}β\u{2029}" in
+      let display = "λ\\u2028β\\u2029" in
+      put "main.tfl" main;
+      let text = manifest ~data:[name] () in
+      let missing = build text in
+      refused file File ~prefix:("data[0]: " ^ display) missing;
+      check ((Result.get_error missing).source_line=Some text) "lost original data declaration";
+      refused file Name_resolution ~prefix:("data[1] repeats an input path: " ^ display)
+        (build (manifest ~data:[name;name] ()));
+      put name "binary";
+      check ((ok (build text)).data=[name]) "display spelling affected file lookup"));
   test "manifest, data and intermediate directories refuse symlinks and special files" (fun () ->
     project (fun file build put create ->
       put "main.tfl" main;
@@ -96,6 +147,27 @@ let () =
       let nested = path (Filename.dirname file) "lib/logibra.json" in
       refused nested File ~prefix:"Cannot read project manifest" (M.build nested);
       ignore (ok (build (manifest ~data:["lib/data"] ())))));
+  test "the selected root must open as a directory, including through a caller-selected link" (fun () ->
+    fixture (fun root put create ->
+      put filename (manifest ());
+      put "main.tfl" main;
+      create "alias" (Unix.symlink ".");
+      create "file" (Unix.symlink "main.tfl");
+      create "pipe" (fun p -> Unix.mkfifo p 0o600);
+      let socket = Unix.socket Unix.PF_UNIX Unix.SOCK_STREAM 0 in
+      let cwd = Sys.getcwd () in
+      Fun.protect ~finally:(fun () -> Sys.chdir cwd; Unix.close socket) (fun () ->
+        Sys.chdir root;
+        create "sock" (fun _ -> Unix.bind socket (Unix.ADDR_UNIX "sock")));
+      List.iter (fun name ->
+          let dir = path root name in
+          let location = path dir filename in
+          refused location File ~prefix:"Cannot read project manifest: Expected a directory"
+            (M.build location);
+          refused dir File ~prefix:"Expected a directory" (simple dir))
+        ["sock";"pipe";"main.tfl";"file"];
+      let load dir = ok (M.build (path dir filename)) in
+      check_eq (load (path root "alias")).fingerprint (load root).fingerprint));
   test "binary inputs stop at the separate count and aggregate byte limits" (fun () ->
     project (fun file build put _ ->
       put "main.tfl" main;
@@ -114,6 +186,22 @@ let () =
       let trailing = String.sub text 0 (String.length text-2) ^ ", ]}" in
       refused file Syntactic ~prefix:"Expected a JSON string for data[128]" (build trailing);
       ignore (ok (build text))));
+  test "manifest, entry and data reads stop at the remaining work allowance" (fun () ->
+    project (fun file build put _ ->
+      (* Each file fits half the initial allowance, but exceeds half
+         the remainder even after just the first 512-unit reservation. *)
+      let bytes = String.make 2_300 ' ' ^ "\255" in
+      let short = build ~max_work:5_000 in
+      let text = manifest ~data:["blob"] () in
+      refused file Resource_limit ~prefix:"Reading logibra.json exceeded" (short (text ^ bytes));
+      refused file Lexical (build (text ^ bytes));
+      put "main.tfl" (main ^ bytes);
+      refused file Resource_limit ~prefix:"entry: Reading main.tfl exceeded" (short text);
+      refused "main.tfl" Lexical (build text);
+      put "main.tfl" main;
+      put "blob" bytes;
+      refused file Resource_limit ~prefix:"data[0]: Reading blob exceeded" (short text);
+      ignore (ok (build text))));
   test "project work is shared across linking, input reads and output, with exact retry" (fun () ->
     project (fun file build put _ ->
       put "main.tfl" (main ^ "@object a*\n@term A\n±a*+A");
@@ -128,6 +216,19 @@ let () =
         "effective work option was ignored";
       check_eq (ok (build base)).fingerprint p.fingerprint;
       check_eq (ok (build ~max_work:max_int base)).fingerprint p.fingerprint));
+  test "exhaustion during declaration validation reports the shared project work limit" (fun () ->
+    project (fun _ build put _ ->
+      let terms = List.init 30 (fun i -> Printf.sprintf "@term Test%d" i) in
+      put "main.tfl" (main ^ String.concat "\n" terms);
+      let text = manifest () in
+      let p = ok (build text) in
+      List.iter (fun max_work ->
+          let prefix = Printf.sprintf "Project build exceeded the %d-unit work limit" max_work in
+          refused "main.tfl" Resource_limit ~prefix (build ~max_work text))
+        [8_000;16_000;32_000];
+      let q = ok (build ~max_work:p.work text) in
+      check (M.program q.snapshot=M.program p.snapshot)
+        "failed validation affected retry"));
   test "missing fields, inaccessible targets and nested errors point to their original sites" (fun () ->
     project (fun file build put _ ->
       refused file File ~prefix:"Cannot read project manifest" (M.build file);
@@ -153,6 +254,33 @@ let () =
       put "z" "";
       let p = ok (build text) in
       check (p.data=["a";"z"] && p.entry="main.tfl") "recovery and canonical paths"));
+  test "short relative manifest paths work even when the working directory exceeds 4096 bytes" (fun () ->
+    fixture (fun root put _ ->
+      put filename (manifest ());
+      put "main.tfl" main;
+      let original = ok (M.build (path root filename)) in
+      let cwd = Sys.getcwd () in
+      (* Enter and remove each component separately. The test itself must
+         never need the absolute spelling of the deep directory. *)
+      let dir = String.make 200 'd' in
+      let rec descend = function
+        | 0 ->
+            Fun.protect ~finally:(fun () ->
+                List.iter (fun f -> if Sys.file_exists f then Sys.remove f) [filename;"main.tfl"])
+              (fun () ->
+                write "." filename (manifest ());
+                write "." "main.tfl" main;
+                List.iter (fun prefix ->
+                    let p = ok (M.build (prefix ^ filename)) in
+                    check_eq p.fingerprint original.fingerprint;
+                    check (M.program p.snapshot=M.program original.snapshot) "relocated program")
+                  ["";"./";"../" ^ dir ^ "/"])
+        | n ->
+            Unix.mkdir dir 0o700;
+            Sys.chdir dir;
+            Fun.protect ~finally:(fun () -> Sys.chdir ".."; Unix.rmdir dir)
+              (fun () -> descend (n-1)) in
+      Fun.protect ~finally:(fun () -> Sys.chdir cwd) (fun () -> Sys.chdir root; descend 21)));
   test "reading club builds reproduce linked rules, answers and replay across clean roots" (fun () ->
     reading_club (fun original _ -> reading_club (fun root put ->
       let open Tfl.Answer_policy in
@@ -229,8 +357,11 @@ let () =
       check_eq p.fingerprint ("sha256:" ^ H.to_hex (H.digest_string bytes))));
   test "project work covers both the input to the digest and the expanded program output" (fun () ->
     project (fun file build put _ ->
-      let body = List.init 256 (fun i -> Printf.sprintf "@term Name%d" i) in
-      let source = main ^ String.concat "\n" body in
+      (* Make each field large enough that the fixed project overhead
+         cannot hide failure to charge the body or head independently. *)
+      let a = String.make 2300 'A' and b = String.make 2300 'B' in
+      let source = main ^ Printf.sprintf
+          "@object a*\n@term %s\n@term %s\n@rule ±?x+%s => ±?x+%s" a b a b in
       put "main.tfl" source;
       let p = ok (build (manifest ())) in
       let root = Filename.dirname file in
@@ -243,8 +374,11 @@ let () =
         | Ok _ -> minimum lo mid
         | Error {kind=Resource_limit;_} -> minimum mid hi
         | Error e -> failwith e.message in
-      let linked,_ = M.program p.snapshot in
-      let floor = minimum 0 p.work + String.length source + String.length linked in
+      let linked,rules = M.program p.snapshot in
+      let rule_bytes = match rules with
+        | [{body=[condition];head}] -> String.length condition + String.length head
+        | _ -> failwith "expected a single linked rule" in
+      let floor = minimum 0 p.work + String.length source + String.length linked + rule_bytes in
       check (p.work>=floor) "source digest or expanded output was free"));
   test "compiler stamp sorts normalized inputs and binds source bytes and tool versions" (fun () ->
     let exe = path (Filename.dirname (Unix.realpath Sys.executable_name)) Compiler_stamp_path.relative in

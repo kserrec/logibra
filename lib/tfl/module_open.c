@@ -9,6 +9,21 @@
 #include <unistd.h>
 #endif
 
+/* The caller may select a symlink to a directory as the trusted root.
+   Require a directory at open time, before any device could be opened. */
+CAMLprim value logibra_open_root(value path)
+{
+#if defined(O_DIRECTORY)
+  caml_unix_check_path(path, "open");
+  int fd = open(String_val(path),
+                O_RDONLY | O_DIRECTORY | O_NONBLOCK | O_CLOEXEC | O_NOCTTY);
+  if (fd < 0) uerror("open", path);
+  return Val_int(fd);
+#else
+  unix_error(ENOSYS, "open", path);
+#endif
+}
+
 /* Some regular files supply bytes beyond st_size. Inspect the next
    byte without advancing a descriptor lent to Source_file.read_utf8. */
 CAMLprim value logibra_at_eof(value descriptor)

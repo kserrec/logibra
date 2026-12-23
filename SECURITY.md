@@ -38,9 +38,10 @@ The guarded boundaries enforce these limits:
 | Parser nesting | 64 open parentheses or brackets | `syntactic` refusal before recursive descent |
 | Complete truth-table equivalence | 16 atoms, at most 8,388,608 estimated DNF bytes, and at most 8,388,608 estimated AST-node visits | Falls back to bounded, incomplete rewrite equivalence |
 
-The opt-in module reader opens each directory and file relative to an
-already open directory, with no symlink following. Callers select the
-trusted absolute root. They must also trust its contents, including hard
+The opt-in module reader requires a directory at root open time. Callers
+select the trusted root, which may itself be a symlink to a directory.
+Below the root, each directory and file opens relative to an already
+open directory with no symlink following. Callers must also trust its contents, including hard
 links and mounts. Module privacy controls name resolution. The proof
 records complete reachable sources, including private text and comments.
 Do not distribute certificates more widely than their sources.
@@ -163,6 +164,25 @@ rerunning the dependency audit and full test gates.
   portable filesystem deadline that OCaml 4.14 cannot enforce safely here.
 
 ## Audit history
+
+- **2026-12-23**. The [Phase 27 follow-up](docs/test-audit-projects.md#phase-27-follow-up)
+  hardened root selection. A trace showed that an ordinary file used
+  in place of a directory acquired a read descriptor before rejection.
+  The operating system now enforces the directory requirement in the
+  open call. Traces confirmed rejection of files, links to files,
+  pipes and sockets before descriptor acquisition. This is a precaution
+  at the caller-selected root. No data read from that descriptor was observed.
+  Project messages also display Unicode controls visibly. Raw source and
+  path fields remain untrusted and need escaping when displayed.
+- Checked the three Phase 27 patches for credential patterns, the twelve
+  filename and directory ignore examples, 363 install entries, read-only
+  CI permissions, pinned actions and the Digestif and Eqaf package recipes.
+  All 74 locked versions matched the switch. The
+  [advisory snapshot](https://github.com/ocaml/security-advisories/tree/46477496ea1e86f086371ce1a61ac67398a01b1b/advisories)
+  was still current at review time. No matched package range applied.
+  Of the two records without package fields, OSEC-2026-28 concerned
+  the ocaml.org website. OSEC-2026-29 was an empty file in this snapshot
+  and could not be assessed.
 
 - **2026-12-23**. Project and compiler fingerprints use Digestif 1.4.2
   for streaming SHA-256. Its only additional package is Eqaf 0.10.

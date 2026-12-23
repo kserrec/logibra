@@ -1502,9 +1502,13 @@ let () =
         check (member "program" custom=program && string_field "fingerprint" custom<>fp
                && int_field "max_work" (member "options" (member "project" custom))=7_000_000)
           "effective options";
-        let status,human,err = run_from_streams root ["build";"logibra.json"] in
-        check (status=0 && err="" && contains human fp && not (contains human "omitted-data"))
-          "human summary";
+        List.iter (fun command ->
+            let status,human,err = run_from_streams root [command;"logibra.json"] in
+            check (status=0 && err="" && String.ends_with ~suffix:(fp ^ "\n") human
+                   && not (contains human "omitted-data" || contains human "Main.a"
+                           || contains human "Main.A" || contains human "Main.B"))
+              "human summary exposed private program text or data")
+          ["check";"build"];
         put "single.tfl" "-Man+Animal";
         let single = run ["check";"single.tfl"] in
         put "logibra.json" "broken";

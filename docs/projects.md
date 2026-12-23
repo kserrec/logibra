@@ -39,7 +39,9 @@ The entry declares `Main`. Its import of `../people.tfl` resolves to
 People, Members, Main. People contributes its premises once.
 
 Project selection is explicit. Resolve a relative manifest argument
-against the caller's working directory once. Never search parent
+against the caller's working directory when opening the root. A short
+relative argument still works when the absolute working-directory path
+exceeds the platform's path buffer. Never search parent
 directories, inspect an ambient manifest or read options from the
 environment. A [single-file command](command-line.md#commands) such as
 `tfl check readers.tfl` ignores even a malformed `logibra.json` beside
@@ -74,7 +76,9 @@ will define how a typed mapping can introduce facts.
 
 ## Resolving and checking inputs
 
-1. Open the selected root once. Apply the [module filesystem rules](modules.md#file-and-graph-contract)
+1. Open the selected root once, requiring a directory at open time.
+   The caller may select a symlink to a trusted directory as the root.
+   Apply the [module filesystem rules](modules.md#file-and-graph-contract)
    to the manifest, sources and data. Open regular files relative to
    pinned directories, reject symlinks below the root and never open
    dotenv names. The caller chooses the trusted root and must trust
@@ -117,6 +121,13 @@ both the expected profile and the conflicting module header. Report
 inaccessible inputs at their declaration or import, retaining the
 target path. Preserve source diagnostics inside modules. Distinguish
 file, syntax, compatibility and resource failures from logical results.
+
+Rejected versions and profile values appear in quotes, including the
+empty string. A project error message escapes control and formatting
+characters, line separators and invisible Unicode marks. The original
+path, source excerpt and character positions remain available separately.
+A shared work limit can stop a build during declaration validation,
+before any question is asked.
 
 ### Missing configuration
 

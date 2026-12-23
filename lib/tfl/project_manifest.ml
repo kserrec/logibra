@@ -8,14 +8,9 @@ let schema = "logibra-project-0.1"
 let language = "core-0.1"
 let max_data_files = 128
 
-type t = {
-  entry : string;
-  entry_site : site;
-  mode : Rule_engine.mode;
-  data : (string * site) Names.t;
-}
+let quoted text = Yojson.Safe.to_string (`String text)
 
-let parse budget path source =
+let parse budget path source : project_inputs =
   Derive.consume_work budget (64 + String.length source);
   let cps = Notation.decode source in
   let lines = Array.of_list (String.split_on_char '\n' source) in
@@ -88,7 +83,7 @@ let parse budget path source =
     let key = string "member name" in
     let name = key.text in
     if not (List.mem name ["schema";"language";"profile";"entry";"data"]) then
-      fail key Syntactic ("Unknown project member " ^ name);
+      fail key Syntactic ("Unknown project member " ^ (if identifier name then name else quoted name));
     if Names.mem name !values then fail key Syntactic ("Duplicate project member " ^ name);
     expect ':' ("Expected a colon after " ^ name);
     let value = if name="data" then (data := data_files (); key) else string name in
@@ -105,14 +100,14 @@ let parse budget path source =
   let version name expected =
     let value = required name in
     if value.text<>expected then fail value Outside_fragment
-        (Printf.sprintf "Unsupported %s %s, expected %s" name value.text expected) in
+        (Printf.sprintf "Unsupported %s %s, expected %s" name (quoted value.text) expected) in
   version "schema" schema;
   version "language" language;
   let p = required "profile" in
   let mode =
     if p.text=Rule_engine.profile Acyclic then Rule_engine.Acyclic
     else if p.text=Rule_engine.profile Recursive then Recursive
-    else fail p Outside_fragment ("Unsupported project profile " ^ p.text) in
+    else fail p Outside_fragment ("Unsupported project profile " ^ quoted p.text) in
   let entry_site = required "entry" in
   let entry = check_path ~data:false "entry" entry_site in
   ignore (required "data");

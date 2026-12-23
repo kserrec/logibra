@@ -10,6 +10,17 @@ type site = {
   text : string;
 }
 
+(* The entry, profile and data reservations always come from the same
+   checked manifest. A standalone load has none of those reservations. *)
+type project_inputs = {
+  entry : string;
+  entry_site : site;
+  mode : Rule_engine.mode;
+  data : (string * site) Names.t;
+}
+
+type selection = Standalone of string | Project of project_inputs
+
 type unit_ = {
   header : site;
   mode : Rule_engine.mode;
@@ -100,7 +111,10 @@ let dotenv s =
 let normalize ?(data=false) budget ~at ~base target =
   let invalid () = fail at File (if data then "Expected a relative data file inside the project root"
       else "Expected a relative .tfl path inside the project root") in
-  if String.length target > 4096 then fail at Resource_limit "Module path exceeds 4096 bytes";
+  let too_long limit =
+    let kind = if data then "Data" else "Module" in
+    fail at Resource_limit (kind ^ " path exceeds " ^ limit) in
+  if String.length target > 4096 then too_long "4096 bytes";
   Derive.consume_work budget (64 + String.length base + String.length target);
   if String.contains target '\\' || (not data && not (Filename.check_suffix target ".tfl"))
   then invalid ();
@@ -117,9 +131,10 @@ let normalize ?(data=false) budget ~at ~base target =
   let components = List.fold_left add parent (String.split_on_char '/' target) in
   let path = String.concat "/" (List.rev components) in
   if String.length path > 4096 || List.length components > 128 then
-    fail at Resource_limit "Module path exceeds 4096 bytes or 128 components";
+    too_long "4096 bytes or 128 components";
   path
 
+external open_root : string -> Unix.file_descr = "logibra_open_root"
 external open_child : Unix.file_descr -> string -> bool -> Unix.file_descr
   = "logibra_open_child"
 
@@ -127,14 +142,18 @@ let with_fd fd f =
   Fun.protect ~finally:(fun () -> try Unix.close fd with Unix.Unix_error _ -> ())
     (fun () -> f fd)
 
-type input = Manifest | Module | Data
+type input = Manifest | Module of site option | Entry of site | Data of string * site
 
-let read ?(input=Module) ?(label="") budget root ~remaining ~request path =
+let read budget root ~remaining input path =
   (* Reserve the fixed cost before opening anything. Bound the read
      itself by both allowances so even malformed UTF-8 fits the budget. *)
   Derive.consume_work budget 512;
   let limit = min remaining (budget.remaining / 2) in
-  let reader = match input with Data -> F.read_bytes | Manifest | Module -> F.read_utf8 in
+  let reader,request,label = match input with
+    | Manifest -> F.read_utf8,None,""
+    | Module at -> F.read_utf8,at,""
+    | Entry at -> F.read_utf8,Some at,"entry: "
+    | Data (label,at) -> F.read_bytes,Some at,label ^ ": " in
   let rec descend fd = function
     | [] -> assert false
     | [file] -> with_fd (open_child fd file false) (reader ~limit path)
@@ -150,15 +169,16 @@ let read ?(input=Module) ?(label="") budget root ~remaining ~request path =
   | Ok contents ->
       if contents<>"" then Derive.consume_work budget (2 * String.length contents);
       contents
-  | Error {kind=Resource_limit;_} when limit < remaining ->
-      if input=Module && label="" then
-        stop Resource_limit path (Printf.sprintf "Module loading exceeded the %d-unit work limit" budget.limit)
-      else refuse Resource_limit
-          (Printf.sprintf "Reading %s exceeded the %d-unit work limit" path budget.limit)
-  | Error {kind=Resource_limit;_} when input=Manifest ->
-      stop Resource_limit path "Project manifest exceeds 65536 bytes"
-  | Error {kind=Resource_limit;_} when input=Data ->
-      refuse Resource_limit ("Declared data exceeds 1048576 bytes at " ^ path)
+  | Error ({kind=Resource_limit;_} as d) ->
+      (match input,limit < remaining with
+       | Module _,true ->
+           stop Resource_limit path
+             (Printf.sprintf "Module loading exceeded the %d-unit work limit" budget.limit)
+       | _,true -> refuse Resource_limit
+           (Printf.sprintf "Reading %s exceeded the %d-unit work limit" path budget.limit)
+       | Manifest,false -> stop Resource_limit path "Project manifest exceeds 65536 bytes"
+       | Data _,false -> refuse Resource_limit ("Declared data exceeds 1048576 bytes at " ^ path)
+       | (Module _ | Entry _),false -> raise (Stop d))
   | Error {kind=File;message;_} when Option.is_some request ->
       let message = if String.starts_with ~prefix:(path ^ ": ") message then message
         else path ^ " — " ^ message in
@@ -228,25 +248,26 @@ let parse budget ~lines ~edges path contents =
 
 let with_root ?origin root f =
   let location = Option.value origin ~default:root in
-  if Filename.is_relative root then stop File root "Expected an absolute project root";
-  try
-    with_fd (Unix.openfile root [O_RDONLY;O_NONBLOCK;O_CLOEXEC] 0) (fun fd ->
-        if (Unix.fstat fd).st_kind<>S_DIR then stop File location "Expected a directory";
-        f fd)
-  with Unix.Unix_error (e,_,_) -> stop File location (Unix.error_message e)
+  match open_root root with
+  | fd -> with_fd fd f
+  | exception Unix.Unix_error (ENOTDIR,_,_) -> stop File location "Expected a directory"
+  | exception Unix.Unix_error (e,_,_) -> stop File location (Unix.error_message e)
 
 type visit_state = Visiting | Loaded
 
 (* The entry has already been normalized. A project keeps this same
    descriptor open for its manifest, module graph and declared data. *)
-let load_from ?project ?(data=Names.empty) budget ~entry fd =
+let load_from budget selection fd =
+  let entry,entry_site,data = match selection with
+    | Standalone path -> path,None,Names.empty
+    | Project p -> p.entry,Some p.entry_site,p.data in
   let files = Hashtbl.create 16 and owners = Hashtbl.create 16 and order = ref [] in
   let remaining = ref Safe.max_program_bytes and lines = ref Safe.max_program_lines in
   let edges = ref 0 in
   let rec visit request path =
     let at = match request with
       | Some (site,_,_) -> Some site
-      | None -> Option.map fst project in
+      | None -> entry_site in
     let reject kind message = match at with
       | Some site -> fail site kind message
       | None -> stop kind path message in
@@ -268,15 +289,17 @@ let load_from ?project ?(data=Names.empty) budget ~entry fd =
          | None -> ()
          | Some (label,at) -> fail at Name_resolution
              (label ^ " repeats a module path: " ^ path));
-        let label = match project,request with Some _,None -> "entry: " | _ -> "" in
-        let contents = read ~label budget fd ~remaining:!remaining ~request:at path in
+        let input = match request,entry_site with
+          | None,Some site -> Entry site
+          | _ -> Module at in
+        let contents = read budget fd ~remaining:!remaining input path in
         remaining := !remaining - String.length contents;
         let file, dependencies = parse budget ~lines ~edges path contents in
-        (match project with
-         | Some (_,expected) when file.mode<>expected ->
+        (match selection with
+         | Project p when file.mode<>p.mode ->
              fail file.header Outside_fragment
                (Printf.sprintf "Project expects %s, module %s declares %s"
-                  (Rule_engine.profile expected) file.header.owner (Rule_engine.profile file.mode))
+                  (Rule_engine.profile p.mode) file.header.owner (Rule_engine.profile file.mode))
          | _ -> ());
         check file;
         let name = file.header.owner in
@@ -297,4 +320,4 @@ let load budget ~root ~entry =
     span=Source.span_on_line ~line:1 ~line_offset:0 ~column_offset:0
         (Source.range ~start_offset:0 ~end_offset:0)} in
   let entry = normalize budget ~at:entry_site ~base:"" entry in
-  with_root root (load_from budget ~entry)
+  with_root root (load_from budget (Standalone entry))
