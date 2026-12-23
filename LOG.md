@@ -3340,3 +3340,19 @@ OCaml 4.14.5. No runtime or test code changed.
   examples in the modal guide compiled and ran. The full development
   suite passed on OCaml 4.14.4. Ordinary inference, file and command
   syntax and dependencies keep their existing behavior.
+
+### Step 14.1
+
+- The [relevance contract](docs/relevance.md) specifies occurrence
+  flags, individual labels, closure and proof coverage. The 2022
+  diagrams and the 2023 worked proof require flag coverage across
+  the tips of one tree. The 2024 abstract describes the motivation.
+  Its full text was unavailable.
+- A temporary Python check evaluated all three-class dyads over
+  the 255 nonempty sets of membership patterns. Exactly 18,153
+  of the 46,656 ordered two-premise arguments were classically
+  valid. Restricting the term positions to the first figure gave
+  AAA, EAE, AII and EIO. On three Boolean labels, 36,885 of
+  74,088 arguments held under all eight valuations. These totals
+  include repeated names and repetitions of the conclusion. They
+  test ordinary validity separately from the relevance criterion.

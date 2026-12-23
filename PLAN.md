@@ -40,8 +40,8 @@ the scope of necessity and possibility and checks indexed proofs
 and countermodels for [selected arguments](docs/modal-tfl.md#supported-mixtures).
 See the [final checks](LOG.md#step-133a).
 
-**Next is [Step 14.1](#phase-14--relevance-tfl)**, defining the
-relevance judgment and how to track premise use.
+**Next is [Step 14.2](#phase-14--relevance-tfl)**, implementing
+the [flag and closure checks](docs/relevance.md#flags-and-closure).
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1093,9 +1093,10 @@ calculus and its limits. No obligation, permission, tense or probability is impl
 
 ### Phase 14 — Relevance TFL
 
-**14.1** Pin the 2022/2024 treatments. Define premise and conclusion flags and causal
-relevance. State whether the judgment concerns one derivation or all possible proofs.
-Distinguish unusable premises from premises omitted by the first proof found.
+**14.1 · Define relevance and the scope of proof search. ✅ COMPLETE.**
+The [contract](docs/relevance.md) records the 2022 rules, 2023
+clarifications and the 2024 access gap. [Checks](LOG.md#step-141)
+separate proof-specific flags from claims about all focused proofs.
 
 **14.2** Implement flag propagation and closure on full provenance. Test reordered
 and duplicate premises, alternative proofs, explosion, verum ad, petitio principii and
