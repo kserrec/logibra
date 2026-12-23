@@ -3533,3 +3533,10 @@ OCaml 4.14.5. No runtime or test code changed.
 - The Moss and binary tests passed. Paths, reversal, identity, aliases,
   Unicode, quoted names, invalid syntax, fixed names and changes to
   the target text or domain are covered. Direct binary evidence agrees.
+
+### Step 16.2b
+
+- Both Moss groups passed. One hound that is a pet witnesses an
+  overlap of pets and dogs after inclusion. Two overlaps with Pet can
+  be witnessed separately. Re-reading the generated TFL returns the
+  same proofs and countermodels.

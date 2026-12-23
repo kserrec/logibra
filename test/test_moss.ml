@@ -40,4 +40,12 @@ let () =
       refused Lexical (read A "∀(A,\255)");
       refused Syntactic (read A "all(A,B) extra");
       target A "all(\"all\",some)" "−all+some");
+  test "S overlap travels along inclusions but never invents a witness" (fun () ->
+      let ps=["all(Hound,Dog)";"∃(Hound,Pet)"] in
+      example S ps "some(Pet,Dog)" Yes;
+      example S ps "some(Dog,Dog)" Yes;
+      example S ["all(Hound,Dog)"] "some(Hound,Dog)" Open;
+      example S ["some(Dog,Pet)";"some(Pet,Cat)"] "some(Dog,Cat)" Open;
+      target S "some(Dog,Pet)" "+Dog+Pet";
+      refused Lexical (read S "some(~Dog,Pet)"));
   finish "Moss"

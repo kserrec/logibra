@@ -1,4 +1,4 @@
-type fragment = A
+type fragment = A | S
 type domain = Allow_empty | Nonempty
 type source = { written:string; span:Source.span; tfl:string }
 type argument = {
@@ -20,6 +20,7 @@ exception Malformed of string
 let admit fragment f =
   match fragment with
   | A -> f.every
+  | S -> true
 
 (* Keep the offsets of the source notation. Only name tokens are read
    by the TFL lexer, so quoted names never introduce operators. *)
