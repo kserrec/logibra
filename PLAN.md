@@ -46,7 +46,8 @@ whether the search settled relevance. See the [final checks](LOG.md#step-142).
 
 **Phase 15 is complete.** [Synthetic TFL](docs/synthetic-tfl.md#running-and-replaying-the-example)
 checks the two syllogistic forms and the relational proof across
-eight profiles. See the [final checks](LOG.md#step-155).
+eight profiles. See the [final checks](LOG.md#step-155) and
+[independent review](docs/test-audit-synthetic.md).
 
 **Next is [Step 16.1](#phase-16--moss-compatibility)**, mapping the
 Moss fragments and the assumptions behind each translation.
@@ -354,6 +355,9 @@ be completed and checked in one pass. There is no third work tier.
   tests, relevant suite, contract updates and evidence for its check. Update the status
   and next step here. Each phase's acceptance is cumulative. For defect repairs, name
   the cause first, cover the class, and finish with independent review.
+- Before reporting a phase complete, finish its tests and independent review, include
+  every step and review fix in order, and push to `origin/next`. Verify the remote
+  commit and passing GitHub CI for that commit. Promotion to `main` is separate.
 - When existing inference behavior changes, run the full suite and both long gates
   (`test/test_oracle.exe -- -n 20000` and `test/test_differential.exe -- -mass` via
   `opam exec -- dune exec`). Preserve the frozen JavaScript reference. Explain each

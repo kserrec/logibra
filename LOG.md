@@ -3489,3 +3489,24 @@ OCaml 4.14.5. No runtime or test code changed.
 - OCaml 4.14.5 built the install targets and passed 265 groups
   in 27 suites, including 14 synthetic groups. The forced full
   development suite passed on OCaml 4.14.4.
+
+### Phase 15 review and test audit
+
+- [Independent review](docs/test-audit-synthetic.md) found that a malformed
+  role suffix could be used in a verified proof. The synthetic reader
+  now checks the entire relation head. Diagnostics distinguish malformed
+  text from excluded features and keep the offending token's span.
+  The proof rules, public interface and other profiles retain their
+  previous behavior.
+- A comparison against `018df08` on 40,000 inputs preserved every
+  retained report. All 888 new refusals had a trailing subscript on a
+  relation head. Independent checks covered 500 counted modal cases
+  and 720 relational variants.
+- The [revised tests](test/test_synthetic.ml) detected 50 of 51
+  deliberate changes. The remaining condition duplicates a restriction
+  already enforced by the world labels. A fresh reviewer checked
+  the final corrections in 3,600 cases across eight profiles.
+- OCaml 4.14.5 built the installation and passed 270 groups across
+  27 suites twice. The full development suite passed on OCaml 4.14.4
+  and the final incremental run passed. Both guide checks succeeded
+  against the install tree.

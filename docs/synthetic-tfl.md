@@ -226,7 +226,10 @@ The checker also accepts this relational schema with other names
 and bounds, either minor quantity, and the feature projections in
 the table. A relational predicate is affirmative with an optional
 whole-statement modality. Use two positive objects in their written
-order, with no role suffix. Only the conclusion may have a diamond
+order. A relation head cannot end in a subscript digit, even in
+quotes. This excludes both explicit permutations like `G₃₂₁` and
+malformed indices like `G₁₁₃`. A class such as `B₂` and a head such
+as `G₂x` keep their subscripts. Only the conclusion may have a diamond
 on the second object. The first restriction changes through an
 exception-free affirmative inclusion between different classes,
 plain at the actual world or boxed at the selected world. The head,
@@ -238,6 +241,13 @@ for arbitrary relation composition or moving a count across roles.
 * `compile` checks every source before search. It can read a supported
   claim even when the selected proof forms cannot connect it to the
   other claims.
+* Source diagnostics identify the premise or goal and the location
+  of the error. An unrecognized character gives `Lexical`. A missing
+  term or closing parenthesis gives `Syntactic`, with an empty span
+  at the end if the text ran out. An excluded feature such as a
+  singular name gives `Outside_fragment`. This can stop the reader
+  before it checks the rest of the text. For example, `+S+(G+B+C+)`
+  has a missing object, while `+S+(G+B+C+D)` has too many objects.
 * `derive` chooses the first successful assignment in input order.
   The monadic rule uses exactly two distinct premises. The relational
   rule uses three. Every proof for a given goal thus has the same

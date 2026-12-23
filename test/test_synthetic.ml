@@ -152,8 +152,11 @@ let permutations = function
 
 let lattice () =
   let open Synthetic in
-  check (List.length profiles=8 && List.length (List.sort_uniq compare (List.map name profiles))=8)
-    "eight named selections";
+  let names=[Alpha,"alpha";Nu,"alpha-nu";Mu,"alpha-mu";Rho,"alpha-rho";
+             Nu_mu,"alpha-nu-mu";Nu_rho,"alpha-nu-rho";Mu_rho,"alpha-mu-rho";
+             Nu_mu_rho,"alpha-nu-mu-rho"] in
+  check (List.sort compare profiles=List.sort compare (List.map fst names)) "eight profiles";
+  List.iter (fun (p,s)->check (name p="tfl-"^s) s) names;
   let features=[Nu;Mu;Rho] in
   let edges=ref 0 in
   List.iter (fun a ->
@@ -247,6 +250,19 @@ let () =
       check (not (ok (verify ~profile:Nu_rho ~premises ~goal {r with outcome=Not_derived})))
         "suppressed proof");
   test "exact arithmetic on the two forms and a three-person model check" check_counts;
+  test "each syllogistic match requires the right name, sign and quantity" (fun () ->
+      (* Keep the arithmetic balanced while breaking one match at a time. *)
+      let mismatches=[
+        "-M+P","+S+M","+S+X"; "-M+P","+S+M","+X+P"; "-M+P","+S+X","+S+P";
+        "-M+M","+S+M","+S+M"; "-M+S","+S+M","+S+S"; "-M+P","+M+M","+M+P";
+        "-M+P","+S-M","+S+P"; "-M-P","+S+M","+S+P"; "-M+P","-S+M","-S-P"] in
+      let check_family profile cases =
+        List.iter (fun (a,b,q) ->
+            List.iter (fun ps->missing (run profile ps q)) [[a;b];[b;a]]) cases in
+      List.iter (fun profile->check_family profile mismatches) Synthetic.profiles;
+      List.iter (fun profile->check_family profile
+          ["+1M+P","+2S+M","+1S+P";"-1M+P","-S+M","+1S+P";
+           "-1M+P","+2S+M","-1S+P"]) [Nu;Nu_rho;Nu_mu;Nu_mu_rho]);
   test "unrelated arithmetic, repeated goals and duplicate premises" (fun () ->
       missing (run Nu_rho ["-6C+L";"-20S+C";"+1X+Y"] "-25S+L");
       missing (run Nu_rho ["-2M+P";"+2S+M"] "+1S+P");
@@ -258,6 +274,26 @@ let () =
       reject r {p with participation=Relevant};
       reject r {p with major=3};
       check ((proof (run Nu premises "+3S+P")).participation=Untracked) "unrequested flags");
+  test "direct replay binds the argument but accepts a different valid role assignment" (fun () ->
+      let profile=Nu_rho and goal="+3S+P" and major="-2M+P" and minor="+5S+M" in
+      let premises=[major;minor;major;"+003S+P"] in
+      let r=run profile premises goal in
+      let p=proof r in
+      check (p.major=1 && p.participation=Irrelevant {unused=[3;4];repeated=[4]})
+        "goal repetition must use the normalized claim";
+      let replay=verify_proof ~profile in
+      let stale premises goal =
+        check (not (ok (replay ~premises ~goal r.argument p))) "accepted stale source" in
+      stale ("−2M+P"::List.tl premises) goal;
+      stale premises "+03S+P";
+      let alternative=proof (run profile ["-X+Y";minor;major;"+003S+P"] goal) in
+      check (alternative.major=3 && ok (replay ~premises ~goal r.argument alternative))
+        "second copy is independently usable";
+      let rejects report =
+        check (not (ok (verify ~profile ~premises ~goal report))) "accepted changed report" in
+      rejects {r with work=r.work+1};
+      rejects {r with outcome=Derived alternative};
+      rejects {r with outcome=Derived {p with flags=[]}});
   test "reductions to assertion, count and relevance" (fun () ->
       List.iter (fun (m,s,q) ->
           let ps=[m;s] in
@@ -292,6 +328,27 @@ let () =
       let rec cycle="-S+P"::cycle in
       refused Safe.Resource_limit (derive ~profile:Alpha ~premises:cycle ~goal ());
       refused Safe.Resource_limit (ask 0));
+  test "request limits cover premises, canonical size, parsing and failed searches" (fun () ->
+      let goal="+S+P" in
+      let read ?max_work premises goal=compile ?max_work ~profile:Alpha ~premises ~goal () in
+      let limited x=refused Safe.Resource_limit x in
+      let ps=List.init 64 (fun _->"-X+Y") in
+      ignore (ok (read ps goal));
+      limited (read (goal::ps) goal);
+      limited (read ~max_work:1 [] goal);
+      let long sign=sign^String.make (Safe.max_source_bytes-3) 'S'^"+P" in
+      ignore (ok (read [] (long "+")));
+      limited (read [] (long "-")); (* Unicode minus expands. *)
+      limited (read ~max_work:max_int (List.init 8 (fun _->long "+")) goal);
+      let absent=run Alpha [] goal in
+      check (absent.outcome=Not_derived) "empty input";
+      let search ?max_work premises=derive ?max_work ~profile:Alpha ~premises
+          ~goal:"+S+(G+E+C)" () in
+      limited (search ps);
+      let r=ok (search ["-X+Y"]) in
+      missing r;
+      limited (search ~max_work:(r.work-1) ["-X+Y"]);
+      check (ok (search ~max_work:r.work ["-X+Y"])=r) "negative search recovery");
   test "modal truth on two worlds and two individuals" (fun () ->
       List.iter (fun every -> List.iter (fun positive ->
           modal_cases Mu_rho 0 (if every then 0 else 1) every positive)
@@ -402,6 +459,12 @@ let () =
              [Member (Premise 2);Member (Premise 2);Tuple (Premise 2,Premise 1);
               Object_at (Premise 1,1);Object_at (Premise 1,1);Object_at (Premise 1,2)])
         "merged indices";
+      let source i pos=Relevance.Premise i,pos and denial pos=Relevance.Conclusion,pos in
+      check (List.map (fun t->t.left,t.right) p.tips=
+             [source 2 Predicate,source 1 Subject;source 2 Subject,denial Subject;
+              source 1 Predicate,denial Predicate;source 1 First_object,source 3 Subject;
+              source 3 Predicate,denial First_object;source 1 Second_object,denial Second_object])
+        "Figure 11 closure positions";
       List.iteri (fun j t->
           let alter t'=reject r {p with tips=List.mapi (fun i x->if i=j then t' else x) p.tips} in
           alter {t with left=t.right};
@@ -418,11 +481,20 @@ let () =
   test "separate counts, ordered objects and worlds constrain substitution" (fun () ->
       (* Four D and three E would still make the global sum zero. *)
       List.iter (fun g->missing (run Nu_mu_rho table5 g))
-        ["◇(+4D+(G+3E+◇C))";"◇(+3D+(G+4C+◇E))";"◇(+3D+(H+4E+◇C))";
+        ["◇(+4D+(G+3E+◇C))";"◇(+3D+(G+3E+◇C))";"◇(+3D+(G+5E+◇C))";
+         "◇(+3D+(G+4C+◇E))";"◇(+3D+(H+4E+◇C))";
          "◇(+3D+(G+4E+◇X))";"□(+3D+(G+4E+◇C))"];
       let base=["□(-2A+(G+4B+C))";"+5D+□A"] in
       List.iter (fun ps ->missing (run Nu_mu_rho (base@ps) table5_goal))
-        [[];["-1B+E"];["-0E+B"];["-0B-E"];["-0B+X"]];
+        [[];["-1B+E"];["-0E+B"];["-0B-E"];["-0B+X"];["-0X+E"]];
+      missing (run Nu_mu_rho (base@["-B+B"]) "◇(+3D+(G+4B+◇C))");
+      (* One inclusion can fit both the minor and substitution,
+         but the proof requires distinct occurrences. *)
+      let ps=["-A+(G+D+C)";"-D+A"] and g="-D+(G+A+C)" in
+      missing (run Nu_mu_rho ps g);
+      let distinct=proof (run Nu_mu_rho (ps@["-D+A"]) g) in
+      check (distinct.minor=2 && distinct.substitution=Some 3 &&
+             distinct.participation=Relevant) "distinct roles";
       missing (run Nu_mu_rho ["◇(-2A+(G+4B+C))";"□(+5D+A)";"-B+E"] table5_goal);
       ignore (proof (run Nu_mu_rho ["◇(-2A+(G+4B+C))";"□(+5D+A)";"□(-B+E)"] table5_goal));
       let refuse premises goal =
@@ -442,6 +514,70 @@ let () =
       check (ok (derive r.work)=r) "top budget";
       refused Safe.Resource_limit (verify_proof ~max_work:1 ~profile:Nu_mu_rho
           ~premises:table5 ~goal:table5_goal r.argument (proof r)));
+  test "diagnostics distinguish incomplete text, bad tokens and excluded features" (fun () ->
+      let diagnostic text kind left right =
+        let check_at where = function
+          | Ok _ -> failwith ("unexpectedly admitted "^text)
+          | Error (e:Safe.failure) ->
+              let range=Source.range ~start_offset:left ~end_offset:right in
+              let span=Source.span_of_range text range in
+              check (e.kind=kind && e.where=Some where && e.span=Some span &&
+                     e.source_line=Source.line_text text span.start_pos.line &&
+                     (if kind=Safe.Outside_fragment then e.pos=None && e.end_pos=None
+                      else e.pos=Some left && e.end_pos=Some right))
+                (Printf.sprintf "%s %S: %s" where text (Safe.kind_name e.kind)) in
+        let parse=compile ~profile:Nu_mu_rho in
+        check_at "query" (parse ~premises:[] ~goal:text ());
+        check_at "premise 2" (parse ~premises:["-A+B";text] ~goal:"+S+P" ()) in
+      List.iter (fun text ->
+          let n=Source.codepoint_length text in diagnostic text Safe.Syntactic n n)
+        ["";" \t";"-";"-S";"-S+\n";"+3D+□";"◇(";"□(-A+B";"-S+(";"+S+(G";
+         "-S+(G+B";"-S+(G+B+";"-S+(G+B+C";"◇(+2D+(G+B+C)"];
+      List.iter (fun (s,l,r)->diagnostic s Safe.Syntactic l r)
+        ["S+P",0,1;"-S P",3,4;"-S+P)",4,5;"□-S+P",1,2;"-S+P\n\t]",6,7;
+         "◇(-S+)",5,6;"-S+P Q",5,6;"-A+(G+B+C D)",10,11];
+      diagnostic "-S+@" Safe.Lexical 3 4;
+      diagnostic "-S+\xff" Safe.Lexical 3 3;
+      List.iter (fun marker->
+          let at kind before after =
+            let i=Source.codepoint_length before in
+            diagnostic (before^marker^after) kind i (i+Source.codepoint_length marker) in
+          at Safe.Syntactic "+S+P" "";
+          at Safe.Syntactic "+S+(G+B+C" ")";
+          at Safe.Outside_fragment "+" "S+P";
+          at Safe.Outside_fragment "-S+□" "P";
+          at Safe.Outside_fragment "+S+(G+" "B+C)")
+        ["[]";"□";"<>";"◇";"◊"];
+      List.iter (fun suffix ->
+          let prefix="+S+(G+B+C"^suffix in
+          let stop=Source.codepoint_length prefix in
+          diagnostic prefix Safe.Syntactic stop stop;
+          diagnostic (prefix^")") Safe.Syntactic stop (stop+1))
+        ["+";"-";"+2";"+D+";"+2D-1";"+D+E+F+ "];
+      diagnostic "-S+(G+B+C+D+E)" Safe.Outside_fragment 9 10;
+      List.iter (fun (s,l,r)->diagnostic s Safe.Outside_fragment l r)
+        ["-S+P*",3,5;"-S²+P",2,3;"-S+P′",3,5;"-S+(G₀+B+C)",4,6;
+         "-S+(G+B)",7,8;"-S+(G+B+C+D)",9,10;"-S+(G+B+□C)",8,9]);
+  test "only relation heads forbid trailing role digits, even inside quotes" (fun () ->
+      let major h="-A₁+("^h^"+B₂+C₃)" and goal h="+D₄+("^h^"+E₅+C₃)" in
+      let ps h=[major h;"+D₄+A₁";"-B₂+E₅"] in
+      List.iter (fun profile ->
+          List.iter (fun (h,expected)->
+              let p=proof (run profile (ps h) (goal h)) in
+              check (List.map (fun t->t.name) p.tips=["A₁";"D₄";expected;"B₂";"E₅";"C₃"])
+                ("subscript or head changed in "^h))
+            ["G","G";"G2","G2";"G₁x","G₁x";"\"give₁ books\"","give₁ books"];
+          missing (run profile [major "G";"+D₄+A";"-B₂+E₅"] (goal "G"));
+          List.iter (fun suffix ->
+              let h="G"^suffix in
+              List.iter (fun head ->
+                  let deny premises goal =
+                    refused Safe.Outside_fragment (derive ~profile ~premises ~goal ()) in
+                  deny (ps head) (goal "G");
+                  deny (ps "G") (goal head);
+                  deny (ps head) (goal head)) [h;"\""^h^"\""])
+            ["₀";"₁";"₁₂";"₁₁₃";"₁₂₃";"₃₂₁";"₁₂₃₄";"₉₉₉"])
+        Synthetic.profiles);
   test "direct evaluation of the relational schema and Table 5" (fun () ->
       let ps,goal=project Alpha in
       ignore (proof (run Alpha ps goal));

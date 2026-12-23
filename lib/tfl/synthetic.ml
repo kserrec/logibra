@@ -89,24 +89,29 @@ let deny c =
   {c with scope; every=not c.every; positive=not c.positive;
           count=(if c.every then c.count+1 else c.count-1)}
 
+exception Malformed of string
+
 (* The ordinary lexer owns names, primes, quotation and both minus
-   spellings. Only a binder can consume adjacent ASCII digits. *)
-let read profile ~is_goal written =
+   spellings. Keep the current token's range for syntax and fragment
+   errors, including the zero-width end token on incomplete input. *)
+let read profile ~is_goal ~focus written =
   let open Notation in
   let cps=decode written in
   let length=Array.length cps and at=ref 0 in
   let skip () =
     while !at<length && is_whitespace cps.(!at) do incr at done in
-  let next () =
-    let t=first_token ~start:!at cps in at:=t.end_pos; t.kind in
+  let consume start_offset end_offset =
+    focus:=Source.range ~start_offset ~end_offset;
+    at:=end_offset in
   let outside ()=Infer.engine_error "Expected a signed synthetic dyad" in
   let operators=ref [] in
   let marker () =
     skip ();
     let take k m =
+      consume !at (!at+k);
       if not (modal profile) then Infer.engine_error "A modal operator requires a modal profile";
-      operators:=Source.range ~start_offset:!at ~end_offset:(!at+k):: !operators;
-      at:= !at+k; Some m in
+      operators:= !focus:: !operators;
+      Some m in
     if !at=length then None else
       match cps.(!at) with
       | 0x25a1 -> take 1 Modal.Necessary
@@ -114,29 +119,59 @@ let read profile ~is_goal written =
       | 0x5b when !at+1<length && cps.(!at+1)=0x5d -> take 2 Modal.Necessary
       | 0x3c when !at+1<length && cps.(!at+1)=0x3e -> take 2 Modal.Possible
       | _ -> None in
-  let polarity ()=match next () with
-    | Tok_plus -> true | Tok_minus -> false | _ -> outside () in
-  let general ()=match next () with
+  (* Even a misplaced operator is one token. The core lexer alone
+     would split [] into brackets and reject the Unicode spelling. *)
+  let next ?(term=false) ()=match marker () with
+    | Some _ when term -> outside ()
+    | Some _ -> raise (Malformed "Unexpected modal operator")
+    | None ->
+        let t=first_token ~start:!at cps in consume t.pos t.end_pos; t.kind in
+  let polarity ?(object_slot=false) ()=match next () with
+    | Tok_plus -> true | Tok_minus -> false
+    | Tok_wild | Tok_level _ -> outside ()
+    | Tok_rparen when object_slot -> outside () (* fewer objects *)
+    | _ -> raise (Malformed "Expected a sign") in
+  let general ?(head=false) ()=match next ~term:true () with
     | Tok_name {text;singular=false} when not (Infer.is_proterm_name text) -> text
-    | _ -> outside () in
+    | Tok_name _ | Tok_lparen | Tok_lbracket | Tok_level _ -> outside ()
+    | Tok_plus | Tok_minus | Tok_wild when head -> outside () (* compound *)
+    | _ -> raise (Malformed "Expected a term") in
   let count positive =
     let digit ()= !at<length && is_ascii_digit cps.(!at) in
     if not (digit ()) then Bool.to_int positive
     else (
-      if not (numerical profile) then
-        Infer.engine_error "Explicit counts require a numerical profile";
+      let start_offset= !at in
       let value=ref 0 in
       while digit () do
-        value:= !value*10+cps.(!at)-48;
-        Counts.check_value !value;
+        value:=min (Counts.max_value+1) (!value*10+cps.(!at)-48);
         incr at
       done;
+      focus:=Source.range ~start_offset ~end_offset:!at;
+      if not (numerical profile) then
+        Infer.engine_error "Explicit counts require a numerical profile";
+      Counts.check_value !value;
       if positive && !value=0 then Infer.engine_error "A minimum must be positive";
       !value) in
+  let close ?(relation=false) () =
+    (* A dangling sign is a syntax error. For a complete longer
+       relation, point to the first unsupported object. *)
+    let rec finish extra=match next () with
+      | Tok_rparen ->
+          Option.iter (fun r->focus:=r;outside ()) extra
+      | (Tok_plus | Tok_minus) as sign when relation ->
+          let first=match extra with None -> Some !focus | _ -> extra in
+          ignore (count (sign=Tok_plus));
+          ignore (general ());
+          finish first
+      | Tok_wild when relation -> outside ()
+      | Tok_level _ -> outside ()
+      | _ -> raise (Malformed "Expected ')'") in
+    finish None in
   skip ();
   let start_offset= !at in
   let outer=marker () in
-  if outer<>None && next ()<>Tok_lparen then outside ();
+  if outer<>None && next ()<>Tok_lparen then
+    raise (Malformed "Expected '(' after the modal operator");
   let plus=polarity () in
   let bound=count plus in
   let subject=general () in
@@ -156,24 +191,28 @@ let read profile ~is_goal written =
     else (
       (* Table 5 has two positive object positions in written order.
          Its final diamond qualifies the recipient in the goal. *)
+      consume !at (!at+1);
       if not positive || (match scope with De_re _->true | _->false) then outside ();
-      incr at;
-      let head=general () in
-      if fst (Infer.head_roles head 3)<>head then outside ();
-      if not (polarity ()) then outside ();
+      let head=general ~head:true () in
+      if not (Ground_terms.plain_base head) then
+        Infer.engine_error "A synthetic relation head cannot end in a role subscript";
+      if not (polarity ~object_slot:true ()) then outside ();
       let minimum=count true in
       let first=general () in
-      if not (polarity ()) || count true<>1 then outside ();
+      if not (polarity ~object_slot:true ()) || count true<>1 then outside ();
       let possible_second=match marker () with
         | None -> false
         | Some Possible when is_goal -> true
         | _ -> outside () in
       let second=general () in
-      if next ()<>Tok_rparen then outside ();
+      close ~relation:true ();
       Relation {head;minimum;first;second;possible_second}) in
-  if outer<>None && next ()<>Tok_rparen then outside ();
+  if outer<>None then close ();
   let end_offset= !at in
-  if next ()<>Tok_eof then outside ();
+  (match next () with
+   | Tok_eof -> ()
+   | Tok_level _ -> outside ()
+   | _ -> raise (Malformed "Unexpected token after the statement"));
   {every=not plus;count=bound;subject;scope;positive;predicate},
   Source.range ~start_offset ~end_offset,List.rev !operators
 
@@ -182,16 +221,18 @@ let parse b profile ~is_goal ~where written =
   | Some failure -> Error failure
   | None ->
       pay b (128+16*String.length written);
-      let bounds=ref None in
+      let focus=ref (Source.range ~start_offset:0 ~end_offset:0) in
+      let failure kind message =
+        let pos=Some !focus.start_offset and end_pos=Some !focus.end_offset in
+        Error {(Safe.resource_failure ~where message) with kind;pos;end_pos} in
       Safe.guard ~where (fun () ->
-          match read profile ~is_goal written with
+          match read profile ~is_goal ~focus written with
           | exception Notation.Parse_error {message;pos;end_pos} ->
-              let range=Source.range ~start_offset:pos ~end_offset:end_pos in
-              Error (Safe.locate written range
-                       {(Safe.resource_failure ~where message) with
-                        kind=Lexical;pos=Some pos;end_pos=Some end_pos})
+              focus:=Source.range ~start_offset:pos ~end_offset:end_pos;
+              failure Lexical message
+          | exception Malformed message -> failure Syntactic message
           | claim,range,operators ->
-              bounds:=Some range;
+              focus:=range;
               let canonical=print profile claim in
               if String.length canonical>Safe.max_source_bytes then
                 Safe.refuse_limit "Canonical synthetic source exceeds the limit";
@@ -199,8 +240,7 @@ let parse b profile ~is_goal ~where written =
               Ok {flag=Relevance.Conclusion;written;span=span range;
                   claim;canonical;operators=List.map span operators})
       |> Result.join
-      |> Result.map_error (fun e ->
-          match !bounds with None -> e | Some r -> Safe.locate written r e)
+      |> Result.map_error (fun e -> Safe.locate written !focus e)
 
 let run max_work profile premises goal f =
   if max_work<1 then Error (Safe.resource_failure "No synthetic work available")
