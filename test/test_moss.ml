@@ -72,4 +72,14 @@ let () =
         ["all(~Dog,Cat)";"all(A,some(~B,r))";"all(some(A,r),B)";
          "some(A,all(some(B,s),r))";"all(A,some(B,r₂₁))"];
       refused Outside_fragment (read S_dagger goal));
+  test "R dagger permits a negative object or subject, but needs a noun" (fun () ->
+      let p="some(~Dog,some(~Cat,see))" in
+      target R_dagger p "+(−Dog)+(see+(−Cat))";
+      example R_dagger [p] "some(~Cat,~Cat)" Yes;
+      example R_dagger [p] "some(Cat,Cat)" Open;
+      example R_dagger [p] "all(some(~Cat,see),Dog)" No;
+      example R_dagger ["all(~Dog,all(~Cat,~see))"] p No;
+      refused Outside_fragment (read R p);
+      refused Outside_fragment (read R_dagger "all(some(A,r),some(B,r))");
+      refused Outside_fragment (read R_dagger "all(A,some(all(B,r),s))"));
   finish "Moss"

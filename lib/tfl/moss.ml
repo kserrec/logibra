@@ -1,4 +1,4 @@
-type fragment = A | S | S_dagger | R
+type fragment = A | S | S_dagger | R | R_dagger
 type domain = Allow_empty | Nonempty
 type source = { written:string; span:Source.span; tfl:string }
 type argument = {
@@ -20,16 +20,18 @@ exception Malformed of string
 
 let positive = function Noun (_,negative) -> not negative | Clause (_,_,v) -> not v.negated
 let noun = function Noun _ -> true | Clause _ -> false
-let unary = function Noun _ -> true | Clause (_,t,_) -> noun t && positive t
+let shallow = function Noun _ -> true | Clause (_,t,_) -> noun t
+let positive_object = function Noun _ -> true | Clause (_,t,_) -> positive t
 let admit fragment f =
   match fragment with
   | A | S -> (fragment=S || f.every) && noun f.left && noun f.right &&
              positive f.left && positive f.right
   | S_dagger -> noun f.left && noun f.right
   | R ->
-      unary f.left && unary f.right &&
+      shallow f.left && shallow f.right && positive_object f.left && positive_object f.right &&
       ((noun f.left && positive f.left) ||
        (noun f.right && positive f.right<>f.every))
+  | R_dagger -> shallow f.left && shallow f.right && (noun f.left || noun f.right)
 
 (* Keep the offsets of the source notation. Only name tokens are read
    by the TFL lexer, so quoted names never introduce operators. *)

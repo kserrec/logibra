@@ -3560,3 +3560,10 @@ OCaml 4.14.5. No runtime or test code changed.
   holds. Removing the premise supplying a cat leaves it open.
   Checked swapped pairs, missing edges, empty object classes, both
   object quantifiers, disallowed nesting and role suffixes.
+
+### Step 16.2e
+
+- Five Moss groups passed. A witness seeing a non-cat entails a
+  non-cat exists, leaves cat existence open and refutes the matching
+  absence claim. Checked the shallow grammar on both sides and the
+  restriction to at least one noun literal.
