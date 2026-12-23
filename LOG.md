@@ -3567,3 +3567,11 @@ OCaml 4.14.5. No runtime or test code changed.
   non-cat exists, leaves cat existence open and refutes the matching
   absence claim. Checked the shallow grammar on both sides and the
   restriction to at least one noun literal.
+
+### Step 16.2f
+
+- Six groups passed. Checked all three Table 10 patterns, two
+  reversals in the universal reading of Table 7, and direct TFL
+  countermodels to the stated readings of Tables 8 and 9.
+  A negative restriction inside a clause or two negative outer
+  terms require the dagger variant.

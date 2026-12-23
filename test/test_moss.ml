@@ -82,4 +82,15 @@ let () =
       refused Outside_fragment (read R p);
       refused Outside_fragment (read R_dagger "all(some(A,r),some(B,r))");
       refused Outside_fragment (read R_dagger "all(A,some(all(B,r),s))"));
+  test "RC Table 10, nesting and reversals of inclusion in Tables 7 to 9" (fun () ->
+      let ps=["all(Dog,Mammal)"] in
+      example RC ps "all(all(Mammal,r),all(Dog,r))" Yes;
+      example RC ps "all(some(Dog,r),some(Mammal,r))" Yes;
+      example RC ["some(Dog,Mammal)"] "all(all(Dog,r),some(Mammal,r))" Yes;
+      example RC ps "all(all(all(Dog,respect),fear),all(all(Mammal,respect),fear))" Yes;
+      example RC ps "all(all(some(Dog,respect),fear),all(some(Mammal,respect),fear))" Open;
+      example RC ["some(Dog,Mammal)"]
+        "some(some(some(Dog,respect),fear),some(some(Mammal,respect),fear))" Open;
+      refused Outside_fragment (read RC "some(~A,all(B,~r))");
+      refused Outside_fragment (read RC "some(A,all(all(B,~r),s))"));
   finish "Moss"
