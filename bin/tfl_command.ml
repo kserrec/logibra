@@ -31,6 +31,8 @@ open Terminal_field
 let usage =
   {|Usage:
   tfl check [--json] FILE.tfl
+  tfl check [--json] [--max-work N] [--project] PATH/logibra.json
+  tfl build [--json] [--max-work N] [--project] PATH/logibra.json
   tfl query [--json] FILE.tfl PROPOSITION
   tfl ask [--json] FILE.tfl PROPOSITION
   tfl signed-ask [--json] FILE.tfl PROPOSITION
@@ -46,6 +48,9 @@ let usage =
 FILE.tfl must name a regular UTF-8 file. PROPOSITION, TERM and QUERY are
 single command-line arguments; quote them in the shell when they contain spaces or
 special characters.
+
+Projects require an explicit logibra.json path. Build --json emits the
+linked program, including private declarations and rules, on stdout.
 
 Exit statuses:
   0  success
@@ -341,6 +346,34 @@ let run_check ~json path =
     Printf.sprintf "%s: OK (%s)" (escape_terminal_field path) (loaded_counts loaded)
   in
   emit_result ~json "check" Command_status.Success human (loaded_fields loaded)
+
+let run_project ~json ~max_work operation path =
+  let module M = Tfl.Modules in
+  let p = match M.build ~max_work path with
+    | Ok p -> p
+    | Error e -> emit_failure ~json operation (status_of_source_failures [e])
+                   [source_diagnostic e] in
+  let strings xs = `List (List.map (fun x -> `String x) xs) in
+  let files = M.files p.snapshot and profile = M.profile p.snapshot in
+  let source,rules = M.program p.snapshot in
+  let project = `Assoc [
+      "schema",`String M.project_schema; "compiler",`String M.compiler;
+      "language",`String M.language; "profile",`String profile; "entry",`String p.entry;
+      "options",`Assoc ["max_work",`Int p.max_work];
+      "modules",`List (List.map (fun (name,path) ->
+          `Assoc ["name",`String name;"path",`String path]) files);
+      "data",strings p.data] in
+  let program =
+    if json && operation="build" then
+      let rule (r:Tfl.Rule_syntax.source) =
+        `Assoc ["body",strings r.body;"head",`String r.head] in
+      ["program",`Assoc ["source",`String source;"rules",`List (List.map rule rules)]]
+    else [] in
+  let human = Printf.sprintf "%s: OK (%s, %d modules, %d rules, %d data files)\n%s"
+      (escape_terminal_field p.entry) profile (List.length files) (List.length rules)
+      (List.length p.data) p.fingerprint in
+  emit_result ~json operation Command_status.Success human
+    (("project",project)::("fingerprint",`String p.fingerprint)::program)
 
 let query_status (result : Tfl.Runtime.query_result) =
   match result.verdict with
@@ -743,7 +776,7 @@ let split_equivalence_pair command source =
   | Many_delimiters ->
       Error (command ^ " contains more than one possible <=> delimiter")
 
-let signed_find_request limit source =
+let work_limit limit =
   let ceiling = Tfl.Derive.default_max_work in
   let work =
     match limit with
@@ -753,10 +786,13 @@ let signed_find_request limit source =
     | Some _ -> None
   in
   match work with
-  | Some n when n > 0 && n <= ceiling ->
-      if source = "" then Error "signed-find requires a query"
-      else Ok (Signed_find (n, source))
+  | Some n when n > 0 && n <= ceiling -> Ok n
   | _ -> Error (Printf.sprintf "--max-work requires an integer from 1 to %d" ceiling)
+
+let signed_find_request limit source =
+  Result.bind (work_limit limit) (fun n ->
+      if source = "" then Error "signed-find requires a query"
+      else Ok (Signed_find (n, source)))
 
 let parse_repl_command line =
   let command, argument = command_and_argument line in
@@ -999,7 +1035,22 @@ let main () =
   | Ok (json, ([ "--help" ] | [ "-h" ])) ->
       emit_result ~json "help" Command_status.Success usage
         [ ("usage", `String usage) ]
-  | Ok (json, [ "check"; path ]) -> run_check ~json path
+  | Ok (json, [ "check"; path ])
+    when Filename.basename path <> "logibra.json" && path <> "--project" && path <> "--max-work" ->
+      run_check ~json path
+  | Ok (json, (("check" | "build") as operation)::args) ->
+      let limit,args = match args with
+        | "--max-work"::n::rest -> Some n,rest
+        | _ -> None,args in
+      (match work_limit limit,args with
+       | Error message,_ -> usage_failure ~json message
+       | Ok _,[] when operation="check" && limit=None ->
+           usage_failure ~json "check requires a .tfl file or a path to logibra.json"
+       | Ok _,([] | ["--project"] | ["--max-work"]) ->
+           usage_failure ~json (operation ^ " requires a path to logibra.json")
+       | Ok max_work,(["--project";path] | [path]) ->
+           run_project ~json ~max_work operation path
+       | _ -> usage_failure ~json ("invalid arguments for " ^ operation))
   | Ok (json, [ "query"; path; source ]) -> run_request ~json path (Query source)
   | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)
   | Ok (json, [ "support"; path; source ]) -> run_request ~json path (Support source)

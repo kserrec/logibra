@@ -1,6 +1,37 @@
 (library
  (name tfl)
  (public_name logibra.tfl)
- (private_modules region_automaton counting_decision module_graph module_link)
+ (private_modules region_automaton counting_decision module_graph module_link
+  project_manifest project_build compiler_id)
  (foreign_stubs (language c) (names module_open))
- (libraries unix))
+ (libraries unix yojson digestif))
+
+; Only declared compiler sources participate. Keep this list in sync with
+; the library when adding modules. The build works from a source archive.
+(rule
+ (target compiler_id.ml)
+ (deps
+  (:inputs
+   dune ../../tools/compiler_stamp.ml
+   answer_policy.ml ast.ml atomic.ml atomic_replay.ml binary.ml binary_form.ml
+   binary_query.ml binary_tableau.ml binding_space.ml class_terms.ml counted.ml
+   counted.mli counted_finite.ml counted_finite.mli counted_general.ml
+   counted_general.mli counted_rules.ml counted_rules.mli counting_decision.ml
+   counts.ml decide.ml declarations.ml declarations.mli derive.ml exact_counting.ml
+   existence.ml existence.mli existence_syntax.ml finite.ml finite_structure.ml
+   ground_source.ml ground_terms.ml ground_terms.mli infer.ml integrity.ml modal.ml
+   modal.mli modal_model.ml modal_model.mli modal_tableau.ml modal_tableau.mli
+   module_graph.ml module_link.ml module_open.c modules.ml modules.mli moss.ml
+   moss.mli named_query.ml named_query.mli notation.ml numerical.ml numerical.mli
+   object_catalog.ml object_catalog.mli poly_ground.ml polyadic.ml program.ml
+   project_build.ml project_manifest.ml projection.ml proportions.ml proportions.mli
+   query_plan.ml region_automaton.ml relation_query.ml relational.ml relevance.ml
+   relevance.mli render.ml rule_engine.ml rule_schedule.ml rule_syntax.ml rules.ml
+   runtime.ml runtime.mli safe.ml scoped.ml signed_derivation.ml
+   signed_derivation.mli signed_replay.ml signed_replay.mli signed_terms.ml
+   signed_terms.mli source.ml source.mli source_file.ml source_file.mli statement.ml
+   statements.ml support.ml support_identity.ml support_query.ml synthetic.ml
+   synthetic.mli szabolcsi.ml szabolcsi.mli))
+ (action
+  (with-stdout-to %{target}
+   (run %{exe:../../tools/compiler_stamp.exe} %{version:yojson} %{version:digestif} %{inputs}))))

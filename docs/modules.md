@@ -4,7 +4,7 @@ The `modules-0.1` host language links a finite set of UTF-8 `.tfl` files
 for the [named rule engine](rules.md). Use an absolute project root
 and a relative entry path. Single-file programs, commands and JSON
 retain their existing grammar. The [project manifest](projects.md)
-records these choices for the planned project commands.
+records these choices for `tfl check`, `tfl build` and `Tfl.Modules.build`.
 
 ## A reading club
 

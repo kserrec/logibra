@@ -80,7 +80,7 @@ jobs:
           while IFS= read -r package
           do
             case "$package" in
-              dune|yojson) ;;
+              dune|yojson|digestif|eqaf) ;;
               *)
                 echo "::error::normal Term Logibra dependency leaked into the runtime: $package"
                 exit 1
@@ -97,8 +97,15 @@ jobs:
           installed_bin="$(opam var bin)"
           smoke_dir="$RUNNER_TEMP/logibra-installed-smoke"
           mkdir -p "$smoke_dir"
+          mkdir -p "$smoke_dir/club"
+          cp -- examples/reading_club/logibra.json examples/reading_club/people.tfl "$smoke_dir/"
+          cp -- examples/reading_club/club/main.tfl examples/reading_club/club/members.tfl "$smoke_dir/club/"
           printf '%s\n' '-Man+Animal' > "$smoke_dir/knowledge.tfl"
           cd "$smoke_dir"
+          "$installed_bin/tfl" build --json logibra.json | jq -e '
+            .ok and (.fingerprint | startswith("sha256:")) and
+            ([.project.modules[].name] == ["People","Members","Main"]) and
+            (.program.rules | length == 2)' > /dev/null
           output="$("$installed_bin/tfl" check --json knowledge.tfl)"
           case "$output" in
             *'"schema":"tfl-cli-0.1"'*'"exit_status":0'*) ;;

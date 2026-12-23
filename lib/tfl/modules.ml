@@ -7,6 +7,28 @@ let load ?max_work ~root ~entry () =
 
 let files (t:t) = List.map (fun file -> file.header.owner,file.header.path) t.files
 let profile (t:t) = Rule_engine.profile t.entry.mode
+
+type project = {
+  snapshot : t;
+  entry : string;
+  data : string list;
+  fingerprint : string;
+  max_work : int;
+  work : int;
+}
+
+let compiler = Compiler_id.identity
+let language = Project_manifest.language
+let project_schema = Project_manifest.schema
+
+let build ?max_work path =
+  run ?max_work path (fun budget ->
+      let snapshot,data,fingerprint = Project_build.build budget path in
+      {snapshot;entry=snapshot.entry.header.path;data;fingerprint;
+       max_work=budget.limit;work=budget.limit-budget.remaining})
+
+let program (t:t) = t.source,t.sources
+
 type origin = { owner : string; path : string; span : Source.span; text : string }
 type source = { header : origin; contents : string }
 type declaration = {

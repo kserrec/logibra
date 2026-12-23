@@ -8,6 +8,26 @@ val load : ?max_work:int -> root:string -> entry:string -> unit ->
 val files : t -> (string * string) list
 val profile : t -> string
 
+(** Normalized project inputs and an immutable checked snapshot. Data
+    lists paths only. No file will be reopened for queries or replay. *)
+type project = private {
+  snapshot : t;
+  entry : string;
+  data : string list;
+  fingerprint : string;
+  max_work : int;
+  work : int;
+}
+
+val compiler : string
+val language : string
+val project_schema : string
+val build : ?max_work:int -> string -> (project, Source_file.diagnostic) result
+
+(** Checked inputs to the rule engine, including private declarations
+    and rules. Keep this output as private as the original modules. *)
+val program : t -> string * Rule_syntax.source list
+
 type origin = { owner : string; path : string; span : Source.span; text : string }
 type source = { header : origin; contents : string }
 type declaration = {

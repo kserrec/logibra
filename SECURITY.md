@@ -34,6 +34,7 @@ The guarded boundaries enforce these limits:
 | One program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed entries including declarations | `resource_limit` |
 | One `.tfl` path | Opened target must be a regular file; read is capped at 1,048,576 bytes | `file` refusal for pipes, devices, sockets, and directories; `resource_limit` for excess bytes |
 | One [module graph](docs/modules.md) | 128 files, 1,024 edges and the aggregate program byte and line limits | Reject escaping paths, symlinks below the trusted root and special files. Stop at the first failure. |
+| One [project](docs/projects.md) | 65,536 manifest bytes, 128 data files totaling at most 1,048,576 bytes, one shared limit of 8,000,000 work units | Apply module path checks to all declared inputs and withhold the output on failure. |
 | Parser nesting | 64 open parentheses or brackets | `syntactic` refusal before recursive descent |
 | Complete truth-table equivalence | 16 atoms, at most 8,388,608 estimated DNF bytes, and at most 8,388,608 estimated AST-node visits | Falls back to bounded, incomplete rewrite equivalence |
 
@@ -43,6 +44,10 @@ trusted absolute root. They must also trust its contents, including hard
 links and mounts. Module privacy controls name resolution. The proof
 records complete reachable sources, including private text and comments.
 Do not distribute certificates more widely than their sources.
+Project builds select the directory containing the explicit manifest
+as the trusted root. Build JSON includes private definitions. The
+fingerprint depends on declared data even when a file is empty. Treat
+the output as sensitive. Comparing fingerprints cannot authenticate a build.
 
 `Tfl.Safe` tokenizes accepted proposition text once, returns a structured
 result instead of raising, and distinguishes `lexical`, `syntactic`,
@@ -101,8 +106,9 @@ to pass. This check cannot detect unrelated rows omitted from the report.
   installs it with `opam install --locked --with-test`. Every package reachable
   only through the retained translation client or test suite keeps its
   `with-test` filter in the transitive lock.
-- The current opam source install selects OCaml, Dune, `yojson`, and OCaml's base Unix
-  support; it does not select Lwt, Cohttp, TLS, or Mirage Crypto. Those roughly
+- The current opam source install selects OCaml, Dune, `yojson`, `digestif`,
+  `eqaf` and OCaml's base Unix support. Lwt, Cohttp, TLS and Mirage Crypto
+  remain outside the installed runtime. Those roughly
   70 packages remain available only for offline tests and manual development of
   the historical translation client. Phase 38's future precompiled end-user artifacts
   require a separate release-artifact dependency and provenance audit; this source-package
@@ -158,6 +164,13 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-23**. Project and compiler fingerprints use Digestif 1.4.2
+  for streaming SHA-256. Its only additional package is Eqaf 0.10.
+  Both moved from test-only to normal installation at the same locked
+  versions, totaling about 10.9 MiB in the development switch.
+  The [OCaml advisory snapshot](https://github.com/ocaml/security-advisories/tree/46477496ea1e86f086371ce1a61ac67398a01b1b/advisories)
+  yielded no affected locked versions in the package ranges checked.
+  Two records lacked package fields and could not be matched by that check.
 - **2026-12-23**. Reviewed the [Phase 26 module changes](docs/test-audit-modules.md#phase-26-follow-up).
   The loader now bounds input by the work remaining before decoding.
   The linker checks the shared field and byte limits while qualifying

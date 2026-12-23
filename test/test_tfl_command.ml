@@ -1473,6 +1473,44 @@ let () =
       check
         (status = 0 && Yojson.Safe.Util.member "proposition" response <> `Null)
         "render JSON record");
+  test "project check and build share a fingerprint and only build emits the linked program"
+    (fun () -> Module_fixture.fixture (fun root put _ ->
+        put "main.tfl" (Module_fixture.main ^ "@object a*\n@term A\n@term B\n±a*+A\n@rule ±?x+A => ±?x+B");
+        put "blob" "omitted-data\000\255";
+        put "logibra.json"
+          {|{"schema":"logibra-project-0.1","language":"core-0.1","profile":"positive-rules-0.1","entry":"main.tfl","data":["blob"]}|};
+        let run args =
+          let status,out,err = run_from_streams root ("--json"::args) in
+          check (status=0 && err="" && not (contains out "omitted-data")) out;
+          json out in
+        let member = Yojson.Safe.Util.member in
+        let checked = run ["check";"logibra.json"] in
+        let built = run ["build";"--project";"./logibra.json"] in
+        let project = member "project" built and program = member "program" built in
+        let fp = string_field "fingerprint" built in
+        check (String.starts_with ~prefix:"sha256:" fp && String.length fp=71
+               && string_field "fingerprint" checked=fp && member "project" checked=project
+               && member "program" checked=`Null && member "data" project=`List [`String "blob"]
+               && string_field "compiler" project=Tfl.Modules.compiler
+               && int_field "max_work" (member "options" project)=8_000_000)
+          "check and build metadata";
+        check (contains (string_field "source" program) {|±"Main.a"*+"Main.A"|}
+               && member "rules" program=`List [`Assoc ["body",`List [`String {|±?x+"Main.A"|}];
+                                                        "head",`String {|±?x+"Main.B"|}]])
+          "qualified program";
+        let custom = run ["build";"--max-work";"7000000";"logibra.json"] in
+        check (member "program" custom=program && string_field "fingerprint" custom<>fp
+               && int_field "max_work" (member "options" (member "project" custom))=7_000_000)
+          "effective options";
+        let status,human,err = run_from_streams root ["build";"logibra.json"] in
+        check (status=0 && err="" && contains human fp && not (contains human "omitted-data"))
+          "human summary";
+        put "single.tfl" "-Man+Animal";
+        let single = run ["check";"single.tfl"] in
+        put "logibra.json" "broken";
+        check (run ["check";"single.tfl"]=single) "ambient manifest affected a single file";
+        let status,out,err = run_from_streams root ["check";"wrong.TFL"] in
+        check (status=2 && out="" && contains err "case-sensitive .tfl extension") err));
   test "help documents every public status" (fun () ->
       let status, output =
         run_from (Filename.get_temp_dir_name ()) [ "--help" ]

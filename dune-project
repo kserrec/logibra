@@ -23,6 +23,8 @@
   dune
   (qcheck-core :with-test)
   yojson
+  ;; Incremental SHA-256 over the exact project inputs and compiler sources.
+  (digestif (>= 1.4.2))
   ;; The retained translation client is historical development code, not an
   ;; installed Term Logibra runtime. Keep its network/TLS graph behind [with-test] so
   ;; a normal [tfl] installation has no network stack.

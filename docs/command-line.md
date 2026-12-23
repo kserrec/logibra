@@ -12,10 +12,10 @@
 | Source-span fields added | 2026-08-11 |
 | Language contract | `core-0.1` |
 
-The `tfl` executable is the human-facing interface for one complete TFL source file and
-for an interactive session over that file. It is separate from the long-lived `logibra-engine`
-JSON-lines process documented in [runtime-api.md](runtime-api.md). The interfaces call the
-same guarded library operations on programs compiled by `Tfl.Runtime`.
+The `tfl` executable handles single-file commands, interactive sessions and
+[project builds](projects.md). File commands share the guarded `Tfl.Runtime`
+operations with the long-lived [JSON-lines process](runtime-api.md).
+Project commands use `Tfl.Modules`.
 
 The public command name is exactly `tfl`. During source development, `opam exec --` selects
 an opam environment and `dune exec` launches a build-tree target; neither prefix is part of
@@ -72,6 +72,8 @@ text intended for a terminal.
 
 ```text
 tfl check [--json] FILE.tfl
+tfl check [--json] [--max-work N] [--project] PATH/logibra.json
+tfl build [--json] [--max-work N] [--project] PATH/logibra.json
 tfl query [--json] FILE.tfl PROPOSITION
 tfl ask [--json] FILE.tfl PROPOSITION
 tfl signed-ask [--json] FILE.tfl PROPOSITION
@@ -105,6 +107,20 @@ logical statements and, when present, declarations. The JSON reply includes
 the [declaration table](runtime-api.md#declarations), as do REPL load
 and successful reload. A failed reload retains the prior facts and
 declarations. A well-formed file can still be inconsistent.
+
+### Project check and build
+
+Give the path to `logibra.json`, including its filename. The optional
+`--project` flag explicitly selects this form. File checks ignore any
+manifest nearby. Both project commands validate all inputs, link the
+program and print a summary with the same fingerprint. The optional
+`--max-work` takes an integer from 1 to 8,000,000 and defaults to the
+upper bound. No project files are written.
+
+Both JSON successes include `fingerprint` and `project`. Only
+`build --json` adds `program`, which includes private declarations and
+rules. See [build output](projects.md#build-output) for the fields,
+their ordering and the inputs that change a fingerprint.
 
 ### `query`
 
@@ -344,7 +360,7 @@ failure record, and exits with status `2` or `4`.
 
 | Status | Name | Meaning |
 |---:|---|---|
-| `0` | `success` | The file checked, rendering succeeded, a query received positive support or a named enumeration completed without conflict. A support selection finished or a complete integrity scan found no violations. |
+| `0` | `success` | The file checked, a project checked or built, rendering succeeded, a query received positive support or a named enumeration completed without conflict. A support selection finished or a complete integrity scan found no violations. |
 | `1` | `logical-non-entailment` | A complete query method established the contradictory or found support for neither side, or the compared propositions disagree. |
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, or proposition input failed. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |

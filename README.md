@@ -140,10 +140,16 @@ evidence after reloading the project.
 opam exec -- dune exec examples/reading_club.exe
 ```
 
-Use `Tfl.Modules` with an explicit project root in OCaml. The existing
-single-file commands continue to read their original syntax. The
-[project manifest design](docs/projects.md) shows how the planned
-project commands will select the same entry and rule profile.
+Check the [project manifest](docs/projects.md) or print the linked program
+and its fingerprint from this checkout.
+
+```bash
+opam exec -- dune exec tfl -- check examples/reading_club/logibra.json
+opam exec -- dune exec tfl -- build --json examples/reading_club/logibra.json
+```
+
+In OCaml, `Tfl.Modules.build` returns the checked snapshot for questions
+and proof replay. Single-file commands continue to ignore nearby manifests.
 
 ## Ask which named people are Readers
 

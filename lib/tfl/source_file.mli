@@ -38,6 +38,9 @@ val safe_kind : Safe.failure_kind -> failure_kind
 (** Read a regular file from a caller-owned descriptor. Advance by at
     most the smaller of the remaining allowance and the program byte cap.
     At that limit, check for an extra byte without advancing the cursor. *)
+val read_bytes : limit:int -> string -> Unix.file_descr -> (string, diagnostic) result
+
+(** As [read_bytes], with UTF-8 validation and located text diagnostics. *)
 val read_utf8 : limit:int -> string -> Unix.file_descr -> (string, diagnostic) result
 
 val load : string -> (loaded, diagnostic list) result

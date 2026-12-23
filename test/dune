@@ -5,7 +5,8 @@
 (library
  (name test_support)
  (wrapped false)
- (modules gen ast_json result_json shim_client harness semantics atomic_reference ground_reference)
+ (modules gen ast_json result_json shim_client harness semantics atomic_reference ground_reference
+  module_fixture)
  (libraries tfl qcheck-core yojson unix))
 
 (test
@@ -584,3 +585,8 @@
  (modules test_modules reading_club_path)
  (deps ../examples/reading_club.exe)
  (libraries tfl test_support unix))
+
+(test
+ (name test_projects)
+ (modules test_projects)
+ (libraries tfl test_support unix yojson))

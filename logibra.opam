@@ -12,6 +12,7 @@ depends: [
   "dune" {>= "3.6"}
   "qcheck-core" {with-test}
   "yojson"
+  "digestif" {>= "1.4.2"}
   "lwt" {with-test}
   "cohttp-lwt-unix" {with-test & >= "6.3.0"}
   "cohttp" {with-test & >= "6.3.0"}

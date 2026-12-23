@@ -97,11 +97,14 @@ let dotenv s =
     i+4 <= n && ((String.sub s i 4 = ".env" && (i+4=n || s.[i+4]='.')) || find (i+1)) in
   find 0
 
-let normalize budget ~at ~base target =
-  let invalid () = fail at File "Expected a relative .tfl path inside the project root" in
+let normalize ?(data=false) budget ~at ~base target =
+  let invalid () = fail at File (if data then "Expected a relative data file inside the project root"
+      else "Expected a relative .tfl path inside the project root") in
   if String.length target > 4096 then fail at Resource_limit "Module path exceeds 4096 bytes";
   Derive.consume_work budget (64 + String.length base + String.length target);
-  if not (Filename.check_suffix target ".tfl") || String.contains target '\\' then invalid ();
+  if String.contains target '\\' || (not data && not (Filename.check_suffix target ".tfl"))
+  then invalid ();
+  if data && List.mem (Filename.basename target) [".";".."] then invalid ();
   (match Notation.decode target with
    | cps -> if Array.exists Notation.is_unsafe_quoted_name_char cps then invalid ()
    | exception Notation.Parse_error _ -> invalid ());
@@ -124,14 +127,17 @@ let with_fd fd f =
   Fun.protect ~finally:(fun () -> try Unix.close fd with Unix.Unix_error _ -> ())
     (fun () -> f fd)
 
-let read budget root ~remaining ~request path =
+type input = Manifest | Module | Data
+
+let read ?(input=Module) budget root ~remaining ~request path =
   (* Reserve the fixed cost before opening anything. Bound the read
      itself by both allowances so even malformed UTF-8 fits the budget. *)
   Derive.consume_work budget 512;
   let limit = min remaining (budget.remaining / 2) in
+  let reader = match input with Data -> F.read_bytes | Manifest | Module -> F.read_utf8 in
   let rec descend fd = function
     | [] -> assert false
-    | [file] -> with_fd (open_child fd file false) (F.read_utf8 ~limit path)
+    | [file] -> with_fd (open_child fd file false) (reader ~limit path)
     | dir::rest -> with_fd (open_child fd dir true) (fun child -> descend child rest) in
   let result =
     try descend root (String.split_on_char '/' path)
@@ -143,6 +149,11 @@ let read budget root ~remaining ~request path =
       contents
   | Error {kind=Resource_limit;_} when limit < remaining ->
       stop Resource_limit path (Printf.sprintf "Module loading exceeded the %d-unit work limit" budget.limit)
+  | Error {kind=Resource_limit;_} when input=Manifest ->
+      stop Resource_limit path "Project manifest exceeds 65536 bytes"
+  | Error {kind=Resource_limit;_} when input=Data ->
+      stop ?at:request Resource_limit (match request with Some at -> at.path | None -> path)
+        ("Declared data exceeds 1048576 bytes at " ^ path)
   | Error ({kind=File;message;_} as d) ->
       (match request with
        | None -> raise (Stop d)
@@ -213,7 +224,63 @@ let parse budget ~lines ~edges path contents =
       {header;mode;imports=Names.map fst !imports;body=List.rev !body;contents},
       List.rev !requests
 
+let with_root ?origin root f =
+  let location = Option.value origin ~default:root in
+  if Filename.is_relative root then stop File root "Expected an absolute project root";
+  try
+    with_fd (Unix.openfile root [O_RDONLY;O_NONBLOCK;O_CLOEXEC] 0) (fun fd ->
+        if (Unix.fstat fd).st_kind<>S_DIR then stop File location "Expected a directory";
+        f fd)
+  with Unix.Unix_error (e,_,_) -> stop File location (Unix.error_message e)
+
 type visit_state = Visiting | Loaded
+
+(* The entry has already been normalized. A project keeps this same
+   descriptor open for its manifest, module graph and declared data. *)
+let load_from ?project budget ~entry fd =
+  let files = Hashtbl.create 16 and owners = Hashtbl.create 16 and order = ref [] in
+  let remaining = ref Safe.max_program_bytes and lines = ref Safe.max_program_lines in
+  let edges = ref 0 in
+  let rec visit request path =
+    let at = match request with
+      | Some (site,_,_) -> Some site
+      | None -> Option.map fst project in
+    let reject kind message = match at with
+      | Some site -> fail site kind message
+      | None -> stop kind path message in
+    let check file = match request with
+      | None -> ()
+      | Some (site,name,mode) ->
+          if name<>file.header.owner then
+            fail site Name_resolution (path ^ " declares " ^ file.header.owner ^ ", expected " ^ name);
+          if mode<>file.mode then fail site Outside_fragment ("Incompatible profile in " ^ path) in
+    match Hashtbl.find_opt files path with
+    | Some (file,state) ->
+        check file;
+        if state=Visiting then reject Name_resolution ("Import cycle through " ^ path)
+    | None ->
+        if Hashtbl.length files >= 128 then reject Resource_limit "More than 128 modules";
+        let contents = read budget fd ~remaining:!remaining ~request:at path in
+        remaining := !remaining - String.length contents;
+        let file, dependencies = parse budget ~lines ~edges path contents in
+        (match project with
+         | Some (_,expected) when file.mode<>expected ->
+             fail file.header Outside_fragment
+               (Printf.sprintf "Project expects %s, module %s declares %s"
+                  (Rule_engine.profile expected) file.header.owner (Rule_engine.profile file.mode))
+         | _ -> ());
+        check file;
+        let name = file.header.owner in
+        (match Hashtbl.find_opt owners name with
+         | Some other -> fail file.header Name_resolution
+             ("Duplicate module " ^ name ^ ", already declared in " ^ other)
+         | None -> Hashtbl.add owners name path);
+        Hashtbl.add files path (file,Visiting);
+        List.iter (fun (site,n,p) -> visit (Some (site,n,file.mode)) p) dependencies;
+        Hashtbl.replace files path (file,Loaded);
+        order := file :: !order in
+  visit None entry;
+  List.rev !order
 
 let load budget ~root ~entry =
   if Filename.is_relative root then stop File root "Expected an absolute project root";
@@ -221,42 +288,4 @@ let load budget ~root ~entry =
     span=Source.span_on_line ~line:1 ~line_offset:0 ~column_offset:0
         (Source.range ~start_offset:0 ~end_offset:0)} in
   let entry = normalize budget ~at:entry_site ~base:"" entry in
-  let files = Hashtbl.create 16 and owners = Hashtbl.create 16 and order = ref [] in
-  let remaining = ref Safe.max_program_bytes and lines = ref Safe.max_program_lines in
-  let edges = ref 0 in
-  let build fd =
-    if (Unix.fstat fd).st_kind<>S_DIR then stop File root "Expected a directory";
-    let rec visit request path =
-      let at = Option.map (fun (site,_,_) -> site) request in
-      let reject kind message = match at with
-        | Some site -> fail site kind message
-        | None -> stop kind path message in
-      let check file = match request with
-        | None -> ()
-        | Some (site,name,mode) ->
-            if name<>file.header.owner then
-              fail site Name_resolution (path ^ " declares " ^ file.header.owner ^ ", expected " ^ name);
-            if mode<>file.mode then fail site Outside_fragment ("Incompatible profile in " ^ path) in
-      match Hashtbl.find_opt files path with
-      | Some (file,state) ->
-          check file;
-          if state=Visiting then reject Name_resolution ("Import cycle through " ^ path)
-      | None ->
-          if Hashtbl.length files >= 128 then reject Resource_limit "More than 128 modules";
-          let contents = read budget fd ~remaining:!remaining ~request:at path in
-          remaining := !remaining - String.length contents;
-          let file, dependencies = parse budget ~lines ~edges path contents in
-          check file;
-          let name = file.header.owner in
-          (match Hashtbl.find_opt owners name with
-           | Some other -> fail file.header Name_resolution
-               ("Duplicate module " ^ name ^ ", already declared in " ^ other)
-           | None -> Hashtbl.add owners name path);
-          Hashtbl.add files path (file,Visiting);
-          List.iter (fun (site,n,p) -> visit (Some (site,n,file.mode)) p) dependencies;
-          Hashtbl.replace files path (file,Loaded);
-          order := file :: !order in
-    visit None entry;
-    List.rev !order in
-  try with_fd (Unix.openfile root [O_RDONLY;O_NONBLOCK;O_CLOEXEC] 0) build
-  with Unix.Unix_error (e,_,_) -> stop File root (Unix.error_message e)
+  with_root root (load_from budget ~entry)

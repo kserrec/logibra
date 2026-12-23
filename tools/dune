@@ -1,0 +1,3 @@
+(executable
+ (name compiler_stamp)
+ (libraries digestif))

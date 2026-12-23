@@ -1,8 +1,17 @@
 # Reproducible projects in Term Logibra
 
-**Step 27.1 defines the input contract.** Step 27.2 will add project
-commands and build fingerprints. The current [reading club](modules.md)
-still runs through the OCaml module interface.
+To check the [reading club](modules.md) and inspect its compiled rules,
+run these commands from the checkout with `tfl` installed.
+
+```bash
+tfl check examples/reading_club/logibra.json
+tfl build --json examples/reading_club/logibra.json
+```
+
+Both commands build in memory and write to standard output. A check
+reports the build identity. A JSON build also prints the linked program.
+The commands create no files or cache. Keep build output as private as
+the original modules.
 
 ## One project, one entry
 
@@ -109,6 +118,54 @@ inaccessible inputs at their declaration or import, retaining the
 target path. Preserve source diagnostics inside modules. Distinguish
 file, syntax, compatibility and resource failures from logical results.
 
+## Build output
+
+On success the [command envelope](command-line.md#structured-output)
+contains a `project` object and a `fingerprint` string. The project
+records the schema, compiler identity, language, profile, normalized
+entry, `options.max_work`, dependency-first `modules` (each with
+`name` and `path`) and sorted `data` paths. The CLI accepts work limits
+from 1 to 8,000,000. The library caps larger requests at 8,000,000.
+
+`build --json` adds `program.source` and `program.rules`, the checked
+inputs to the rule engine. Names are qualified, including private ones.
+Each rule has an ordered array of body strings and one head string.
+The artifact omits data contents, comments, timestamps, absolute paths
+and the work spent reading the particular JSON spelling.
+
+OCaml callers can ask the entry module a question directly.
+
+```ocaml
+let eligible path =
+  let module M = Tfl.Modules in
+  Result.bind (M.build path) (fun p ->
+      M.ask p.snapshot "±People.Ada*+Eligible")
+```
+
+`M.program p.snapshot` returns the linked source and rules. The snapshot
+keeps the original source records for [replay](modules.md#questions-and-replay).
+`p.work` counts the build separately from later questions.
+
+### Fingerprint encoding
+
+Prefix each byte string with its byte length in ASCII decimal, a colon,
+then the bytes themselves. Counts are decimal strings framed the same
+way. Use no padding or separators between items. The fingerprint is
+`sha256:` followed by the lowercase SHA-256 digest of this sequence.
+
+1. Schema, compiler identity, language, profile, normalized entry,
+   the literal `max_work` and the effective limit.
+2. Module count, then name, path and exact source bytes per module in
+   link order.
+3. Data count, then path and exact bytes per file in ascending path order.
+
+The [compiler stamp](../tools/compiler_stamp.ml) uses the same framing
+and the prefix `logibra-sha256:`. It covers the OCaml, Yojson and Digestif
+versions followed by the sorted relative paths and bytes of the
+[declared compiler inputs](../lib/tfl/dune). Include new kernel sources
+in that rule. An identity comparison assumes a trusted compiler and
+inputs. A fingerprint supplies no signature or guarantee of authorship.
+
 ## Reproducibility checks
 
 Two builds are equivalent when the compiler identity, effective options,
@@ -117,8 +174,7 @@ identities, paths and exact source bytes, and sorted data paths and
 bytes agree. Project location, timestamps, JSON formatting, member
 order and data array order have no effect. Source comments count
 because [proof replay](modules.md#questions-and-replay) retains them.
-The build fingerprint identifies these inputs. Its encoding and the
-compiled output format belong to Step 27.2.
+The build fingerprint identifies these inputs.
 
 Use the reading club as the first clean-build comparison. For the
 original inputs check Ada's eligibility (`yes`), Ben's (`open`),

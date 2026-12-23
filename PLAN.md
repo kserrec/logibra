@@ -59,10 +59,10 @@ support multi-file rule programs with source locations through replay.
 See the [reading club](docs/modules.md#questions-and-replay) and
 [independent checks](docs/test-audit-modules.md).
 
-**Step 27.1 is complete.** The [project manifest](docs/projects.md)
-defines the root, entry, language, profile and declared data.
-**Next is [Step 27.2](#phase-27--reproducible-projects)**, adding project
-checking, building and fingerprints. Single-file commands stay manifest-free.
+**Steps 27.1 and 27.2 are complete.** [Project commands](docs/projects.md)
+check the manifest and fingerprint the linked program and declared data.
+**Next is [Step 27.3](#phase-27--reproducible-projects)**, comparing clean
+builds and checking configuration diagnostics.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1234,8 +1234,10 @@ See the [reading club manifest](examples/reading_club/logibra.json),
 [reproducibility checks](docs/projects.md#reproducibility-checks)
 and [design verification](LOG.md#step-271).
 
-**27.2** Add project `tfl check` and `tfl build` with a fingerprint of compiler,
-language, options, sources and declared inputs.
+**27.2 · Check and build projects. ✅ COMPLETE.** [Project commands](docs/command-line.md#project-check-and-build)
+share the [compiler and input fingerprint](docs/projects.md#fingerprint-encoding).
+The [library](lib/tfl/modules.mli) returns an immutable snapshot and
+the linked program. See the [focused results](LOG.md#step-272).
 
 **27.3** Compare two clean builds and diagnose missing configuration.
 

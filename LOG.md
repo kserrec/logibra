@@ -3720,3 +3720,26 @@ OCaml 4.14.5. No runtime or test code changed.
   groups passed. This step adds a specification and example only.
   The command implementation and fingerprint comparisons remain in
   Steps 27.2 and 27.3.
+
+### Step 27.2
+
+- `Tfl.Modules.build`, `tfl check` and `tfl build` use one pinned root
+  and one work budget for manifest validation, module linking and
+  declared data. [Build JSON](docs/projects.md#build-output) exposes
+  the qualified program. Both commands report the fingerprint. The
+  loader never interprets declared data as premises.
+- Digestif supplies streaming SHA-256 for the compiler and project
+  identities. The [dependency check](SECURITY.md#audit-history) covers
+  cost and advisories. The regenerated lock changed only the install
+  scope of Digestif and Eqaf. Both manifests passed opam lint. Locked
+  dependency dry runs with and without tests needed no changes in the
+  development switch.
+- The first dispatch treated `wrong.TFL` as a project. Selecting only
+  `logibra.json` automatically preserves the suffix diagnostic.
+  Charging the decimal digit count of the work limit also let a
+  smaller limit save one unit on retry. The fixed reservation now
+  gives the same cost at the exact boundary and refuses one less.
+- The install build and all 82 focused groups passed, covering six
+  project groups, 24 module groups, 12 source-file groups and 40
+  command groups. The command cases launch the executable and check
+  both output streams.

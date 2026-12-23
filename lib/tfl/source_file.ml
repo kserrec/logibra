@@ -175,14 +175,17 @@ let validate_utf8 path source =
   in
   scan 0 0 1 1
 
-let read_utf8 ~limit path descriptor =
+let read_bytes ~limit path descriptor =
   match Unix.fstat descriptor with
   | exception error -> Error (operation_failure path error)
   | stats when stats.st_kind <> Unix.S_REG -> Error (file_failure path regular_file_message)
   | _ ->
       let limit = max 0 (min Safe.max_program_bytes limit) in
-      Result.bind (read_descriptor ~borrowed:true ~limit path descriptor) (fun source ->
-          Result.map (fun () -> source) (validate_utf8 path source))
+      read_descriptor ~borrowed:true ~limit path descriptor
+
+let read_utf8 ~limit path descriptor =
+  Result.bind (read_bytes ~limit path descriptor) (fun source ->
+      Result.map (fun () -> source) (validate_utf8 path source))
 
 let line_number = function
   | None -> None
