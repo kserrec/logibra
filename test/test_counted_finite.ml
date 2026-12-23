@@ -94,6 +94,37 @@ let () =
       expect No 0 [] one;
       expect Conflict 0 [] "±t*+(R+B)";
       expect Conflict 1 [two] one);
+  test "each participant can occupy any tuple coordinate" (fun () ->
+      (* Leave point zero unused so an unwritten coordinate cannot match.
+         Rotate distinct members, then exchange adjacent tuple entries. *)
+      for arity=2 to 9 do
+        let name i=String.make 1 (Char.chr (65+i)) in
+        let members=List.init arity (fun i->(name i,false),i+1) in
+        let objects=String.concat "" (List.init (arity-1) (fun i->"+1"^name (i+1))) in
+        for offset=0 to arity-1 do
+          let roles=List.init arity (fun i->1+(offset+i) mod arity) in
+          let head=Infer.make_head_name "R" roles in
+          let goal="+1A+("^head^objects^")" in
+          let holds args =
+            let structure:Finite_structure.t={size=arity+1;owners=[];members;tuples=[("R",arity),args]} in
+            (ok (evaluate ~structure ~premises:[] ~goal ())).goal_holds in
+          let point i=1+(i+arity-offset) mod arity in
+          check (holds (List.init arity point)) goal;
+          for j=1 to arity-1 do
+            let swap i=point (if i=j then j-1 else if i=j-1 then j else i) in
+            check (not (holds (List.init arity swap))) (goal^" swap "^string_of_int j)
+          done
+        done
+      done);
+  test "counted unary side premises count failures after predicate negation" (fun () ->
+      let structure:Finite_structure.t={size=2;owners=[];tuples=[];
+        members=[("X",false),0;("X",false),1;("Y",false),0;("Y",false),1]} in
+      let e=ok (evaluate ~structure ~premises:["+=0X−Y";"−0X−Y";"+2X+Y"] ~goal:"+1X−Y" ()) in
+      check (e.premises_hold=[true;false;true] && not e.goal_holds) "unary sign";
+      let partial={structure with members=[("X",false),0;("X",false),1;("Y",false),0]} in
+      let e=ok (evaluate ~structure:partial ~premises:["+=1X−Y";"−1X−Y"] ~goal:"+1X−Y" ()) in
+      check (e.premises_hold=[true;true] && e.goal_holds) "partial overlap";
+      expect Conflict 2 ["+=0X−Y";"+1X−Y"] "+1X+(R+1Y)");
   test "aliases, repeated coordinates and malformed supplied facts" (fun () ->
       let premises=["±a*+(R±a*)"] and goal="±a*+(R±b*)" in
       expect Yes 1 premises goal;
@@ -109,12 +140,17 @@ let () =
   test "replay binds rank, coverage, size, scope and sources" (fun () ->
       let premises=["+1T+(R+=1B)"] and goal="+1T+(R+1B)" and size=2 in
       let r=run size premises goal in
+      (* Reconstructing the 256 excluded ranks and both witnesses
+         costs 2,322 units of this 31,121-unit request. *)
+      check (ok (verify ~max_work:30_000 ~size ~premises ~goal r)) "standalone finite replay";
+      refused Resource_limit (ask ~max_work:30_000 ~size ~premises ~goal ());
       let reject f=check (not (ok (verify ~size ~premises ~goal f))) "forgery" in
       reject {r with profile="finite-universe-0.1"};reject {r with count=r.count-1};
       reject {r with size=3};
       check (not (ok (verify ~size ~premises ~goal:"+T+(R+B)" r))) "respelling";
       match r.answer with
       | Compared ({positive=Closed p;_} as a) ->
+          reject {r with answer=Inconsistent p};
           reject {r with answer=Compared {a with positive=Closed {exhausted=p.exhausted-1}}};
           reject {r with answer=Compared {a with base={a.base with rank= -1}}};
           let structure={a.base.structure with tuples=[]} in

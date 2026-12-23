@@ -3255,3 +3255,17 @@ OCaml 4.14.5. No runtime or test code changed.
   returned the documented results. Phase 12 adds explicit OCaml
   operations. File syntax, CLI, existing inference behavior and
   dependencies stay the same.
+
+### Phase 12 review and test audit
+
+- The [independent checks](docs/test-audit-numerical-relations.md)
+  matched all 56,448 two-premise questions in a bounded family of
+  three-place statements and 4,000 sampled structures with two to
+  nine roles. No wrong verdict or accepted false proof was observed.
+- The original suites caught 34 of 60 deliberate faults. Two fresh
+  reviews prompted 12 more cases. The revised tests caught all 72.
+  The checks distinguish argument order, missing premises, altered
+  certificates, count limits and work shared by search and replay.
+- OCaml 4.14.5 built the install targets. All 183 groups in 19
+  relevant suites passed twice. The full development suite passed
+  on OCaml 4.14.4. No change to production code or dependencies.

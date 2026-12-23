@@ -26,12 +26,24 @@ let () =
               10,9,2,Transfer 3,"+5U+(G+4E+45S)";
               11,10,3,Transfer 4,result]) "proof differs";
           reject Not_derived;
+          check (not (check_proof teachers result {c with profile="counted-aligned-0.1"}))
+            "changed rule profile";
+          check (not (check_proof teachers "+05U+(G+4E+38I)" c))
+            "proof for a respelled goal";
+          List.iter (fun first -> reject (Derived {first;steps})) [0;7];
+          List.iter (fun n ->
+              reject (Derived {first=1;steps=List.filter (fun s -> s.number<=n) steps}))
+            [6;8;10];
           List.iteri (fun i line ->
+              let invalid id=match line.rule with
+                | Population _ -> Population id | Transfer _ -> Transfer id
+                | Weaken -> failwith "expected a side premise" in
               List.iter (fun change ->
                   let steps=List.mapi (fun j s->if j=i then change else s) steps in
                   reject (Derived {first=1;steps}))
-                [{line with parent=0};{line with role=2+line.role};
-                 {line with conclusion="+6U+(G+4E+38I)"};{line with rule=Transfer 1}]) steps;
+                [{line with number=line.number+1};{line with parent=0};{line with role=2+line.role};
+                 {line with conclusion="+6U+(G+4E+38I)"};{line with rule=Transfer 1};
+                 {line with rule=invalid 0};{line with rule=invalid 7}]) steps;
           List.iter (fun q->check (not (derived teachers q)) q)
             ["+6U+(G+4E+38I)";"+5U+(G+5E+38I)";"+5U+(G+4E+39I)";
              "+5U+(G₁₃₂+38I+4E)"];
@@ -59,6 +71,31 @@ let () =
       check (not (derived ["+1T−(R+2B)"] "+1T−(R+1B)")) "predicate sign";
       check (not (derived ["+1T+(G₁₃₂−0S+1B)"] "+1T+(G+1B−0S)")) "permutation";
       check (not (derived ["+1T+(R+2B)";"−2B+E"] "+1T+(R+1E)")) "nonpositive residual");
+  test "strongest population and smallest loss in either premise order" (fun () ->
+      check (not (derived ["+1A+(R−0X)";"+2X−X"] "+1A+(R+2X)"))
+        "a negative predicate is not a population premise";
+      check (not (derived ["+1A+(R+2X)";"−1X−Y"] "+1A+(R+1Y)"))
+        "bounding the intersection cannot bound X outside Y";
+      let ps=["+1A+(R−1X)";"+2X+X";"+=6X+X";"−4X+Y";"−1X+Y"] in
+      List.iter (fun premises ->
+          check (derived premises "+1A+(R+4Y)") "six less two losses of one";
+          check (not (derived premises "+1A+(R+5Y)")) "lost an exception")
+        [ps; List.rev ps]);
+  test "transfer at the count ceiling" (fun () ->
+      let transfer loss = derived ["+1A+(R−999999999999X)";loss] "+1A+(R−1000000000000Y)" in
+      check (transfer "−1Y+X") "exactly at limit";
+      check (not (transfer "−2Y+X")) "a larger bound cannot reach this goal");
+  test "skip unrelated verbs and role orders before searching side premises" (fun () ->
+      let side="+1"^String.make 4096 'D'^"+D" and goal="+1A+(G+1B+1C)" in
+      List.iter (fun head ->
+          let unrelated=List.init 32 (fun i ->
+              "+1A+("^head^"−"^string_of_int i^"B+1C)") in
+          let premises=unrelated@[side;"+2A+(G+1B+1C)"] in
+          (* Reading the side premise once fits. Searching it again for
+             each unrelated line would consume the whole allowance. *)
+          let r=ok (derive ~max_work:80_000 ~premises ~goal ()) in
+          check (r.certificate.outcome<>Not_derived) head)
+        ["H";"G₁₃₂"]);
   test "all small local counts and arbitrary suffix truth sets" (fun () ->
       (* Fix an arbitrary prefix. X, Y and the people satisfying the
          suffix can be any three subsets of a three-point universe. *)
@@ -95,6 +132,9 @@ let () =
       check (Answer_policy.verdict (ok (Counted_finite.ask ~size:2 ~premises:p ~goal:q ())).answer=Yes)
         "semantically true at two";
       let r=run teachers result in
+      check (ok (verify ~max_work:6500 ~premises:teachers ~goal:result r.certificate))
+        "standalone rule replay";
+      limit (derive ~max_work:6500 ~premises:teachers ~goal:result ());
       limit (derive ~max_work:(r.work-1) ~premises:teachers ~goal:result ());
       limit (verify ~max_work:1 ~premises:teachers ~goal:result r.certificate);
       check (run teachers result=r) "retry");

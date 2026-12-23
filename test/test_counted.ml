@@ -42,10 +42,34 @@ let () =
          "+(+3A)+B";"+A+2B";"+A+(R+(H+2B))";"+A+(R₁₁+B)";
          "+A+(R+B^1)";"+A^0+B";"+A+(R±B)";"+A+(R+B+C+D+E+F+G+H+I+J)"];
       List.iter (fun s->refused Safe.Lexical (parse s))
-        ["+=A+B";"+A+(R+=B)";"+A+(R+2/3B)";"+A+(R±2B)"];
+        ["+=A+B";"+A+(R+=B)";"+A+(R+2/3B)";"+A+(R±2B)";
+         "-=1A+B";"+A+(R−=0B)"];
       refused Resource_limit (parse ("+"^String.make 200 '9'^"A+(R+B)"));
+      List.iter (fun sign ->
+          List.iter (fun position ->
+              ignore (ok (parse (position (sign^"1000000000000"))));
+              refused Resource_limit (parse (position (sign^"1000000000001"))))
+            [(fun q->q^"A+B");(fun q->"+A+(R"^q^"B)")])
+        ["+";"−";"+="];
       refused Resource_limit (parse ("+"^String.make 65536 'A'^"+B"));
       refused Syntactic (parse ("+1A+"^String.make 65 '('^"B"^String.make 65 ')')));
+  test "both original and canonical sources must fit" (fun () ->
+      (* ASCII - becomes a three-byte minus followed by 0. *)
+      let source n="-"^String.make n 'A'^"+B" in
+      let n=Safe.max_source_bytes-6 in
+      let canonical=print (parse_claim (source n)) in
+      check (String.length canonical=Safe.max_source_bytes) "canonical at limit";
+      check (parse_claim canonical=parse_claim (source n)) "large round trip";
+      refused Resource_limit (parse (source (n+1)));
+      let compact="+1A+B" in
+      let raw=String.make (Safe.max_source_bytes-String.length compact) ' '^compact in
+      check (parse_claim raw=parse_claim compact) "original at limit";
+      refused Resource_limit (parse (raw^" "));
+      (* Even a prefix that disappears on printing costs work to scan. *)
+      let padded="+"^String.make 4096 '0'^"1A+B" in
+      refused Resource_limit (parse ~max_work:1024 padded);
+      check (parse_claim padded= (ok (parse ~max_work:1024 "+1A+B")).claim)
+        "compact input and recovery");
   test "preflight includes question, duplicate occurrences and shared work" (fun () ->
       let p="+A+(R+B)" in
       let a=ok (compile ~premises:[p;p] ~goal:p ()) in
