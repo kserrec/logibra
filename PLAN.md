@@ -49,7 +49,7 @@ checks the two syllogistic forms and the relational proof across
 eight profiles. See the [final checks](LOG.md#step-155) and
 [independent review](docs/test-audit-synthetic.md).
 
-**Next is [Step 16.2j](#phase-16--moss-compatibility)**, converse comparisons.
+**Next is [Step 16.2k](#phase-16--moss-compatibility)**, converses with complements.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1173,7 +1173,7 @@ checks](LOG.md#step-161).
 
 **16.2i · RC(tr)† — transitivity with complements. ✅ COMPLETE.** [Checks](LOG.md#step-162i).
 
-**16.2j** RC(tr,opp) — converse comparisons.
+**16.2j · RC(tr,opp) — converse comparisons. ✅ COMPLETE.** [Checks](LOG.md#step-162j).
 
 **16.2k** RC(tr,opp)† — converses with complements.
 

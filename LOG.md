@@ -3600,3 +3600,13 @@ OCaml 4.14.5. No runtime or test code changed.
   rule. Its analogue for missing edges and its analogue for an
   unrelated verb each have countermodels. Plain RC(tr) refused the
   complemented object.
+
+### Step 16.2j
+
+- Ten groups passed. Both converse spellings use roles 2 then 1.
+  Table 14 follows with opposition and stays open if smaller is
+  independent. All eight patterns of Table 13 are exercised.
+- The sixth conclusion as printed on pp. 116 and 126 is open. In a
+  three-point chain with Q at the top and P at the bottom, the middle
+  point satisfies the premise. Q reaches P, not conversely. The test
+  checks the printed and forward conclusions separately.

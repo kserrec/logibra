@@ -1,4 +1,5 @@
 type fragment = A | S | S_dagger | R | R_dagger | RC | RC_dagger | RC_tr | RC_tr_dagger
+  | RC_tr_opp
 type domain = Allow_empty | Nonempty
 type source = { written:string; span:Source.span; tfl:string }
 type argument = {
@@ -13,7 +14,7 @@ type report = {
 open Answer_policy
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
-type verb = { base:string; negated:bool }
+type verb = { base:string; negated:bool; reverse:bool }
 type term = Noun of string * bool | Clause of bool * term * verb
 type formula = { every:bool; left:term; right:term }
 type parsed = { source:source; original:formula; claim:Binary_form.claim }
@@ -35,13 +36,14 @@ let admit fragment f =
       ((noun f.left && positive f.left) ||
        (noun f.right && positive f.right<>f.every))
   | R_dagger -> shallow f.left && shallow f.right && (noun f.left || noun f.right)
-  | RC | RC_tr -> positive_object f.left && positive_object f.right &&
+  | RC | RC_tr | RC_tr_opp -> positive_object f.left && positive_object f.right &&
           (positive f.left || positive f.right)
   | RC_dagger | RC_tr_dagger -> true
 
 (* Keep the offsets of the source notation. Only name tokens are read
    by the TFL lexer, so quoted names never introduce operators. *)
-let read fragment focus written =
+let opposition = function RC_tr_opp -> true | _ -> false
+let read fragment transitive focus written =
   let open Notation in
   let cps=decode written and at=ref 0 in
   let n=Array.length cps in
@@ -73,10 +75,22 @@ let read fragment focus written =
   let negative ()=take 126 || take 0xac in
   let verb () =
     let negated=negative () in
-    let base=fst (name ()) in
+    let first,quoted=name () in
+    let start_offset= !focus.start_offset in
+    let base,reverse=
+      if first="inv" && not quoted && take 40 then (
+        let base=fst (name ()) in close ();
+        base,true)
+      else if take 0x207b then (
+        expect 0xb9 "Expected the inverse suffix ⁻¹";
+        first,true)
+      else first,false in
+    focus:=Source.range ~start_offset ~end_offset:!at;
     if not (Ground_terms.plain_base base) then
       Infer.engine_error "A verb cannot end in a role subscript";
-    {base;negated} in
+    if reverse && not (opposition fragment && List.mem base transitive) then
+      Infer.engine_error "An inverse needs a declared comparison and an opposition profile";
+    {base;negated;reverse} in
   let rec term depth =
     if depth>24 then Safe.refuse_limit "Moss clauses exceed depth 24";
     let clause every =
@@ -113,7 +127,8 @@ let translate f =
     | Clause (every,obj,v) ->
         (* Missing at least one edge is failure to have every edge. *)
         let sign=if every<>v.negated then Minus else Plus in
-        let rel=Rel {head=atom v.base;objects=[Infer.st sign (term obj)]} in
+        let head=atom (if v.reverse then v.base^"₂₁" else v.base) in
+        let rel=Rel {head;objects=[Infer.st sign (term obj)]} in
         if v.negated then Neg rel else rel in
   let predicate=match term f.right with
     | Neg t -> Infer.st Minus t
@@ -121,7 +136,7 @@ let translate f =
   {subject=Infer.st (if f.every then Minus else Plus) (term f.left);
    predicate}
 
-let parse b fragment ~where written =
+let parse b fragment transitive ~where written =
   match Safe.source_too_large ~where written with
   | Some failure -> Error failure
   | None ->
@@ -131,7 +146,7 @@ let parse b fragment ~where written =
         Error {(Safe.resource_failure ~where message) with kind;pos;end_pos} in
       Safe.guard ~where (fun () ->
           pay b (128+16*String.length written);
-          match read fragment focus written with
+          match read fragment transitive focus written with
           | exception Notation.Parse_error {message;pos;end_pos} ->
               focus:=Source.range ~start_offset:pos ~end_offset:end_pos;
               failure Lexical message
@@ -161,12 +176,13 @@ let models b domain ps q side (m:Binary_form.model) =
     | Noun (name,neg) -> Facts.mem (Class ((name,false),i)) facts <> neg
     | Clause (every,obj,v) ->
         quantify every (holds obj) (fun j ->
+            let i,j=if v.reverse then j,i else i,j in
             Facts.mem (Edge (v.base,i,j)) facts <> v.negated) in
   let true_of {original=f;_}=quantify f.every (holds f.left) (holds f.right) in
   (domain=Allow_empty || m.size>0) && List.for_all true_of ps &&
   match side with Base -> true | With_denial -> not (true_of q) | With_query -> true_of q
 
-let comparative = function RC_tr | RC_tr_dagger -> true | _ -> false
+let comparative = function RC_tr | RC_tr_dagger -> true | f -> opposition f
 
 let run max_work transitive fragment domain premises goal use =
   if max_work<=0 then Error (Safe.resource_failure "No Moss work available")
@@ -181,7 +197,7 @@ let run max_work transitive fragment domain premises goal use =
         Infer.engine_error "Transitivity requires a comparative profile";
       if List.length (List.sort_uniq compare transitive)<>List.length transitive then
         Infer.engine_error "Duplicate transitivity declaration";
-      let* ps,q=Statements.inputs (parse b fragment) premises goal in
+      let* ps,q=Statements.inputs (parse b fragment transitive) premises goal in
       let argument={fragment;domain;transitive;premises=List.map (fun p -> p.source) ps;goal=q.source} in
       let claims=List.map (fun p -> p.claim) ps in
       (* An existential over the empty conjunction supplies one

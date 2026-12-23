@@ -130,4 +130,30 @@ let () =
       ask_tr ["all(~P,some(~Q,s))";"all(A,some(A,r))"]
         "all(some(~P,s),some(~Q,s))" Open;
       refused Outside_fragment (read RC_tr p));
+  test "RC(tr,opp) Table 13 swaps endpoints and Table 14 needs the opposition" (fun () ->
+      let prove ps q=ignore (run ~transitive:["r"] RC_tr_opp ps q Yes) in
+      List.iter (fun (p,q) -> prove [p] q)
+        ["all(P,all(Q,r))","all(Q,all(P,r⁻¹))";
+         "some(P,all(Q,r))","all(Q,some(P,inv(r)))";
+         "all(P,some(Q,inv(r)))","all(all(Q,r),all(P,r))";
+         "some(some(P,inv(r)),some(Q,r))","some(P,some(Q,r))";
+         "some(all(P,r),all(Q,inv(r)))","all(P,all(Q,inv(r)))";
+         "some(all(P,r),some(Q,inv(r)))","some(Q,all(P,r))"];
+      (* Sixth conclusion as printed in Tables 13 and 23. The path
+         starts at a Q and ends at each P, so its inverse can fail. *)
+      ignore (run ~transitive:["r"] RC_tr_opp ["some(all(P,r),some(Q,inv(r)))"]
+                "some(Q,all(P,inv(r)))" Open);
+      List.iter (fun op ->
+          prove ["all(P,some(Q,r))";"all(some(P,inv(r)),"^op^"(N,r))"]
+            ("all(P,"^op^"(N,r))")) ["all";"some"];
+      let p="all(Dog,some(Hedgehog,bigger))" in
+      let q="all(Dog,some(Cat,bigger))" in
+      let second s="all(some(Dog,"^s^"),some(Cat,bigger))" in
+      let opposite s=run ~transitive:["bigger"] RC_tr_opp [p;second s] q in
+      let r=opposite "inv(bigger)" Yes in
+      check ((List.nth r.argument.premises 1).tfl="−(bigger₂₁+Dog)+(bigger+Cat)") "role reversal";
+      ignore (opposite "smaller" Open);
+      refused Outside_fragment (read RC_tr_opp (second "inv(bigger)"));
+      refused Outside_fragment (compile ~transitive:["bigger"] ~fragment:RC_tr
+          ~domain:Nonempty ~premises:[p] ~goal:(second "bigger⁻¹") ()));
   finish "Moss"
