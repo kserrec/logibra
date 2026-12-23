@@ -505,9 +505,9 @@
     "semantic_hash": "6a47d64fcc136324ca395065a707ef76"
   },
   "ARCHITECTURE.md": {
-    "mtime": 1797981689.3994067,
-    "seen": 1797984739.1490285,
-    "ast_hash": "163e3691d9ee9d14d413afa325faf0fc",
+    "mtime": 1797988115.4081552,
+    "seen": 1797988173.5271122,
+    "ast_hash": "60abc03279ae90e1d63e153896c1fdd9",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797984715.2902937,
-    "seen": 1797984739.1490366,
-    "ast_hash": "34aa72cdfd7b20c297989902f231c9b9",
+    "mtime": 1797988152.7542446,
+    "seen": 1797988173.5271168,
+    "ast_hash": "5c1b7c8808ab3f73017aa13a4ba2f26e",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,15 +529,15 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797981819.775011,
-    "seen": 1797984739.1490448,
-    "ast_hash": "8fbd18077d8c9d0806c0db8efb23bc22",
+    "mtime": 1797988152.7002459,
+    "seen": 1797988173.527121,
+    "ast_hash": "ceed79592957974f7fdf51010ed28bc4",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797981689.4674022,
-    "seen": 1797984739.149049,
-    "ast_hash": "2ff1c40b09298df76c5035fb2d0268e9",
+    "mtime": 1797988115.3621564,
+    "seen": 1797988173.5271235,
+    "ast_hash": "a301fe4b7b5bbf1190edaf64027bd2c1",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -1756,6 +1756,30 @@
     "mtime": 1797981819.8500075,
     "seen": 1797984739.1491766,
     "ast_hash": "b7a8903dcdb9dc6417bc3e0722aac9ec",
+    "semantic_hash": ""
+  },
+  "lib/tfl/relevance.ml": {
+    "mtime": 1797987768.2052813,
+    "seen": 1797988173.5267508,
+    "ast_hash": "e3cd1676a8d9d772dd572b6921f9f102",
+    "semantic_hash": ""
+  },
+  "lib/tfl/relevance.mli": {
+    "mtime": 1797987633.0706742,
+    "seen": 1797988173.5267534,
+    "ast_hash": "09ce72f324af494dd08c25faa6e5d82d",
+    "semantic_hash": ""
+  },
+  "test/test_relevance.ml": {
+    "mtime": 1797987838.5774088,
+    "seen": 1797988173.5269976,
+    "ast_hash": "9ea7dac45d1611650de0aa5480a9eb55",
+    "semantic_hash": ""
+  },
+  "docs/relevance.md": {
+    "mtime": 1797988115.3131576,
+    "seen": 1797988173.5272253,
+    "ast_hash": "728d8700a889f0a5f08f2d34a19d6411",
     "semantic_hash": ""
   }
 }

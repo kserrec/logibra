@@ -106,6 +106,12 @@ Ada could pass in one world and Ben in the other. The OCaml
 [proof example](docs/modal-tfl.md#running-and-replaying-a-proof)
 shows how to check a proof or a countermodel for a supported argument.
 
+[Relevance TFL](docs/relevance.md#checking-an-argument) asks which
+premises a proof actually uses. Give the same premise twice and
+either copy may help prove the conclusion. Does any single proof
+use both? The OCaml example shows how to check this and how to tell
+when a limited search leaves the question open.
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).

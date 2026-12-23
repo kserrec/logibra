@@ -3356,3 +3356,39 @@ OCaml 4.14.5. No runtime or test code changed.
   74,088 arguments held under all eight valuations. These totals
   include repeated names and repetitions of the conclusion. They
   test ordinary validity separately from the relevance criterion.
+
+### Step 14.2
+
+- [`Tfl.Relevance`](docs/relevance.md#checking-an-argument) checks
+  flat categorical arguments and flat labelled statements separately.
+  Each proof retains its point, closure pairs, occurrence flags and
+  defects. Direct replay checks a proof. Report verification repeats
+  the search to check alternatives, usage and coverage. No inference
+  about unused premises follows from their absence in a partial search.
+- The [tests](test/test_relevance.ml) compare ordinary validity and
+  countermodels against the independent semantics from Step 14.1.
+  All 46,656 categorical and 74,088 labelled arguments agreed. Of
+  the 18,153 and 36,885 valid arguments, respectively, the analyzer
+  found 252 and 4,545 relevant. For valid categorical cases with
+  distinct names within each pair the tests also check the signed
+  counts and particular count independently.
+- Tests cover the four first-figure moods, detachment, explosion,
+  verum ad, petitio principii, non causa ut causa, duplicate premises
+  and alternative proofs. They reject forged branches, witnesses,
+  flags, coverage claims and countermodels. Modal and numerical
+  combinations are outside this profile. The [source limits](docs/relevance.md#sources-and-choices)
+  from Step 14.1 still apply.
+- A temporary OCaml check with seed 1402 generated 6,000 arguments
+  per language with three to eight premises and reversed each list.
+  Every search completed, agreed with direct evaluation and passed
+  report verification. Reversal preserved relevance and which
+  occurrences participated in at least one proof.
+- A separate 64-premise chain proved relevant in 318,144 work units
+  and passed replay. A second example with 31 pairs of duplicate
+  steps before a short proof exhausted the default work budget
+  and returned `Resource_limit` without a verdict.
+- OCaml 4.14.5 built the install targets and passed 243 groups across
+  26 suites. Both OCaml examples in the guide ran. The duplicate
+  example produced four proofs using 3,678 work units. The full
+  development suite passed on OCaml 4.14.4. Existing inference,
+  command and file syntax and dependencies keep their prior behavior.

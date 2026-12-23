@@ -171,6 +171,13 @@ Numbers in parentheses refer to the original port steps.
   Replay checks world and individual labels on each path.
   **`modal_model.ml`** evaluates the original claims directly in a
   supplied finite model and checks countermodels from open paths.
+- **`relevance.ml`** checks [relevance](docs/relevance.md) for flat
+  categorical arguments or statement labels. Each proof records
+  the individual or valuation and the two source positions that
+  close each branch. Replay checks those positions before judging
+  premise use across the proof. A countermodel is checked directly
+  against the original claims. Reports distinguish a limited search
+  from exhaustion of the supported proofs.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

@@ -40,8 +40,12 @@ the scope of necessity and possibility and checks indexed proofs
 and countermodels for [selected arguments](docs/modal-tfl.md#supported-mixtures).
 See the [final checks](LOG.md#step-133a).
 
-**Next is [Step 14.2](#phase-14--relevance-tfl)**, implementing
-the [flag and closure checks](docs/relevance.md#flags-and-closure).
+**Phase 14 is complete.** [Relevance TFL](docs/relevance.md#checking-an-argument)
+reports ordinary validity, the premises used by each proof and
+whether the search settled relevance. See the [final checks](LOG.md#step-142).
+
+**Next is [Step 15.1](#phase-15--synthetic-tfl)**, mapping the published
+combinations of ordinary, numerical, modal and relevance TFL.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1098,9 +1102,11 @@ The [contract](docs/relevance.md) records the 2022 rules, 2023
 clarifications and the 2024 access gap. [Checks](LOG.md#step-141)
 separate proof-specific flags from claims about all focused proofs.
 
-**14.2** Implement flag propagation and closure on full provenance. Test reordered
-and duplicate premises, alternative proofs, explosion, verum ad, petitio principii and
-non causa ut causa. Check numerical and modal interactions only as licensed.
+**14.2 · Check premise use and replay closures. ✅ COMPLETE.**
+The [analyzer](docs/relevance.md#checking-an-argument) checks each
+proof on the original occurrences. [Tests](LOG.md#step-142) cover
+reordering, duplicates, alternatives, the four relevance traps and
+incomplete searches. Numerical and modal combinations await Phase 15.
 
 **Acceptance.** Ordinary validity, relevance and unresolved relevance have separate
 evidence. Display minimization cannot change them.

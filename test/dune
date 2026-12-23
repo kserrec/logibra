@@ -557,3 +557,8 @@
  (name test_modal_tableau)
  (modules test_modal_tableau)
  (libraries tfl test_support))
+
+(test
+ (name test_relevance)
+ (modules test_relevance)
+ (libraries tfl test_support))

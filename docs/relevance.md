@@ -16,6 +16,10 @@ preserves validity. The added premise contributes nothing to this proof.
   a tautology, repetition of the conclusion and a successful deduction.
   Theorem 1 concerns the Aristotelian criterion. The closing research
   agenda on p. 767 leaves broader metatheory open.
+* [Lógica tradicional para razonamiento no tradicional](https://rcs.cic.ipn.mx/2022_151_5/Logica%20tradicional%20para%20razonamiento%20no%20tradicional.pdf#page=6),
+  definition 8 and Figure 2 (pp. 123–124), explains why the categories
+  can overlap. One deduction can be both *quia* and *non causa*.
+  A proof here lists every applicable defect.
 * The same author's [2023 synthesis](https://www.scielo.org.mx/pdf/signosf/v25n50/1665-1324-signosf-25-50-120.pdf#page=16),
   *Signos Filosóficos* 25(50), pp. 120–154, §2.4, definitions 10–12,
   note 4, proposition 4 and Figure 8 (pp. 134–138) give the
@@ -175,6 +179,64 @@ linear in the input occurrences. Alternatives can grow factorially
 with the number of splits. Charge reading, all branches, evidence
 and replay against bounded work. A resource refusal carries no
 logical verdict.
+
+## Checking an argument
+
+Use [`Tfl.Relevance`](../lib/tfl/relevance.mli) in OCaml. Here the
+first and third premises are two copies of “all M are P”.
+
+```ocaml
+open Tfl.Relevance
+
+let premises = ["-M+P"; "-S+M"; "-M+P"]
+let goal = "-S+P"
+let first = analyze ~max_proofs:1 ~premises ~goal ()
+let all = analyze ~premises ~goal ()
+let checked = Result.bind all (verify ~premises ~goal)
+```
+
+Both searches find the same first proof in `validity`. The rest
+of the proofs are in `alternatives`. Proofs are numbered from one.
+
+| Field | `first` | `all` |
+|---|---|---|
+| `coverage` | `Partial` | `Complete` |
+| `relevance` | `Unresolved` | `Irrelevant` |
+| Use of premise 1 | `Used_in 1` | `Used_in 1` |
+| Use of premise 3 | `Unknown` | `Used_in 2` |
+
+Proof 2 uses the third premise in place of the first. No proof uses
+both copies. The `usage` list gives the first proof using each flag,
+so reading it alone would miss this distinction. Inspect `flags`,
+`tips` and `defects` on the individual proofs. A later proof can
+also establish relevance.
+
+```ocaml
+let later =
+  Tfl.Relevance.analyze ~max_proofs:2
+    ~premises:["+[A]"; "-[A]-[B]"] ~goal:"-[B]+[A]" ()
+```
+
+The first proof uses only the first premise and the denied goal.
+The second uses all three flags. This establishes `Relevant 2`
+even though more proofs remain.
+
+If the premises can hold while the goal fails, `validity` gives a
+`Countermodel` and `relevance` is `Non_sequitur`. For example,
+`+S+M` and `+M+P` allow two different individuals. The rows
+`[["M"; "S"]; ["M"; "P"]]` list their true classes. Neither
+individual belongs to both S and P, so `+S+P` fails. For statement
+labels the single row lists the true labels.
+
+`verify_proof ~premises ~goal report.argument proof` checks one
+proof directly. `verify` repeats the bounded search and checks the
+whole report, including coverage, usage and countermodels. In the
+first example `checked` is `Ok true`.
+
+The default limit is 256 proofs. Set `max_proofs` between 1 and 1024.
+Reaching that count yields `Partial` only if another proof exists.
+The separate `max_work` budget defaults to and is capped at 8,000,000
+units. Exceeding it returns a `Resource_limit` error.
 
 ## Acceptance checks
 
