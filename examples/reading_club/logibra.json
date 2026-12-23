@@ -1,0 +1,7 @@
+{
+  "schema": "logibra-project-0.1",
+  "language": "core-0.1",
+  "profile": "positive-rules-0.1",
+  "entry": "club/main.tfl",
+  "data": []
+}

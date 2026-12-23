@@ -3697,3 +3697,26 @@ OCaml 4.14.5. No runtime or test code changed.
   sizes. Three forced Dune runs passed. The final six focused suites
   passed 67 groups three times. The revised tests caught all 40
   isolated changes. Phase 27 remains next.
+
+## 2026-12-23
+
+### Step 27.1
+
+- The [project contract](docs/projects.md) uses the directory of the
+  explicitly selected `logibra.json` as its root. One entry supplies the
+  scope for questions. The manifest pins the language and profile.
+  Declared data counts toward build identity. Phase 34 will define how
+  external records can supply facts.
+- The [example](examples/reading_club/logibra.json) parsed as JSON with
+  the five required fields and matched the guide byte for byte. An
+  external OCaml check loaded its entry through the existing module
+  interface, checked the profile and file order, and compared
+  reports after relocation with a different working directory.
+  Four snapshots produced eight replayed answers and four private-name
+  refusals. A comment invalidated the earlier evidence. Adding Ben
+  to Staff changed his answer from open to yes.
+- Single-file `tfl check --json` gave identical output beside an absent,
+  valid or malformed manifest. All 24 module groups and 39 command
+  groups passed. This step adds a specification and example only.
+  The command implementation and fingerprint comparisons remain in
+  Steps 27.2 and 27.3.

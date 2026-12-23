@@ -59,8 +59,10 @@ support multi-file rule programs with source locations through replay.
 See the [reading club](docs/modules.md#questions-and-replay) and
 [independent checks](docs/test-audit-modules.md).
 
-**Next is [Step 27.1](#phase-27--reproducible-projects)**, defining the
-project manifest while keeping single-file execution manifest-free.
+**Step 27.1 is complete.** The [project manifest](docs/projects.md)
+defines the root, entry, language, profile and declared data.
+**Next is [Step 27.2](#phase-27--reproducible-projects)**, adding project
+checking, building and fingerprints. Single-file commands stay manifest-free.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1225,8 +1227,12 @@ An unrelated ambient file cannot change resolution.
 
 ### Phase 27 — Reproducible projects
 
-**27.1** Define the smallest manifest for roots, entry modules, profiles, language version
-and declared data. Keep single-file execution manifest-free.
+**27.1 · Define the project manifest. ✅ COMPLETE.** The
+[contract](docs/projects.md) fixes one directory root and entry module,
+the rule profile, language version, declared data and explicit selection.
+See the [reading club manifest](examples/reading_club/logibra.json),
+[reproducibility checks](docs/projects.md#reproducibility-checks)
+and [design verification](LOG.md#step-271).
 
 **27.2** Add project `tfl check` and `tfl build` with a fingerprint of compiler,
 language, options, sources and declared inputs.

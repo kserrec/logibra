@@ -1,0 +1,142 @@
+# Reproducible projects in Term Logibra
+
+**Step 27.1 defines the input contract.** Step 27.2 will add project
+commands and build fingerprints. The current [reading club](modules.md)
+still runs through the OCaml module interface.
+
+## One project, one entry
+
+Select a project by giving the exact path to its `logibra.json`.
+The containing directory is the project root. One entry file supplies
+the module identity and the scope for questions. Its imports determine
+the rest of the program. This gives the existing [module loader](modules.md#loading-a-snapshot)
+one root, one entry and one theory without a search path.
+
+Here is the [reading club manifest](../examples/reading_club/logibra.json).
+
+```json
+{
+  "schema": "logibra-project-0.1",
+  "language": "core-0.1",
+  "profile": "positive-rules-0.1",
+  "entry": "club/main.tfl",
+  "data": []
+}
+```
+
+The entry declares `Main`. Its import of `../people.tfl` resolves to
+`people.tfl` at the project root. The other import resolves to
+`club/members.tfl`, which also imports People. The linked order is
+People, Members, Main. People contributes its premises once.
+
+Project selection is explicit. Resolve a relative manifest argument
+against the caller's working directory once. Never search parent
+directories, inspect an ambient manifest or read options from the
+environment. A [single-file command](command-line.md#commands) such as
+`tfl check readers.tfl` ignores even a malformed `logibra.json` beside
+the file. A project request with a missing manifest fails without
+falling back to a single file.
+
+## The five fields
+
+Use a single UTF-8 JSON object without a byte order mark. Include
+each of the five members exactly once. Compare names after JSON
+escape decoding. Reject duplicate or unknown
+members, missing values, wrong types, invalid Unicode, comments,
+trailing commas and trailing non-whitespace. No defaults or version
+ranges apply.
+
+| Member | Required value |
+|---|---|
+| `schema` | The string `logibra-project-0.1`. This edition selects the [`modules-0.1` host syntax](modules.md#file-and-graph-contract). |
+| `language` | The string [`core-0.1`](core-language.md) for the underlying TFL expressions. |
+| `profile` | Either `positive-rules-0.1` or `acyclic-rules-0.1`. Every reachable module header, including the entry, must match exactly. |
+| `entry` | One root-relative path string ending in lowercase `.tfl`. Its header supplies the name, so the manifest cannot rename a module. |
+| `data` | An array of distinct root-relative file path strings. Use `[]` when there are no external inputs. |
+
+Declared data contributes its path and exact bytes to build identity.
+An empty file is a valid input and differs from an absent declaration.
+Data may contain arbitrary bytes. Diagnostics and build summaries must
+omit its contents. For example, `"data": ["roster.csv"]` requires that
+file at the root. Its extension selects no decoder and a row naming
+Ben creates no premise, binding or declaration.
+[Phase 34](../PLAN.md#phase-34--data-and-embedding)
+will define how a typed mapping can introduce facts.
+
+## Resolving and checking inputs
+
+1. Open the selected root once. Apply the [module filesystem rules](modules.md#file-and-graph-contract)
+   to the manifest, sources and data. Open regular files relative to
+   pinned directories, reject symlinks below the root and never open
+   dotenv names. The caller chooses the trusted root and must trust
+   its hard links and mounts.
+2. Check all field types, versions and path spellings before opening
+   any named input. Decode JSON escapes before checking paths.
+   Resolve entry and data paths from the root. Resolve imports from
+   the importing file. Use slash separators and the module rules for
+   lexical normalization, including rejection of escapes above the
+   root. A data path must end in a filename, excluding `.` and `..`,
+   and has no required suffix.
+   Paths are literal, with no pattern, variable or home expansion.
+3. Compare normalized paths by their UTF-8 bytes. Preserve case and
+   Unicode spelling. Reject duplicate data paths even if written
+   differently, such as `roster.csv` and `./roster.csv`. Reject
+   `logibra.json` and the entry itself as data.
+4. Load and validate the module graph in the [specified order](modules.md#file-and-graph-contract).
+   Check the profile against the manifest and reject any overlap
+   between imported source paths and declared data. Read data files
+   in ascending normalized path order. Use the same bytes for validation,
+   compilation and build identity. Never reopen an input merely to
+   compute its fingerprint. Concurrent edits can still affect which
+   bytes are read, as with the module loader.
+
+Limit the manifest to 65,536 bytes and two container levels, the
+object and its data array. Limit data to 128 files and 1,048,576 bytes
+combined, separate from the [module graph limits](modules.md#bounds-and-acceptance).
+Apply the 4,096-byte path limit before and after normalization and
+the 128-component limit after normalization. Charge parsing, path
+work, input bytes, linking and output to one project budget of at most
+eight million work units before expansion. A failed request publishes
+no partial build.
+
+Report invalid encoding at the first malformed byte. For malformed
+JSON or fields, give the manifest location and the offending member
+or array index when available. For a missing member, name the field
+and point to the object. An unsupported version or profile must
+identify the rejected value. A profile disagreement must identify
+both the expected profile and the conflicting module header. Report
+inaccessible inputs at their declaration or import, retaining the
+target path. Preserve source diagnostics inside modules. Distinguish
+file, syntax, compatibility and resource failures from logical results.
+
+## Reproducibility checks
+
+Two builds are equivalent when the compiler identity, effective options,
+decoded version and profile fields, normalized entry, ordered module
+identities, paths and exact source bytes, and sorted data paths and
+bytes agree. Project location, timestamps, JSON formatting, member
+order and data array order have no effect. Source comments count
+because [proof replay](modules.md#questions-and-replay) retains them.
+The build fingerprint identifies these inputs. Its encoding and the
+compiled output format belong to Step 27.2.
+
+Use the reading club as the first clean-build comparison. For the
+original inputs check Ada's eligibility (`yes`), Ben's (`open`),
+the refused private reference to Staff and replay of both answers.
+Record completed and refused requests, work, proof size and elapsed
+time separately. Compare the compiled program and fingerprint across
+the following changes, starting each case from a clean copy. On every
+successful build repeat those checks with the expected changes below.
+
+| Change | Required outcome |
+|---|---|
+| Relocate the directory, change working directory, write `./club/main.tfl` for the entry and reorder JSON members | Same program and fingerprint |
+| Add an unreferenced `roster.csv` containing `Ben` and a newline | Same program and fingerprint |
+| Add that file and list it in `data`, then change one byte in it | Each change to the declared inputs changes the fingerprint. Both verdicts stay the same. |
+| Declare two files and reverse their array order | Same program and fingerprint as the other ordering |
+| Append a comment to `people.tfl` | New fingerprint and source evidence, same verdicts |
+| Append `±Ben*+Staff` to `people.tfl` | New fingerprint. Ben becomes eligible and the old evidence fails against the new snapshot. |
+| Change only the manifest profile to `acyclic-rules-0.1` | Refuse the mismatch with Main even if the rules could pass the other profile |
+| List both `roster.csv` and `./roster.csv`, or list `people.tfl` as data | Refuse duplicate inputs or a source used as data |
+| Declare 128 files totaling exactly 1,048,576 bytes, then add a byte or a 129th file | Accept the boundary and refuse either excess with a resource diagnostic |
+| Omit `entry`, repeat a key, declare an escaping path or list a missing file | Refuse each case, publish nothing, then succeed after the input is restored |

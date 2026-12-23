@@ -141,7 +141,9 @@ opam exec -- dune exec examples/reading_club.exe
 ```
 
 Use `Tfl.Modules` with an explicit project root in OCaml. The existing
-single-file commands continue to read their original syntax.
+single-file commands continue to read their original syntax. The
+[project manifest design](docs/projects.md) shows how the planned
+project commands will select the same entry and rule profile.
 
 ## Ask which named people are Readers
 
