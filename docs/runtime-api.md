@@ -57,6 +57,15 @@ source span, canonical source spelling, inference canonical form, and determinis
 reading. A file loader adds the exact path without changing the span. A caller cannot
 construct a partially validated runtime program by filling a public record itself.
 
+### In-memory sessions
+
+Embedding clients and `tfl repl` share [`Tfl.Session`](sessions.md).
+Pass `Session.runtime session` to any compiled-program operation.
+Each successful edit supplies a new immutable version. The
+`logibra-engine` request format still takes a complete program per
+operation. For a long-lived editable process use the
+[REPL stream](command-line.md#repl).
+
 ### Declarations
 
 `Tfl.Runtime.declarations program` returns the explicit

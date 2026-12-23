@@ -65,8 +65,8 @@ check the manifest and fingerprint the linked program and declared data.
 relocation, changed inputs and configuration failures.
 The [follow-up review](docs/test-audit-projects.md#phase-27-follow-up)
 includes deep working directories, root types and work limits.
-**Next is [Step 28.2](#phase-28--incremental-sessions)**, sharing atomic
-edits between the REPL and embedding clients.
+**Next is [Step 28.3](#phase-28--incremental-sessions)**, measuring reuse
+and replaying integrity checks after edits.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1258,7 +1258,9 @@ A changed semantic input cannot reuse the previous build silently.
 add, replace and retract physical lines while preserving the last good
 snapshot on failure. See the [checks](LOG.md#step-281).
 
-**28.2** Share that session between REPL and embedding clients.
+**28.2 · Share the session. ✅ COMPLETE.** The [REPL](docs/command-line.md#repl)
+and [embedding example](docs/sessions.md#try-an-edit) use the same API.
+See the [checks](LOG.md#step-282).
 
 **28.3** Invalidate only affected names, indexes, rule components, consistency results
 and proofs where measured cost justifies it. Include retraction of the last external

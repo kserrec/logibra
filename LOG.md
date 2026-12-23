@@ -3805,3 +3805,14 @@ OCaml 4.14.5. No runtime or test code changed.
   cover duplicate occurrences, Unicode and CRLF, earlier uses of a changed
   declaration, retained versions, invalid edits and the byte, line and
   proposition boundaries.
+
+### Step 28.2
+
+- The [REPL](docs/command-line.md#repl) and installed OCaml consumer
+  use the same session operations. The human listing escapes control
+  characters. The JSON stream preserves line contents and reports edit
+  status and the new statement and declaration locations.
+- All 45 command and five session groups passed, as did the install
+  build and library consumer. Verified file preservation, malformed
+  commands, failed reload after edits and successful reload from disk.
+  The existing engine continues to take complete programs.

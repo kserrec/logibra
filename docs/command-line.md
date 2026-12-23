@@ -286,8 +286,8 @@ display aid and never determines the formal parse or a verdict.
 
 ### `repl`
 
-`repl` loads and compiles the file once, then keeps that immutable compiled program for a
-complete interactive session. The initial load is all-or-nothing and has the same file,
+`repl` starts an [in-memory session](sessions.md) from a single file.
+The initial load is all-or-nothing and has the same file,
 UTF-8, compile, and location behavior as `check`. These commands are accepted one per
 physical input line:
 
@@ -302,6 +302,10 @@ signed-equivalence LEFT <=> RIGHT
 describe TERM
 consistency
 equivalence LEFT <=> RIGHT
+lines
+add TEXT
+replace LINE TEXT
+retract LINE
 reload
 help
 quit
@@ -312,7 +316,21 @@ quit
 Both comparisons use `<=>` outside quoted names to separate two propositions.
 They are independent of the loaded program. `reload` reads the original path
 again and replaces the session program only after the entire new file loads and compiles.
-A failed reload reports every diagnostic and retains the last valid compiled program.
+A failed reload reports every diagnostic and retains the last valid compiled program,
+including unsaved edits. A successful reload discards all edits.
+
+`lines` numbers the current source from one, including blank lines and comments.
+`add` appends one line. `replace` and `retract` take a positive decimal
+line number from that listing. The latter removes the line and renumbers
+subsequent lines. Use `--` for an empty comment. These commands never write
+the file. Quitting loses the edits. See the [precise line rules](sessions.md#atomic-changes).
+
+In JSON mode `lines` returns `file` and a `lines` array in physical order,
+without LF terminators. Successful edits return the same fields as a successful
+`reload`, with the edit verb as `operation`. The path labels the in-memory
+version. A failed compilation reports candidate locations, and subsequent
+queries still refer to the preceding successful version. A malformed command
+gives a usage diagnostic.
 
 The REPL separates a command from its argument at a space or tab. It
 trims surrounding ASCII spaces, tabs, carriage returns, line feeds and

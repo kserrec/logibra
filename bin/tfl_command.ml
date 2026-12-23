@@ -27,6 +27,7 @@ let cli_schema = "tfl-cli-0.1"
 let repl_schema = "tfl-repl-0.1"
 
 open Terminal_field
+module Session = Tfl.Session
 
 let usage =
   {|Usage:
@@ -83,8 +84,14 @@ let repl_help =
       Check the loaded program for a contradiction.
   equivalence LEFT <=> RIGHT
       Compare two propositions. The <=> delimiter is command syntax.
+  lines
+      Show the current source with physical line numbers.
+  add TEXT
+  replace LINE TEXT
+  retract LINE
+      Edit one line in memory. The file stays on disk as it was.
   reload
-      Reload the original file. A failed reload keeps the current program.
+      Discard edits on success. A failed reload keeps the current program.
   help
       Show this command list.
   quit
@@ -662,6 +669,8 @@ type repl_command =
   | Repl_consistency
   | Repl_equivalence of string * string
   | Repl_signed_equivalence of string * string
+  | Repl_lines
+  | Repl_edit of Session.edit
   | Repl_reload
   | Repl_help
   | Repl_quit
@@ -826,6 +835,25 @@ let parse_repl_command line =
           else Repl_signed_equivalence (left, right))
         (split_equivalence_pair command argument)
   | "reload" -> takes_no_argument Repl_reload
+  | "lines" -> takes_no_argument Repl_lines
+  | "add" ->
+      if argument = "" then Error "add requires source text"
+      else Ok (Repl_edit (Add argument))
+  | "replace" | "retract" ->
+      let digits, text = command_and_argument argument in
+      let number =
+        if String.for_all (function '0' .. '9' -> true | _ -> false) digits then
+          int_of_string_opt digits
+        else None
+      in
+      (match number with
+       | Some n when n > 0 ->
+           if command = "replace" then
+             if text = "" then Error "replace requires source text"
+             else Ok (Repl_edit (Replace (n,text)))
+           else if text = "" then Ok (Repl_edit (Retract n))
+           else Error "retract takes only a line number"
+       | _ -> Error (command ^ " requires a positive decimal line number"))
   | "help" -> takes_no_argument Repl_help
   | "quit" -> takes_no_argument Repl_quit
   | unknown -> Error (Printf.sprintf "unknown interactive command %S" unknown)
@@ -909,18 +937,37 @@ let run_repl_equivalence ~json loaded left right =
   |> emit_repl_operation ~json ~operation:"equivalence"
        ~input_label:"equivalence"
 
-let reload_repl ~json path loaded =
-  match Tfl.Source_file.load path with
-  | Ok reloaded ->
-      emit_repl_result ~json "reload" Command_status.Success
-        (loaded_summary "Reloaded" reloaded)
-        (loaded_fields reloaded);
-      reloaded
+let show_lines ~json session =
+  let text = Session.source session in
+  let lines =
+    if text = "" then []
+    else
+      let last = String.length text - 1 in
+      let body = if text.[last] = '\n' then String.sub text 0 last else text in
+      String.split_on_char '\n' body
+  in
+  let human = match lines with
+    | [] -> "Empty source."
+    | _ -> List.mapi (fun i line ->
+        Printf.sprintf "%d  %s" (i+1) (escape_terminal_field line)) lines
+        |> String.concat "\n"
+  in
+  emit_repl_result ~json "lines" Command_status.Success human
+    [file_field (Session.snapshot session); "lines", `List (List.map (fun s -> `String s) lines)]
+
+let update_repl ~json session operation result =
+  match result with
+  | Ok next ->
+      let loaded = Session.snapshot next in
+      let action = if operation = "reload" then "Reloaded" else "Updated in memory" in
+      emit_repl_result ~json operation Command_status.Success
+        (loaded_summary action loaded) (loaded_fields loaded);
+      next
   | Error failures ->
-      emit_repl_failure ~json "reload"
+      emit_repl_failure ~json operation
         (status_of_source_failures failures)
         (List.map source_diagnostic failures);
-      loaded
+      session
 
 let run_repl ~json path =
   let loaded = load_or_fail ~json "repl" path in
@@ -929,7 +976,8 @@ let run_repl ~json path =
   emit_repl_result ~json "ready" Command_status.Success
     (loaded_summary "Loaded" loaded ^ "\nType \"help\" for commands.")
     (loaded_fields loaded);
-  let rec loop loaded =
+  let rec loop session =
+    let loaded = Session.snapshot session in
     match
       Repl_input.read_line history ~mode:input_mode ~prompt:"tfl> "
         ~display:escape_terminal_field
@@ -939,7 +987,7 @@ let run_repl ~json path =
           [ ("reason", `String "end-of-input") ]
     | Repl_input.Interrupted ->
         output_human "Interrupted. The loaded program is unchanged.";
-        loop loaded
+        loop session
     | Repl_input.Line_too_long ->
         let diagnostic =
           unlocated_diagnostic ~class_name:"resource_limit"
@@ -950,7 +998,7 @@ let run_repl ~json path =
         in
         emit_repl_failure ~json "command" Command_status.Input_failure
           [ diagnostic ];
-        loop loaded
+        loop session
     | Repl_input.Display_limit ->
         let diagnostic =
           unlocated_diagnostic ~class_name:"resource_limit"
@@ -963,38 +1011,47 @@ let run_repl ~json path =
         in
         emit_repl_failure ~json "command" Command_status.Input_failure
           [ diagnostic ];
-        loop loaded
+        loop session
     | Repl_input.Line line -> (
         match parse_repl_command line with
         | Error message ->
             emit_repl_failure ~json "command" Command_status.Input_failure
               [ repl_usage_diagnostic message ];
-            loop loaded
-        | Ok Repl_empty -> loop loaded
+            loop session
+        | Ok Repl_empty -> loop session
         | Ok Repl_quit ->
             emit_repl_result ~json "quit" Command_status.Success "Goodbye."
               [ ("reason", `String "command") ]
         | Ok Repl_help ->
             emit_repl_result ~json "help" Command_status.Success repl_help
               [ ("usage", `String repl_help) ];
-            loop loaded
-        | Ok Repl_reload -> loop (reload_repl ~json path loaded)
+            loop session
+        | Ok Repl_lines ->
+            show_lines ~json session;
+            loop session
+        | Ok (Repl_edit edit) ->
+            let operation = match edit with
+              | Add _ -> "add" | Replace _ -> "replace" | Retract _ -> "retract" in
+            loop (update_repl ~json session operation (Session.apply session edit))
+        | Ok Repl_reload ->
+            let result = Result.map Session.of_loaded (Tfl.Source_file.load path) in
+            loop (update_repl ~json session "reload" result)
         | Ok (Repl_request request) ->
             let operation, input_label = request_labels request in
             evaluate loaded request |> emit_repl_operation ~json ~operation ~input_label;
-            loop loaded
+            loop session
         | Ok Repl_consistency ->
             run_repl_consistency ~json loaded;
-            loop loaded
+            loop session
         | Ok (Repl_signed_equivalence (left, right)) ->
             signed_equivalence left right
             |> emit_repl_operation ~json ~operation:"signed-equivalence" ~input_label:"equivalence";
-            loop loaded
+            loop session
         | Ok (Repl_equivalence (left, right)) ->
             run_repl_equivalence ~json loaded left right;
-            loop loaded)
+            loop session)
   in
-  match loop loaded with
+  match loop (Session.of_loaded loaded) with
   | () -> ()
   | exception error ->
       let unexpected = Command_status.unexpected_failure error in

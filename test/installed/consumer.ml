@@ -105,6 +105,19 @@ let finite () =
   let selection = get (Finite.find ~size:2 ~premises ~query ~select:["?x"] ()) in
   expect "finite projection" (List.length selection.supported = 1)
 
+let session () =
+  let open Session in
+  let start = Result.get_ok (compile "@object a*\n@term Reader") in
+  let goal = "±a*+Reader" in
+  let yes = Result.get_ok (apply start (Add goal)) in
+  let no = Result.get_ok (apply yes (Replace (3,"±a*−Reader"))) in
+  let cleared = Result.get_ok (apply no (Retract 3)) in
+  let verdict s = Answer_policy.verdict (get (S.ask (runtime s) goal)).result.answer in
+  expect "atomic session edits"
+    (Result.is_error (apply yes (Replace (3,"±a*+"))) &&
+     verdict start = Open && verdict yes = Yes && verdict no = No && verdict cleared = Open)
+
 let () =
+  session ();
   signed (); named (); statements (); relations (); tuples (); finite ();
   print_endline "Installed Logibra library checks passed"

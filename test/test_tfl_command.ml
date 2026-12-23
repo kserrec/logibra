@@ -1778,6 +1778,49 @@ let () =
           let code,out=run_from (Filename.dirname path) ["support";path;q] in
           check (code=0 && contains out "\\u{200B}" && not (contains out "\u{200B}"))
             "raw control in proof"));
+  test "edits use current physical lines and preserve the file and prior answers" (fun () ->
+      let open Yojson.Safe.Util in
+      let text = "-- notes\n\n±a*+Reader\n" in
+      with_temp text (fun path ->
+          let session = start_session (Filename.dirname path) ["repl";"--json";path] in
+          let command line = send session line; event session in
+          let lines () = command "lines" |> member "lines" |> to_list |> List.map to_string in
+          let support () = command "support ±a*+Reader" |> member "state" in
+          Fun.protect ~finally:(fun () -> ignore (stop_session session)) (fun () ->
+              let initial = member "statements" (event session) in
+              check (lines () = ["-- notes";"";"±a*+Reader"]) "physical line numbering";
+              let added = command "add  ±a*−Reader  " in
+              check (string_field "operation" added="add" && member "file" added=`String path
+                     && support ()=`String "both") "add";
+              let replaced = command "replace\t3\t@term Reader" in
+              check (member "declarations" replaced |> index 0 |> member "statement_id" = `Int 1
+                     && support ()=`String "opposed-only") "replace";
+              let before = lines () in
+              List.iter (fun line ->
+                  let r = command line in
+                  check (member "ok" r=`Bool false && int_field "command_exit_status" r=2
+                         && lines ()=before && support ()=`String "opposed-only") line)
+                ["add";"add -- \255";"replace 3";"replace 3 ±a*+";"replace +1 --";
+                 "retract 0";"retract 0x1";"retract 5";"retract 2 3";"lines 1"];
+              let removed = command "retract 2" in
+              check (member "statements" removed |> index 1 |> member "line" = `Int 3
+                     && lines ()=["-- notes";"@term Reader";"±a*−Reader"]) "retract";
+              check_eq (In_channel.with_open_bin path In_channel.input_all) text;
+              replace_file path "±a*+";
+              check (member "ok" (command "reload")=`Bool false &&
+                     support ()=`String "opposed-only") "lost edits on failed reload";
+              replace_file path text;
+              check (member "statements" (command "reload")=initial &&
+                     support ()=`String "supported-only") "reload retained unsaved changes";
+              ignore (command "quit"))));
+  test "human session shows editable line numbers and escapes source controls" (fun () ->
+      with_temp "" (fun path ->
+          let code,out,err = run_from_input_streams (Filename.dirname path) ["repl";path]
+              "lines\nadd -- \027[1m\nadd ±a*+Reader\nlines\nretract 1\nlines\nquit\n" in
+          check (code=0 && err="" && contains out "Empty source." &&
+                 contains out "Updated in memory" && contains out "1  -- \\x1B[1m" &&
+                 not (contains out "\027") && contains out "2  ±a*+Reader" &&
+                 contains out "1  ±a*+Reader") "unsafe or ambiguous output"));
   test "integrity in a loaded session matches fresh checks across atomic reloads" (fun () ->
       let open Yojson.Safe.Util in
       with_temp "±a*+Reader\n±b*+Book\n" (fun path ->

@@ -35,6 +35,44 @@ After success, get statements, name mentions, answers and proofs from
 the new version together. Statement IDs and spans can move. A statement
 ID counts logical inputs and is unsuitable as an edit address.
 
+## Try an edit
+
+Run `tfl repl examples/disputed.tfl`. Try these commands in order.
+
+```text
+lines
+support ±a*+Reader
+retract 2
+support ±a*+Reader
+replace 1 ±a*+
+support ±a*+Reader
+add ±a*−Reader
+support ±a*+Reader
+reload
+quit
+```
+
+Reader starts with both signs. Removing line 2 leaves two positive
+occurrences. The incomplete replacement is rejected, so both positive
+occurrences remain. Adding the denial restores the dispute. Reload
+restores the original line order. See the [REPL stream](command-line.md#repl)
+for JSON output and argument trimming.
+
+An embedding can branch from any retained version. This example returns
+either a new session or a list of located diagnostics.
+
+```ocaml
+let remove_dispute () =
+  let open Tfl.Session in
+  let ( let* ) = Result.bind in
+  let* start = compile "±a*+Reader\n±a*−Reader" in
+  apply start (Retract 2)
+```
+
+Pass `Tfl.Session.runtime` of the result to `Tfl.Support.ask` or
+another runtime operation. The [standalone consumer](../test/installed/consumer.ml)
+checks the signed verdict in four versions.
+
 ## Acceptance workload
 
 Start with two names, disputed Reader facts, a duplicate positive fact and
