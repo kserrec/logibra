@@ -15,7 +15,7 @@ let run ?(domain=Allow_empty) fragment premises goal expected =
   if domain=Allow_empty then (
     let direct=ok (Binary.ask ~premises:(List.map (fun s -> s.tfl) r.argument.premises)
                        ~goal:r.argument.goal.tfl ()) in
-    check (direct.answer=r.answer) "direct binary replay");
+    check (verdict direct.answer=expected) "direct binary verdict");
   r
 let example fragment ps q expected=ignore (run fragment ps q expected)
 let read fragment goal=compile ~fragment ~domain:Allow_empty ~premises:[] ~goal ()
@@ -57,4 +57,19 @@ let () =
       example S_dagger ["all(P,~P)";"some(P,P)"] "all(A,A)" Conflict;
       example S_dagger [] "some(A,~A)" No;
       refused Outside_fragment (read A "all(A,~A)"));
+  test "R Table 6 requires an inhabited object and preserves verb polarity" (fun () ->
+      let ps=["all(Dog,all(Cat,see))";"all(Dog,some(Mouse,see))"] in
+      let goal="all(Dog,some(Cat,see))" in
+      ignore (run ~domain:Nonempty R (ps@["some(Mouse,some(Cat,see))"]) goal Yes);
+      example R ps goal Open;
+      target R goal "−Dog+(see+Cat)";
+      target R "all(Dog,∃(Cat,~see))" "−Dog−(see−Cat)";
+      target R "all(Dog,all(Cat,¬see))" "−Dog−(see+Cat)";
+      example R ["some(Dog,some(Cat,~see))"] "all(Dog,all(Cat,see))" No;
+      example R ["some(some(Cat,see),Dog)"] "some(Cat,some(Dog,see))" Open;
+      example R ["all(some(Cat,see),~Dog)"] "all(Dog,all(Cat,~see))" Yes;
+      List.iter (fun s -> refused Outside_fragment (read R s))
+        ["all(~Dog,Cat)";"all(A,some(~B,r))";"all(some(A,r),B)";
+         "some(A,all(some(B,s),r))";"all(A,some(B,r₂₁))"];
+      refused Outside_fragment (read S_dagger goal));
   finish "Moss"

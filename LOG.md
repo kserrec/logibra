@@ -3547,3 +3547,16 @@ OCaml 4.14.5. No runtime or test code changed.
   negative answers, inconsistent premises, both complement spellings
   and the empty-domain distinction. The positive languages reject
   complemented nouns.
+
+### Step 16.2d
+
+- With the ordinary last-in-first-out queue, the denial in Table 6
+  exceeded 32 points even after reversing the claims. Each fresh
+  individual could introduce a new witness ahead of the Dog or Cat
+  obligation that would close the branch. Moss search and replay
+  now serve the oldest witness first. The binary entry points retain
+  their prior order, rules and budgets.
+- Four Moss groups and 19 binary and scope groups passed. Table 6
+  holds. Removing the premise supplying a cat leaves it open.
+  Checked swapped pairs, missing edges, empty object classes, both
+  object quantifiers, disallowed nesting and role suffixes.

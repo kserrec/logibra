@@ -29,17 +29,21 @@ let run ?(limit=Derive.default_max_work) ~premises ~goal f =
       let vocab,facts=obligations b claims q.claim in
       f b ps q vocab facts)
 
-let replay b vocab facts answer =
-  let check side = Tableau.verify b vocab (facts side) in
+let replay_with verify b vocab facts answer =
+  let check side = verify b vocab (facts side) in
   match answer with
   | Inconsistent proof -> check Base (Closed proof)
   | Compared {base;positive;negative} ->
       check Base (Model base) && check With_denial positive && check With_query negative
 
-let checked b vocab facts =
-  let answer = decide (fun side -> Ok (Tableau.solve b vocab (facts side))) |> Result.get_ok in
-  if not (replay b vocab facts answer) then failwith "Binary evidence failed replay";
+let replay = replay_with Tableau.verify
+
+let checked_with solve verify b vocab facts =
+  let answer = decide (fun side -> Ok (solve b vocab (facts side))) |> Result.get_ok in
+  if not (replay_with verify b vocab facts answer) then failwith "Binary evidence failed replay";
   answer
+
+let checked = checked_with Tableau.solve Tableau.verify
 
 let ask ?limit ~premises ~goal () =
   run ?limit ~premises ~goal (fun b premises goal vocab facts ->

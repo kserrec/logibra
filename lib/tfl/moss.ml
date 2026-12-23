@@ -1,4 +1,4 @@
-type fragment = A | S | S_dagger
+type fragment = A | S | S_dagger | R
 type domain = Allow_empty | Nonempty
 type source = { written:string; span:Source.span; tfl:string }
 type argument = {
@@ -12,16 +12,24 @@ type report = {
 open Answer_policy
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
-type term = Noun of string * bool
+type verb = { base:string; negated:bool }
+type term = Noun of string * bool | Clause of bool * term * verb
 type formula = { every:bool; left:term; right:term }
 type parsed = { source:source; original:formula; claim:Binary_form.claim }
 exception Malformed of string
 
-let positive (Noun (_,negative))=not negative
+let positive = function Noun (_,negative) -> not negative | Clause (_,_,v) -> not v.negated
+let noun = function Noun _ -> true | Clause _ -> false
+let unary = function Noun _ -> true | Clause (_,t,_) -> noun t && positive t
 let admit fragment f =
   match fragment with
-  | A | S -> (fragment=S || f.every) && positive f.left && positive f.right
-  | S_dagger -> true
+  | A | S -> (fragment=S || f.every) && noun f.left && noun f.right &&
+             positive f.left && positive f.right
+  | S_dagger -> noun f.left && noun f.right
+  | R ->
+      unary f.left && unary f.right &&
+      ((noun f.left && positive f.left) ||
+       (noun f.right && positive f.right<>f.every))
 
 (* Keep the offsets of the source notation. Only name tokens are read
    by the TFL lexer, so quoted names never introduce operators. *)
@@ -55,15 +63,32 @@ let read fragment focus written =
       | "all",false -> true | "some",false -> false
       | _ -> raise (Malformed "Expected all or some") in
   let negative ()=take 126 || take 0xac in
-  let term () =
-    let neg=negative () in
-    Noun (fst (name ()),neg) in
+  let verb () =
+    let negated=negative () in
+    let base=fst (name ()) in
+    if not (Ground_terms.plain_base base) then
+      Infer.engine_error "A verb cannot end in a role subscript";
+    {base;negated} in
+  let rec term depth =
+    if depth>24 then Safe.refuse_limit "Moss clauses exceed depth 24";
+    let clause every =
+      expect 40 "Expected '('";
+      let obj=term (depth+1) in comma ();
+      let v=verb () in close ();
+      Clause (every,obj,v) in
+    if next ()=0x2200 || next ()=0x2203 then clause (quantity ())
+    else
+      let neg=negative () in
+      let s,quoted=name () in
+      if not quoted && not neg && (s="all" || s="some") && next ()=40
+      then clause (s="all")
+      else Noun (s,neg) in
   ignore (next ());
   let start_offset= !at in
   let every=quantity () in
   expect 40 "Expected '('";
-  let left=term () in comma ();
-  let right=term () in close ();
+  let left=term 0 in comma ();
+  let right=term 0 in close ();
   let range=Source.range ~start_offset ~end_offset:!at in
   if next ()<>(-1) then raise (Malformed "Unexpected trailing input");
   focus:=range;
@@ -75,7 +100,13 @@ let read fragment focus written =
 let translate f =
   let open Ast in
   let atom name=Atom {name;singular=false} in
-  let term (Noun (s,neg))=if neg then Neg (atom s) else atom s in
+  let rec term = function
+    | Noun (s,neg) -> if neg then Neg (atom s) else atom s
+    | Clause (every,obj,v) ->
+        (* Missing at least one edge is failure to have every edge. *)
+        let sign=if every<>v.negated then Minus else Plus in
+        let rel=Rel {head=atom v.base;objects=[Infer.st sign (term obj)]} in
+        if v.negated then Neg rel else rel in
   let predicate=match term f.right with
     | Neg t -> Infer.st Minus t
     | t -> Infer.st Plus t in
@@ -118,7 +149,11 @@ let models b domain ps q side (m:Binary_form.model) =
       if i=m.size then every
       else if guard i && body i<>every then not every else loop (i+1) in
     loop 0 in
-  let holds (Noun (name,neg)) i=Facts.mem (Class ((name,false),i)) facts <> neg in
+  let rec holds t i = match t with
+    | Noun (name,neg) -> Facts.mem (Class ((name,false),i)) facts <> neg
+    | Clause (every,obj,v) ->
+        quantify every (holds obj) (fun j ->
+            Facts.mem (Edge (v.base,i,j)) facts <> v.negated) in
   let true_of {original=f;_}=quantify f.every (holds f.left) (holds f.right) in
   (domain=Allow_empty || m.size>0) && List.for_all true_of ps &&
   match side with Base -> true | With_denial -> not (true_of q) | With_query -> true_of q
@@ -149,12 +184,16 @@ let run max_work fragment domain premises goal use =
 let compile ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal () =
   run max_work fragment domain premises goal (fun _ a _ _ _ -> a)
 
+let solve=Binary_tableau.solve_with ~oldest_first:true
+let replay=Binary_tableau.verify_with ~oldest_first:true
+
 let ask ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal () =
   run max_work fragment domain premises goal (fun b argument vocab facts check ->
-      let answer=Binary.checked b vocab facts in
+      let answer=Binary.checked_with solve replay b vocab facts in
       if not (check answer) then failwith "Model fails Moss source evaluation";
       {argument;answer})
 
 let verify ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal report =
   run max_work fragment domain premises goal (fun b argument vocab facts check ->
-      argument=report.argument && Binary.replay b vocab facts report.answer && check report.answer)
+      argument=report.argument && Binary.replay_with replay b vocab facts report.answer &&
+      check report.answer)

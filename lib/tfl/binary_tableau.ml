@@ -53,7 +53,7 @@ let start claims =
   {seen=Demands.empty;n=0;owners=Atomic.Atoms.empty;unassigned=None;
    facts=Facts.empty;all=[];todo;witnesses=[]}
 
-let step b vocab state =
+let step_with ~oldest_first b vocab state =
   let pay = Derive.consume_work b in
   let rec next s =
     pay 16;
@@ -80,6 +80,16 @@ let step b vocab state =
             (* Both vocabulary and owner map use the structural atom order. *)
             Done {size=s.n;owners=Atomic.Atoms.bindings s.owners;facts}
         | [],req::rest ->
+            (* A fresh witness can generate further existential jobs on
+               its own. Serve older requests first when checking Moss
+               clauses so that a pending contradiction gets its turn. *)
+            let req,rest =
+              if not oldest_first || rest=[] then req,rest
+              else (
+                pay (2 * List.length s.witnesses);
+                match List.rev s.witnesses with
+                | x::xs -> x,List.rev xs
+                | [] -> assert false) in
             choose Witness (fun j s ->
                 {s with witnesses=rest;todo=Demand (j,req.guard,true)::body req j::s.todo})
         | job::todo,_ ->
@@ -133,11 +143,13 @@ let step b vocab state =
             | _ -> expand s
   in next state
 
-let solve b vocab claims =
+let step = step_with ~oldest_first:false
+
+let solve_with ~oldest_first b vocab claims =
   let rec search depth s =
     if depth>=depth_limit then
       Safe.refuse_limit (Printf.sprintf "Binary search reached branch depth %d" depth_limit);
-    match step b vocab s with
+    match step_with ~oldest_first b vocab s with
     | Fail f -> Closed (Clash f)
     | Done m -> Model m
     | Branch (rule,n,child) ->
@@ -149,12 +161,14 @@ let solve b vocab claims =
         in cover 0 []
   in search 0 (start claims)
 
-let verify b vocab claims = function
+let solve = solve_with ~oldest_first:false
+
+let verify_with ~oldest_first b vocab claims = function
   | Model m -> satisfies b vocab claims m
   | Closed proof ->
       let rec check depth s p =
         depth<depth_limit &&
-        match step b vocab s,p with
+        match step_with ~oldest_first b vocab s,p with
         | Fail f,Clash g -> f=g
         | Branch (rule,n,child),Split (given,proofs) ->
             let rec cover i = function
@@ -163,3 +177,5 @@ let verify b vocab claims = function
             in rule=given && cover 0 proofs
         | _ -> false
       in check 0 (start claims) proof
+
+let verify = verify_with ~oldest_first:false
