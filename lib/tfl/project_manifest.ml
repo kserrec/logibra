@@ -12,7 +12,7 @@ type t = {
   entry : string;
   entry_site : site;
   mode : Rule_engine.mode;
-  data : site Names.t;
+  data : (string * site) Names.t;
 }
 
 let parse budget path source =
@@ -65,17 +65,20 @@ let parse budget path source =
     expect '[' "Expected an array of paths for data";
     let rec item index paths =
       space ();
-      if index >= max_data_files then fail (at ()) Resource_limit "More than 128 data files";
       let label = Printf.sprintf "data[%d]" index in
+      (* A closing bracket after a comma is a missing item, including
+         at the file limit. Only a string can begin another path. *)
+      if index >= max_data_files && !i < length && cps.(!i)=0x22 then
+        fail (at ()) Resource_limit ("More than 128 data files at " ^ label);
       if !i < length && (cps.(!i)=0x5b || cps.(!i)=0x7b) then
         fail (at ()) Resource_limit ("Manifest nesting exceeds two levels at " ^ label);
       let site = string label in
       let path = check_path ~data:true label site in
       if path=filename || Names.mem path paths then
         fail site Name_resolution (label ^ " repeats an input path: " ^ path);
-      let paths = Names.add path site paths in
+      let paths = Names.add path (label,site) paths in
       if take ']' then paths
-      else (expect ',' "Expected a comma or ] in data"; item (index+1) paths) in
+      else (expect ',' ("Expected a comma or ] after " ^ label); item (index+1) paths) in
     if take ']' then Names.empty else item 0 Names.empty in
   space ();
   let start = at () in
@@ -91,7 +94,7 @@ let parse budget path source =
     let value = if name="data" then (data := data_files (); key) else string name in
     values := Names.add name value !values;
     if not (take '}') then (
-      expect ',' "Expected a comma or } in project manifest";
+      expect ',' ("Expected a comma or } after " ^ name);
       member ()) in
   if not (take '}') then member ();
   space ();
@@ -114,6 +117,6 @@ let parse budget path source =
   let entry = check_path ~data:false "entry" entry_site in
   ignore (required "data");
   (match Names.find_opt entry !data with
-   | Some site -> fail site Name_resolution ("Entry also declared as data: " ^ entry)
+   | Some (label,site) -> fail site Name_resolution (label ^ " repeats the entry: " ^ entry)
    | None -> ());
   {entry;entry_site;mode;data= !data}

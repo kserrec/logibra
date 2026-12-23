@@ -129,7 +129,7 @@ let with_fd fd f =
 
 type input = Manifest | Module | Data
 
-let read ?(input=Module) budget root ~remaining ~request path =
+let read ?(input=Module) ?(label="") budget root ~remaining ~request path =
   (* Reserve the fixed cost before opening anything. Bound the read
      itself by both allowances so even malformed UTF-8 fits the budget. *)
   Derive.consume_work budget 512;
@@ -143,24 +143,26 @@ let read ?(input=Module) budget root ~remaining ~request path =
     try descend root (String.split_on_char '/' path)
     with Unix.Unix_error (err,op,_) ->
       Error (diagnostic File path (op ^ " — " ^ Unix.error_message err)) in
+  let refuse kind message = match request with
+    | Some at -> fail at kind (label ^ message)
+    | None -> stop kind path (label ^ message) in
   match result with
   | Ok contents ->
       if contents<>"" then Derive.consume_work budget (2 * String.length contents);
       contents
   | Error {kind=Resource_limit;_} when limit < remaining ->
-      stop Resource_limit path (Printf.sprintf "Module loading exceeded the %d-unit work limit" budget.limit)
+      if input=Module && label="" then
+        stop Resource_limit path (Printf.sprintf "Module loading exceeded the %d-unit work limit" budget.limit)
+      else refuse Resource_limit
+          (Printf.sprintf "Reading %s exceeded the %d-unit work limit" path budget.limit)
   | Error {kind=Resource_limit;_} when input=Manifest ->
       stop Resource_limit path "Project manifest exceeds 65536 bytes"
   | Error {kind=Resource_limit;_} when input=Data ->
-      stop ?at:request Resource_limit (match request with Some at -> at.path | None -> path)
-        ("Declared data exceeds 1048576 bytes at " ^ path)
-  | Error ({kind=File;message;_} as d) ->
-      (match request with
-       | None -> raise (Stop d)
-       | Some at ->
-           let message = if String.starts_with ~prefix:(path ^ ": ") message then message
-             else path ^ " — " ^ message in
-           fail at File message)
+      refuse Resource_limit ("Declared data exceeds 1048576 bytes at " ^ path)
+  | Error {kind=File;message;_} when Option.is_some request ->
+      let message = if String.starts_with ~prefix:(path ^ ": ") message then message
+        else path ^ " — " ^ message in
+      refuse File message
   | Error d -> raise (Stop d)
 
 let import at cps start =
@@ -237,7 +239,7 @@ type visit_state = Visiting | Loaded
 
 (* The entry has already been normalized. A project keeps this same
    descriptor open for its manifest, module graph and declared data. *)
-let load_from ?project budget ~entry fd =
+let load_from ?project ?(data=Names.empty) budget ~entry fd =
   let files = Hashtbl.create 16 and owners = Hashtbl.create 16 and order = ref [] in
   let remaining = ref Safe.max_program_bytes and lines = ref Safe.max_program_lines in
   let edges = ref 0 in
@@ -260,7 +262,14 @@ let load_from ?project budget ~entry fd =
         if state=Visiting then reject Name_resolution ("Import cycle through " ^ path)
     | None ->
         if Hashtbl.length files >= 128 then reject Resource_limit "More than 128 modules";
-        let contents = read budget fd ~remaining:!remaining ~request:at path in
+        (* Reject the normalized path before opening it. A source error
+           would otherwise quote bytes from a declared data file. *)
+        (match Names.find_opt path data with
+         | None -> ()
+         | Some (label,at) -> fail at Name_resolution
+             (label ^ " repeats a module path: " ^ path));
+        let label = match project,request with Some _,None -> "entry: " | _ -> "" in
+        let contents = read ~label budget fd ~remaining:!remaining ~request:at path in
         remaining := !remaining - String.length contents;
         let file, dependencies = parse budget ~lines ~edges path contents in
         (match project with

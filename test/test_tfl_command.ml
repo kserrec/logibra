@@ -1511,6 +1511,89 @@ let () =
         check (run ["check";"single.tfl"]=single) "ambient manifest affected a single file";
         let status,out,err = run_from_streams root ["check";"wrong.TFL"] in
         check (status=2 && out="" && contains err "case-sensitive .tfl extension") err));
+  test "clean project builds are byte-identical across directory, JSON and data order changes"
+    (fun () ->
+      let open Module_fixture in
+      reading_club (fun left write -> reading_club (fun right put ->
+          let build cwd file =
+            let status,out,err = run_from_streams cwd ["build";"--json";file] in
+            check (status=0 && err="" && not (contains out left || contains out right)) out;
+            out in
+          let original = build left "logibra.json" in
+          let project = Yojson.Safe.Util.member "project" (json original) in
+          let modules = Yojson.Safe.Util.member "modules" project |> Yojson.Safe.Util.to_list in
+          let identity m = string_field "name" m, string_field "path" m in
+          check (string_field "schema" project="logibra-project-0.1"
+                 && string_field "language" project="core-0.1"
+                 && string_field "profile" project="positive-rules-0.1"
+                 && string_field "entry" project="club/main.tfl"
+                 && List.map identity modules=
+                    ["People","people.tfl";"Members","club/members.tfl";"Main","club/main.tfl"])
+            "manifest, dependency order and normalized module paths";
+          let relocated () = build (path left "lib") (path right "logibra.json") in
+          let reorder data =
+            put "logibra.json"
+              ({|{"entry":"./club/main.tfl","language":"core-0.1","profile":"positive-rules-0.1",|} ^
+               {|"sch\u0065ma":"logibra-project-0.1","data":|} ^ data ^ "}") in
+          reorder "[]";
+          put "roster.csv" "Ben\n";
+          write "lib/logibra.json" "unrelated";
+          write "lib/people.tfl" "unrelated";
+          check_eq (relocated ()) original;
+          put "empty" "";
+          reorder {|["roster.csv","empty"]|};
+          let declared = relocated () in
+          reorder {|["empty","./roster.csv"]|};
+          check_eq (relocated ()) declared;
+          check (string_field "fingerprint" (json original)<>string_field "fingerprint" (json declared)
+                 && Yojson.Safe.Util.member "program" (json original)=Yojson.Safe.Util.member "program" (json declared))
+            "data changed the program or failed to change identity")));
+  test "missing project configuration fails without publishing partial artifacts and recovers"
+    (fun () -> Module_fixture.fixture (fun root put _ ->
+        let reject args kind prefix =
+          let status,out,err = run_from_streams root ("--json"::args) in
+          let response = json out in
+          let member = Yojson.Safe.Util.member in
+          let errors = Yojson.Safe.Util.to_list (member "errors" response) in
+          check (status=2 && err="" && not (bool_field "ok" response)
+                 && member "program" response=`Null && member "fingerprint" response=`Null
+                 && member "project" response=`Null && List.length errors=1
+                 && string_field "class" (List.hd errors)=kind
+                 && String.starts_with ~prefix (string_field "message" (List.hd errors))) out in
+        List.iter (fun command ->
+            reject [command;"--project"] "usage" command;
+            reject [command;"--max-work";"0";"logibra.json"] "usage" "--max-work";
+            reject [command;"logibra.json"] "file" "Cannot read project manifest")
+          ["check";"build"];
+        let build = ["build";"logibra.json"] in
+        put "logibra.json" "{}";
+        reject build "syntactic" "Missing project member schema";
+        put "logibra.json"
+          {|{"schema":"logibra-project-0.1","language":"core-0.1","profile":"positive-rules-0.1","entry":"main.tfl","data":["missing"]}|};
+        reject build "file" "entry: main.tfl";
+        put "main.tfl" Module_fixture.main;
+        reject build "file" "data[0]: missing";
+        reject ["build";"--max-work";"1";"logibra.json"] "resource_limit" "Project build exceeded";
+        put "missing" "never-printed";
+        let status,out,err = run_from_streams root ("--json"::build) in
+        check (status=0 && err="" && bool_field "ok" (json out)
+               && not (contains out "never-printed")) "project did not recover"));
+  test "an indirect import cannot expose a declared data line in a source diagnostic"
+    (fun () -> Module_fixture.fixture (fun root put _ ->
+        put "logibra.json"
+          {|{"schema":"logibra-project-0.1","language":"core-0.1","profile":"positive-rules-0.1","entry":"main.tfl","data":["./records.tfl"]}|};
+        put "main.tfl" (Module_fixture.main ^ Module_fixture.import);
+        put "lib/lib.tfl" (Module_fixture.dep ^ "@import Records \"../records.tfl\"\n");
+        put "records.tfl" "unprintable-record\n";
+        List.iter (fun command -> List.iter (fun flags ->
+          let status,out,err = run_from_streams root (command::"logibra.json"::flags) in
+          check (status=2 && not (contains (out ^ err) "unprintable-record")
+                 && contains (out ^ err) "data[0] repeats a module path: records.tfl"
+                 && (if flags=[] then out="" && contains err "logibra.json:1:"
+                     else err="" && string_field "source"
+                         (Yojson.Safe.Util.member "errors" (json out) |> Yojson.Safe.Util.index 0)="logibra.json"))
+            "overlapping data must be refused at its declaration before source parsing")
+          [[];["--json"]]) ["check";"build"]));
   test "help documents every public status" (fun () ->
       let status, output =
         run_from (Filename.get_temp_dir_name ()) [ "--help" ]

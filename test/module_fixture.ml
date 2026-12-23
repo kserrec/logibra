@@ -30,6 +30,20 @@ let header name = "@module " ^ name ^ " positive-rules-0.1\n"
 let main = header "Main"
 let dep = header "Lib"
 let import = "@import Lib \"lib/lib.tfl\"\n"
+
+let club_source name =
+  let example = "examples/reading_club" in
+  let base = if Sys.file_exists ("../" ^ example ^ "/logibra.json")
+    then "../" ^ example else example in
+  In_channel.with_open_bin (path base name) In_channel.input_all
+
+let reading_club f =
+  fixture (fun root put create ->
+      create "club" (fun name -> Unix.mkdir name 0o700);
+      List.iter (fun name -> put name (club_source name))
+        ["logibra.json";"people.tfl";"club/main.tfl";"club/members.tfl"];
+      f root put)
+
 let simple root = M.load ~root ~entry:"main.tfl" ()
 let ok = function
   | Ok x -> x

@@ -336,7 +336,9 @@
  (name test_tfl_command)
  (modules test_tfl_command)
  (libraries tfl_cli_support tfl_repl_support test_support yojson unix)
- (deps ../bin/tfl_command.exe ../examples/readers.tfl))
+ (deps ../bin/tfl_command.exe ../examples/readers.tfl
+  ../examples/reading_club/logibra.json ../examples/reading_club/people.tfl
+  ../examples/reading_club/club/main.tfl ../examples/reading_club/club/members.tfl))
 
 (test
  (name test_ground_reference)
@@ -586,7 +588,14 @@
  (deps ../examples/reading_club.exe)
  (libraries tfl test_support unix))
 
+(rule
+ (target compiler_stamp_path.ml)
+ (action (write-file %{target} "let relative = {|%{exe:../tools/compiler_stamp.exe}|}")))
+
 (test
  (name test_projects)
- (modules test_projects)
- (libraries tfl test_support unix yojson))
+ (modules test_projects compiler_stamp_path)
+ (deps ../tools/compiler_stamp.exe
+  ../examples/reading_club/logibra.json ../examples/reading_club/people.tfl
+  ../examples/reading_club/club/main.tfl ../examples/reading_club/club/members.tfl)
+ (libraries tfl test_support unix yojson digestif))

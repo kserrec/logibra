@@ -171,6 +171,11 @@ rerunning the dependency audit and full test gates.
   The [OCaml advisory snapshot](https://github.com/ocaml/security-advisories/tree/46477496ea1e86f086371ce1a61ac67398a01b1b/advisories)
   yielded no affected locked versions in the package ranges checked.
   Two records lacked package fields and could not be matched by that check.
+  Independent review also found that parsing a conflicting import
+  before rejecting its data declaration could expose the first data
+  line in a diagnostic. The project now refuses the normalized path
+  before opening it as source. Tests cover indirect imports, both
+  commands and both output formats.
 - **2026-12-23**. Reviewed the [Phase 26 module changes](docs/test-audit-modules.md#phase-26-follow-up).
   The loader now bounds input by the work remaining before decoding.
   The linker checks the shared field and byte limits while qualifying

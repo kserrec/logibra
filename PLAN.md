@@ -59,10 +59,12 @@ support multi-file rule programs with source locations through replay.
 See the [reading club](docs/modules.md#questions-and-replay) and
 [independent checks](docs/test-audit-modules.md).
 
-**Steps 27.1 and 27.2 are complete.** [Project commands](docs/projects.md)
+**Phase 27 is complete.** [Project commands](docs/projects.md)
 check the manifest and fingerprint the linked program and declared data.
-**Next is [Step 27.3](#phase-27--reproducible-projects)**, comparing clean
-builds and checking configuration diagnostics.
+[Clean builds and independent checks](docs/test-audit-projects.md) cover
+relocation, changed inputs and configuration failures.
+**Next is [Step 28.1](#phase-28--incremental-sessions)**, adding atomic
+updates that preserve the last good snapshot on failure.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1239,7 +1241,11 @@ share the [compiler and input fingerprint](docs/projects.md#fingerprint-encoding
 The [library](lib/tfl/modules.mli) returns an immutable snapshot and
 the linked program. See the [focused results](LOG.md#step-272).
 
-**27.3** Compare two clean builds and diagnose missing configuration.
+**27.3 · Compare clean builds and diagnose missing configuration. ✅ COMPLETE.**
+Two independently built compilers reproduced the [reading club](docs/projects.md)
+byte for byte. [Configuration errors](docs/projects.md#missing-configuration)
+identify missing fields and paths. See [results](LOG.md#step-273)
+and [independent review](docs/test-audit-projects.md).
 
 **Acceptance.** Equivalent clean inputs reproduce the compiled program and fingerprint.
 A changed semantic input cannot reuse the previous build silently.

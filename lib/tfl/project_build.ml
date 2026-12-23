@@ -24,14 +24,15 @@ let fingerprint budget fd (manifest:Manifest.t) files =
       item file.contents) files;
   count (Names.cardinal manifest.data);
   let remaining = ref Safe.max_program_bytes in
-  Names.iter (fun path at ->
+  Names.iter (fun path (label,at) ->
       item path;
-      let bytes = read ~input:Data budget fd ~remaining:!remaining ~request:(Some at) path in
+      let bytes = read ~input:Data ~label:(label ^ ": ") budget fd
+          ~remaining:!remaining ~request:(Some at) path in
       remaining := !remaining - String.length bytes;
       item bytes) manifest.data;
   "sha256:" ^ Hash.to_hex (Hash.get !ctx)
 
-let build budget path =
+let load_project budget path =
   if String.length path>4096 then stop Resource_limit path "Manifest path exceeds 4096 bytes";
   if path<>Manifest.filename && not (String.ends_with ~suffix:("/" ^ Manifest.filename) path)
   then stop File path "Expected an explicit path to logibra.json";
@@ -47,12 +48,7 @@ let build budget path =
               ~request:None Manifest.filename
         with Stop d -> raise (Stop {d with path}) in
       let m = Manifest.parse budget path source in
-      let files = load_from ~project:(m.entry_site,m.mode) budget ~entry:m.entry fd in
-      List.iter (fun file ->
-          let path = file.header.path in
-          match Names.find_opt path m.data with
-          | None -> ()
-          | Some at -> fail at Name_resolution ("Module also declared as data: " ^ path)) files;
+      let files = load_from ~project:(m.entry_site,m.mode) ~data:m.data budget ~entry:m.entry fd in
       let linked = Module_link.link budget files in
       let fingerprint = fingerprint budget fd m files in
       (* Reserve the linked program and rule output for either presentation.
@@ -64,3 +60,11 @@ let build budget path =
       List.iter (fun file -> pay file.header.path; pay file.header.owner) files;
       Names.iter (fun path _ -> pay path) m.data;
       linked, List.map fst (Names.bindings m.data), fingerprint)
+
+let build budget path =
+  try load_project budget path with
+  | Derive.Work_limit_exceeded limit ->
+      stop Resource_limit path (Printf.sprintf "Project build exceeded the %d-unit work limit" limit)
+  | Stop ({kind=File;span=None;path=origin;_} as d)
+    when origin=path && Filename.basename path=Manifest.filename ->
+      stop File path ("Cannot read project manifest: " ^ d.message)

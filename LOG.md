@@ -3743,3 +3743,35 @@ OCaml 4.14.5. No runtime or test code changed.
   project groups, 24 module groups, 12 source-file groups and 40
   command groups. The command cases launch the executable and check
   both output streams.
+
+### Step 27.3
+
+- Clean release and development builds on OCaml 4.14.5 produced the
+  same 996 bytes for `tfl build --json` on the reading club.
+  [Independent calculations and review](docs/test-audit-projects.md)
+  confirmed compiler identity and project fingerprint. The separate
+  installed-library consumer passed. Changing one compiler input
+  changed both identities. Restoring it reproduced the exact output.
+- Each build took 18,630 work units. Observed build times were 5.029
+  and 1.565 ms. Across both copies four questions completed in three
+  rounds each and two private references were refused. All answers
+  replayed, including both first-copy answers on the second snapshot.
+  The table uses OCaml Marshal bytes for evidence and wall-clock
+  milliseconds for each request. Refusals carry no work or proof value.
+
+  | Goal | Verdict | Work per answer | Evidence bytes | Ask, copies 1 / 2 | Replay, copies 1 / 2 |
+  |---|---|---:|---:|---:|---:|
+  | Ada eligible | yes | 195,954 | 3,050 | 18.596 / 7.039 | 6.655 / 2.504 |
+  | Ben eligible | open | 197,676 | 3,062 | 10.975 / 5.651 | 4.848 / 2.522 |
+  | Ada on Staff | private name refused | — | — | 0.053 / 0.034 | — |
+
+- The [diagnostics](docs/projects.md#missing-configuration) distinguish
+  missing fields, input paths and import sites. Both human and JSON
+  errors previously displayed a line from data also imported as source.
+  Checking the path before opening it prevents this disclosure.
+- Three forced Dune suite runs passed during the phase in 206, 217 and
+  212 seconds. After the last test additions the ordinary suite, build,
+  install build and isolated project tests passed. All 91 focused groups
+  passed three consecutive times and caught 33 isolated changes.
+  This work changes the project interface and preserves inference
+  behavior. The extended inference gates did not apply.

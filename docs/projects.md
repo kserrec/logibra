@@ -92,8 +92,8 @@ will define how a typed mapping can introduce facts.
    differently, such as `roster.csv` and `./roster.csv`. Reject
    `logibra.json` and the entry itself as data.
 4. Load and validate the module graph in the [specified order](modules.md#file-and-graph-contract).
-   Check the profile against the manifest and reject any overlap
-   between imported source paths and declared data. Read data files
+   Reject any overlap with data before opening an imported path as
+   source. Check each module profile against the manifest. Read data files
    in ascending normalized path order. Use the same bytes for validation,
    compilation and build identity. Never reopen an input merely to
    compute its fingerprint. Concurrent edits can still affect which
@@ -117,6 +117,21 @@ both the expected profile and the conflicting module header. Report
 inaccessible inputs at their declaration or import, retaining the
 target path. Preserve source diagnostics inside modules. Distinguish
 file, syntax, compatibility and resource failures from logical results.
+
+### Missing configuration
+
+Both commands exit with status 2 for a missing manifest or invalid
+project input. In JSON mode inspect `errors[0].source`, `class`,
+`message` and `span`. A failed build omits `program`, `project` and
+`fingerprint`. Fix the named input and rerun the same command.
+
+| Diagnostic | Where to look |
+|---|---|
+| Cannot read project manifest | Check the exact path from the current working directory. Include the filename `logibra.json`. |
+| Missing project member | The span starts at the opening brace. Supply the named field, including `data` even when empty. |
+| `entry` or `data[i]` followed by a file error | The span selects the original string. The index is zero-based in the written array, even though reads use sorted paths. |
+| A file error at an import | The path is relative to the importing module. The message includes the normalized target. |
+| Project expects a different profile | Compare the reported module header with the manifest and the other reachable modules. |
 
 ## Build output
 
@@ -162,8 +177,9 @@ way. Use no padding or separators between items. The fingerprint is
 The [compiler stamp](../tools/compiler_stamp.ml) uses the same framing
 and the prefix `logibra-sha256:`. It covers the OCaml, Yojson and Digestif
 versions followed by the sorted relative paths and bytes of the
-[declared compiler inputs](../lib/tfl/dune). Include new kernel sources
-in that rule. An identity comparison assumes a trusted compiler and
+[declared compiler inputs](../lib/tfl/dune). Paths are relative to
+`lib/tfl` with the local `./` prefix removed before sorting. Include
+new kernel sources in that rule. An identity comparison assumes a trusted compiler and
 inputs. A fingerprint supplies no signature or guarantee of authorship.
 
 ## Reproducibility checks
