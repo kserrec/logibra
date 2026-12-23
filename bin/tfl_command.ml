@@ -611,34 +611,34 @@ let request_labels = function
 type target = File of Tfl.Source_file.loaded | Interactive of Session.t
 
 let evaluate target request =
-  let loaded = match target with File file -> file | Interactive s -> Session.snapshot s in
+  let loaded,support = match target with
+    | File file -> file, Support_view.Program (Tfl.Source_file.runtime file)
+    | Interactive s -> Session.snapshot s, Support_view.Session s in
+  let program = Tfl.Source_file.runtime loaded in
   match request with
   | Query source ->
-      Tfl.Runtime.query (Tfl.Source_file.runtime loaded) source
+      Tfl.Runtime.query program source
       |> Result.map (query_presentation loaded)
   | Ask source ->
-      Tfl.Runtime.ask (Tfl.Source_file.runtime loaded) source
+      Tfl.Runtime.ask program source
       |> locate_program_failure loaded |> Result.map (ask_presentation loaded)
   | Support source ->
-      let input = match target with
-        | File file -> Support_view.Program (Tfl.Source_file.runtime file)
-        | Interactive s -> Support_view.Session s in
-      Support_view.text input source
+      Support_view.text support source
       |> locate_program_failure loaded
       |> Result.map (fun (v:Support_view.view) ->
           v.status, String.concat "\n" (List.rev (List.rev_map escape_terminal_field v.lines)),
           file_field loaded :: v.fields)
   | Signed_ask source ->
-      Signed.ask (Tfl.Source_file.runtime loaded) source
+      Signed.ask program source
       |> locate_program_failure loaded |> Result.map (signed_ask_presentation loaded)
   | Signed_find (max_work, source) ->
-      Signed.find ~max_work (Tfl.Source_file.runtime loaded) source
+      Signed.find ~max_work program source
       |> locate_program_failure loaded |> Result.map (signed_find_presentation loaded)
   | Signed_consistency ->
-      Signed.consistency (Tfl.Source_file.runtime loaded)
+      Signed.consistency program
       |> locate_program_failure loaded |> Result.map (signed_consistency_presentation loaded)
   | Describe source ->
-      Tfl.Runtime.describe (Tfl.Source_file.runtime loaded) source
+      Tfl.Runtime.describe program source
       |> Result.map (describe_presentation loaded)
 
 let run_request ~json path request =
@@ -913,10 +913,15 @@ let equivalence_presentation loaded result =
     equivalence_human result,
     file_field loaded :: Runtime_json.equivalence_fields result )
 
-let loaded_summary action loaded =
-  Printf.sprintf "%s %s (%s)." action
-    (escape_terminal_field (Tfl.Source_file.path loaded))
-    (loaded_counts loaded)
+let emit_snapshot ~json operation loaded =
+  if json then output_json (repl_success_json operation Command_status.Success (loaded_fields loaded))
+  else
+    let action, hint = match operation with
+      | "ready" -> "Loaded", "\nType \"help\" for commands."
+      | "reload" -> "Reloaded", ""
+      | _ -> "Updated in memory", "" in
+    output_human (Printf.sprintf "%s %s (%s).%s" action
+      (escape_terminal_field (Tfl.Source_file.path loaded)) (loaded_counts loaded) hint)
 
 let repl_usage_diagnostic message =
   unlocated_diagnostic ~class_name:"usage" ~message
@@ -953,22 +958,19 @@ let show_lines ~json session =
       let body = if text.[last] = '\n' then String.sub text 0 last else text in
       String.split_on_char '\n' body
   in
-  let human = match lines with
-    | [] -> "Empty source."
+  if json then
+    output_json (repl_success_json "lines" Command_status.Success
+      [file_field (Session.snapshot session); "lines", `List (List.map (fun s -> `String s) lines)])
+  else match lines with
+    | [] -> output_human "Empty source."
     | _ -> List.mapi (fun i line ->
         Printf.sprintf "%d  %s" (i+1) (escape_terminal_field line)) lines
-        |> String.concat "\n"
-  in
-  emit_repl_result ~json "lines" Command_status.Success human
-    [file_field (Session.snapshot session); "lines", `List (List.map (fun s -> `String s) lines)]
+        |> String.concat "\n" |> output_human
 
 let update_repl ~json session operation result =
   match result with
   | Ok next ->
-      let loaded = Session.snapshot next in
-      let action = if operation = "reload" then "Reloaded" else "Updated in memory" in
-      emit_repl_result ~json operation Command_status.Success
-        (loaded_summary action loaded) (loaded_fields loaded);
+      emit_snapshot ~json operation (Session.snapshot next);
       next
   | Error failures ->
       emit_repl_failure ~json operation
@@ -980,9 +982,7 @@ let run_repl ~json path =
   let loaded = load_or_fail ~json "repl" path in
   let history = Repl_input.create_history () in
   let input_mode = Repl_input.input_mode ~json in
-  emit_repl_result ~json "ready" Command_status.Success
-    (loaded_summary "Loaded" loaded ^ "\nType \"help\" for commands.")
-    (loaded_fields loaded);
+  emit_snapshot ~json "ready" loaded;
   let rec loop session =
     let loaded = Session.snapshot session in
     match

@@ -165,6 +165,21 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-23**. The [Phase 28 follow-up](docs/test-audit-sessions.md#phase-28-follow-up)
+  reviewed in-memory edits, source listing, command recovery and proof
+  reuse. Each scan owns its mutable proof table. The initial index stores
+  immutable data and the work charge. Tests cover short allowances and
+  release of discarded programs. Retaining snapshots consumes memory.
+  The REPL `lines` command includes comments and blank lines. Treat
+  its output as sensitive to the same extent as the source.
+- No dependency or CI change in Phase 28. Both manifests passed lint.
+  The same 74 locked versions matched the installed switch and the
+  [reviewed advisory snapshot](https://github.com/ocaml/security-advisories/tree/46477496ea1e86f086371ce1a61ac67398a01b1b/advisories)
+  was still current. The earlier empty OSEC-2026-29 entry was a
+  [reserved identifier](https://github.com/ocaml/security-advisories/commit/305304866aa382ba27e75c67e61ce88e245b22f3)
+  under the [OCaml reservation procedure](https://github.com/ocaml/security-advisories#reserving-advisory-identifiers).
+  It had no published package range to check at that revision.
+
 - **2026-12-23**. The [Phase 27 follow-up](docs/test-audit-projects.md#phase-27-follow-up)
   hardened root selection. A trace showed that an ordinary file used
   in place of a directory acquired a read descriptor before rejection.

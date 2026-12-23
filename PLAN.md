@@ -70,6 +70,9 @@ includes deep working directories, root types and work limits.
 in-memory edits in the REPL and OCaml library. The [independent
 comparison](docs/test-audit-sessions.md) covers recursive retraction,
 proof locations, budget boundaries and failed edits.
+The [follow-up review](docs/test-audit-sessions.md#phase-28-follow-up)
+checks history independence, simultaneous rules, retained snapshots
+and the cost of edits that invalidate cached results.
 **Next is [Step 29.1](#phase-29--stable-proofs-and-provenance)**,
 versioning evidence and validating references before serialization.
 

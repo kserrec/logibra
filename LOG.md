@@ -3849,3 +3849,28 @@ OCaml 4.14.5. No runtime or test code changed.
   inference behavior is preserved, so the separate extended model
   and differential gates did not apply. No new runtime dependencies.
   Step 29.1 is next.
+
+### Phase 28 follow-up review
+
+- The [review](docs/test-audit-sessions.md#phase-28-follow-up) found no
+  reproducible stale answer or leak. A session now retains immutable
+  support data for a new proof table per scan. Rule-free scans skip
+  history construction. Source listings and snapshot summaries render
+  only the requested output format. All 18 compared transcripts matched.
+- The [new history suite](test/test_session_history.ml) checks 720
+  edit orders, alternate branches, exact two-parent proofs and simultaneous
+  firing. All 146,949 sampled workload outcomes across five exhaustive
+  allowance sweeps matched fresh checks. All 35 isolated faults were
+  detected after strengthening the proof and retention checks.
+- The [100,000-edit workload](test/session_stress.ml) measured 30,752
+  live OCaml heap bytes after release at each of 20 checkpoints in the
+  final run. Reuse saved time for comments and independent facts.
+  Full recompilation remained faster for some other workloads.
+- Three forced Dune runs passed on OCaml 4.14.5 in 145, 141 and 143
+  seconds. The third included the additional simultaneous rule test.
+  The final 129 focused groups and 132 command-process checks passed
+  three times in 13, 6 and 7 seconds. The separate installed consumer
+  and 201 frozen JavaScript tests passed. No inference changes or new
+  dependencies. Independent review checked both the implementation and
+  the repaired tests. [Step 29.1](PLAN.md#phase-29--stable-proofs-and-provenance)
+  remains next.

@@ -102,10 +102,20 @@
  (modules test_session_integrity)
  (libraries tfl test_support))
 
+(test
+ (name test_session_history)
+ (modules test_session_history)
+ (libraries tfl test_support))
+
 (executable
  (name session_workload)
  (modules session_workload)
  (libraries tfl tfl_cli_support))
+
+(executable
+ (name session_stress)
+ (modules session_stress)
+ (libraries tfl))
 
 (test
  (name test_declarations)

@@ -1,10 +1,26 @@
 module F = Source_file
 
-(* Memoized values are private. No query can mutate an earlier version's
-   index or obtain a reference to its mutable fields. *)
+(* Never store a mutable proof table in a session. Capture its initial
+   persistent maps and lists before rule closure can extend them. *)
+type initial_index = {
+  cost : int;
+  problem : Ground_terms.problem;
+  links : Support_identity.link Atomic.Atoms.t;
+  by_key : int list Rule_syntax.Keys.t;
+  reversed : Support.step list;
+  count : int;
+}
+
+let initial_index cost {Support.ctx; links; by_key; reversed; count} =
+  {cost; problem=ctx.problem; links; by_key; reversed; count}
+
+let restore program {problem; links; by_key; reversed; count; cost=_} =
+  let ctx = {Rule_syntax.program; problem; catalog=Runtime.named_objects program} in
+  {Support.ctx; links; by_key; reversed; count}
+
 type t = {
   loaded : F.loaded;
-  mutable index : (Support.index * int) option;
+  mutable index : initial_index option;
   mutable closure : Session_rules.t option;
   mutable consistency : Runtime.consistency_result option;
 }
@@ -24,45 +40,43 @@ let check_consistency s =
         (Runtime.check_consistency (runtime s))
 
 let index s (budget:Derive.work_budget) =
-  let base = match s.index with
-    | Some (base,cost) when cost <= budget.remaining ->
-        if cost > 0 then Rule_syntax.pay budget cost;
-        base
-    | _ ->
-        let before = budget.remaining in
-        let base = Support.index budget (runtime s) in
-        s.index <- Some (base,before-budget.remaining);
-        base
-  in
-  (* Closing adds derived steps. Only the written and reflexive steps
-     are shared, with persistent maps and lists behind a fresh record. *)
-  {base with count=base.count}
+  match s.index with
+  | Some base when base.cost <= budget.remaining ->
+      if base.cost > 0 then Rule_syntax.pay budget base.cost;
+      restore (runtime s) base
+  | _ ->
+      (* A short allowance must fail at the same field as a fresh scan. *)
+      let before = budget.remaining in
+      let db = Support.index budget (runtime s) in
+      s.index <- Some (initial_index (before-budget.remaining) db);
+      db
 
 let integrity ?max_work ?(rules=[]) s constraints =
   Rule_syntax.run ?max_work (fun budget ->
-      let close budget db rules =
-        s.closure <- Some (Session_rules.close s.closure budget db rules)
+      let close budget db = function
+        | [] -> s.closure <- None
+        | rules -> s.closure <- Some (Session_rules.close s.closure budget db rules)
       in
       Integrity.evaluate budget (index s budget) ~close rules constraints)
 
 let inherit_results s loaded =
   let old = runtime s and next = F.runtime loaded in
-  let consistency = match s.consistency with
-    | None -> None
-    | Some _ as result ->
-        (* Classical consistency depends only on the ordered syntax trees. *)
-        let props p = List.map snd (Runtime.premises p) in
-        if props old = props next then result else None
-  in
-  let index = match s.index with
-    | Some (base,cost) when Runtime.premises old = Runtime.premises next &&
-                            Runtime.declarations old = Runtime.declarations next &&
-                            Runtime.named_objects old = Runtime.named_objects next ->
-        let ctx = {base.ctx with program=next; catalog=Runtime.named_objects next} in
-        Some ({base with ctx},cost)
-    | _ -> None
-  in
-  {loaded; index; closure=s.closure; consistency}
+  match s.index,s.consistency with
+  | None,None -> {s with loaded}
+  | index,consistency ->
+      let before = Runtime.premises old and after = Runtime.premises next in
+      (* Consistency uses ordered trees. The index also contains located
+         proof inputs and is valid only with the same names and spans. *)
+      let same_prop (_,p) (_,q) = Ast.prop_eq p q in
+      let consistency = match consistency with
+        | Some _ when List.equal same_prop before after -> consistency
+        | _ -> None in
+      let index = match index with
+        | Some _ when before=after &&
+                      Runtime.declarations old = Runtime.declarations next &&
+                      Runtime.named_objects old = Runtime.named_objects next -> index
+        | _ -> None in
+      {loaded; index; closure=s.closure; consistency}
 
 (* Locate LF boundaries in bytes. The compiler computes all public spans
    in code points, including those of lines after the edit. *)
