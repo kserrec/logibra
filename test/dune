@@ -560,5 +560,5 @@
 
 (test
  (name test_relevance)
- (modules test_relevance)
+ (modules test_relevance relevance_reference)
  (libraries tfl test_support))

@@ -3392,3 +3392,20 @@ OCaml 4.14.5. No runtime or test code changed.
   example produced four proofs using 3,678 work units. The full
   development suite passed on OCaml 4.14.4. Existing inference,
   command and file syntax and dependencies keep their prior behavior.
+
+### Phase 14 review and test audit
+
+- The [independent proof checks](docs/test-audit-relevance.md)
+  agreed on 123,882 arguments with up to two premises and 12,000
+  longer arguments in both premise orders. A separate four-name
+  sample checked 62,118 searches at different proof limits.
+- Direct replay accepted exactly the 14 expected proofs among
+  720,600 candidate traces. The original tests missed changes to
+  premise use, closure, supported syntax and resource checks.
+  The [revised suite](test/test_relevance.ml) caught 50 of 51
+  deliberate changes, including eleven from [independent review](docs/test-audit-relevance.md#independent-review).
+  The remaining change looked up the same closing literals with
+  redundant comparisons.
+- OCaml 4.14.5 built the install targets and passed 251 groups
+  in 26 suites twice. The full development suite passed on OCaml
+  4.14.4. No production code or dependencies changed.

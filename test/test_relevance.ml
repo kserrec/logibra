@@ -8,7 +8,12 @@ let error kind = function
   | Error e -> failwith e.message
   | Ok _ -> failwith "expected refusal"
 
-let proofs r=match r.validity with Valid p->p::r.alternatives | Countermodel _->[]
+let proofs r=match r.validity with
+  | Valid p->p::r.alternatives
+  | Countermodel _->
+      check (r.alternatives=[] && r.usage=[] && r.relevance=Non_sequitur &&
+             r.coverage=Complete) "countermodel with inconsistent evidence";
+      []
 let valid r=match r.validity with Valid _->true | Countermodel _->false
 let run ?max_proofs premises goal =
   let r=ok (analyze ?max_proofs ~premises ~goal ()) in
@@ -20,51 +25,17 @@ let proof r=match r.validity with Valid p->p | _->failwith "expected validity"
 let relevant r=match r.relevance with Relevant _ -> true | _ -> false
 let used r i=List.assoc (Premise i) r.usage
 
-(* There are eight membership patterns over three classes. A domain
-   is a nonempty subset of these patterns. For statements choose one
-   valuation. Neither computation below uses the tableau algorithm. *)
-let names=["S";"M";"P"]
-let signed label (name,mask) =
-  let s=if label then "["^name^"]" else name in
-  ["+"^s,mask; "-"^s,255 lxor mask]
-
-type item = {input:string; every:bool; bits:int}
-let forms label =
-  let atoms=List.combine names [170;204;240] in
-  let literals=List.concat_map (signed label) atoms in
-  let singles=if label then List.map (fun (input,bits)->{input;bits;every=true}) literals else [] in
-  let pairs=List.concat_map (fun (left,a) ->
-      List.map (fun (right,b)->
-          let every=left.[0]='-' in
-          {input=left^right;every;bits=if every then a lor b else a land b})
-        literals) literals in
-  singles @ pairs
-
-let population label rows =
-  check (rows<>[] && (not label || List.length rows=1)) "empty or multi-valuation model";
-  List.fold_left (fun set row ->
-      let bit n i=if List.mem n row then 1 lsl i else 0 in
-      let pattern=bit "S" 0 + bit "M" 1 + bit "P" 2 in
-      set lor (1 lsl pattern)) 0 rows
+open Relevance_reference
 
 let census label expected =
   let inputs=forms label and count=ref 0 and proved=ref 0 and relevant_count=ref 0 in
-  let holds p t=if t.every then p land t.bits=p else p land t.bits<>0 in
   List.iter (fun x->List.iter (fun y->List.iter (fun z->
       incr count;
-      let bad p=holds p x && holds p y && not (holds p z) in
-      let refuted=ref false in
-      for i=1 to (if label then 8 else 255) do
-        if bad (if label then 1 lsl (i-1) else i) then refuted:=true
-      done;
       let premises=[x.input;y.input] and goal=z.input in
       let r=ok (analyze ~premises ~goal ()) in
-      if r.coverage<>Complete || valid r= !refuted then
-        failwith (x.input^", "^y.input^" => "^goal);
+      check_reference label [x;y] z r;
       match r.validity with
-      | Countermodel m ->
-          check (bad (population label m) && r.relevance=Non_sequitur &&
-                 r.usage=[] && r.alternatives=[]) "bad countermodel"
+      | Countermodel _ -> ()
       | Valid _ ->
           incr proved;
           if relevant r then incr relevant_count;
@@ -81,9 +52,43 @@ let census label expected =
   Printf.printf "%d arguments, %d valid, %d relevant\n" !count !proved !relevant_count;
   check (!proved=expected) "unexpected census"
 
+let longer_arguments () =
+  let random=Random.State.make [|1402|] in
+  List.iter (fun label ->
+      let pool=Array.of_list (forms label) in
+      let pick ()=pool.(Random.State.int random (Array.length pool)) in
+      for _case=1 to 6000 do
+        let ps=List.init (3+Random.State.int random 6) (fun _->pick ()) and z=pick () in
+        let goal=z.input in
+        let solve items =
+          let premises=List.map (fun x -> x.input) items in
+          let r=ok (analyze ~premises ~goal ()) in
+          check_reference label items z r;
+          check (ok (verify ~premises ~goal r)) "reordered report replay";
+          r in
+        let a=solve ps and b=solve (List.rev ps) in
+        check (a.relevance=b.relevance || relevant a && relevant b) "relevance after reversal";
+        let used r=List.filter_map (function
+            | Premise _,v->Some (v<>Unused) | _->None) r.usage in
+        check (used a=List.rev (used b)) "premise use after reversal"
+      done) [false;true]
+
 let () =
   test "three-class ordinary validity and signed cancellation" (fun ()->census false 18153);
   test "three-label ordinary validity over all truth assignments" (fun ()->census true 36885);
+  test "no proof with fewer than two premises establishes relevance" (fun () ->
+      List.iter (fun label ->
+          let pool=forms label in
+          let compare ps goal =
+            let premises=List.map (fun f->f.input) ps in
+            let r=ok (analyze ~premises ~goal:goal.input ()) in
+            check_reference label ps goal r;
+            check (not (relevant r)) "too few premises" in
+          List.iter (fun goal ->
+              compare [] goal;
+              List.iter (fun p -> compare [p] goal) pool) pool)
+        [false;true]);
+  test "three to eight premises in both orders, seed 1402" longer_arguments;
   test "first-figure moods use every source across their tips" (fun () ->
       List.iter (fun (a,b,c) ->
           List.iter (fun ps ->
@@ -189,6 +194,68 @@ let () =
       check (not (ok (verify_proof ~premises:(List.rev premises) ~goal r.argument p)))
         "reordered sources";
       check (not (ok (verify_proof ~premises ~goal:"−S+P" r.argument p))) "stale spelling");
+  test "a locally opposed pair cannot authorize a circular or already closed path" (fun () ->
+      let p=Premise 1 and q=Premise 2 and c=Conclusion in
+      let reject premises goal last =
+        let r=run premises goal in
+        let fake={point=Valuation; flags=[p;q;c]; defects=[];
+                  tips=[(p,Left),(q,Left); (q,Right),(c,last)]} in
+        check (not (ok (verify_proof ~premises ~goal r.argument fake)))
+          (String.concat ", " premises ^ " => " ^ goal) in
+      (* Every pair has opposite signs and the correct name. The first
+         two routes repeat a literal of the initial fact. The third
+         starts with a contradiction. *)
+      reject ["+[A]";"-[A]+[A]"] "-[B]+[A]" Right;
+      reject ["+[A]+[B]";"-[A]+[B]"] "+[B]" Left;
+      reject ["+[A]-[A]";"-[A]+[B]"] "+[B]" Left;
+      (* The same two-step shape is legal without either defect. *)
+      let premises=["+[A]";"-[A]+[B]"] and goal="+[B]" in
+      let r=run ~max_proofs:1 premises goal in
+      let reverse={point=Valuation; flags=[p;q;c]; defects=[];
+                   tips=[(c,Left),(q,Right); (q,Left),(p,Left)]} in
+      check (reverse<>proof r && ok (verify_proof ~premises ~goal r.argument reverse))
+        "independent replay rejected a valid omitted alternative");
+  test "replay checks earlier steps even when the last pair is legal" (fun () ->
+      let check_path premises goal tips expected =
+        let r=run premises goal in
+        let flags=List.mapi (fun i _->Premise (i+1)) premises @ [Conclusion] in
+        let candidate={point=Valuation; flags; defects=[]; tips} in
+        check (ok (verify_proof ~premises ~goal r.argument candidate)=expected)
+          (String.concat ", " premises ^ " => " ^ goal) in
+      (* Walk N0 to Nk. Returning to any earlier positive literal
+         repeats it. Returning to its negative forces immediate
+         closure. Only the fresh name permits both continuations. *)
+      let name i=Printf.sprintf "[N%d]" i in
+      for k=1 to 5 do
+        let prefix="+[N0]" :: List.init k (fun i -> "-"^name i^"+"^name (i+1)) in
+        let tips=List.init (k+1) (fun i ->
+            (Premise (i+1),if i=0 then Left else Right),(Premise (i+2),Left)) in
+        let last=Premise (k+2) and extra=Premise (k+3) in
+        for j=0 to k+1 do
+          let fresh=j=k+1 in
+          check_path (prefix @ ["-"^name k^"+"^name j]) ("-[D]+"^name j)
+            (tips @ [(last,Right),(Conclusion,Right)]) fresh;
+          check_path (prefix @ ["-"^name k^"-"^name j;"-[D]+"^name j]) "-[D]"
+            (tips @ [(last,Right),(extra,Right); (extra,Left),(Conclusion,Left)]) fresh
+        done
+      done);
+  test "replay cannot borrow a fact from a different existing individual" (fun () ->
+      let p=Premise 1 and q=Premise 2 in
+      let premises=["+A+S";"+B-A"] and goal="+B+S" in
+      let r=run premises goal in
+      check (r.relevance=Non_sequitur) "merged individuals";
+      let reject first second =
+        let fake={point=Witness (fst first); flags=[p;q]; defects=[Explosion;Particular_count];
+                  tips=[first,second]} in
+        check (not (ok (verify_proof ~premises ~goal r.argument fake))) "crossed individuals" in
+      reject (p,Left) (q,Right);
+      reject (q,Right) (p,Left);
+      let premises=["+A+M";"+X+Y";"-M+P"] and goal="+A+P" in
+      let r=run premises goal in
+      let original=proof r in
+      check (original.point=Witness p &&
+             not (ok (verify_proof ~premises ~goal r.argument {original with point=Witness q})))
+        "moved valid proof to an unrelated individual");
   test "reported coverage, usage, alternatives, verdicts and models are certified" (fun () ->
       let premises=["-A+B";"-B+C";"-X+Y"] and goal="-A+C" in
       let r=run premises goal in
@@ -197,11 +264,14 @@ let () =
       reject {r with usage=[]};
       reject {r with relevance=Relevant 1};
       reject {r with work=0};
+      reject {r with max_proofs=1025};
       reject {r with argument={r.argument with profile="other"}};
       reject {r with argument={r.argument with denial=r.argument.goal.claim}};
       let short=run ~max_proofs:1 premises goal in
       reject {short with coverage=Complete;relevance=Irrelevant;usage=r.usage};
       let r=run ["-A+B"] "-B+A" in
+      check (not (ok (verify ~premises:["-A+B"] ~goal:"-B+A"
+                        {r with max_proofs=0}))) "invalid limit on a countermodel";
       check (not (ok (verify ~premises:["-A+B"] ~goal:"-B+A"
                         {r with validity=Countermodel [[]]}))) "false witness");
   test "source spans, aliases, refusals and separation from other profiles" (fun () ->
@@ -219,12 +289,29 @@ let () =
           unsupported ["-A+B";"+A-B"] text;
           unsupported [text] "-S+P")
         ["-S+[]P";"□(-S+P)";"+2S+P";"±a*+P";"-S+P²";"-S+P′";
-         "-S+(+P+Q)";"-S+(L+P)";"+[+S+P]";"+X";"+[A]+B";"-[A]+[-[B]+[C]]"];
+         "-S+(+P+Q)";"-S+(L+P)";"+[+S+P]";"+X";"+[A]+B";"+A+[B]";
+         "±A+B";"-A±B";"-[A]+[-[B]+[C]]"];
+      List.iter (fun text -> unsupported ["+[A]";"-[A]"] text;
+                             unsupported [text] "+[A]")
+        ["±[A]";"-[A]±[B]";"-[A]+B";"-A+[B]"];
       error Outside_fragment (analyze ~premises:["+[P]"] ~goal:"-A+B" ());
       error Outside_fragment (analyze ~premises:["-A+B"] ~goal:"+[P]" ()));
+  test "unsupported terms fail independently of mixed languages and wild signs" (fun () ->
+      let outside premises goal text =
+        error Outside_fragment (analyze ~premises ~goal:text ());
+        error Outside_fragment (analyze ~premises:[text] ~goal ()) in
+      List.iter (outside ["-A+B";"+A-B"] "-A+B")
+        ["+a*+P";"-S+P*";"+S²+P"];
+      List.iter (outside ["+[A]";"-[A]"] "+[A]")
+        ["+[A*]";"-[A]+[B*]";"+[A′]";"+[A]²";"+[+A+B]";"-[A]+[-[B]+[C]]"]);
   test "work exhaustion and proof count limits remain separate" (fun () ->
       let premises=["-M+P";"-S+M";"-M+P"] and goal="-S+P" in
       let r=run premises goal in
+      List.iter (fun max_work ->
+          error Resource_limit (analyze ~max_work ~premises ~goal ());
+          error Resource_limit (verify ~max_work ~premises ~goal r);
+          error Resource_limit (verify_proof ~max_work ~premises ~goal r.argument (proof r)))
+        [min_int;0;1];
       error Resource_limit (analyze ~max_work:(r.work-1) ~premises ~goal ());
       error Resource_limit (verify ~max_work:(r.work-1) ~premises ~goal r);
       check (r=ok (analyze ~max_work:r.work ~premises ~goal ())) "exact retry";
@@ -234,4 +321,41 @@ let () =
       let rec cyclic="-A+B"::cyclic in
       error Resource_limit (analyze ~premises:cyclic ~goal ());
       check (r=run premises goal) "recovery");
+  test "largest premise list and proof limit, with alternatives still unseen" (fun () ->
+      let step i=Printf.sprintf "-N%d+N%d" i (i+1) in
+      let chain=run (List.init 64 step) "-N0+N64" in
+      check (chain.relevance=Relevant 1 && chain.coverage=Complete &&
+             List.length (proof chain).tips=65) "64-premise chain";
+      let premises=List.init 64 (fun i -> if i mod 2=0 then "+[A]" else "-[A]") in
+      let check_limit n r =
+        check (r.max_proofs=n && List.length (proofs r)=n && r.coverage=Partial &&
+               r.relevance=Unresolved && List.assoc Conclusion r.usage=Unknown)
+          "proof prefix with unused conclusion" in
+      let short=run premises "+[X]" and long=run ~max_proofs:1024 premises "+[X]" in
+      check_limit 256 short;
+      check_limit 1024 long;
+      List.iteri (fun i p -> check (p=List.nth (proofs long) i) "unstable proof prefix")
+        (proofs short));
+  test "branching search, long names and proof replay share the work ceiling" (fun () ->
+      let step i=Printf.sprintf "-N%d+N%d" i (i+1) in
+      let branches n=List.init (2*n) (fun i -> step (i/2)) in
+      let solve ?max_work depth =
+        analyze ?max_work ~premises:(branches depth @ ["-N0+P";"-P+Q"]) ~goal:"-N0+Q" () in
+      (* The short proof follows the dead ends in input order. *)
+      error Resource_limit (solve 31);
+      error Resource_limit (solve ~max_work:max_int 13);
+      check ((ok (solve 11)).coverage=Complete) "recovery after branching";
+      let repeated name =
+        let goal="-"^name^"+P" in
+        let premises=List.init 63 step @ [goal] in
+        analyze ~premises ~goal () in
+      error Resource_limit (repeated (String.make 60000 'A'));
+      check (valid (ok (repeated "A"))) "short names";
+      (* Nine duplicated steps yield 512 forward proofs and 512
+         backward proofs. Checking all of them also costs work. *)
+      let spare=List.init 44 (fun i->Printf.sprintf "-U%d+V%d" i i) in
+      let premises=spare @ branches 9 @ [step 9;step 10] and goal="-N0+N11" in
+      error Resource_limit (analyze ~premises ~goal ~max_proofs:1024 ());
+      check ((ok (analyze ~premises ~goal ~max_proofs:512 ())).coverage=Partial)
+        "smaller prefix after work refusal");
   finish "relevance"

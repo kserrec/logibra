@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797988152.7542446,
-    "seen": 1797988173.5271168,
-    "ast_hash": "5c1b7c8808ab3f73017aa13a4ba2f26e",
+    "mtime": 1797989853.3504102,
+    "seen": 1797990014.3417852,
+    "ast_hash": "c76bff2d388d095fa8b82e81b78a9079",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -1771,15 +1771,27 @@
     "semantic_hash": ""
   },
   "test/test_relevance.ml": {
-    "mtime": 1797987838.5774088,
-    "seen": 1797988173.5269976,
-    "ast_hash": "9ea7dac45d1611650de0aa5480a9eb55",
+    "mtime": 1797989950.2492406,
+    "seen": 1797990014.3416393,
+    "ast_hash": "2541c1bf2004c79640cb6af81313f117",
     "semantic_hash": ""
   },
   "docs/relevance.md": {
     "mtime": 1797988115.3131576,
     "seen": 1797988173.5272253,
     "ast_hash": "728d8700a889f0a5f08f2d34a19d6411",
+    "semantic_hash": ""
+  },
+  "test/relevance_reference.ml": {
+    "mtime": 1797989570.1168544,
+    "seen": 1797989820.313772,
+    "ast_hash": "d75039d7dc608a045c4bbd39d3d788ad",
+    "semantic_hash": ""
+  },
+  "docs/test-audit-relevance.md": {
+    "mtime": 1797989853.2414165,
+    "seen": 1797990014.3419838,
+    "ast_hash": "c253e479f537ab2c8b74683b3306f74b",
     "semantic_hash": ""
   }
 }
