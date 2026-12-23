@@ -1,19 +1,25 @@
-type profile = Alpha | Nu | Rho | Nu_rho
+type profile = Alpha | Nu | Rho | Nu_rho | Mu | Mu_rho
 type claim = {
   every:bool; count:int; subject:string;
-  positive:bool; predicate:string;
+  scope:Modal.scope; positive:bool; predicate:string;
 }
 type source = {
   flag:Relevance.flag; written:string; span:Source.span;
-  claim:claim; canonical:string;
+  claim:claim; canonical:string; operators:Source.span list;
 }
 type argument = {
   profile:profile; premises:source list; goal:source; denial:claim;
 }
 type position = Subject | Predicate
 type origin = Relevance.flag * position
+type world = Actual | Common of Relevance.flag | For_member of Relevance.flag
+type strength = Ordered | Table_3
+type indices = {
+  subject_world:world; middle_world:world; predicate_world:world;
+  strength:strength; possible_premises:int; possible_conclusion:int;
+}
 type tip = {
-  name:string; individual:Relevance.flag; left:origin; right:origin;
+  name:string; individual:Relevance.flag; world:world; left:origin; right:origin;
 }
 type charge = {origin:origin; value:int}
 type participation =
@@ -21,7 +27,7 @@ type participation =
   | Relevant
   | Irrelevant of {unused:int list; repeated:int list}
 type proof = {
-  major:int; minor:int; tips:tip list; vector:charge list;
+  major:int; minor:int; indices:indices option; tips:tip list; vector:charge list;
   flags:Relevance.flag list; participation:participation;
 }
 type outcome = Derived of proof | Not_derived
@@ -30,21 +36,34 @@ type report = {argument:argument; outcome:outcome; work:int}
 let name = function
   | Alpha -> "tfl-alpha" | Nu -> "tfl-alpha-nu"
   | Rho -> "tfl-alpha-rho" | Nu_rho -> "tfl-alpha-nu-rho"
+  | Mu -> "tfl-alpha-mu" | Mu_rho -> "tfl-alpha-mu-rho"
 
 let numerical = function Nu | Nu_rho -> true | _ -> false
-let relevant = function Rho | Nu_rho -> true | _ -> false
+let modal = function Mu | Mu_rho -> true | _ -> false
+let relevant = function Rho | Nu_rho | Mu_rho -> true | _ -> false
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
 
 let atom name = Notation.print_term (Ast.Atom {name;singular=false})
 let sign positive = if positive then "+" else "−"
+let symbol = function Modal.Necessary -> "□" | Possible -> "◇"
+let dual = function Modal.Necessary -> Modal.Possible | Possible -> Necessary
 
 let print profile c =
-  sign (not c.every) ^ (if numerical profile then string_of_int c.count else "") ^
-  atom c.subject ^ sign c.positive ^ atom c.predicate
+  let s=sign (not c.every) ^ (if numerical profile then string_of_int c.count else "") ^
+        atom c.subject and p=atom c.predicate in
+  let plain ()=s ^ sign c.positive ^ p in
+  match c.scope with
+  | Plain -> plain ()
+  | De_dicto m -> symbol m ^ "(" ^ plain () ^ ")"
+  | De_re m -> s ^ "+" ^ symbol m ^ (if c.positive then "" else "−") ^ p
 
 let deny c =
-  {c with every=not c.every; positive=not c.positive;
+  let scope=match c.scope with
+    | Plain -> Modal.Plain
+    | De_re m -> De_re (dual m)
+    | De_dicto m -> De_dicto (dual m) in
+  {c with scope; every=not c.every; positive=not c.positive;
           count=(if c.every then c.count+1 else c.count-1)}
 
 (* The ordinary lexer owns names, primes, quotation and both minus
@@ -58,6 +77,20 @@ let read profile written =
   let next () =
     let t=first_token ~start:!at cps in at:=t.end_pos; t.kind in
   let outside ()=Infer.engine_error "Expected a signed synthetic dyad" in
+  let operators=ref [] in
+  let marker () =
+    skip ();
+    let take k m =
+      if not (modal profile) then Infer.engine_error "A modal operator requires a modal profile";
+      operators:=Source.range ~start_offset:!at ~end_offset:(!at+k):: !operators;
+      at:= !at+k; Some m in
+    if !at=length then None else
+      match cps.(!at) with
+      | 0x25a1 -> take 1 Modal.Necessary
+      | 0x25c7 | 0x25ca -> take 1 Modal.Possible
+      | 0x5b when !at+1<length && cps.(!at+1)=0x5d -> take 2 Modal.Necessary
+      | 0x3c when !at+1<length && cps.(!at+1)=0x3e -> take 2 Modal.Possible
+      | _ -> None in
   let polarity ()=match next () with
     | Tok_plus -> true | Tok_minus -> false | _ -> outside () in
   let general ()=match next () with
@@ -79,15 +112,27 @@ let read profile written =
       !value) in
   skip ();
   let start_offset= !at in
+  let outer=marker () in
+  if outer<>None && next ()<>Tok_lparen then outside ();
   let plus=polarity () in
   let count=count plus in
   let subject=general () in
-  let positive=polarity () in
+  let copula=polarity () in
+  let scope,positive=match outer,marker () with
+    | None,None -> Modal.Plain,copula
+    | Some m,None -> De_dicto m,copula
+    | Some _,Some _ -> outside ()
+    | None,Some m ->
+        skip ();
+        let inner=if !at<length && List.mem cps.(!at) [43;45;0x2212]
+          then polarity () else true in
+        De_re (if copula then m else dual m),copula=inner in
   let predicate=general () in
+  if outer<>None && next ()<>Tok_rparen then outside ();
   let end_offset= !at in
   if next ()<>Tok_eof then outside ();
-  {every=not plus;count;subject;positive;predicate},
-  Source.range ~start_offset ~end_offset
+  {every=not plus;count;subject;scope;positive;predicate},
+  Source.range ~start_offset ~end_offset,List.rev !operators
 
 let parse b profile ~where written =
   match Safe.source_too_large ~where written with
@@ -102,13 +147,14 @@ let parse b profile ~where written =
               Error (Safe.locate written range
                        {(Safe.resource_failure ~where message) with
                         kind=Lexical;pos=Some pos;end_pos=Some end_pos})
-          | claim,range ->
+          | claim,range,operators ->
               bounds:=Some range;
               let canonical=print profile claim in
               if String.length canonical>Safe.max_source_bytes then
                 Safe.refuse_limit "Canonical synthetic source exceeds the limit";
-              Ok {flag=Relevance.Conclusion;written;span=Source.span_of_range written range;
-                  claim;canonical})
+              let span=Source.span_of_range written in
+              Ok {flag=Relevance.Conclusion;written;span=span range;
+                  claim;canonical;operators=List.map span operators})
       |> Result.join
       |> Result.map_error (fun e ->
           match !bounds with None -> e | Some r -> Safe.locate written r e)
@@ -153,6 +199,50 @@ let participation b a tips =
       if unused=[] && repeated=[] then Relevant else Irrelevant {unused;repeated} in
   flags,status
 
+(* A whole-statement diamond chooses one world. A predicate diamond
+   can choose a different one for each individual. Give each diamond
+   its own label, including those introduced by denial. *)
+let fresh flag = function
+  | Modal.De_dicto Possible -> Some (Common flag)
+  | De_re Possible -> Some (For_member flag)
+  | _ -> None
+
+let accepts flag scope x y =
+  match scope with
+  | Modal.Plain -> x=Actual && y=Actual
+  | De_dicto Necessary -> x=y
+  | De_dicto Possible -> x=y && x=Common flag
+  | De_re Necessary -> x=Actual
+  | De_re Possible -> x=Actual && y=For_member flag
+
+let actual={subject_world=Actual;middle_world=Actual;predicate_world=Actual;
+            strength=Ordered;possible_premises=0;possible_conclusion=0}
+
+let align b a major minor =
+  let m=major.claim and s=minor.claim and q=a.goal.claim in
+  let diamond c=Bool.to_int (c.scope=Modal.De_dicto Possible) in
+  let possible_premises=diamond m+diamond s and possible_conclusion=diamond q in
+  let rank c=Modal_tableau.strength c.scope in
+  let strength =
+    if rank m<=rank q && rank s<=rank q then Some Ordered
+    else if m.scope=De_re Necessary && s.scope=Plain && q.scope=m.scope &&
+            q.every && q.positive && m.count=0 && s.count=0 then Some Table_3
+    else None in
+  if possible_premises>possible_conclusion then None
+  else Option.bind strength (fun strength ->
+      let worlds=Actual::List.filter_map Fun.id [
+          fresh major.flag m.scope;fresh minor.flag s.scope;fresh a.goal.flag a.denial.scope] in
+      List.find_map (fun subject_world ->
+          List.find_map (fun middle_world ->
+              List.find_map (fun predicate_world ->
+                  pay b 24;
+                  if accepts minor.flag s.scope subject_world middle_world &&
+                     accepts major.flag m.scope middle_world predicate_world &&
+                     accepts a.goal.flag a.denial.scope subject_world predicate_world
+                  then Some {subject_world;middle_world;predicate_world;
+                             strength;possible_premises;possible_conclusion}
+                  else None) worlds) worlds) worlds)
+
 (* Instantiate the two forms in Table 6 at the cited occurrences.
    Each pair below cancels opposite signs at the same witness. *)
 let instantiate b a major minor =
@@ -164,16 +254,18 @@ let instantiate b a major minor =
      s.subject=m.subject || s.subject=m.predicate || m.subject=m.predicate ||
      q.count<>(if s.every then s.count+m.count else s.count-m.count)
   then None
-  else
+  else Option.map (fun i ->
     let individual=if s.every then a.goal.flag else minor.flag in
-    let close name left right={name;individual;left;right} in
+    let close world name left right={name;individual;world;left;right} in
     let tips=[
-      close s.subject (minor.flag,Subject) (a.goal.flag,Subject);
-      close m.subject (minor.flag,Predicate) (major.flag,Subject);
-      close m.predicate (major.flag,Predicate) (a.goal.flag,Predicate)] in
+      close i.subject_world s.subject (minor.flag,Subject) (a.goal.flag,Subject);
+      close i.middle_world m.subject (minor.flag,Predicate) (major.flag,Subject);
+      close i.predicate_world m.predicate (major.flag,Predicate) (a.goal.flag,Predicate)] in
     let vector=if numerical a.profile then List.map charge [minor;major;a.goal] else [] in
     let flags,participation=participation b a tips in
-    Some {major=number major;minor=number minor;tips;vector;flags;participation}
+    let indices=if modal a.profile then Some i else None in
+    {major=number major;minor=number minor;indices;tips;vector;flags;participation})
+    (if modal a.profile then align b a major minor else Some actual)
 
 let find b a =
   List.find_map (fun major ->

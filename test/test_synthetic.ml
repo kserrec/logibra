@@ -66,6 +66,65 @@ let check_counts () =
   done;
   Printf.printf "%d counted forms and orders\n" !cases
 
+(* Direct finite semantics. A class has two bits per world. Count
+   witnesses after taking the predicate's intersection or union for
+   de re, and combine whole truth values for de dicto. *)
+let scopes=["[]";"box";"";"diamond";"<>"]
+let spell mode left positive right =
+  let plain=left^(if positive then "+" else "-")^right in
+  match mode with
+  | "" -> plain
+  | "box" | "diamond" ->
+      left^(if mode="box" then "+[]" else "+<>")^(if positive then "" else "-")^right
+  | op -> op^"("^plain^")"
+
+let truth mode every n positive x y =
+  let local s p=if every then sizes.(s land (3 lxor p))<=n else sizes.(s land p)>=n in
+  let a=x land 3 and b=x lsr 2 in
+  let y=if positive then y else 15 lxor y in
+  let c=y land 3 and d=y lsr 2 in
+  match mode with
+  | "[]" -> local a c && local b d
+  | "<>" -> local a c || local b d
+  | "box" -> local a (c land d)
+  | "diamond" -> local a (c lor d)
+  | _ -> local a c
+
+let modal_cases profile m n every positive =
+  let proved=ref 0 and counterexamples=ref 0 in
+  let text value=if profile=Mu_rho then "" else string_of_int value in
+  let subject v=(if every then "-" else "+")^text v^"S" in
+  let g=if every then m+n else n-m in
+  List.iter (fun major -> List.iter (fun minor -> List.iter (fun goal ->
+      let a=spell major ("-"^text m^"M") positive "P" in
+      let b=spell minor (subject n) true "M" and q=spell goal (subject g) positive "P" in
+      let result=run profile [a;b] q and reversed=run profile [b;a] q in
+      let matched=result.outcome<>Not_derived in
+      check (matched=(reversed.outcome<>Not_derived)) "order changed modal answer";
+      let refuted=ref false in
+      for s=0 to 15 do for mid=0 to 15 do for p=0 to 15 do
+        if truth major true m positive mid p && truth minor every n true s mid &&
+           not (truth goal every g positive s p) then refuted:=true
+      done done done;
+      if !refuted then incr counterexamples;
+      let rank mode=List.assoc mode (List.mapi (fun i x->x,i) scopes) in
+      let exception_3=every && positive && m=0 && n=0 &&
+                      (major,minor,goal)=("box","","box") in
+      let possible mode=Bool.to_int (mode="<>") in
+      let permitted=(rank goal>=max (rank major) (rank minor) || exception_3) &&
+                    possible major+possible minor<=possible goal in
+      check (matched=(permitted && not !refuted)) (a^", "^b^" => "^q);
+      if matched then (
+        incr proved;
+        check (not !refuted) (a^", "^b^" => "^q);
+        let p=proof result in
+        check (p.major=1 && (proof reversed).major=2) "role swap";
+        check (p.indices<>None && List.length p.tips=3) "missing indices";
+        if profile=Mu_rho then check (p.participation=Relevant) "modal flags"))
+      scopes) scopes) scopes;
+  Printf.printf "%s m=%d n=%d every=%b positive=%b: %d proofs, %d refuted of 125\n"
+    (name profile) m n every positive !proved !counterexamples;
+  check (!proved>0 && !counterexamples>0) "empty modal family"
 let () =
   test "Tables 2 and 6, semantic denial and per-occurrence replay" (fun () ->
       let premises=["-11P+I";"+30F+P"] and goal="+19F+I" in
@@ -133,4 +192,44 @@ let () =
       let rec cycle="-S+P"::cycle in
       refused Safe.Resource_limit (derive ~profile:Alpha ~premises:cycle ~goal ());
       refused Safe.Resource_limit (ask 0));
+  test "modal truth on two worlds and two individuals" (fun () ->
+      List.iter (fun every -> List.iter (fun positive ->
+          modal_cases Mu_rho 0 (if every then 0 else 1) every positive)
+          [true;false]) [true;false]);
+  test "Table 3, whole-statement diamonds and independent world choices" (fun () ->
+      let p=proof (run Mu_rho ["-P+□I";"-F+P"] "-F+□I") in
+      let i=Option.get p.indices in
+      check (i.strength=Table_3 && i.subject_world=Actual && i.middle_world=Actual &&
+             i.predicate_world=For_member Relevance.Conclusion) "Table 3";
+      missing (run Mu_rho ["-M+P";"-S+□M"] "-S+□P");
+      missing (run Mu_rho ["□(-M+P)";"-S+M"] "□(-S+P)");
+      missing (run Mu_rho ["◇(-M+P)";"◇(-S+M)"] "◇(-S+P)");
+      missing (run Mu_rho ["-M+P";"◇(-S+M)"] "◇(-S+P)");
+      let ps=["[](-M+P)";"<>(-S+M)"] and goal="◊(-S+P)" in
+      let r=run Mu_rho ps goal in
+      let p=proof r in
+      let i=Option.get p.indices in
+      check (List.for_all (fun t -> t.world=Common (Relevance.Premise 2)) p.tips &&
+             i.possible_premises=1 && i.possible_conclusion=1) "shared possible world";
+      reject r {p with indices=Some {i with middle_world=Actual}};
+      reject r {p with tips=List.map (fun t->{t with world=Actual}) p.tips};
+      let q=proof (run Mu ps goal) in
+      check (q.indices=p.indices && q.tips=p.tips && q.participation=Untracked) "drop flags";
+      let extra=proof (run Mu_rho ("-X+Y"::ps) goal) in
+      check (extra.participation=Irrelevant {unused=[1];repeated=[]}) "modal distraction");
+  test "modal syntax and projection" (fun () ->
+      List.iter (fun text ->
+          let reference=ok (Modal.parse text) in
+          let r=ok (compile ~profile:Mu ~premises:[] ~goal:text ()) in
+          check (r.goal.canonical=reference.canonical && r.goal.span=reference.span &&
+                 r.goal.operators=Option.to_list reference.operator &&
+                 r.denial.scope=(Modal.deny reference.claim).scope) text)
+        [" -S-[]P ";"□(-S-P)";"+S+◇-P";"-S+□\"α\"";"-S+\"□\"";"◊(+A+B)"];
+      List.iter (fun (m,s,q) ->
+          let one=proof (run Mu_rho [m;s] q) and plain=proof (run Rho [m;s] q) in
+          check (one.tips=plain.tips && one.participation=plain.participation) q) moods;
+      List.iter (fun (profile,goal) ->
+          refused Safe.Outside_fragment (compile ~profile ~premises:[] ~goal ()))
+        [Nu_rho,"□(-1M+P)";Rho,"-M+<>P";Mu_rho,"-1M+P";Mu,"[](-M+<>P)";
+         Mu,"-M+[](G+B+C)";Alpha,"-S+□P"]);
   finish "synthetic TFL"

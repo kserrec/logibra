@@ -1,20 +1,26 @@
 (** The synthetic profiles of Castro-Manzano (2023). *)
-type profile = Alpha | Nu | Rho | Nu_rho
+type profile = Alpha | Nu | Rho | Nu_rho | Mu | Mu_rho
 type claim = {
   every:bool; count:int; subject:string;
-  positive:bool; predicate:string;
+  scope:Modal.scope; positive:bool; predicate:string;
 }
 type source = {
   flag:Relevance.flag; written:string; span:Source.span;
-  claim:claim; canonical:string;
+  claim:claim; canonical:string; operators:Source.span list;
 }
 type argument = {
   profile:profile; premises:source list; goal:source; denial:claim;
 }
 type position = Subject | Predicate
 type origin = Relevance.flag * position
+type world = Actual | Common of Relevance.flag | For_member of Relevance.flag
+type strength = Ordered | Table_3
+type indices = {
+  subject_world:world; middle_world:world; predicate_world:world;
+  strength:strength; possible_premises:int; possible_conclusion:int;
+}
 type tip = {
-  name:string; individual:Relevance.flag; left:origin; right:origin;
+  name:string; individual:Relevance.flag; world:world; left:origin; right:origin;
 }
 type charge = {origin:origin; value:int}
 type participation =
@@ -22,7 +28,7 @@ type participation =
   | Relevant
   | Irrelevant of {unused:int list; repeated:int list}
 type proof = {
-  major:int; minor:int; tips:tip list; vector:charge list;
+  major:int; minor:int; indices:indices option; tips:tip list; vector:charge list;
   flags:Relevance.flag list; participation:participation;
 }
 type outcome = Derived of proof | Not_derived

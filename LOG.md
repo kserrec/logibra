@@ -3436,3 +3436,17 @@ OCaml 4.14.5. No runtime or test code changed.
   ceiling, evidence changes and work refusals.
 - The install build and 52 groups across synthetic TFL, numerical
   models and rules, and relevance passed on OCaml 4.14.5.
+
+### Step 15.3
+
+- μ and μρ align source positions after denial. The checker records
+  the individual, common and individual-dependent worlds, modal
+  comparison and counts of outer diamonds. Tests check duality
+  against `Modal`, stale indices, extra premises and both reductions.
+- For each ordinary mood the 125 placements were tried in both
+  premise orders. In one order 149 of 500 had proofs, 344 had a
+  counterexample on two worlds and two individuals and seven were
+  outside the published side conditions despite no counterexample
+  at that size. All matched the independent finite check together
+  with the side conditions. Each case covered 4,096 interpretations.
+  The four affected suites passed 43 groups on OCaml 4.14.5.

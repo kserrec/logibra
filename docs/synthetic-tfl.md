@@ -134,3 +134,29 @@ at every adjacent pair of profiles. Test changes to a count, placement,
 individual, object, flag and conclusion independently. The source's
 trees motivate the proof rules. This procedure makes no completeness
 claim for unrestricted term logic.
+
+## Checking the indices
+
+For a proof in μ or μρ, label its three matches S, M and P with
+worlds. Start at the actual world. The minor connects the S and M
+worlds. The major connects M and P. The denied conclusion connects
+S and P. A plain occurrence requires both ends at the actual world.
+An outer box permits any one shared world. An inner box fixes the
+subject at the actual world and permits any predicate world. Replace
+“any” by a fresh choice for a diamond. The label `Common f` denotes
+a whole-statement choice of occurrence f. `For_member f` denotes a
+choice for the particular individual. A box can be instantiated
+at an available choice, including the actual world.
+
+These constraints are small. There are at most three diamonds after
+denial. Try the actual world and the fresh labels for each of the
+three matches. Each equality is local to the same individual.
+For example, the box of `□(-M+P)` can meet the particular world of
+`◇(-S+M)` to prove `◇(-S+P)`. Replacing the box with an actual
+assertion loses that step.
+
+The published strength comparison uses the normalized placements
+of the three claims. The explicit Table 3 exception is for an
+affirmative universal with no exceptions, a necessary predicate
+on the major and conclusion and a plain minor. The same reading
+does not license changing the modal placement of a different rule.
