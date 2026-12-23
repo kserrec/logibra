@@ -14,6 +14,10 @@ type t
 val extension : string
 val entries : t -> declaration list
 
+(** Check one local declaration before qualifying its name. *)
+val parse : code:string -> raw:string -> span:Source.span -> next_id:int ->
+  (declaration, int * Safe.failure) result
+
 (** Parse the complete program, keeping ordinary parse errors separate from
     declaration diagnostics for ordered merging with fragment validation. *)
 val parse_program :

@@ -54,8 +54,8 @@ eleven source profiles, replays the evidence and distinguishes an
 open question from a resource refusal. See the
 [independent checks](docs/test-audit-moss.md#independent-comparisons).
 
-**Next is [Step 26.2](#phase-26--modules-and-imports)**, resolving and
-checking the [module graph](docs/modules.md).
+**Next is [Step 26.3](#phase-26--modules-and-imports)**, retaining source
+provenance through grounding, derivation and replay.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1205,8 +1205,10 @@ are already part of the main plan.
 defines identity, visibility, local bindings, root-relative containment,
 source-relative imports, compatible profiles and a worked acceptance check.
 
-**26.2** Resolve the graph with diagnostics for missing files, ambiguous or
-duplicate identities and cycles.
+**26.2 · Resolve and check imports. ✅ COMPLETE.** [Load a snapshot](docs/modules.md#loading-a-snapshot)
+with source-relative imports, checked exports, compatible profiles and
+diagnostics for missing files, ambiguous or duplicate identities and cycles.
+See the [checks](LOG.md#step-262).
 
 **26.3** Preserve module and file provenance through grounding, derivation and replay.
 

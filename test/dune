@@ -572,3 +572,8 @@
  (name test_moss)
  (modules test_moss)
  (libraries tfl test_support))
+
+(test
+ (name test_modules)
+ (modules test_modules)
+ (libraries tfl test_support unix))

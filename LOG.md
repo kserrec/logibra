@@ -3645,3 +3645,23 @@ OCaml 4.14.5. No runtime or test code changed.
   The two-model check for Ben guards against treating absence as denial.
 - Checked the decision against the current declaration, named relation
   and rule contracts. This step changes documentation only.
+
+### Step 26.2
+
+- `Tfl.Modules.load` checks the import graph, qualifies declarations
+  and passes the combined theory to the existing ground and rule
+  validators. A small POSIX binding pins each path component with
+  `openat`. The bounded reader also checks the opened file.
+- On OCaml 4.14.5 the ten module groups passed, including exactly
+  128 files and exactly 1,024 imports followed by refusals one over.
+  Source file, declaration and three rule suites passed twice
+  (43 groups per run). The install tree built.
+- An isolated removal of the extension guard escaped the original
+  test because the wrong-case file was absent. With a real source
+  at that path, all ten isolated changes to the loader and linker
+  were detected.
+- Independent review found that parser positions and the arity
+  declaration line referred to generated input. Diagnostics now map
+  back to the original field and name. The direct declaration reader
+  now guards both input sizes and malformed UTF-8. The new checks
+  distinguish pre-open traversal rejection from missing files.

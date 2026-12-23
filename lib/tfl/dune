@@ -1,5 +1,6 @@
 (library
  (name tfl)
  (public_name logibra.tfl)
- (private_modules region_automaton counting_decision)
+ (private_modules region_automaton counting_decision module_graph module_link)
+ (foreign_stubs (language c) (names module_open))
  (libraries unix))

@@ -127,3 +127,17 @@ the two distinct bindings, source edits and forged proof data. Repeat
 from an unrelated working directory with conflicting ambient files.
 Require identical evidence. Measure work, proof size and elapsed time
 separately. Refuse a short budget and retry.
+
+## Loading a snapshot
+
+`Tfl.Modules.load ~root ~entry ()` returns an immutable snapshot or a
+`Source_file.diagnostic`. `Modules.files` lists each module identity
+and normalized path once, in link order. `Modules.profile` returns the
+shared rule profile. A new load reads fresh input. An existing snapshot
+performs no further file reads.
+
+The descriptor-relative loader requires POSIX `openat`, directory opens
+and no-follow support. It rejects unsupported platforms. Each relative
+path has at most 4,096 bytes before and after normalization and at most
+128 normalized components. Loading does not lock files against concurrent
+edits. The snapshot records the bytes actually read.

@@ -32,7 +32,7 @@ let diagnostic raw (line_span : Source.span) kind message (span : Source.span) =
 let base name arity =
   if arity > 9 then name else fst (Infer.head_roles name arity)
 
-let parse ~code ~raw ~span ~next_id =
+let parse_checked_line ~code ~raw ~span ~next_id =
   let cps = Notation.decode code in
   let n = Array.length cps in
   let at start_offset end_offset = Source.within_line span ~start_offset ~end_offset in
@@ -97,6 +97,17 @@ let parse ~code ~raw ~span ~next_id =
   | Notation.Parse_error { message; pos; end_pos } ->
       Error (diagnostic raw span Safe.Lexical message (at pos end_pos))
 
+let parse ~code ~raw ~span ~next_id =
+  let line = span.Source.start_pos.line in
+  if String.length code > Safe.max_source_bytes || String.length raw > Safe.max_source_bytes
+  then Error (line, Safe.resource_failure "Declaration exceeds the line byte limit")
+  else
+    match parse_checked_line ~code ~raw ~span ~next_id with
+    | result -> result
+    | exception Notation.Parse_error {message;pos;end_pos} ->
+        let at = Source.within_line span ~start_offset:pos ~end_offset:end_pos in
+        Error (diagnostic raw span Safe.Lexical message at)
+
 let location d =
   let p = d.name_span.start_pos in
   Printf.sprintf "line %d, column %d" p.line p.column
@@ -144,7 +155,7 @@ let parse_program source =
     catalog := Object_catalog.add ~on_relation !catalog entry tokens
   in
   let on_directive ~code ~raw ~span =
-    match parse ~code ~raw ~span ~next_id:(Object_catalog.next_id !catalog) with
+    match parse_checked_line ~code ~raw ~span ~next_id:(Object_catalog.next_id !catalog) with
     | Error ((_, failure) as error) ->
         (* Like parsed propositions outside the fragment, a syntactically
            valid declaration still counts if name resolution fails. *)

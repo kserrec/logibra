@@ -33,6 +33,12 @@ type statement = {
 type loaded
 
 val kind_name : failure_kind -> string
+val safe_kind : Safe.failure_kind -> failure_kind
+
+(** Read a regular file from a caller-owned descriptor, using at most
+    the remaining byte allowance and the program byte cap. *)
+val read_utf8 : limit:int -> string -> Unix.file_descr -> (string, diagnostic) result
+
 val load : string -> (loaded, diagnostic list) result
 val path : loaded -> string
 val runtime : loaded -> Runtime.program

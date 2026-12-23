@@ -1,0 +1,227 @@
+(* The only filesystem boundary for modules. A graph contains exactly
+   the reachable files, in stable dependency-first order. *)
+module F = Source_file
+module Names = Map.Make (String)
+type site = {
+  owner : string;
+  path : string;
+  span : Source.span;
+  source_line : string;
+  text : string;
+}
+
+type unit_ = {
+  header : site;
+  mode : Rule_engine.mode;
+  imports : site Names.t;
+  body : site list;
+  contents : string;
+}
+
+exception Stop of F.diagnostic
+let stop ?at ?line kind path message =
+  let span = Option.map (fun s -> s.span) at in
+  let start f = Option.map (fun s -> f s.Source.start_pos) span in
+  raise (Stop { F.kind; path; message; span;
+                line = (match line with Some _ -> line | None -> start (fun p -> p.line)); column = start (fun p -> p.column);
+                source_line = Option.map (fun s -> s.source_line) at })
+
+let fail at kind message = stop ~at kind at.path message
+let safe ?at path (e : Safe.failure) =
+  stop ?at (F.safe_kind e.kind) path e.message
+
+let run ?(max_work=Derive.default_max_work) path f =
+  let result = if max_work <= 0 then Error (Safe.resource_failure "No module work available")
+  else Safe.guard ~where:"modules" (fun () ->
+      let limit = min max_work Derive.default_max_work in
+      let budget = Derive.create_work_budget ~limit () in
+      try Ok (f budget) with Stop d -> Error d)
+  in match result with
+    | Ok answer -> answer
+    | Error e ->
+        (try safe path e with Stop d -> Error d)
+
+let slice cps first last = Program.cps_to_string (Array.sub cps first (last-first))
+let part site cps first last =
+  {site with text=slice cps first last;
+             span=Source.within_line site.span ~start_offset:first ~end_offset:last}
+
+let rec skip cps ~space i =
+  if i < Array.length cps && Notation.is_whitespace cps.(i) = space then
+    skip cps ~space (i+1)
+  else i
+
+let word cps start =
+  let first = skip cps ~space:true start in
+  let last = skip cps ~space:false first in
+  slice cps first last, last
+
+let identifier s =
+  let valid i = let c = Char.code s.[i] in
+    Notation.is_ascii_letter c || (i>0 && (Notation.is_ascii_digit c || c=95)) in
+  let rec loop i = i=String.length s || (valid i && loop (i+1)) in
+  s<>"" && loop 0
+
+let identity at cps start =
+  let name, last = word cps start in
+  if not (identifier name) then fail at Syntactic "Expected a module identifier";
+  name, last
+
+let profile at name =
+  let open Rule_engine in
+  if name=profile Acyclic then Acyclic
+  else if name=profile Recursive then Recursive
+  else fail at Outside_fragment "Expected acyclic-rules-0.1 or positive-rules-0.1"
+
+let dotenv s =
+  let n = String.length s in
+  let rec find i =
+    i+4 <= n && ((String.sub s i 4 = ".env" && (i+4=n || s.[i+4]='.')) || find (i+1)) in
+  find 0
+
+let normalize budget ~at ~base target =
+  let invalid () = fail at File "Expected a relative .tfl path inside the project root" in
+  if String.length target > 4096 then fail at Resource_limit "Module path exceeds 4096 bytes";
+  Derive.consume_work budget (64 + String.length base + String.length target);
+  if not (Filename.check_suffix target ".tfl") || String.contains target '\\' then invalid ();
+  (match Notation.decode target with
+   | cps -> if Array.exists Notation.is_unsafe_quoted_name_char cps then invalid ()
+   | exception Notation.Parse_error _ -> invalid ());
+  let add stack = function
+    | "" -> invalid ()
+    | "." -> stack
+    | ".." -> (match stack with [] -> invalid () | _::rest -> rest)
+    | s -> if dotenv s then invalid () else s::stack in
+  let parent = if base="" then [] else List.tl (List.rev (String.split_on_char '/' base)) in
+  let components = List.fold_left add parent (String.split_on_char '/' target) in
+  let path = String.concat "/" (List.rev components) in
+  if String.length path > 4096 || List.length components > 128 then
+    fail at Resource_limit "Module path exceeds 4096 bytes or 128 components";
+  path
+
+external open_child : Unix.file_descr -> string -> bool -> Unix.file_descr
+  = "logibra_open_child"
+
+let with_fd fd f =
+  Fun.protect ~finally:(fun () -> try Unix.close fd with Unix.Unix_error _ -> ())
+    (fun () -> f fd)
+
+let read root ~limit ~request path =
+  let missing message =
+    match request with
+    | None -> stop File path message
+    | Some at -> fail at File (path ^ " — " ^ message) in
+  let rec descend fd = function
+    | [] -> assert false
+    | [file] -> with_fd (open_child fd file false) (F.read_utf8 ~limit path)
+    | dir::rest -> with_fd (open_child fd dir true) (fun child -> descend child rest) in
+  match descend root (String.split_on_char '/' path) with
+  | Ok contents -> contents
+  | Error d -> raise (Stop d)
+  | exception Unix.Unix_error (err,op,_) -> missing (op ^ " — " ^ Unix.error_message err)
+
+let import at cps start =
+  let name, last = identity at cps start in
+  let first = skip cps ~space:true last in
+  let bad () = fail at Syntactic "Expected a double-quoted import path" in
+  if first=Array.length cps || cps.(first)<>0x22 then bad ();
+  match Notation.first_token ~start:first cps with
+  | {kind=Tok_name {text;singular=false};end_pos;_} when end_pos=Array.length cps ->
+      name, text
+  | _ -> bad ()
+  | exception Notation.Parse_error {message;pos;end_pos} ->
+      fail (part at cps pos end_pos) Lexical message
+
+let parse budget ~lines ~edges path contents =
+  let header = ref None and imports = ref Names.empty and requests = ref [] in
+  let body = ref [] and offset = ref 0 in
+  let source_lines = String.fold_left (fun n c -> if c='\n' then n+1 else n) 1 contents in
+  lines := !lines - source_lines;
+  if !lines < 0 then stop Resource_limit path "Too many physical lines in module graph";
+  String.split_on_char '\n' contents |> List.iteri (fun i raw ->
+      if String.length raw > Safe.max_source_bytes then
+        stop ~line:(i+1) Resource_limit path "Module line exceeds 65536 bytes";
+      let code, column_offset = Program.line_code_with_start raw in
+      let cps = Notation.decode code in
+      let span = Source.span_on_line ~line:(i+1) ~line_offset:!offset ~column_offset
+          (Source.range ~start_offset:0 ~end_offset:(Array.length cps)) in
+      offset := !offset + Source.codepoint_length raw + 1;
+      let site owner = {owner;path;span;source_line=raw;text=code} in
+      if code<>"" then (
+        let directive, last = word cps 0 in
+        match !header with
+        | None ->
+            let at = site "" in
+            if directive<>"@module" then fail at Syntactic "Expected @module Name profile first";
+            let owner, last = identity at cps last in
+            let name, last = word cps last in
+            if name="" || last<>Array.length cps then fail at Syntactic "Expected one module profile";
+            header := Some (site owner, profile at name)
+        | Some (h,_) ->
+            let at = site h.owner in
+            match directive with
+            | "@module" -> fail at Syntactic "Duplicate module header"
+            | "@import" ->
+                if !body<>[] then fail at Syntactic "Imports must precede the module body";
+                incr edges;
+                if !edges>1024 then fail at Resource_limit "More than 1024 imports";
+                let name, target = import at cps last in
+                let target = normalize budget ~at ~base:path target in
+                (match Names.find_opt name !imports with
+                 | Some (first,previous) ->
+                     let reason = if previous=target then "Duplicate" else "Ambiguous" in
+                     fail at Name_resolution (Printf.sprintf "%s import %s, first at line %d"
+                         reason name first.span.start_pos.line)
+                 | None -> imports := Names.add name (at,target) !imports);
+                requests := (at,name,target) :: !requests
+            | _ -> body := at :: !body));
+  match !header with
+  | None -> stop Syntactic path "Missing @module header"
+  | Some (header,mode) ->
+      {header;mode;imports=Names.map fst !imports;body=List.rev !body;contents},
+      List.rev !requests
+
+let load budget ~root ~entry =
+  if Filename.is_relative root then stop File root "Expected an absolute project root";
+  let entry_site = {owner="";path=entry;text=entry;source_line=entry;
+    span=Source.span_on_line ~line:1 ~line_offset:0 ~column_offset:0
+        (Source.range ~start_offset:0 ~end_offset:0)} in
+  let entry = normalize budget ~at:entry_site ~base:"" entry in
+  let files = Hashtbl.create 16 and owners = Hashtbl.create 16 and order = ref [] in
+  let remaining = ref Safe.max_program_bytes and lines = ref Safe.max_program_lines in
+  let edges = ref 0 in
+  let build fd =
+    if (Unix.fstat fd).st_kind<>S_DIR then stop File root "Expected a directory";
+    let rec visit request path =
+      let at = Option.map (fun (site,_,_) -> site) request in
+      let check file = match request with
+        | None -> ()
+        | Some (site,name,mode) ->
+            if name<>file.header.owner then
+              fail site Name_resolution (path ^ " declares " ^ file.header.owner ^ ", expected " ^ name);
+            if mode<>file.mode then fail site Outside_fragment ("Incompatible profile in " ^ path) in
+      match Hashtbl.find_opt files path with
+      | Some (file,active) ->
+          check file;
+          if active then fail (Option.get at) Name_resolution ("Import cycle through " ^ path)
+      | None ->
+          if Hashtbl.length files >= 128 then stop ?at Resource_limit
+              (match at with Some s -> s.path | None -> path) "More than 128 modules";
+          let contents = read fd ~limit:!remaining ~request:at path in
+          remaining := !remaining - String.length contents;
+          Derive.consume_work budget (512 + 2 * String.length contents);
+          let file, dependencies = parse budget ~lines ~edges path contents in
+          check file;
+          let name = file.header.owner in
+          (match Hashtbl.find_opt owners name with
+           | Some other -> fail file.header Name_resolution
+               ("Duplicate module " ^ name ^ ", already declared in " ^ other)
+           | None -> Hashtbl.add owners name path);
+          Hashtbl.add files path (file,true);
+          List.iter (fun (site,n,p) -> visit (Some (site,n,file.mode)) p) dependencies;
+          Hashtbl.replace files path (file,false);
+          order := file :: !order in
+    visit None entry;
+    List.rev !order in
+  try with_fd (Unix.openfile root [O_RDONLY;O_NONBLOCK;O_CLOEXEC] 0) build
+  with Unix.Unix_error (e,_,_) -> stop File root (Unix.error_message e)
