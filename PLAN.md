@@ -44,8 +44,8 @@ See the [final checks](LOG.md#step-133a).
 reports ordinary validity, the premises used by each proof and
 whether the search settled relevance. See the [final checks](LOG.md#step-142).
 
-**Next is [Step 15.4](#phase-15--synthetic-tfl)**, checking numerical
-bounds across worlds.
+**Next is [Step 15.5](#phase-15--synthetic-tfl)**, checking the full
+synthetic system and relational example.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1127,8 +1127,10 @@ exact arithmetic, denial, alternative occurrences and replay.
 preserve placement and track each diamond. [Checks](LOG.md#step-153)
 include the exceptional Table 3 proof.
 
-**15.4** Implement νμ. Check counted witnesses across worlds,
-including world-dependent exceptions and both reductions.
+**15.4 · Check numerical modality. ✅ COMPLETE.**
+The [uniformity check](docs/synthetic-tfl.md#when-an-allowance-can-move)
+keeps one exception allowance for a group. [Tests](LOG.md#step-154)
+exercise both reductions and counterexamples.
 
 **15.5** Implement νμρ, replay Table 5's relational proof and its
 projections. Test every adjacent reduction and reject unlicensed mixtures.

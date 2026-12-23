@@ -1,5 +1,5 @@
 (** The synthetic profiles of Castro-Manzano (2023). *)
-type profile = Alpha | Nu | Rho | Nu_rho | Mu | Mu_rho
+type profile = Alpha | Nu | Rho | Nu_rho | Mu | Mu_rho | Nu_mu
 type claim = {
   every:bool; count:int; subject:string;
   scope:Modal.scope; positive:bool; predicate:string;

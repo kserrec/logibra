@@ -3450,3 +3450,19 @@ OCaml 4.14.5. No runtime or test code changed.
   at that size. All matched the independent finite check together
   with the side conditions. Each case covered 4,096 interpretations.
   The four affected suites passed 43 groups on OCaml 4.14.5.
+
+### Step 15.4
+
+- νμ checks the placement of the numerical bound as well as the
+  three world matches. For instance two possible memberships at
+  different worlds can each fall under the one allowed exception.
+- Of 1,000 counted modal cases in one premise order, 288 had
+  proofs, 696 had counterexamples and 16 were excluded by the
+  source conditions despite no counterexample at this size.
+  Reversing the premises preserved every result. The permanent
+  check uses all 262,144 interpretations of three names over two
+  worlds and three people for each case. Two people missed 11
+  counterexamples for the positive predicates. A separate matrix
+  calculation with three and four people confirmed the distinction.
+- All 56 groups across synthetic TFL, modal syntax and tableaux,
+  numerical models and rules passed on OCaml 4.14.5.

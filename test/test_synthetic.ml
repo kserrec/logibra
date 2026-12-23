@@ -66,7 +66,7 @@ let check_counts () =
   done;
   Printf.printf "%d counted forms and orders\n" !cases
 
-(* Direct finite semantics. A class has two bits per world. Count
+(* Direct finite semantics. A class has one bit per person per world. Count
    witnesses after taking the predicate's intersection or union for
    de re, and combine whole truth values for de dicto. *)
 let scopes=["[]";"box";"";"diamond";"<>"]
@@ -78,11 +78,12 @@ let spell mode left positive right =
       left^(if mode="box" then "+[]" else "+<>")^(if positive then "" else "-")^right
   | op -> op^"("^plain^")"
 
-let truth mode every n positive x y =
-  let local s p=if every then sizes.(s land (3 lxor p))<=n else sizes.(s land p)>=n in
-  let a=x land 3 and b=x lsr 2 in
-  let y=if positive then y else 15 lxor y in
-  let c=y land 3 and d=y lsr 2 in
+let truth ?(people=2) mode every n positive x y =
+  let mask=(1 lsl people)-1 in
+  let local s p=if every then sizes.(s land (mask lxor p))<=n else sizes.(s land p)>=n in
+  let a=x land mask and b=x lsr people in
+  let y=if positive then y else ((1 lsl (2*people))-1) lxor y in
+  let c=y land mask and d=y lsr people in
   match mode with
   | "[]" -> local a c && local b d
   | "<>" -> local a c || local b d
@@ -95,6 +96,12 @@ let modal_cases profile m n every positive =
   let text value=if profile=Mu_rho then "" else string_of_int value in
   let subject v=(if every then "-" else "+")^text v^"S" in
   let g=if every then m+n else n-m in
+  (* With an allowance of one, two individuals can hide the
+     distinction between individual and common world choices. *)
+  let people=if profile=Mu_rho then 2 else 3 in
+  let width=1 lsl (2*people) in
+  let matrix mode universal bound quality =
+    Array.init width (fun x -> Array.init width (truth ~people mode universal bound quality x)) in
   List.iter (fun major -> List.iter (fun minor -> List.iter (fun goal ->
       let a=spell major ("-"^text m^"M") positive "P" in
       let b=spell minor (subject n) true "M" and q=spell goal (subject g) positive "P" in
@@ -102,9 +109,10 @@ let modal_cases profile m n every positive =
       let matched=result.outcome<>Not_derived in
       check (matched=(reversed.outcome<>Not_derived)) "order changed modal answer";
       let refuted=ref false in
-      for s=0 to 15 do for mid=0 to 15 do for p=0 to 15 do
-        if truth major true m positive mid p && truth minor every n true s mid &&
-           not (truth goal every g positive s p) then refuted:=true
+      let left=matrix major true m positive and right=matrix minor every n true
+      and conclusion=matrix goal every g positive in
+      for s=0 to width-1 do for mid=0 to width-1 do for p=0 to width-1 do
+        if left.(mid).(p) && right.(s).(mid) && not conclusion.(s).(p) then refuted:=true
       done done done;
       if !refuted then incr counterexamples;
       let rank mode=List.assoc mode (List.mapi (fun i x->x,i) scopes) in
@@ -232,4 +240,41 @@ let () =
           refused Safe.Outside_fragment (compile ~profile ~premises:[] ~goal ()))
         [Nu_rho,"□(-1M+P)";Rho,"-M+<>P";Mu_rho,"-1M+P";Mu,"[](-M+<>P)";
          Mu,"-M+[](G+B+C)";Alpha,"-S+□P"]);
+  test "numerical modal forms with moving exceptions" (fun () ->
+      List.iter (fun (m,n,every) -> List.iter (fun positive ->
+          modal_cases Nu_mu m n every positive) [true;false])
+        [1,0,true;1,2,false;0,1,true;0,2,false];
+      (* Two people, each an M in a different world. Neither is
+         P anywhere. Each world's single exception is respected. *)
+      let a="□(-1M+P)" and b="+2S+◇M" and q="+1S+◇P" in
+      missing (run Nu_mu [a;b] q);
+      check (truth "[]" true 1 true 9 0 && truth "diamond" false 2 true 3 9 &&
+             not (truth "diamond" false 1 true 3 0)) "moving exceptions counterexample";
+      let good=proof (run Nu_mu ["□(-0M+P)";b] "+2S+◇P") in
+      check ((Option.get good.indices).middle_world=For_member (Relevance.Premise 2))
+        "exception-free pointwise application";
+      (* Both people are M at both worlds. A different one fails P
+         in each, so neither satisfies a necessary predicate. *)
+      missing (run Nu_mu [a;"+2S+□M"] "+1S+□P");
+      check (truth "[]" true 1 true 15 9 && truth "box" false 2 true 3 15 &&
+             not (truth "box" false 1 true 3 9)) "necessary group counterexample");
+  test "numerical modal arithmetic and both reductions" (fun () ->
+      let premises=["□(-2M-P)";"◇(+5S+M)"] and goal="◇(+3S-P)" in
+      let r=run Nu_mu premises goal in
+      let p=proof r in
+      check (p.participation=Untracked && vector p=[5;-2;-3] &&
+             r.argument.denial.scope=Modal.De_dicto Necessary &&
+             r.argument.denial.count=2 && r.argument.denial.positive)
+        "numerical denial under a diamond";
+      missing (run Nu_mu premises "◇(+4S-P)");
+      missing (run Nu_mu premises "◇(+2S-P)");
+      missing (run Nu_mu ["-2M-P";"◇(+5S+M)"] goal);
+      let x=proof (run Nu_mu ["-2M-P";"+5S+M"] "+3S-P") in
+      let y=proof (run Nu ["-2M-P";"+5S+M"] "+3S-P") in
+      check ({x with indices=None}=y) "erase modal rule";
+      let ps=["□(-M+P)";"◇(-S+M)"] and g="◇(-S+P)" in
+      let x=proof (run Nu_mu ps g) and y=proof (run Mu ps g) in
+      check ({x with vector=[]}=y) "erase count rule";
+      let first=List.hd p.vector in
+      reject r {p with vector={first with value=6}::List.tl p.vector});
   finish "synthetic TFL"

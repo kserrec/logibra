@@ -1,4 +1,4 @@
-type profile = Alpha | Nu | Rho | Nu_rho | Mu | Mu_rho
+type profile = Alpha | Nu | Rho | Nu_rho | Mu | Mu_rho | Nu_mu
 type claim = {
   every:bool; count:int; subject:string;
   scope:Modal.scope; positive:bool; predicate:string;
@@ -37,9 +37,10 @@ let name = function
   | Alpha -> "tfl-alpha" | Nu -> "tfl-alpha-nu"
   | Rho -> "tfl-alpha-rho" | Nu_rho -> "tfl-alpha-nu-rho"
   | Mu -> "tfl-alpha-mu" | Mu_rho -> "tfl-alpha-mu-rho"
+  | Nu_mu -> "tfl-alpha-nu-mu"
 
-let numerical = function Nu | Nu_rho -> true | _ -> false
-let modal = function Mu | Mu_rho -> true | _ -> false
+let numerical = function Nu | Nu_rho | Nu_mu -> true | _ -> false
+let modal = function Mu | Mu_rho | Nu_mu -> true | _ -> false
 let relevant = function Rho | Nu_rho | Mu_rho -> true | _ -> false
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
@@ -218,6 +219,13 @@ let accepts flag scope x y =
 let actual={subject_world=Actual;middle_world=Actual;predicate_world=Actual;
             strength=Ordered;possible_premises=0;possible_conclusion=0}
 
+(* Each statement counts at one world. A universal without
+   exceptions can instead be instantiated per individual. With
+   exceptions, different worlds could spend the allowance afresh. *)
+let uniform c = function
+  | Actual | Common _ -> true
+  | For_member _ -> c.every && c.count=0
+
 let align b a major minor =
   let m=major.claim and s=minor.claim and q=a.goal.claim in
   let diamond c=Bool.to_int (c.scope=Modal.De_dicto Possible) in
@@ -236,7 +244,9 @@ let align b a major minor =
           List.find_map (fun middle_world ->
               List.find_map (fun predicate_world ->
                   pay b 24;
-                  if accepts minor.flag s.scope subject_world middle_world &&
+                  if uniform s subject_world && uniform a.denial subject_world &&
+                     uniform m middle_world &&
+                     accepts minor.flag s.scope subject_world middle_world &&
                      accepts major.flag m.scope middle_world predicate_world &&
                      accepts a.goal.flag a.denial.scope subject_world predicate_world
                   then Some {subject_world;middle_world;predicate_world;

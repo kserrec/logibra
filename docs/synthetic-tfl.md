@@ -160,3 +160,20 @@ of the three claims. The explicit Table 3 exception is for an
 affirmative universal with no exceptions, a necessary predicate
 on the major and conclusion and a plain minor. The same reading
 does not license changing the modal placement of a different rule.
+
+### When an allowance can move
+
+A count must apply at one common subject world. A universal with
+zero exceptions can also be used pointwise. For example, take two
+S, Ada and Ben. Ada is M only here and Ben only in another world.
+Neither is ever P. Then `+2S+◇M` and `□(-1M+P)` both hold.
+They cannot establish `+1S+◇P`. The exception can be Ada here
+and Ben there. Replacing one exception with zero lets each use
+their own world and establishes `+2S+◇P`.
+
+In a checked inference the subject and middle terms each use
+one world throughout their group, unless an exception-free
+universal is instantiated per individual. Thus at most m
+individuals are lost to the major's exceptions, independently
+of n. This is why matching labels for a single person without
+checking the scope of the allowance would be insufficient.
