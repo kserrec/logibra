@@ -3409,3 +3409,15 @@ OCaml 4.14.5. No runtime or test code changed.
 - OCaml 4.14.5 built the install targets and passed 251 groups
   in 26 suites twice. The full development suite passed on OCaml
   4.14.4. No production code or dependencies changed.
+
+### Step 15.1
+
+- The [2023 profile table](docs/synthetic-tfl.md#source-and-profiles)
+  reconstructs the eight systems in Section 2.5. A separate subset
+  check covered all 512 triples for absorption, distributivity and
+  complement, with 12 single-feature inclusions.
+- Table 6 and the trees in Figures 11–12 distinguish the accounting
+  vector from semantic denial. The numerical example yields 19.
+  The relational example leaves three subjects and preserves four
+  objects. Table 3 requires an explicit exception to a literal
+  reading of the strength ranking. All three are conformance cases.

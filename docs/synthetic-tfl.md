@@ -1,0 +1,136 @@
+# Synthetic TFL
+
+Which assumptions can be used together? Two exceptions among A and
+five D known to be A leave at least three D to which the rule about A
+applies. A modal argument also needs the right A at the right world.
+A relevance check asks whether the same proof used every premise.
+
+## Source and profiles
+
+J.-Martín Castro-Manzano, [Sobre un método arborescente para una lógica
+sintética de términos](https://www.scielo.org.mx/pdf/signosf/v25n50/1665-1324-signosf-25-50-120.pdf#page=20),
+*Signos Filosóficos* 25(50), 2023, pp. 120–154. Section 2.5, Figure 9
+and Table 7 (pp. 139–141 and 148) give eight systems. The four columns
+below record the optional rules from definitions 13–15 and what a
+closed proof must supply. All include assertion (α), signed cancellation
+and the particular count (rules 1 and 2). The shorter printed names
+omit the common α.
+
+| System | Selection | Additional rules | Additional evidence |
+|---|---|---|---|
+| α | `tfl-alpha` | none | none |
+| αν = ν | `tfl-alpha-nu` | 3 | zero numerical balance |
+| αμ = μ | `tfl-alpha-mu` | 4, 5 | individual and world |
+| αρ = ρ | `tfl-alpha-rho` | 6 | all flags in one proof |
+| ανρ = νρ | `tfl-alpha-nu-rho` | 3, 6 | balance and flags |
+| αμρ = μρ | `tfl-alpha-mu-rho` | 4, 5, 6 | indices and flags |
+| ανμ = νμ | `tfl-alpha-nu-mu` | 3, 4, 5 | balance and indices |
+| ανμρ = νμρ | `tfl-alpha-nu-mu-rho` | 3–6 | all three |
+
+Join takes the union of the named features and meet takes their
+intersection. Neither introduces an arbitrary extra calculus.
+The rules here cover the common syllogistic forms. The separate
+[monadic](numerical-terms.md), [modal](modal-tfl.md) and
+[relevance](relevance.md) operations retain their wider individual
+languages and their own guarantees.
+
+## Reading a statement
+
+Use a signed subject and a signed predicate. The signs are `+` and
+`−` (also `-`). Ordinary nonsingular atomic names and quoted names
+use the core lexer. A count immediately after the subject sign requires
+ν. Use the [integer readings](numerical-terms.md#the-four-forms) from
+0 to 10¹². Minus allows that many exceptions, default zero. Plus
+requires a positive minimum, default one. The ε on an uncounted
+predicate in the paper is implicit. No exact counts, fractional
+thresholds, quantity levels, singulars, proterms or nested statements.
+
+With μ, put a box or diamond outside a parenthesized dyad, or on
+its predicate. Follow [modal placement and denial](modal-tfl.md#placement-and-denial)
+for aliases and signed predicates. A whole-statement operator
+(de dicto) and an individual property operator (de re) have different
+scope. The relational form below has a separate position for the
+last object's modality. With ρ, premise numbers in input order
+and the conclusion are flags. They come from the request. A caller
+cannot write a flag to impersonate another source.
+
+## What a proof checks
+
+[Table 6 and Figure 12](https://www.scielo.org.mx/pdf/signosf/v25n50/1665-1324-signosf-25-50-120.pdf#page=25)
+give two forms. Match a universal major premise about M and a minor
+linking S to M. Keep the major's signed predicate P. S, M and P
+are distinct in this fragment. Close S against the denied goal,
+M between the premises and P against the denied goal. In the
+particular case the minor supplies the witness. In the universal
+case the denied goal does. All closures keep that individual.
+
+* With m exceptions in the major and n in the universal minor,
+  the conclusion allows m + n exceptions. With a minimum n in the
+  minor, the conclusion requires n − m, strictly positive. Table 2
+  gives 30 − 11 = 19 and Table 6 fixes the direction where the
+  wording of rule 3 is ambiguous. A weaker bound can follow in
+  ordinary counting without matching this exact rule.
+* Charge each contributing occurrence once. A universal contributes
+  minus its exceptions, a particular contributes its minimum and the
+  conclusion contributes the opposite of its original value. This
+  is the proof's vector. Semantic denial separately shifts an upper
+  bound up one or a minimum down one. A zero total alone cannot
+  close a branch. In particular an unrelated premise cannot pay
+  for a missing unit.
+* Check the strength order and count whole-statement diamonds as in
+  definitions 8 and 14. A premise diamond needs a possible conclusion,
+  and two cannot share a single choice. [Table 3](https://www.scielo.org.mx/pdf/signosf/v25n50/1665-1324-signosf-25-50-120.pdf#page=13)
+  explicitly permits a necessary predicate carried through an actual
+  inclusion despite rule 4's blanket wording. Record that case
+  separately. As in [Phase 13](modal-tfl.md#barbara-as-a-discriminator),
+  always check the actual indices. A possible world selected separately
+  for each person cannot supply a single world for the whole group.
+* Flags follow the positions of their source. All closures in one proof
+  together must use every premise and the denied goal for relevance.
+  A repeated conclusion also fails relevance. This agrees with the
+  [Phase 14 convention](relevance.md#flags-and-closure) and distinguishes
+  ordinary derivation from explanatory use in propositions 7–9.
+  Extra premises can leave a proof valid and make it irrelevant.
+
+### A relation with two object positions
+
+[Table 5 and Figure 11](https://www.scielo.org.mx/pdf/signosf/v25n50/1665-1324-signosf-25-50-120.pdf#page=23)
+supply a second schema, with a third premise for object substitution.
+Use the [counted relation](numerical-relations.md#counted-positions)
+spelling. The first object is a positive minimum, the second is
+existential. The last diamond in the goal qualifies the last class.
+The relation and both positions must stay fixed.
+
+```text
+□(-2A+(G+4B+C))
++5D+□A
+-0B+E
+∴ ◇(+3D+(G+4E+◇C))
+```
+
+At the actual world, at least three of the five D must satisfy the
+relation. For each, the same four or more B are E. Each corresponding
+C is possibly C by reflexivity. The actual world witnesses the outer
+diamond. Figure 11 closes on A, D, G, B, E and C. Its vector is
+5 − 2 + 4 − 3 − 4 = 0. The D and object counts must balance
+**separately**. Adding a D cannot compensate for losing a B.
+A positive exception allowance on the B-to-E rule would lose
+the guaranteed preservation of all four objects.
+
+## Decision boundary
+
+Decide existence of the stated proof forms among supplied premise
+occurrences. Try both orders and all eligible role assignments. Require
+each premise role to have its own occurrence. The count and world
+checks refer to the very same assignments as the flags. Preserve the
+original claim, normalization, semantic denial, branch closures and
+their source positions for replay. A missing derivation leaves general
+entailment open. Unsupported syntax and resource exhaustion are errors.
+
+For reduction, omit numerical annotations at zero exceptions and
+one witness, remove modal operators for actual facts, and omit the
+relevance test when flags are disabled. Check the shared fragment
+at every adjacent pair of profiles. Test changes to a count, placement,
+individual, object, flag and conclusion independently. The source's
+trees motivate the proof rules. This procedure makes no completeness
+claim for unrestricted term logic.

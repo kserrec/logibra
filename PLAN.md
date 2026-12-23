@@ -44,8 +44,8 @@ See the [final checks](LOG.md#step-133a).
 reports ordinary validity, the premises used by each proof and
 whether the search settled relevance. See the [final checks](LOG.md#step-142).
 
-**Next is [Step 15.1](#phase-15--synthetic-tfl)**, mapping the published
-combinations of ordinary, numerical, modal and relevance TFL.
+**Next is [Step 15.2](#phase-15--synthetic-tfl)**, checking counted
+syllogisms with occurrence flags.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1113,13 +1113,21 @@ evidence. Display minimization cannot change them.
 
 ### Phase 15 — Synthetic TFL
 
-**15.1** Reconstruct the [2023 lattice](https://www.scielo.org.mx/scielo.php?script=sci_arttext&pid=S1665-13242023000200120)
-of assertoric α, Murphree numerical ν, modal μ and relevance ρ. Enumerate the documented
-combinations, grammar, flags and closure conditions. Do not assume arbitrary unions.
+**15.1 · Reconstruct the eight published systems. ✅ COMPLETE.**
+The [contract](docs/synthetic-tfl.md) lists the profiles, grammar,
+proof forms, reductions and exclusions. See [checks](LOG.md#step-151).
 
-**15.2** Implement one licensed combination per step, starting with the smallest.
-Recheck arithmetic, modal scope and flag closure together. Verify reduction to the
-smaller system when unused features are removed. Reject unlicensed mixtures at source.
+**15.2** Implement νρ and its α, ν and ρ reductions. Check both
+forms of Table 6, exact balances and source flags. Replay the tips.
+
+**15.3** Implement μρ and its μ reduction. Check placements, the
+Table 3 exception, shared indices and the fifth condition.
+
+**15.4** Implement νμ. Check counted witnesses across worlds,
+including world-dependent exceptions and both reductions.
+
+**15.5** Implement νμρ, replay Table 5's relational proof and its
+projections. Test every adjacent reduction and reject unlicensed mixtures.
 
 **Acceptance.** Every published intermediate profile and the top `TFLανμρ`
 (`tfl-alpha-nu-mu-rho`) have separate conformance cases. Replay a source-licensed
