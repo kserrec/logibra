@@ -3593,3 +3593,10 @@ OCaml 4.14.5. No runtime or test code changed.
   point when transitivity is active. Reaching the cap refuses the
   search. No completeness claim relies on a size bound for this case.
 - Eight Moss and 30 binary, scope and statement groups passed.
+
+### Step 16.2i
+
+- Nine groups passed. Non-P and non-Q can occur in the comparison
+  rule. Its analogue for missing edges and its analogue for an
+  unrelated verb each have countermodels. Plain RC(tr) refused the
+  complemented object.

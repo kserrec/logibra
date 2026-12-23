@@ -120,4 +120,14 @@ let () =
           refused Outside_fragment (compile ~fragment ~transitive ~domain:Nonempty
                                        ~premises ~goal ()))
         [RC,["taller"];RC_tr,["tall"];RC_tr,["taller";"taller"]]);
+  test "RC(tr) dagger propagates only marked positive edges" (fun () ->
+      let ask_tr ps q v=ignore (run ~transitive:["r"] RC_tr_dagger ps q v) in
+      let p="all(~P,some(~Q,r))" in
+      let q="all(some(~P,r),some(~Q,r))" in
+      ask_tr [p] q Yes;
+      example RC_dagger [p] q Open;
+      ask_tr ["all(~P,some(~Q,~r))"] "all(some(~P,~r),some(~Q,~r))" Open;
+      ask_tr ["all(~P,some(~Q,s))";"all(A,some(A,r))"]
+        "all(some(~P,s),some(~Q,s))" Open;
+      refused Outside_fragment (read RC_tr p));
   finish "Moss"

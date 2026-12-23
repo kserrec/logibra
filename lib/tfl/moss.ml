@@ -1,4 +1,4 @@
-type fragment = A | S | S_dagger | R | R_dagger | RC | RC_dagger | RC_tr
+type fragment = A | S | S_dagger | R | R_dagger | RC | RC_dagger | RC_tr | RC_tr_dagger
 type domain = Allow_empty | Nonempty
 type source = { written:string; span:Source.span; tfl:string }
 type argument = {
@@ -37,7 +37,7 @@ let admit fragment f =
   | R_dagger -> shallow f.left && shallow f.right && (noun f.left || noun f.right)
   | RC | RC_tr -> positive_object f.left && positive_object f.right &&
           (positive f.left || positive f.right)
-  | RC_dagger -> true
+  | RC_dagger | RC_tr_dagger -> true
 
 (* Keep the offsets of the source notation. Only name tokens are read
    by the TFL lexer, so quoted names never introduce operators. *)
@@ -166,7 +166,7 @@ let models b domain ps q side (m:Binary_form.model) =
   (domain=Allow_empty || m.size>0) && List.for_all true_of ps &&
   match side with Base -> true | With_denial -> not (true_of q) | With_query -> true_of q
 
-let comparative = function RC_tr -> true | _ -> false
+let comparative = function RC_tr | RC_tr_dagger -> true | _ -> false
 
 let run max_work transitive fragment domain premises goal use =
   if max_work<=0 then Error (Safe.resource_failure "No Moss work available")
