@@ -567,3 +567,8 @@
  (name test_synthetic)
  (modules test_synthetic)
  (libraries tfl test_support))
+
+(test
+ (name test_moss)
+ (modules test_moss)
+ (libraries tfl test_support))

@@ -1,0 +1,43 @@
+open Harness
+open Tfl
+open Moss
+open Answer_policy
+
+let ok = function Ok x -> x | Error e -> failwith (Safe.kind_name e.Safe.kind^" "^e.message)
+let refused kind = function
+  | Error e when e.Safe.kind=kind -> ()
+  | Error e -> failwith (Safe.kind_name e.kind^" "^e.message)
+  | Ok _ -> failwith "Expected refusal"
+let run ?(domain=Allow_empty) fragment premises goal expected =
+  let r=ok (ask ~fragment ~domain ~premises ~goal ()) in
+  check (verdict r.answer=expected) ("unexpected verdict for "^goal);
+  check (ok (verify ~fragment ~domain ~premises ~goal r)) ("replay "^goal);
+  if domain=Allow_empty then (
+    let direct=ok (Binary.ask ~premises:(List.map (fun s -> s.tfl) r.argument.premises)
+                       ~goal:r.argument.goal.tfl ()) in
+    check (direct.answer=r.answer) "direct binary replay");
+  r
+let example fragment ps q expected=ignore (run fragment ps q expected)
+let read fragment goal=compile ~fragment ~domain:Allow_empty ~premises:[] ~goal ()
+let target fragment s t=check ((ok (read fragment s)).goal.tfl=t) ("translation of "^s)
+
+let () =
+  test "A inclusion paths and source binding" (fun () ->
+      let premises=[" ∀(Hound,Dog) "; "all(Dog,Mammal)"] and goal="all(Hound,Mammal)" in
+      let r=run A premises goal Yes in
+      let a=r.argument in
+      check (List.map (fun s -> s.written) a.premises=premises) "preserved sources";
+      check (a.goal.tfl="−Hound+Mammal") "inclusion";
+      example A premises "all(Mammal,Hound)" Open;
+      example A [] "all(Dog,Dog)" Yes;
+      let replay=verify ~fragment:A ~domain:Allow_empty ~premises ~goal in
+      check (not (ok (replay {r with argument={a with goal={a.goal with tfl="−B+A"}}}))) "tamper";
+      check (not (ok (verify ~fragment:A ~domain:Nonempty ~premises ~goal r))) "domain";
+      refused Outside_fragment (read A "some(A,B)");
+      refused Outside_fragment (read A "all(A*,B)");
+      refused Outside_fragment (read A "all(A',B)");
+      refused Syntactic (read A "all(A B)");
+      refused Lexical (read A "∀(A,\255)");
+      refused Syntactic (read A "all(A,B) extra");
+      target A "all(\"all\",some)" "−all+some");
+  finish "Moss"

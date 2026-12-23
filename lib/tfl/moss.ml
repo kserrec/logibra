@@ -1,0 +1,152 @@
+type fragment = A
+type domain = Allow_empty | Nonempty
+type source = { written:string; span:Source.span; tfl:string }
+type argument = {
+  fragment:fragment; domain:domain; premises:source list; goal:source;
+}
+type report = {
+  argument:argument;
+  answer:(Binary_form.model,Binary_tableau.proof) Answer_policy.answer;
+}
+
+open Answer_policy
+let ( let* ) = Result.bind
+let pay = Derive.consume_work
+type term = Noun of string
+type formula = { every:bool; left:term; right:term }
+type parsed = { source:source; original:formula; claim:Binary_form.claim }
+exception Malformed of string
+
+let admit fragment f =
+  match fragment with
+  | A -> f.every
+
+(* Keep the offsets of the source notation. Only name tokens are read
+   by the TFL lexer, so quoted names never introduce operators. *)
+let read fragment focus written =
+  let open Notation in
+  let cps=decode written and at=ref 0 in
+  let n=Array.length cps in
+  let next () =
+    while !at<n && is_whitespace cps.(!at) do incr at done;
+    focus:=Source.range ~start_offset:!at ~end_offset:(min n (!at+1));
+    if !at=n then -1 else cps.(!at) in
+  let take c =
+    if next ()=c then (incr at; true) else false in
+  let expect c message = if not (take c) then raise (Malformed message) in
+  let close ()=expect 41 "Expected ')'" in
+  let comma ()=expect 44 "Expected ','" in
+  let name () =
+    let quoted=next ()=34 in
+    let t=first_token ~start:!at cps in
+    focus:=Source.range ~start_offset:t.pos ~end_offset:t.end_pos;
+    at:=t.end_pos;
+    match t.kind with
+    | Tok_name {text;singular=false} when not (Infer.is_proterm_name text) ->
+        if String.length text>128 then Safe.refuse_limit "Moss name exceeds 128 bytes";
+        text,quoted
+    | Tok_name _ -> Infer.engine_error "Expected a general name"
+    | _ -> raise (Malformed "Expected a name") in
+  let quantity () =
+    if take 0x2200 then true else if take 0x2203 then false
+    else match name () with
+      | "all",false -> true | "some",false -> false
+      | _ -> raise (Malformed "Expected all or some") in
+  let term () = Noun (fst (name ())) in
+  ignore (next ());
+  let start_offset= !at in
+  let every=quantity () in
+  expect 40 "Expected '('";
+  let left=term () in comma ();
+  let right=term () in close ();
+  let range=Source.range ~start_offset ~end_offset:!at in
+  if next ()<>(-1) then raise (Malformed "Unexpected trailing input");
+  focus:=range;
+  let f={every;left;right} in
+  if not (admit fragment f) then
+    Infer.engine_error "Formula outside the selected Moss fragment";
+  f,range
+
+let translate f =
+  let open Ast in
+  let atom name=Atom {name;singular=false} in
+  let term (Noun s)=atom s in
+  {subject=Infer.st (if f.every then Minus else Plus) (term f.left);
+   predicate=Infer.st Plus (term f.right)}
+
+let parse b fragment ~where written =
+  match Safe.source_too_large ~where written with
+  | Some failure -> Error failure
+  | None ->
+      let focus=ref (Source.range ~start_offset:0 ~end_offset:0) in
+      let failure kind message =
+        let pos=Some !focus.start_offset and end_pos=Some !focus.end_offset in
+        Error {(Safe.resource_failure ~where message) with kind;pos;end_pos} in
+      Safe.guard ~where (fun () ->
+          pay b (128+16*String.length written);
+          match read fragment focus written with
+          | exception Notation.Parse_error {message;pos;end_pos} ->
+              focus:=Source.range ~start_offset:pos ~end_offset:end_pos;
+              failure Lexical message
+          | exception Malformed message -> failure Syntactic message
+          | original,range ->
+              let prop=translate original in
+              let tfl=Notation.print_proposition prop in
+              let* target=Binary.parse ~where tfl in
+              if target.prop<>prop then failwith "Moss translation failed to round-trip";
+              let source={written;span=Source.span_of_range written range;tfl} in
+              Ok {source;original;claim=target.claim})
+      |> Result.join |> Result.map_error (fun e -> Safe.locate written !focus e)
+
+(* A second reading, directly on the original formula. Unlisted facts
+   in a checked model are false. No signed TFL terms are involved. *)
+let models b domain ps q side (m:Binary_form.model) =
+  let open Binary_form in
+  let facts=List.fold_left (fun facts f -> pay b 8; Facts.add f true facts)
+      Facts.empty m.facts in
+  let quantify every guard body =
+    let rec loop i =
+      pay b 4;
+      if i=m.size then every
+      else if guard i && body i<>every then not every else loop (i+1) in
+    loop 0 in
+  let holds (Noun name) i=Facts.mem (Class ((name,false),i)) facts in
+  let true_of {original=f;_}=quantify f.every (holds f.left) (holds f.right) in
+  (domain=Allow_empty || m.size>0) && List.for_all true_of ps &&
+  match side with Base -> true | With_denial -> not (true_of q) | With_query -> true_of q
+
+let run max_work fragment domain premises goal use =
+  if max_work<=0 then Error (Safe.resource_failure "No Moss work available")
+  else Safe.guard (fun () ->
+      if List.compare_length_with premises 64>0 then
+        Safe.refuse_limit "Moss accepts up to 64 premises";
+      let b=Derive.create_work_budget ~limit:(min max_work Derive.default_max_work) () in
+      let* ps,q=Statements.inputs (parse b fragment) premises goal in
+      let argument={fragment;domain;premises=List.map (fun p -> p.source) ps;goal=q.source} in
+      let claims=List.map (fun p -> p.claim) ps in
+      (* An existential over the empty conjunction supplies one
+         arbitrary point without adding any named class or relation. *)
+      let claims=match domain with
+        | Allow_empty -> claims
+        | Nonempty -> Binary_form.{every=false;subject=All [];predicate=All []}::claims in
+      let vocab,facts=Binary.obligations b claims q.claim in
+      let check_sources = function
+        | Inconsistent _ -> true
+        | Compared {base;positive;negative} ->
+            let check side = function Closed _ -> true | Model m -> models b domain ps q side m in
+            models b domain ps q Base base &&
+            check With_denial positive && check With_query negative in
+      Ok (use b argument vocab facts check_sources)) |> Result.join
+
+let compile ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal () =
+  run max_work fragment domain premises goal (fun _ a _ _ _ -> a)
+
+let ask ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal () =
+  run max_work fragment domain premises goal (fun b argument vocab facts check ->
+      let answer=Binary.checked b vocab facts in
+      if not (check answer) then failwith "Model fails Moss source evaluation";
+      {argument;answer})
+
+let verify ?(max_work=Derive.default_max_work) ~fragment ~domain ~premises ~goal report =
+  run max_work fragment domain premises goal (fun b argument vocab facts check ->
+      argument=report.argument && Binary.replay b vocab facts report.answer && check report.answer)

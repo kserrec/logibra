@@ -3523,3 +3523,13 @@ OCaml 4.14.5. No runtime or test code changed.
   condition on selected relations. Neither a two-variable bound
   nor completeness of a finite list of rules transfers to all eleven
   selections. Step 16.2 is split by selection for separate checks.
+
+### Step 16.2a
+
+- Added `Tfl.Moss.compile`, `ask` and `verify`. Proofs replay on
+  the re-read propositions. Models also have to satisfy the original
+  formulas. A separate existential over the universe implements
+  `Nonempty` without adding vocabulary.
+- The Moss and binary tests passed. Paths, reversal, identity, aliases,
+  Unicode, quoted names, invalid syntax, fixed names and changes to
+  the target text or domain are covered. Direct binary evidence agrees.
