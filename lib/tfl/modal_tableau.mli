@@ -4,7 +4,8 @@
     A split gives one conclusion to each child in order. *)
 type source_case =
   | Ax1 | Ax2 | Ax3 | Ax4 | Strength_comparison
-  | Table5 of int | Table6 of int | Footnote7 | Barbara_comparison
+  | Table5 of int | Table6 of int | Both_tables of int * int
+  | Footnote7 | Diagram of int | Barbara_comparison
 
 type fifth = {
   possible_premises:int; possible_conclusion:int;
@@ -12,6 +13,7 @@ type fifth = {
 }
 type family = Strength of source_case
             | Barbara of {major:int; minor:int; reference:source_case; fifth:fifth}
+            | Assertoric of {major:int; minor:int; diagram:int}
 
 type entry =
   | Dyad of Modal.claim

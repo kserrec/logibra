@@ -505,9 +505,9 @@
     "semantic_hash": "6a47d64fcc136324ca395065a707ef76"
   },
   "ARCHITECTURE.md": {
-    "mtime": 1797976817.7692685,
-    "seen": 1797976857.9348617,
-    "ast_hash": "4cd110e5cd7c02f7baaa9dd01adaa324",
+    "mtime": 1797981689.3994067,
+    "seen": 1797984739.1490285,
+    "ast_hash": "163e3691d9ee9d14d413afa325faf0fc",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1797978670.422301,
-    "seen": 1797978693.8662577,
-    "ast_hash": "bfe485d8e8785d49b15c770d0389e6a0",
+    "mtime": 1797984715.2902937,
+    "seen": 1797984739.1490366,
+    "ast_hash": "34aa72cdfd7b20c297989902f231c9b9",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,15 +529,15 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1797976817.9182703,
-    "seen": 1797976857.9348724,
-    "ast_hash": "d0709ea83265b331642007a42219f8c5",
+    "mtime": 1797981819.775011,
+    "seen": 1797984739.1490448,
+    "ast_hash": "8fbd18077d8c9d0806c0db8efb23bc22",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797976817.715268,
-    "seen": 1797976857.9348745,
-    "ast_hash": "85105b3b669e44e22dc405504b4a5a95",
+    "mtime": 1797981689.4674022,
+    "seen": 1797984739.149049,
+    "ast_hash": "2ff1c40b09298df76c5035fb2d0268e9",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -1702,6 +1702,60 @@
     "mtime": 1797978670.3630445,
     "seen": 1797978693.8664243,
     "ast_hash": "7d967f6422223296d208f124ba82bf7a",
+    "semantic_hash": ""
+  },
+  "lib/tfl/modal.ml": {
+    "mtime": 1797980866.9989526,
+    "seen": 1797984739.147274,
+    "ast_hash": "baace77320f357424ce58bac507e8335",
+    "semantic_hash": ""
+  },
+  "lib/tfl/modal.mli": {
+    "mtime": 1797980853.0053768,
+    "seen": 1797984739.1472838,
+    "ast_hash": "c0ce3de30a12f4156ac5e8897f348773",
+    "semantic_hash": ""
+  },
+  "lib/tfl/modal_model.ml": {
+    "mtime": 1797981034.514657,
+    "seen": 1797984739.1472929,
+    "ast_hash": "d28adf29a1eed66a85238eabafe1a4c4",
+    "semantic_hash": ""
+  },
+  "lib/tfl/modal_model.mli": {
+    "mtime": 1797981034.408653,
+    "seen": 1797984739.1473024,
+    "ast_hash": "c99f797d0c14c484b41366e518153cc7",
+    "semantic_hash": ""
+  },
+  "lib/tfl/modal_tableau.ml": {
+    "mtime": 1797981512.3290734,
+    "seen": 1797984739.147312,
+    "ast_hash": "e65199e0839e9a8fc5d976d101c892eb",
+    "semantic_hash": ""
+  },
+  "lib/tfl/modal_tableau.mli": {
+    "mtime": 1797981512.2000864,
+    "seen": 1797984739.147321,
+    "ast_hash": "280daff32eefed23cf710d2387d1ef09",
+    "semantic_hash": ""
+  },
+  "test/test_modal.ml": {
+    "mtime": 1797980915.3369217,
+    "seen": 1797984739.1483772,
+    "ast_hash": "99276f32b6f8fafe934d896f711c2670",
+    "semantic_hash": ""
+  },
+  "test/test_modal_tableau.ml": {
+    "mtime": 1797981562.5552766,
+    "seen": 1797984739.1483867,
+    "ast_hash": "c25b12e2a3789d60b3672c192dee531c",
+    "semantic_hash": ""
+  },
+  "docs/modal-tfl.md": {
+    "mtime": 1797981819.8500075,
+    "seen": 1797984739.1491766,
+    "ast_hash": "b7a8903dcdb9dc6417bc3e0722aac9ec",
     "semantic_hash": ""
   }
 }

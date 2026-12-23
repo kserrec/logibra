@@ -3302,3 +3302,41 @@ OCaml 4.14.5. No runtime or test code changed.
   readers refused all eight proposed modal spellings tried. Ordinary
   dyads and quoted operator names still parsed in the core. This
   step changed documentation only. The modal reader comes next.
+
+### Step 13.2
+
+- [Modal syntax](docs/modal-tfl.md#reading-a-claim) keeps operators
+  on statements and predicates distinct through printing and denial.
+  The parser shares ordinary tokenization and keeps original spans.
+  All twenty forms round-trip. Step 13.2 passed 45 groups in six suites.
+
+### Step 13.3
+
+- The [indexed tableau](docs/modal-tfl.md#running-and-replaying-a-proof)
+  rechecks every line and branch. Direct evaluation of supplied models
+  agrees with independent set operations on 5,120 claim values.
+  The 100 strength comparisons gave 52 proofs and 48 countermodels.
+  The 16 wholly modal Barbara patterns within one placement gave
+  seven proofs and nine countermodels. All 52 groups in seven suites
+  passed, including rejection of incorrect world and individual indices.
+
+### Step 13.3a
+
+- [Plain and mixed arguments](docs/modal-tfl.md#supported-mixtures)
+  cover all 21 entries in Tables 5 and 6, including their shared
+  plain Barbara. Both premise orders passed. Among all 64 plain
+  first-figure patterns with the stated term order, the four
+  controls proved and the other 60 returned outside-fragment errors.
+- [All 125 placements](docs/modal-tfl.md#proof-checks) gave 23 proofs,
+  14 countermodels and 88 refusals for distinct S, M and P. A separate
+  temporary check included all five ways to identify these class names.
+  Across 625 cases it found 157 proofs, 30 countermodels and 438
+  refusals. All returned evidence replayed and agreed with enumeration
+  on two worlds and two people, requiring equal names to have equal
+  memberships. When all names coincide either premise can supply the
+  major, so two additional inputs fit a supported argument.
+- OCaml 4.14.5 built the install targets and passed 233 groups across
+  25 suites, including the nine Phase 12 review groups. All three
+  examples in the modal guide compiled and ran. The full development
+  suite passed on OCaml 4.14.4. Ordinary inference, file and command
+  syntax and dependencies keep their existing behavior.

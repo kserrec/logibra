@@ -3,7 +3,8 @@
 open Modal
 type source_case =
   | Ax1 | Ax2 | Ax3 | Ax4 | Strength_comparison
-  | Table5 of int | Table6 of int | Footnote7 | Barbara_comparison
+  | Table5 of int | Table6 of int | Both_tables of int * int
+  | Footnote7 | Diagram of int | Barbara_comparison
 
 type fifth = {
   possible_premises:int; possible_conclusion:int;
@@ -11,6 +12,7 @@ type fifth = {
 }
 type family = Strength of source_case
             | Barbara of {major:int; minor:int; reference:source_case; fifth:fifth}
+            | Assertoric of {major:int; minor:int; diagram:int}
 
 type entry =
   | Dyad of Modal.claim
@@ -55,35 +57,64 @@ let fifth major minor goal =
 let outside () =
   Infer.engine_error "Expected a strength comparison or a supported first-figure syllogism"
 
+(* Table numbers are citations, never proof rules. Only Diagram 13
+   combines statement and predicate modalities in a syllogism. *)
 let reference major minor goal =
-  let r=De_re Necessary and p=De_re Possible in
-  let n=De_dicto Necessary and d=De_dicto Possible in
   match major,minor,goal with
-  | x,y,z when x=r && y=r && z=r -> Table5 1
-  | x,y,z when x=r && y=r && z=p -> Table5 3
-  | x,y,z when x=p && y=r && z=p -> Table5 7
-  | x,y,z when x=n && y=n && z=n -> Table6 1
-  | x,y,z when x=n && y=n && z=d -> Table6 3
-  | x,y,z when (x=n && y=d || x=d && y=n) && z=d -> Footnote7
-  | De_re _,De_re _,De_re _ | De_dicto _,De_dicto _,De_dicto _ -> Barbara_comparison
-  | _ -> outside ()
+  | De_re Necessary,De_re Necessary,De_re Necessary -> Some (Table5 1)
+  | De_re Necessary,De_re Necessary,Plain -> Some (Table5 2)
+  | De_re Necessary,De_re Necessary,De_re Possible -> Some (Table5 3)
+  | De_re Necessary,Plain,De_re Necessary -> Some (Table5 4)
+  | De_re Necessary,Plain,Plain -> Some (Table5 5)
+  | De_re Necessary,Plain,De_re Possible -> Some (Table5 6)
+  | De_re Possible,De_re Necessary,De_re Possible -> Some (Table5 7)
+  | Plain,De_re Necessary,Plain -> Some (Table5 8)
+  | Plain,De_re Necessary,De_re Possible -> Some (Table5 9)
+  | Plain,Plain,Plain -> Some (Both_tables (10,8))
+  | Plain,Plain,De_re Possible -> Some (Table5 11)
+  | De_re Possible,Plain,De_re Possible -> Some (Table5 12)
+  | De_dicto Necessary,De_dicto Necessary,De_dicto Necessary -> Some (Table6 1)
+  | De_dicto Necessary,De_dicto Necessary,Plain -> Some (Table6 2)
+  | De_dicto Necessary,De_dicto Necessary,De_dicto Possible -> Some (Table6 3)
+  | De_dicto Necessary,Plain,Plain -> Some (Table6 4)
+  | De_dicto Necessary,Plain,De_dicto Possible -> Some (Table6 5)
+  | Plain,De_dicto Necessary,Plain -> Some (Table6 6)
+  | Plain,De_dicto Necessary,De_dicto Possible -> Some (Table6 7)
+  | Plain,Plain,De_dicto Possible -> Some (Table6 9)
+  | De_dicto Necessary,De_dicto Possible,De_dicto Possible
+  | De_dicto Possible,De_dicto Necessary,De_dicto Possible -> Some Footnote7
+  | De_dicto Necessary,Plain,De_re Possible -> Some (Diagram 13)
+  | De_dicto Necessary,Plain,De_dicto Necessary -> Some (Diagram 14)
+  | Plain,De_re Necessary,De_re Necessary -> Some (Diagram 16)
+  | Plain,De_dicto Necessary,De_dicto Necessary
+  | Plain,De_dicto Possible,De_dicto Possible
+  | De_dicto Possible,Plain,De_dicto Possible
+  | De_re _,De_re _,De_re _
+  | De_dicto _,De_dicto _,De_dicto _ -> Some Barbara_comparison
+  | _ -> None
 
 let family (a:argument) =
   let q=a.goal.claim in
-  let barbara major minor =
+  let first_figure major minor =
     let m=major.claim and s=minor.claim in
-    if m.subject=s.predicate && m.predicate=q.predicate && s.subject=q.subject &&
-       m.every && m.positive && s.every && s.positive && q.every && q.positive then
-      Some (Barbara {major=major.id;minor=minor.id;
-                     reference=reference m.scope s.scope q.scope;
-                     fifth=fifth m.scope s.scope q.scope})
+    if m.subject<>s.predicate || m.predicate<>q.predicate || s.subject<>q.subject ||
+       not m.every || not s.positive || s.every<>q.every || m.positive<>q.positive
+    then None
+    else if q.every && q.positive then
+      Option.map (fun reference ->
+          Barbara {major=major.id;minor=minor.id;reference;
+                   fifth=fifth m.scope s.scope q.scope})
+        (reference m.scope s.scope q.scope)
+    else if m.scope=Plain && s.scope=Plain && q.scope=Plain then
+      let diagram=if q.every then 6 else if q.positive then 7 else 8 in
+      Some (Assertoric {major=major.id;minor=minor.id;diagram})
     else None in
   match a.premises with
   | [p] when {p.claim with scope=q.scope}=q ->
       Strength (comparison p.claim.scope q.scope)
   | [x;y] ->
-      (match barbara x y with Some f -> f | None ->
-        match barbara y x with Some f -> f | None -> outside ())
+      (match first_figure x y with Some f -> f | None ->
+        match first_figure y x with Some f -> f | None -> outside ())
   | _ -> outside ()
 
 (* The root world is available from the start. Each particular creates a

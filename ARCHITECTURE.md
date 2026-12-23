@@ -164,6 +164,13 @@ Numbers in parentheses refer to the original port steps.
   **`counted_general.ml`** decides aligned blocks over arbitrary
   domains by keeping the possible joint truth values for each
   choice of class sizes. Each operation has its own evidence.
+- **`modal.ml`** preserves the scope of necessity and possibility
+  through reading, printing and denial. **`modal_tableau.ml`** checks
+  [selected inferences](docs/modal-tfl.md#supported-mixtures) by
+  expanding the premises and the denied goal on separate paths.
+  Replay checks world and individual labels on each path.
+  **`modal_model.ml`** evaluates the original claims directly in a
+  supplied finite model and checks countermodels from open paths.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

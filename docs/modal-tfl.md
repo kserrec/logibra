@@ -1,8 +1,11 @@
 # Modal TFL
 
-Use [Tfl.Modal](../lib/tfl/modal.mli) explicitly in OCaml. The ordinary
-parser, file language, commands and one-world statement operations
-keep their existing meanings.
+Use [Tfl.Modal](../lib/tfl/modal.mli) to read an assertion,
+[Tfl.Modal_tableau](#running-and-replaying-a-proof) to check an
+argument or [Tfl.Modal_model](../lib/tfl/modal_model.mli) to evaluate
+one supplied interpretation. These operations are explicit in OCaml.
+The ordinary parser, file language, commands and one-world statement
+operations keep their existing meanings.
 
 ## What has to stay the same?
 
@@ -341,6 +344,68 @@ units across reading, search and checking. Each path has at most
 `Outside_fragment`. On an admitted argument a stale certificate
 gives `Ok false`. These operations make no general decision guarantee.
 
+### Supported mixtures
+
+The proof procedure accepts either premise order and records which
+source occurrence supplies each role. The major premise relates M
+to P and the minor relates S to M. These are class variables in the
+examples. The same name may fill several positions.
+
+The table gives every listed Barbara conclusion for each pair of
+premises in Tables 5 and 6. Numbers in parentheses are entry numbers
+in that source table. A plain argument appears in both.
+
+| Source | Major | Minor | Conclusions |
+|---|---|---|---|
+| Table 5 | `−M+□P` | `−S+□M` | `−S+□P` (1), `−S+P` (2), `−S+◇P` (3) |
+| Table 5 | `−M+□P` | `−S+M` | `−S+□P` (4), `−S+P` (5), `−S+◇P` (6) |
+| Table 5 | `−M+◇P` | `−S+□M` | `−S+◇P` (7) |
+| Table 5 | `−M+P` | `−S+□M` | `−S+P` (8), `−S+◇P` (9) |
+| Table 5 | `−M+P` | `−S+M` | `−S+P` (10), `−S+◇P` (11) |
+| Table 5 | `−M+◇P` | `−S+M` | `−S+◇P` (12) |
+| Table 6 | `□(−M+P)` | `□(−S+M)` | `□(−S+P)` (1), `−S+P` (2), `◇(−S+P)` (3) |
+| Table 6 | `□(−M+P)` | `−S+M` | `−S+P` (4), `◇(−S+P)` (5) |
+| Table 6 | `−M+P` | `□(−S+M)` | `−S+P` (6), `◇(−S+P)` (7) |
+| Table 6 | `−M+P` | `−S+M` | `−S+P` (8), `◇(−S+P)` (9) |
+
+The procedure also checks these cases.
+
+* Each of the three statements is modal and all three use the same
+  placement. This includes both choices of which premise is possible
+  in footnote 7 and the case of separate possible worlds.
+* Diagram 13 allows `□(−M+P)` and `−S+M` to yield `−S+◇P`.
+  This is the only syllogism combining both placements. For example,
+  changing that minor to `−S+□M` puts the argument outside this
+  procedure, even though the stronger premise can imply the plain one.
+* The [three Barbara counterexamples](#barbara-as-a-discriminator)
+  test a necessary conclusion with just one necessary premise.
+  With a possible statement as the conclusion and one possible
+  statement as a premise, the other premise may also be plain.
+  Both choices give countermodels with three distinct class names.
+* Diagrams 5–8 check the four plain first-figure inferences.
+  Besides plain Barbara they include EAE, AII and EIO. For example,
+  EIO uses `−M−P` and `+S+M` to establish `+S−P`. Attaching
+  a modal operator to that particular conclusion is outside scope.
+
+Here is the distinction between Diagrams 15 and 16. The first call
+proves that an actual S has to be P when every actual M has to be P.
+In the second call only membership in M is necessary. It returns a
+countermodel. The supplied two-world interpretation also shows why.
+
+```ocaml
+open Tfl
+let goal = "-S+[]P"
+let first = Modal_tableau.derive ~premises:["-M+[]P"; "-S+M"] ~goal ()
+let premises = ["-M+P"; "-S+[]M"]
+let second = Modal_tableau.derive ~premises ~goal ()
+let model = Modal_model.{ worlds=2; size=1;
+    members=["S",0,0; "S",1,0; "M",0,0; "M",1,0; "P",0,0] }
+let evaluation = Modal_model.evaluate ~model ~premises ~goal ()
+```
+
+Both premises in the second call hold. The individual lacks P at
+world 1, so `goal_holds` is false.
+
 ### Proof checks
 
 The [tableau tests](../test/test_modal_tableau.ml) independently
@@ -357,6 +422,17 @@ Step 13.3 passed 52 groups across seven suites, including altered
 branches, wrong indices, invalid models and exhaustion followed by
 retry. The footnote proof took 9,727 work units including replay
 and its OCaml marshalled certificate occupied 1,117 bytes in this run.
+
+Step 13.3a checked all 125 combinations of scope and force for
+Barbara with three distinct classes, in both premise orders.
+Independent enumeration covered all 4,096 assignments per combination.
+Of the 39 patterns without a counterexample at that size, 23 have
+checked proofs here. Fourteen others have checked countermodels.
+The remaining 88 patterns, including 16 without a small counterexample,
+are outside the supported families. Among the 64 plain first-figure
+patterns, the four controls proved and 60 were refused. See the
+[final checks](../LOG.md#step-133a) for repeated names and regression
+tests.
 
 ## Acceptance cases
 

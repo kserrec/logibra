@@ -100,6 +100,12 @@ There might be another teacher. On a domain of two individuals
 there cannot be three distinct books. The OCaml guide compares
 both decisions with a checked derivation.
 
+[Modal TFL](docs/modal-tfl.md) distinguishes “in every possible world
+some student passes” from “one student passes in every possible world”.
+Ada could pass in one world and Ben in the other. The OCaml
+[proof example](docs/modal-tfl.md#running-and-replaying-a-proof)
+shows how to check a proof or a countermodel for a supported argument.
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).

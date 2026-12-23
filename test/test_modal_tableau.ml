@@ -48,15 +48,14 @@ let letters s=List.init (String.length s) (String.get s)
 let text m (q,p)=spell m q p "S" "P"
 let aa m=spell m true true
 let barbara code=[aa code.[0] "M" "P";aa code.[1] "S" "M"],aa code.[2] "S" "P"
-let valid_at_two code =
+let counterexamples code =
   let holds m=truth m true true in
-  let exception Refuted in
-  try
-    for s=0 to 15 do for m=0 to 15 do for p=0 to 15 do
-      if holds code.[0] m p && holds code.[1] s m && not (holds code.[2] s p) then
-        raise Refuted
-    done done done; true
-  with Refuted -> false
+  let n=ref 0 in
+  for s=0 to 15 do for m=0 to 15 do for p=0 to 15 do
+    if holds code.[0] m p && holds code.[1] s m && not (holds code.[2] s p) then
+      incr n
+  done done done;
+  !n
 let triples modes f =
   String.iter (fun x->String.iter (fun y->String.iter (fun z->
       f (String.init 3 (function 0->x|1->y|_->z))) modes) modes) modes
@@ -98,7 +97,7 @@ let () =
       let check_code code =
         let premises,goal=barbara code in
         let c=(run premises goal).certificate in
-        check (proven c=valid_at_two code) code;
+        check (proven c=(counterexamples code=0)) code;
         let tag=match code with
           | "RRR"->Table5 1 | "RRr"->Table5 3 | "rRr"->Table5 7
           | "NNN"->Table6 1 | "NNp"->Table6 3 | "Npp" | "pNp" ->Footnote7
@@ -202,4 +201,98 @@ let () =
       List.iter (fun (premises,goal)->refuse Outside_fragment (derive ~premises ~goal ()))
         [[], "+S+P"; ["+S+P";"−S−P";"□(+S+P)"],"+S+P";
          ["-S+P"],"+S+P";["-S+P"],"-S+Q";barbara "NRR";barbara "rNp"]);
+  test "every entry in Tables 5 and 6, in both premise orders" (fun () ->
+      let table mk rows =
+        List.iteri (fun i code->
+            let ps,goal=barbara code in
+            let reference=if code="AAA" then Both_tables (10,8) else mk (i+1) in
+            List.iter (fun (premises,major,minor)->
+                let c=(run premises goal).certificate in
+                check (proven c) code;
+                match c.family with
+                | Barbara b ->
+                    check (b.reference=reference && b.major=major && b.minor=minor) code;
+                    let fifth={b.fifth with possible_premises=1+b.fifth.possible_premises} in
+                    check (not (ok (verify ~premises ~goal
+                                      {c with family=Barbara {b with fifth}}))) "stale count"
+                | _ -> failwith code)
+              [ps,1,2;List.rev ps,2,1]) rows in
+      table (fun i->Table5 i)
+        ["RRR";"RRA";"RRr";"RAR";"RAA";"RAr";"rRr";"ARA";"ARr";"AAA";"AAr";"rAr"];
+      table (fun i->Table6 i)
+        ["NNN";"NNA";"NNp";"NAA";"NAp";"ANA";"ANp";"AAA";"AAp"]);
+  test "all 125 Barbara placements, including unsupported mixtures" (fun () ->
+      let counts=Array.make 3 0 and unrefuted=ref 0 in
+      let uniform alphabet code=String.for_all (String.contains alphabet) code in
+      triples modes (fun code ->
+          let ps,goal=barbara code in
+          let n=counterexamples code in
+          if n=0 then incr unrefuted;
+          let admitted=uniform "Rr" code || uniform "Np" code ||
+            List.mem code ["RRA";"RAR";"RAA";"RAr";"ARA";"ARr";"AAA";"AAr";"rAr";
+                           "NNA";"NAA";"NAp";"ANA";"ANp";"AAp";"NAr";
+                           "NAN";"ANN";"ARR";"App";"pAp"] in
+          let index=if not admitted then 2 else if n=0 then 0 else 1 in
+          counts.(index)<-counts.(index)+1;
+          List.iter (fun premises->
+              if admitted then
+                check (proven (run premises goal).certificate=(n=0)) code
+              else refuse Outside_fragment (derive ~premises ~goal ())) [ps;List.rev ps]);
+      check (counts=[|23;14;88|] && !unrefuted=39) "placement census");
+  test "Diagrams 13 to 16, reversed necessity and unsupported diamond reasoning" (fun () ->
+      List.iter (fun (code,tag,n)->
+          let premises,goal=barbara code in
+          let c=(run premises goal).certificate in
+          check (counterexamples code=n && proven c=(n=0)) code;
+          match c.family with
+          | Barbara {reference;fifth;_} ->
+              check (reference=tag && fifth.castro_manzano_2020) code
+          | _ -> failwith code)
+        ["NAr",Diagram 13,0; "NAN",Diagram 14,176;
+         "RAR",Table5 4,0; "ARR",Diagram 16,108; "ANN",Barbara_comparison,176;
+         "App",Barbara_comparison,121; "pAp",Barbara_comparison,121];
+      let premises,goal=barbara "RAR" in
+      let c=(run premises goal).certificate in
+      (* The denial takes one particular and then one fresh world.
+         It must preserve the predicate's position, sign and individual. *)
+      let reject p=check (not (ok (verify ~premises ~goal {c with outcome=Derived p})))
+                         "changed modal predicate" in
+      match c.outcome with
+      | Derived (Extend (({rule=Particular _;conclusions=[subject;predicate];_} as s),
+                         Extend (({rule=Diamond _;conclusions=[body];_} as d),tail))) ->
+          let inside=match predicate.entry with
+            | Property p -> {predicate with entry=Property {p with power=None}}
+            | _ -> failwith "expected modal predicate" in
+          reject (Extend ({s with conclusions=[subject;inside]},Extend (d,tail)));
+          let change entry=reject (Extend (s,Extend ({d with conclusions=[{body with entry}]},tail))) in
+          (match body.entry with
+           | Property p ->
+               change (Property {p with individual=p.individual+1});
+               change (Property {p with positive=not p.positive})
+           | _ -> failwith "expected indexed property")
+      | _ -> failwith "missing predicate expansion");
+  test "ordinary controls and unsupported first-figure arguments" (fun () ->
+      let form k=match k with
+        | 'A'->spell 'A' true true | 'E'->spell 'A' true false
+        | 'I'->spell 'A' false true | _->spell 'A' false false in
+      triples "AEIO" (fun code ->
+          let ps=[form code.[0] "M" "P";form code.[1] "S" "M"] in
+          let goal=form code.[2] "S" "P" in
+          List.iter (fun (premises,major,minor)->
+              match List.assoc_opt code ["AAA",5;"EAE",6;"AII",7;"EIO",8] with
+              | None -> refuse Outside_fragment (derive ~premises ~goal ())
+              | Some diagram ->
+                  let c=(run premises goal).certificate in
+                  check (proven c) code;
+                  if diagram<>5 then check (c.family=Assertoric {major;minor;diagram}) code)
+            [ps,1,2;List.rev ps,2,1]);
+      List.iter (fun (premises,goal)->refuse Outside_fragment (derive ~premises ~goal ()))
+        [["[](-M-P)";"-S+M"],"-S-P"; ["-M+P";"+S+M"],"+S+<>P";
+         ["-M-P";"+S+[]M"],"+S-P"; ["-P+M";"-S+M"],"-S+P"];
+      (* Equal names can make both premise orders fit the term pattern.
+         Only the second orientation below has the scope of Diagram 13. *)
+      let c=(run ["-X+X";"[](-X+X)"] "-X+<>X").certificate in
+      match c.family with
+      | Barbara {major=2;minor=1;reference=Diagram 13;_}->check (proven c) "shared names"
+      | _->failwith "wrong order");
   finish "modal tableau"

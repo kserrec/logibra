@@ -35,8 +35,13 @@ cover all four readings.
 support general decisions for aligned blocks, finite decisions and
 checked local derivations. See the [final checks](LOG.md#step-123a).
 
-**Next is [Step 13.3a](#phase-13--modal-tfl)**, checking the remaining
-mixtures of plain and modal claims.
+**Phase 13 is complete.** [Modal TFL](docs/modal-tfl.md) preserves
+the scope of necessity and possibility and checks indexed proofs
+and countermodels for [selected arguments](docs/modal-tfl.md#supported-mixtures).
+See the [final checks](LOG.md#step-133a).
+
+**Next is [Step 14.1](#phase-14--relevance-tfl)**, defining the
+relevance judgment and how to track premise use.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1077,9 +1082,11 @@ checks the four axioms, wholly modal cases and revised diamond
 condition. [Checks](docs/modal-tfl.md#proof-checks) cover both
 indices, branch scope and independent finite evaluation.
 
-**13.3a** Add the listed mixtures with plain claims separately.
-Check the remaining table entries, the assertoric controls and the
-mixed placements in Diagram 13. Distinguish Diagrams 14–16.
+**13.3a · Check plain and mixed arguments. ✅ COMPLETE.**
+The [supported mixtures](docs/modal-tfl.md#supported-mixtures)
+cover the remaining table entries, four assertoric controls
+and Diagram 13. [Checks](LOG.md#step-133a) distinguish Diagrams
+14–16 and test the refusal boundary in both premise orders.
 
 **Acceptance.** Scope survives printing and replay. Proofs identify the licensed
 calculus and its limits. No obligation, permission, tense or probability is implied.
