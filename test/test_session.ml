@@ -61,8 +61,15 @@ let () =
         "candidate location";
       let d = refused Lexical (S.apply original (Replace (1,"-- 🦉\255"))) in
       check (d.line=Some 1 && d.column=Some 5) "UTF-8 failure position";
+      (* Parsing alone rejects bad bytes too, but would also report
+         the earlier syntax error before validating the entire buffer. *)
+      let bad = "±a*+\n-- 🦉\255" in
+      let d = refused Lexical (S.compile ~path bad) in
+      check (d.path=path && d.line=Some 2 && d.column=Some 5 &&
+             d.source_line=Some "-- 🦉\255") "UTF-8 validation must precede parsing";
       List.iter (fun edit -> ignore (refused Syntactic (S.apply original edit)))
-        S.[Retract 0; Retract min_int; Replace (max_int,reader); Add ""; Add (book^"\n"^denial)];
+        S.[Retract 0; Retract min_int; Replace (max_int,reader); Add ""; Add (book^"\n"^denial);
+           Replace (2,""); Replace (2,book^"\n"^denial)];
       compare_fresh original text;
       compare_fresh (step original (Add denial)) (text ^ "\n" ^ denial));
   test "revalidate earlier uses when a later declaration changes" (fun () ->

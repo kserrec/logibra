@@ -1869,5 +1869,42 @@ let () =
               replace_file path "±b*+Book\n±a*−Reader\n";
               ignore (command "reload");
               compare_with (fresh all) all "clear" 0;
+              let compare_edit ?(query=spec) line text expected status =
+                check (member "ok" (command line)=`Bool true) line;
+                (* Change just the independent one-shot reference on disk. *)
+                replace_file path text;
+                let all = query "" in
+                let reference = fresh all in
+                compare_with reference all expected status;
+                let partial = query (Printf.sprintf {|,"max_work":%d|} (int_field "work" reference-1)) in
+                compare_with (fresh partial) partial "incomplete" 3 in
+              compare_edit "add ±a*+Reader" "±b*+Book\n±a*−Reader\n±a*+Reader" "violations" 5;
+              compare_edit "replace 1 -- 🦉" "-- 🦉\n±a*−Reader\n±a*+Reader" "violations" 5;
+              check (member "ok" (command "replace 3 ±a*+")=`Bool false) "accepted bad edit";
+              compare_with (fresh all) all "violations" 5;
+              compare_edit "retract 3" "-- 🦉\n±a*−Reader\n" "clear" 0;
+              let query limit = Printf.sprintf
+                  {|{"rules":[{"body":["±?x+Reader"],"head":"±?x+Flag"}],"constraints":[["±?x+Flag"]]%s}|}
+                  limit in
+              let base = "@term Flag\n±a*−Reader\n" in
+              compare_edit ~query "replace 1 @term Flag" base "clear" 0;
+              compare_edit ~query "add ±a*+Reader" (base ^ "±a*+Reader") "violations" 5;
+              (* The two commands share an encoder. Follow the reference
+                 all the way from the violation to the new physical line. *)
+              let result = command ("support " ^ query "") in
+              let steps = member "steps" result in
+              let cited = member "violations" result |> index 0 |> member "row"
+                |> member "checks" |> index 0 |> member "support" |> member "steps" in
+              let derived = index 3 steps and written = index 1 steps in
+              let parents = member "parents" derived |> to_list in
+              let original = member "inputs" result |> index 2 in
+              check (cited=`List [`Int 4] && member "id" derived=`Int 4 &&
+                     member "rule" derived=`Int 1 && List.map (member "step") parents=[`Int 2] &&
+                     List.map (member "key") parents=[member "key" written] &&
+                     member "id" written=`Int 2 && member "premise" written=`Int 3 &&
+                     member "id" original=`Int 3 && member "text" original=`String "±a*+Reader" &&
+                     (member "span" original |> member "start" |> member "line")=`Int 3)
+                "wrong applied parent or source after edit";
+              compare_edit ~query "retract 3" base "clear" 0;
               ignore (command "quit"))));
   finish "tfl command tests"

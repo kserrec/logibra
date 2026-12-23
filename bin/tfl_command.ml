@@ -608,7 +608,11 @@ let request_labels = function
   | Signed_consistency -> ("signed-consistency", "program")
   | Describe _ -> ("describe", "term")
 
-let evaluate loaded = function
+type target = File of Tfl.Source_file.loaded | Interactive of Session.t
+
+let evaluate target request =
+  let loaded = match target with File file -> file | Interactive s -> Session.snapshot s in
+  match request with
   | Query source ->
       Tfl.Runtime.query (Tfl.Source_file.runtime loaded) source
       |> Result.map (query_presentation loaded)
@@ -616,7 +620,10 @@ let evaluate loaded = function
       Tfl.Runtime.ask (Tfl.Source_file.runtime loaded) source
       |> locate_program_failure loaded |> Result.map (ask_presentation loaded)
   | Support source ->
-      Support_view.text (Tfl.Source_file.runtime loaded) source
+      let input = match target with
+        | File file -> Support_view.Program (Tfl.Source_file.runtime file)
+        | Interactive s -> Support_view.Session s in
+      Support_view.text input source
       |> locate_program_failure loaded
       |> Result.map (fun (v:Support_view.view) ->
           v.status, String.concat "\n" (List.rev (List.rev_map escape_terminal_field v.lines)),
@@ -638,7 +645,7 @@ let run_request ~json path request =
   let operation, input_label = request_labels request in
   let loaded = load_or_fail ~json operation path in
   let status, human, fields =
-    evaluate loaded request |> safe_or_fail ~json ~operation ~input_label
+    evaluate (File loaded) request |> safe_or_fail ~json ~operation ~input_label
   in
   emit_result ~json operation status human fields
 
@@ -925,9 +932,9 @@ let emit_repl_operation ~json ~operation ~input_label = function
   | Ok (status, human, fields) ->
       emit_repl_result ~json operation status human fields
 
-let run_repl_consistency ~json loaded =
-  Tfl.Runtime.check_consistency (Tfl.Source_file.runtime loaded)
-  |> Result.map (consistency_presentation loaded)
+let run_repl_consistency ~json session =
+  Session.check_consistency session
+  |> Result.map (consistency_presentation (Session.snapshot session))
   |> emit_repl_operation ~json ~operation:"consistency"
        ~input_label:"consistency"
 
@@ -1038,10 +1045,10 @@ let run_repl ~json path =
             loop (update_repl ~json session "reload" result)
         | Ok (Repl_request request) ->
             let operation, input_label = request_labels request in
-            evaluate loaded request |> emit_repl_operation ~json ~operation ~input_label;
+            evaluate (Interactive session) request |> emit_repl_operation ~json ~operation ~input_label;
             loop session
         | Ok Repl_consistency ->
-            run_repl_consistency ~json loaded;
+            run_repl_consistency ~json session;
             loop session
         | Ok (Repl_signed_equivalence (left, right)) ->
             signed_equivalence left right

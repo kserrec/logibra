@@ -73,6 +73,49 @@ Pass `Tfl.Session.runtime` of the result to `Tfl.Support.ask` or
 another runtime operation. The [standalone consumer](../test/installed/consumer.ml)
 checks the signed verdict in four versions.
 
+## What carries over
+
+Every edit checks the full source. A declaration near the end can
+invalidate a use near the beginning. Deleting a name's first mention
+can also reorder every later assignment. The compiler rebuilds names
+and locations together. Reuse starts after this check.
+
+- `Session.check_consistency s` keeps a successful classical result
+  while the ordered premise trees are equal. This evidence uses
+  premise numbers. There are no source locations in that result.
+- `Session.integrity ~rules s constraints` keeps the initial support
+  index only while premises, occurrences, declarations and the name
+  catalog match, including their spans. Each scan starts a separate
+  table from the written and reflexive steps. Previous derived claims
+  can never act as starting facts.
+- The last completed rule evaluation can save work across a fact edit.
+  All fields must resolve in the current program first. The ordered
+  names and their identity representatives must match. For each rule
+  in its original position, compare its source and the latest proof
+  ID read for each signed key in that round, including absent keys.
+  Only an exact match allows reuse of that round's applications.
+  A difference forces that rule to run again from that round onward.
+  Other rules check their own reads in turn.
+- Every round still publishes in rule and assignment order, including
+  duplicate heads. All bindings, violation rows and proof references
+  have the same meaning as in a fresh check. Losing the last external
+  fact for a cycle stops it from producing its first application.
+  An independently supported cycle can still fire.
+
+The index and rule rounds charge their original deterministic work.
+When the remaining allowance is too small for a saved computation,
+the operation runs it afresh to locate the precise failure. The scan
+always runs against the resulting table. A limit before enumeration
+withholds the report. A limit within enumeration preserves only
+completed assignments and identifies the unchecked suffix. Use
+`Tfl.Integrity.verify` with the same allowance, rules and current
+program to check a report independently of the session cache.
+
+Each version holds at most one initial index, one completed rule
+history and one classical consistency result. There is no global
+store or chain of parent sessions. Clients retaining multiple versions
+pay for those versions. Reload starts a new session.
+
 ## Acceptance workload
 
 Start with two names, disputed Reader facts, a duplicate positive fact and
@@ -88,3 +131,6 @@ Measure a larger batch with a recursive rule component and unrelated
 edits. Compare fresh and session CPU time, completed scans, partial scans,
 refusals, proof size and charged work separately. Keep reuse only where
 it saves measured work without changing any observed result.
+
+See the [independent comparison and measurements](test-audit-sessions.md)
+for the results and reproduction command.

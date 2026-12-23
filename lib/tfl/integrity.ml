@@ -45,14 +45,16 @@ let scan budget db plans =
   in
   visit 0 [] 0 plans
 
+let evaluate budget db ~close rules constraints =
+  let plans,total = prepare budget db constraints in
+  close budget db rules;
+  let coverage,checked,violations = scan budget db plans in
+  {constraints;evidence=Support.evidence db rules;violations;checked;total;coverage;
+   work=budget.limit-budget.remaining}
+
 let check ?max_work ?(rules=[]) program constraints =
   run ?max_work (fun budget ->
-      let db = Support.index budget program in
-      let plans,total = prepare budget db constraints in
-      Support.close budget db rules;
-      let coverage,checked,violations = scan budget db plans in
-      {constraints;evidence=Support.evidence db rules;violations;checked;total;coverage;
-       work=budget.limit-budget.remaining})
+      evaluate budget (Support.index budget program) ~close:Support.close rules constraints)
 
 let verify ?max_work ?rules program constraints report =
   Result.map (fun r -> r=report) (check ?max_work ?rules program constraints)

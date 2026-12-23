@@ -142,7 +142,10 @@ let rule value =
   let p = fields ["head";"body"] value in
   {body=array string (field "body" p);head=string (field "head" p)}
 
-let request program (json:Yojson.Safe.t) =
+type input = Program of Runtime.program | Session of Session.t
+
+let request input (json:Yojson.Safe.t) =
+  let program = match input with Program p -> p | Session s -> Session.runtime s in
   run (fun _ ->
       let p = match json with
         | `String _ -> ["goal",json]
@@ -158,19 +161,22 @@ let request program (json:Yojson.Safe.t) =
       | Some q,None,false ->
           direct (get (ask ~max_work ~rules program (string q)))
       | None,Some cs,false ->
-          integrity (get (I.check ~max_work ~rules program (array (array string) cs)))
+          let constraints = array (array string) cs in
+          integrity (get (match input with
+              | Program p -> I.check ~max_work ~rules p constraints
+              | Session s -> Session.integrity ~max_work ~rules s constraints))
       | None,None,true ->
           let conditions = array string (field "conditions" p) in
           let columns = array string (field "columns" p) in
           selection (get (Q.select ~max_work ~rules program conditions ~columns))
       | _ -> bad "Expected one support goal, selection or list of constraints")
 
-let text program source =
+let text input source =
   if String.length source > Safe.max_argument_bytes then
     Error (Safe.resource_failure "Support request exceeds one MiB")
   else if String.starts_with ~prefix:"{" (String.trim source) then
     match Yojson.Safe.from_string source with
-    | json -> request program json
+    | json -> request input json
     | exception _ -> Error {Safe.kind=Syntactic;message="Expected a JSON support request";
           pos=None;end_pos=None;span=None;where=Some "support request";source_line=None}
-  else request program (`String source)
+  else request input (`String source)

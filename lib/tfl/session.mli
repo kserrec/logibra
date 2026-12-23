@@ -15,3 +15,11 @@ val runtime : t -> Runtime.program
     The result is a new version only if the entire candidate compiles.
     Earlier versions remain usable, including after failure. *)
 val apply : t -> edit -> (t, Source_file.diagnostic list) result
+
+(** Same result as [Runtime.check_consistency (runtime s)]. *)
+val check_consistency : t -> (Runtime.consistency_result, Safe.failure) result
+
+(** Equivalent to [Integrity.check] on the current program, including
+    work charges, incomplete scans and proof locations. *)
+val integrity : ?max_work:int -> ?rules:Rule_syntax.source list ->
+  t -> string list list -> (Integrity.report, Safe.failure) result

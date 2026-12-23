@@ -98,6 +98,16 @@
  (libraries tfl test_support))
 
 (test
+ (name test_session_integrity)
+ (modules test_session_integrity)
+ (libraries tfl test_support))
+
+(executable
+ (name session_workload)
+ (modules session_workload)
+ (libraries tfl tfl_cli_support))
+
+(test
  (name test_declarations)
  (modules test_declarations)
  (libraries tfl test_support))

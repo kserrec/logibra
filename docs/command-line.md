@@ -311,8 +311,10 @@ help
 quit
 ```
 
-`query`, `ask`, `describe`, `consistency`, and `equivalence` call the corresponding
+`query`, `ask`, `describe` and `equivalence` call the corresponding
 `Tfl.Runtime` operation directly. The signed commands use `Tfl.Runtime.Signed`.
+`consistency` and `support` with denial constraints use
+`Tfl.Session.check_consistency` and `Tfl.Session.integrity` respectively.
 Both comparisons use `<=>` outside quoted names to separate two propositions.
 They are independent of the loaded program. `reload` reads the original path
 again and replaces the session program only after the entire new file loads and compiles.

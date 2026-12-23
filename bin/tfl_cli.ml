@@ -158,7 +158,7 @@ let cmd_support json =
           match member "query" json with
           | None -> error "missing support query"
           | Some query ->
-              Support_view.request program query
+              Support_view.request (Program program) query
               |> runtime_response "support" (fun v -> v.Support_view.fields)))
 
 let cmd_signed_ask =

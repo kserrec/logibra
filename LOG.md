@@ -3816,3 +3816,36 @@ OCaml 4.14.5. No runtime or test code changed.
   build and library consumer. Verified file preservation, malformed
   commands, failed reload after edits and successful reload from disk.
   The existing engine continues to take complete programs.
+
+### Step 28.3
+
+- [Session reuse](docs/sessions.md#what-carries-over) preserves classical
+  consistency evidence for identical premise trees and the initial
+  support index for identical located inputs and names. The
+  [rule evaluator](lib/tfl/session_rules.ml) checks actual dependencies
+  for each rule and round. Every scan starts from written support,
+  keeps fresh work accounting and reconstructs the source references.
+  Each edit still validates the complete source.
+- The [Step 25.3 comparison](#step-253) now includes in-memory edits.
+  [Independent checks](docs/test-audit-sessions.md) covered 800 seeded
+  edits, final support removal in a cycle and 256 two-name graphs.
+  A pre-phase engine and the current engine returned identical bytes
+  for all 768 compared requests. The live session agreed with the
+  independent calculation on 584 violations and 1,024 parent references.
+- On the [100-name workload](docs/test-audit-sessions.md#workload-measurements)
+  median local CPU time for an edit and scan was 3.984 ms versus
+  4.457 ms for fresh compilation and scanning. A repeated scan took
+  1.655 ms versus 3.222 ms. The proof JSON matched byte for byte.
+- Independent review covered reuse and work limits, test assertions
+  and the REPL stream. All 25 isolated faults were caught after
+  [five stronger checks](docs/test-audit-sessions.md#deliberate-faults).
+  The final 126 focused test groups and 132 process checks passed
+  three times in 4, 3 and 4 seconds. A separate project used the
+  temporary installation successfully. All 201 frozen JavaScript
+  tests passed.
+- Four forced full Dune runs passed in 107, 107, 117 and 161 seconds
+  on OCaml 4.14.5. The last additional serialized parent assertion
+  followed the fourth run and passed the focused runs above. Existing
+  inference behavior is preserved, so the separate extended model
+  and differential gates did not apply. No new runtime dependencies.
+  Step 29.1 is next.

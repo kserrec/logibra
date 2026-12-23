@@ -53,10 +53,13 @@ let literal program (o:Runtime.occurrence) (p:Ast.prop) =
           {symbol=Class name;positive;names=[left]}
       | _ -> outside ()
 
+let ids db canonical =
+  match Keys.find_opt canonical db.by_key with Some ids -> ids | None -> []
+
 let lookup budget db k =
   let canonical = Support_identity.canonical db.links k in
   pay budget (weight k + weight canonical);
-  match Keys.find_opt canonical db.by_key with Some ids -> ids | None -> []
+  ids db canonical
 
 let record budget db conclusion reason =
   let prior = lookup budget db conclusion in
@@ -86,36 +89,46 @@ let instantiate budget p assignment =
       ignore (render budget k);
       k)
 
-(* Every instance is used at most once. Parents are IDs in the previous
-   snapshot, so even the proof of a duplicate head is acyclic. *)
-let close budget db rules =
-  let plan = prepare budget db.ctx rules in
+(* An instance reads only the newest parent for each signed key. Observe
+   misses too, since adding the first parent can enable a dormant rule. *)
+let fire budget db plan fired round rule observe =
+  let batch = ref [] in
+  let visit (rule:rule) assignment values =
+    if not (Hashtbl.mem fired (rule.id,assignment)) then (
+      let parents = List.map (fun p ->
+          let key = instantiate budget p values in
+          let parent = match lookup budget db key with [] -> None | id::_ -> Some id in
+          observe key parent;
+          Option.map (fun id -> key,id) parent) rule.conditions in
+      let conclusion = instantiate budget rule.output values in
+      if List.for_all Option.is_some parents then (
+        let binding = binding budget values in
+        let proof = {round;rule_id=rule.id;assignment;binding;
+                     parents=List.map Option.get parents} in
+        batch := (conclusion,proof) :: !batch))
+  in
+  Rule_engine.each budget plan [[rule]] (fun _ -> ()) visit;
+  List.rev !batch
+
+(* Read one snapshot for a whole round, then commit in rule and
+   assignment order. Each instance occurs only once in that traversal. *)
+let saturate budget db plan evaluate =
   let fired = Hashtbl.create 32 in
   let rec loop round =
-    let batch = ref [] in
-    let visit (rule:rule) assignment values =
-      let instance = rule.id,assignment in
-      if not (Hashtbl.mem fired instance) then (
-        let parents = List.map (fun p ->
-            let key = instantiate budget p values in
-            match lookup budget db key with [] -> None | id::_ -> Some (key,id))
-            rule.conditions in
-        let conclusion = instantiate budget rule.output values in
-        if List.for_all Option.is_some parents then (
-          let binding = binding budget values in
-          let proof = Applied {round;rule_id=rule.id;assignment;binding;
-                               parents=List.map Option.get parents} in
-          Hashtbl.add fired instance ();
-          batch := (conclusion,proof) :: !batch))
-    in
-    Rule_engine.each budget plan [plan.rules] (fun _ -> ()) visit;
+    let batches = List.map (fun rule ->
+        evaluate rule (fire budget db plan fired round rule)) plan.rules in
     let changed = ref false in
-    List.iter (fun (key,reason) ->
+    List.iter (List.iter (fun (key,proof) ->
+        Hashtbl.add fired (proof.rule_id,proof.assignment) ();
         if lookup budget db key=[] then changed := true;
-        record budget db key reason) (List.rev !batch);
+        record budget db key (Applied proof))) batches;
     if !changed then loop (round+1)
   in
   loop 1
+
+let close budget db rules =
+  let plan = prepare budget db.ctx rules in
+  saturate budget db plan (fun _ run -> run (fun _ _ -> ()))
 
 let evidence db rules = {
   profile;rules;inputs=List.map fst (Runtime.premises db.ctx.program);

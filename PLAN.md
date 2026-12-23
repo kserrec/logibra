@@ -65,8 +65,13 @@ check the manifest and fingerprint the linked program and declared data.
 relocation, changed inputs and configuration failures.
 The [follow-up review](docs/test-audit-projects.md#phase-27-follow-up)
 includes deep working directories, root types and work limits.
-**Next is [Step 28.3](#phase-28--incremental-sessions)**, measuring reuse
-and replaying integrity checks after edits.
+
+**Phase 28 is complete.** [Sessions](docs/sessions.md) support atomic
+in-memory edits in the REPL and OCaml library. The [independent
+comparison](docs/test-audit-sessions.md) covers recursive retraction,
+proof locations, budget boundaries and failed edits.
+**Next is [Step 29.1](#phase-29--stable-proofs-and-provenance)**,
+versioning evidence and validating references before serialization.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1262,11 +1267,12 @@ snapshot on failure. See the [checks](LOG.md#step-281).
 and [embedding example](docs/sessions.md#try-an-edit) use the same API.
 See the [checks](LOG.md#step-282).
 
-**28.3** Invalidate only affected names, indexes, rule components, consistency results
-and proofs where measured cost justifies it. Include retraction of the last external
-support for a recursive cycle. Repeat the [Step 25.3 comparison](LOG.md#step-253)
-against fresh integrity checks after each edit, including partial scans,
-failed updates, source locations and proof references.
+**28.3 · Reuse checked results. ✅ COMPLETE.** [Invalidation rules](docs/sessions.md#what-carries-over)
+keep the index, rule applications and classical consistency evidence only
+when their inputs agree. [Checks](LOG.md#step-283) repeat the
+[Step 25.3 comparison](LOG.md#step-253), including partial scans, failed
+updates, source locations, proof references and retraction of the last
+external support for a recursive cycle.
 
 **Acceptance.** Randomized edit sequences match fresh compilation after every successful
 change. Failed updates never mix old answers with new locations.
