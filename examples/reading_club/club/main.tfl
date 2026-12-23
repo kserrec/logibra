@@ -1,0 +1,5 @@
+@module Main positive-rules-0.1
+@import People "../people.tfl"
+@import Members "members.tfl"
+@term Eligible
+@rule ±?who+Members.Member & ±?who+People.Reader => ±?who+Eligible

@@ -141,3 +141,71 @@ and no-follow support. It rejects unsupported platforms. Each relative
 path has at most 4,096 bytes before and after normalization and at most
 128 normalized components. Loading does not lock files against concurrent
 edits. The snapshot records the bytes actually read.
+
+## Questions and replay
+
+Run the [reading club](../examples/reading_club.ml) from the checkout.
+
+```bash
+opam exec -- dune exec examples/reading_club.exe
+```
+
+The example loads the three files above, asks both questions and
+replays each answer after a fresh load. It prints the originating rule
+and object declaration for each binding. It then demonstrates the
+private-name refusal. To use the example from a different directory,
+pass the absolute path to the reading_club source directory as the
+executable's only argument.
+
+Here is a minimal OCaml caller. Supply an absolute directory containing
+`people.tfl` and `club/`. The question is a single ground expression in
+entry scope.
+
+```ocaml
+let eligibility root =
+  let module M = Tfl.Modules in
+  let ( let* ) = Result.bind in
+  let load () = M.load ~root ~entry:"club/main.tfl" () in
+  let goal = "±People.Ada*+Eligible" in
+  let* project = load () in
+  let* report = M.ask project goal in
+  let* fresh = load () in
+  let* verified = M.verify fresh goal report.evidence in
+  Ok (Tfl.Answer_policy.verdict report.evidence.proof.answer, verified)
+```
+
+The [OCaml interface](../lib/tfl/modules.mli) returns the original
+[rule certificate](rules.md#asking-and-checking) and its source
+information together. An answer can be yes, no, open or conflict.
+A diagnostic is a separate outcome. Load, ask and verify each accept
+`~max_work` up to eight million units. Ask and verify also accept
+the rule engine's `~cancelled` callback.
+
+- `provenance.sources` includes **the full contents of every reachable
+  file**, including comments and private material. Treat evidence with
+  the same care as the project itself. Paths in evidence are relative
+  to the project root. The question carries the entry module identity
+  and the path `<query>`.
+- `premises` and `rules` correspond to the one-based numbers in the
+  proof. A declaration records its exact name span and its premise
+  number when it has one. Each rule retains its body fields and head.
+- `groundings` identifies each application by round, rule and assignment.
+  A binding points to the original object declaration's premise. A
+  first producer receives the next premise number, starting just after
+  the original premises. An alternative producer gets no new number.
+  In this example membership is premise 9 and eligibility is premise 10.
+  Both applications bind the variable to premise 1, Ada's declaration.
+- In a round, only the earlier rounds' additions are available. For
+  binary facts, `tuples` gives the original tuple premise numbers.
+  Include previously added binary conclusions when looking up the
+  auxiliary singleton constraints of the [ground checker](named-relations.md).
+  These follow all active premises in tuple order. Branch assumptions
+  and query assumptions are local to the checked obligation.
+
+Replay rechecks the rule certificate against the linked snapshot
+without repeating inference search. It reconstructs and compares the
+source records including exact file bytes, paths, question, bindings
+and spans. A valid load with changed comments can therefore make
+verification return `Ok false`. A missing dependency during reload
+returns a file diagnostic. Replay against the old snapshot continues
+to check the old project.

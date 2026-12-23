@@ -54,8 +54,13 @@ eleven source profiles, replays the evidence and distinguishes an
 open question from a resource refusal. See the
 [independent checks](docs/test-audit-moss.md#independent-comparisons).
 
-**Next is [Step 26.3](#phase-26--modules-and-imports)**, retaining source
-provenance through grounding, derivation and replay.
+**Phase 26 is complete.** [Modules and imports](docs/modules.md)
+support multi-file rule programs with source locations through replay.
+See the [reading club](docs/modules.md#questions-and-replay) and
+[independent checks](docs/test-audit-modules.md).
+
+**Next is [Step 27.1](#phase-27--reproducible-projects)**, defining the
+project manifest while keeping single-file execution manifest-free.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1210,7 +1215,10 @@ with source-relative imports, checked exports, compatible profiles and
 diagnostics for missing files, ambiguous or duplicate identities and cycles.
 See the [checks](LOG.md#step-262).
 
-**26.3** Preserve module and file provenance through grounding, derivation and replay.
+**26.3 · Retain sources through replay. ✅ COMPLETE.** The [rule evidence](docs/modules.md#questions-and-replay)
+connects derived premises and substitutions to their original files.
+The [checks](LOG.md#step-263) include fresh snapshots with conflicting
+ambient files and rejected changes to evidence.
 
 **Acceptance.** The same project gives the same answers from another working directory.
 An unrelated ambient file cannot change resolution.

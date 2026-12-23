@@ -1,3 +1,3 @@
 (executables
- (names reading_list moss)
+ (names reading_list moss reading_club)
  (libraries tfl))

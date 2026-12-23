@@ -29,6 +29,7 @@ type t = {
   source : string;
   sources : R.source list;
   locations : (site * field option) Names.t;
+  tuples : int list;
 }
 
 let qualify budget owner (name, singular) =
@@ -221,7 +222,10 @@ let validate budget t =
         check_pattern t.symbols r.head parsed.output) t.rules plan.rules;
     if t.entry.mode=Acyclic then (
       R.pay budget (List.length plan.rules * Safe.max_argument_premises);
-      R.check_order ctx plan.rules)
+      R.check_order ctx plan.rules);
+    Runtime.premises ctx.program |> List.filter_map (fun ((o:Runtime.occurrence),p) ->
+        R.pay budget (Derive.prop_work p);
+        match Ground_terms.classify p with Tuple _ -> Some o.id | Unary _ -> None)
   with R.Reject e -> locate t e
 
 let link budget files =
@@ -272,6 +276,5 @@ let link budget files =
   let sources = List.map (fun r ->
       {R.body=List.map (fun f -> f.linked) r.conditions;head=r.head.linked}) rules in
   let t = {files;entry;symbols= !symbols;lines=List.rev !lines;rules;sources;
-           source=Buffer.contents source;locations= !locations} in
-  validate budget t;
-  t
+           source=Buffer.contents source;locations= !locations;tuples=[]} in
+  {t with tuples=validate budget t}

@@ -185,4 +185,177 @@ let () =
     check_line "@term \xff" Lexical;
     check_line ~raw:"@term A" ("@term " ^ String.make 65531 'A') Resource_limit;
     check_line ~raw:("@term A --" ^ String.make 65527 'x') "@term A" Resource_limit);
-  finish "module graph"
+  let people = header "People" ^
+    "@export object Ada*\n@export object Ben*\n@export term Reader\n@term Staff\n" ^
+    "  ±Ada*+Staff -- 📚\n−Staff+Reader\n" in
+  let from_people = "@import People \"../people.tfl\"\n" in
+  let members = header "Members" ^ from_people ^
+    "@export term Member\n@rule ±?who+People.Reader => ±?who+Member\n" in
+  let entry = main ^ from_people ^ "@import Members \"members.tfl\"\n@term Eligible\n" ^
+    "@rule ±?who+Members.Member & ±?who+People.Reader => ±?who+Eligible\n" in
+  let club put =
+    put "people.tfl" people;
+    put "lib/members.tfl" members;
+    put "lib/main.tfl" entry in
+  let load root = ok (M.load ~root ~entry:"lib/main.tfl" ()) in
+  let ada = "±People.Ada*+Eligible" and ben = "±People.Ben*+Eligible" in
+  let ask project goal expected =
+    let r = ok (M.ask project goal) in
+    check (Tfl.Answer_policy.verdict r.evidence.proof.answer=expected) ("verdict for " ^ goal);
+    check (ok (M.verify project goal r.evidence)) ("replay of " ^ goal);
+    r in
+  test "club matches handwritten linked theory from a conflicting working directory" (fun () ->
+    fixture (fun root put _ ->
+      club put;
+      let project = load root in
+      let source = String.concat "\n"
+        ["@object \"People.Ada\"*";"@object \"People.Ben\"*";"@term \"People.Reader\"";
+         "@term \"People.Staff\"";"±\"People.Ada\"*+\"People.Staff\"";
+         "−\"People.Staff\"+\"People.Reader\"";"@term \"Members.Member\"";"@term \"Main.Eligible\""] in
+      let reader = "±?who+\"People.Reader\"" and member = "±?who+\"Members.Member\"" in
+      let rules = Tfl.Rule_syntax.[{body=[reader];head=member};
+                                   {body=[member;reader];head="±?who+\"Main.Eligible\""}] in
+      let checks = List.map (fun (goal,person,expected) ->
+          let actual = ask project goal expected in
+          let linked = "±\"People." ^ person ^ "\"*+\"Main.Eligible\"" in
+          let direct = Tfl.Rule_engine.ask ~mode:Recursive ~source ~rules ~goal:linked () in
+          check (actual.evidence.proof=(Result.get_ok direct).evidence) "linked theory";
+          goal,expected,actual) [ada,"Ada",Yes;ben,"Ben",Open] in
+      fixture (fun ambient write _ ->
+        write "people.tfl" (header "People" ^ "@export term Bogus");
+        write "members.tfl" "not a module";
+        write "lib/main.tfl" main;
+        let cwd = Sys.getcwd () in
+        Fun.protect ~finally:(fun () -> Sys.chdir cwd) (fun () ->
+            Sys.chdir ambient;
+            let fresh = load root in
+            List.iter (fun (goal,expected,r) ->
+                check (ask fresh goal expected=r) "ambient input changed report") checks;
+            write "people.tfl" "changed again";
+            let _,_,original = List.hd checks in
+            check (ok (M.verify (load root) ada original.evidence))
+              "ambient change invalidated proof"))));
+  test "source IDs, fields and substitutions survive grounding and reject independent edits" (fun () ->
+    fixture (fun root put _ ->
+      club put;
+      let project = load root in
+      let r = ask project ada Yes in
+      let e = r.evidence in
+      let p = e.provenance in
+      let fact = List.nth p.premises 4 and first = List.hd p.rules in
+      let second = List.nth p.rules 1 and declaration = List.hd p.declarations in
+      check (second.site.owner="Main" && second.site.path="lib/main.tfl" &&
+             second.site.span.start_pos.line=5 && second.head.text="±?who+Eligible"
+             && List.map (fun (s:M.origin) -> s.text) second.conditions =
+                ["±?who+Members.Member";"±?who+People.Reader"]) "entry rule location";
+      check (declaration.premise_id=Some 1 && declaration.kind=Object &&
+             declaration.exported && declaration.key=("People.Ada",true) &&
+             declaration.name.text="Ada*" && declaration.name.owner="People" &&
+             declaration.name.path="people.tfl" && declaration.name.span.start_pos.line=2 &&
+             declaration.name.span.start_pos.column=16 && declaration.name.span.end_pos.column=20)
+        "declaration identity";
+      check (List.length p.sources=3 && List.length p.premises=8 &&
+             fact.owner="People" && fact.path="people.tfl" && fact.text="±Ada*+Staff"
+             && fact.span.start_pos.line=6 && fact.span.start_pos.column=3
+             && fact.span.end_pos.column=14 && first.site.owner="Members"
+             && first.site.path="lib/members.tfl" && first.head.span.start_pos.line=4
+             && first.head.text="±?who+Member" && first.head.span.start_pos.column=30
+             && (List.hd first.conditions).span.start_pos.column=7) "original spans";
+      let ids = List.map (fun (g:M.grounding) ->
+          g.round,g.rule_id,g.assignment,g.premise_id,g.bindings) p.groundings in
+      check (ids=[1,1,0,Some 9,["?who",1];2,2,0,Some 10,["?who",1]]) "production order";
+      let reject provenance =
+        check (not (ok (M.verify project ada {e with provenance}))) "forged provenance" in
+      let g = List.hd p.groundings and src = List.hd p.sources in
+      reject {p with sources={src with contents=src.contents ^ " "}::List.tl p.sources};
+      reject {p with premises=List.rev p.premises};
+      reject {p with declarations=List.tl p.declarations};
+      reject {p with rules={first with head={first.head with path="main.tfl"}}::List.tl p.rules};
+      reject {p with groundings={g with bindings=["?who",2]}::List.tl p.groundings};
+      reject {p with groundings={g with premise_id=Some 1}::List.tl p.groundings};
+      check (not (ok (M.verify project (" " ^ ada) e))) "respelt goal";
+      let round = List.hd e.proof.rounds in
+      let proof = {e.proof with rounds={round with additions=[]}::List.tl e.proof.rounds} in
+      check (not (ok (M.verify project ada {e with proof}))) "missing derivation";
+      let open_answer = (ask project ben Open).evidence.proof.answer in
+      let proof = {e.proof with answer=open_answer} in
+      check (not (ok (M.verify project ada {e with proof}))) "unchecked final answer";
+      put "people.tfl" (people ^ "-- comment only\n");
+      check (not (ok (M.verify (load root) ada e))) "stale original source";
+      check (ok (M.verify project ada e)) "old snapshot changed";
+      put "people.tfl" (people ^ "±Ben*+Staff\n");
+      ignore (ask (load root) ben Yes);
+      ignore (ask project ben Open)));
+  test "local and quoted dotted names stay distinct, including identical private spellings" (fun () ->
+    fixture (fun root put _ ->
+      put "lib/lib.tfl" (dep ^ "@export object a*\n@export term A\n@term Hidden\n±a*+A");
+      put "main.tfl" (main ^ import ^ "@object a*\n@term A\n@object \"Lib.a\"*\n" ^
+          "@term \"Lib.A\"\n±a*−A\n±\"Lib.a\"*−\"Lib.A\"");
+      let project = ok (simple root) in
+      List.iter (fun (q,v) -> ignore (ask project q v))
+        ["±a*+A",No;"±Lib.a*+Lib.A",Yes;"±\"Lib.a\"*+\"Lib.A\"",No;
+         "±Lib.a*+A",Open;"±a*+Lib.a*",Open];
+      List.iter (fun q -> refused "<query>" Name_resolution (M.ask project q))
+        ["±a*+Lib.Hidden";"±a*+Hidden";"±Lib.a*+\"Lib.Hidden\"";"±a*+Other.A"];
+      refused "<query>" Lexical ~column:3 (M.ask project "±a\xff");
+      refused "<query>" Syntactic (M.ask project "±a*\n+A")));
+  test "binary roles, shared bindings and alternative producers retain original rule IDs" (fun () ->
+    fixture (fun root put _ ->
+      put "lib/lib.tfl" (dep ^ "@export relation Edge 2\n@export object a*\n" ^
+          "@export object b*\n±a*+(Edge±b*)");
+      put "main.tfl" (main ^ import ^
+        "@relation Seen 2\n@rule ±?y+(Lib.Edge₂₁±?x) => ±?x+(Seen±?y)\n" ^
+        "@rule ±?x+(Lib.Edge±?y) => ±?x+(Seen±?y)");
+      let p = ok (simple root) in
+      let r = ask p "±Lib.a*+(Seen±Lib.b*)" Yes in
+      ignore (ask p "±Lib.b*+(Seen±Lib.a*)" Open);
+      let meta = r.evidence.provenance in
+      check (meta.tuples=[3] && List.map (fun (g:M.grounding) ->
+          g.rule_id,g.premise_id,g.bindings) meta.groundings =
+        [1,Some 4,["?y",2;"?x",1];2,None,["?x",1;"?y",2]]) "reversal or producer IDs"));
+  test "two-name recursive reachability agrees with direct edge and two-hop enumeration" (fun () ->
+    fixture (fun root put _ ->
+      let name i = if i=0 then "a*" else "b*" in
+      put "main.tfl" (main ^ import ^ "@relation Path 2\n" ^
+          "@rule ±?x+(Lib.Edge±?y) => ±?x+(Path±?y)\n" ^
+          "@rule ±?x+(Path±?m) & ±?m+(Lib.Edge±?y) => ±?x+(Path±?y)");
+      for mask=0 to 15 do
+        let edge i j = mask land (1 lsl (2*i+j)) <> 0 in
+        let facts = List.init 4 (fun n ->
+            let i=n/2 and j=n mod 2 in
+            if edge i j then "±" ^ name i ^ "+(Edge±" ^ name j ^ ")" else "") in
+        put "lib/lib.tfl" (dep ^ "@export object a*\n@export object b*\n" ^
+            "@export relation Edge 2\n" ^ String.concat "\n" facts);
+        let p = ok (simple root) in
+        for i=0 to 1 do for j=0 to 1 do
+          let connected = edge i j || (edge i 0 && edge 0 j) || (edge i 1 && edge 1 j) in
+          let goal = "±Lib." ^ name i ^ "+(Path±Lib." ^ name j ^ ")" in
+          ignore (ask p goal (if connected then Yes else Open))
+        done done
+      done));
+  test "proof budgets, cancellation and recovery protect both query and replay" (fun () ->
+    fixture (fun root put _ ->
+      club put;
+      let p = load root in
+      let r = ask p ada Yes in
+      refused "lib/main.tfl" Resource_limit (M.ask ~max_work:(r.work-1) p ada);
+      refused "lib/main.tfl" Resource_limit (M.verify ~max_work:1 p ada r.evidence);
+      refused "lib/main.tfl" Incomplete_search (M.ask ~cancelled:(fun () -> true) p ada);
+      refused "lib/main.tfl" Incomplete_search
+        (M.verify ~cancelled:(fun () -> true) p ada r.evidence);
+      check (ok (M.ask ~max_work:r.work p ada)=r) "did not recover"));
+  test "acyclic imports preserve negative conclusions and conflicts across files" (fun () ->
+    fixture (fun root put _ ->
+      let prefix = "@module Lib acyclic-rules-0.1\n@export term A\n@export object a*\n" in
+      put "lib/lib.tfl" (prefix ^ "±a*+A");
+      let body = "@module Main acyclic-rules-0.1\n" ^ import ^
+        "@term B\n@rule ±?x+Lib.A => ±?x−B\n" in
+      put "main.tfl" body;
+      let r = ask (ok (simple root)) "±Lib.a*+B" No in
+      check_eq r.evidence.proof.profile "acyclic-rules-0.1";
+      put "main.tfl" (body ^ "±Lib.a*−Lib.A");
+      let conflict = ask (ok (simple root)) "±Lib.a*+B" Conflict in
+      let p = conflict.evidence.provenance in
+      check (p.groundings=[] && List.map (fun (s:M.origin) -> s.owner) p.premises =
+        ["Lib";"Lib";"Lib";"Main";"Main"]) "inconsistent base provenance"));
+  finish "modules"

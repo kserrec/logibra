@@ -1,0 +1,4 @@
+@module Members positive-rules-0.1
+@import People "../people.tfl"
+@export term Member
+@rule ±?who+People.Reader => ±?who+Member

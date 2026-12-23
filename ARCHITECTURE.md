@@ -220,6 +220,14 @@ Numbers in parentheses refer to the original port steps.
   reads to the program-source byte cap, validates UTF-8, and compiles through
   `Runtime.compile`, carrying source spans into every diagnostic.
 
+- **[`modules.ml`](lib/tfl/modules.ml)** exposes immutable
+  [multi-file snapshots](docs/modules.md) and checks rule evidence
+  with the original source records. `module_graph.ml` and the POSIX
+  `module_open.c` binding resolve only explicit imports beneath the
+  project root. `module_link.ml` qualifies visible names and maps
+  diagnostics back into their written fields. Queries and replay
+  share `Rule_engine.evaluate` with the single-program rule API.
+
 ## The executables: `bin/`
 
 - **`tfl_cli.ml`** (`logibra-engine`) — reads one request line at a time with a byte cap

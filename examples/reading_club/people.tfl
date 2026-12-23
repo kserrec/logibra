@@ -1,0 +1,7 @@
+@module People positive-rules-0.1
+@export object Ada*
+@export object Ben*
+@export term Reader
+@term Staff
+±Ada*+Staff
+−Staff+Reader

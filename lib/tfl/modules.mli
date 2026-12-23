@@ -7,3 +7,45 @@ val load : ?max_work:int -> root:string -> entry:string -> unit ->
 (** Module identity and normalized root-relative source path, dependencies first. *)
 val files : t -> (string * string) list
 val profile : t -> string
+
+type origin = { owner : string; path : string; span : Source.span; text : string }
+type source = { header : origin; contents : string }
+type declaration = {
+  site : origin;
+  name : origin;
+  kind : Declarations.kind;
+  key : Atomic.atom;
+  exported : bool;
+  premise_id : int option;
+}
+type rule = { site : origin; conditions : origin list; head : origin }
+type grounding = {
+  round : int;
+  rule_id : int;
+  assignment : int;
+  bindings : (string * int) list;
+  premise_id : int option;
+}
+
+(** Premises and rules are in one-based proof order. Bindings cite the
+    object declaration's premise. Alternative derivations have no new ID.
+    The source records include private text and comments. *)
+type provenance = {
+  sources : source list;
+  premises : origin list;
+  tuples : int list;
+  declarations : declaration list;
+  rules : rule list;
+  question : origin;
+  groundings : grounding list;
+}
+
+type evidence = { provenance : provenance; proof : Rule_engine.certificate }
+type report = { evidence : evidence; work : int }
+
+val ask : ?max_work:int -> ?cancelled:(unit -> bool) ->
+  t -> string -> (report, Source_file.diagnostic) result
+
+(** Check against the supplied snapshot. Load again first to check disk edits. *)
+val verify : ?max_work:int -> ?cancelled:(unit -> bool) ->
+  t -> string -> evidence -> (bool, Source_file.diagnostic) result

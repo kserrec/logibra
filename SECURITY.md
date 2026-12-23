@@ -33,8 +33,16 @@ The guarded boundaries enforce these limits:
 | One argument | 1,024 premises and 1,048,576 combined source bytes | `resource_limit` attributed to `argument` |
 | One program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed entries including declarations | `resource_limit` |
 | One `.tfl` path | Opened target must be a regular file; read is capped at 1,048,576 bytes | `file` refusal for pipes, devices, sockets, and directories; `resource_limit` for excess bytes |
+| One [module graph](docs/modules.md) | 128 files, 1,024 edges and the aggregate program byte and line limits | Reject escaping paths, symlinks below the trusted root and special files. Stop at the first failure. |
 | Parser nesting | 64 open parentheses or brackets | `syntactic` refusal before recursive descent |
 | Complete truth-table equivalence | 16 atoms, at most 8,388,608 estimated DNF bytes, and at most 8,388,608 estimated AST-node visits | Falls back to bounded, incomplete rewrite equivalence |
+
+The opt-in module reader opens each directory and file relative to an
+already open directory, with no symlink following. Callers select the
+trusted absolute root. They must also trust its contents, including hard
+links and mounts. Module privacy controls name resolution. The proof
+records complete reachable sources, including private text and comments.
+Do not distribute certificates more widely than their sources.
 
 `Tfl.Safe` tokenizes accepted proposition text once, returns a structured
 result instead of raising, and distinguishes `lexical`, `syntactic`,

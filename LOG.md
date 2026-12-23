@@ -3665,3 +3665,20 @@ OCaml 4.14.5. No runtime or test code changed.
   back to the original field and name. The direct declaration reader
   now guards both input sizes and malformed UTF-8. The new checks
   distinguish pre-open traversal rejection from missing files.
+
+### Step 26.3
+
+- [Ask and replay](docs/modules.md#questions-and-replay) retain original
+  file bytes, module identities, relative paths, declaration and rule
+  spans and the object declarations used in each substitution. The
+  proof uses the existing named rule engine. The new interface does
+  not change inference for existing programs.
+- The reading club completed two questions and refused the private
+  reference. Ada was eligible and Ben's status stayed open. Each
+  proof used three scans and two additions. On a run from another
+  directory, Ada took 195,954 work units and 2.245 ms, Ben 197,676
+  units and 1.431 ms. OCaml Marshal measured 3,050 and 3,062 bytes
+  for the in-memory evidence. These are sample timings and sizes.
+- The [independent review](docs/test-audit-modules.md) records 64
+  two-name comparisons, the guard and replay tests, source diagnostics,
+  forced suite, install-tree check and the isolated failure experiments.

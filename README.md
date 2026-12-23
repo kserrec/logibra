@@ -129,6 +129,20 @@ to see what changes when you declare that the relation is transitive.
 opam exec -- dune exec examples/moss.exe
 ```
 
+## Follow a proof across files
+
+The [reading club](docs/modules.md) declares Ada in one file, derives
+membership in a second and checks eligibility in a third. Run the example
+to see the rules and source lines behind the answer and replay the
+evidence after reloading the project.
+
+```bash
+opam exec -- dune exec examples/reading_club.exe
+```
+
+Use `Tfl.Modules` with an explicit project root in OCaml. The existing
+single-file commands continue to read their original syntax.
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).
