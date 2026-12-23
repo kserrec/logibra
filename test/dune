@@ -573,7 +573,14 @@
  (modules test_moss)
  (libraries tfl test_support))
 
+; Make the example a dependency of the test binary too, so a fresh
+; dune exec test/test_modules.exe has the same inputs as dune runtest.
+(rule
+ (target reading_club_path.ml)
+ (action (write-file %{target} "let relative = {|%{exe:../examples/reading_club.exe}|}")))
+
 (test
  (name test_modules)
- (modules test_modules)
+ (modules test_modules reading_club_path)
+ (deps ../examples/reading_club.exe)
  (libraries tfl test_support unix))

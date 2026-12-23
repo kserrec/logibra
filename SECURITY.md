@@ -158,6 +158,20 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-23**. Reviewed the [Phase 26 module changes](docs/test-audit-modules.md#phase-26-follow-up).
+  The loader now bounds input by the work remaining before decoding.
+  The linker checks the shared field and byte limits while qualifying
+  rules. The offline reading club example now escapes source text and
+  diagnostic fields with the same renderer as the human command.
+  Evidence still includes private sources. There is no new endpoint
+  or dependency. The lock and the
+  [OCaml advisory snapshot](https://github.com/ocaml/security-advisories/tree/70c753ab9a58d30003c3edf6cf15c2e7d2846d48/advisories)
+  matched the December 20 dependency review. All 74 locked versions
+  matched the installed switch. Both manifests passed lint. The
+  installation manifest named 351 existing files and excluded examples,
+  tests, datasets and the generated graph. The workflow still has
+  read-only repository permission and pins the actions by commit.
+
 - **2026-12-21**. Reviewed [Phase 9](docs/numerical-terms.md) from the
   typed fields through the proof checker. It has no file, network or
   process entry point and adds no dependency. Values stop at 10¹²

@@ -5,6 +5,26 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <errno.h>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
+
+/* Some regular files supply bytes beyond st_size. Inspect the next
+   byte without advancing a descriptor lent to Source_file.read_utf8. */
+CAMLprim value logibra_at_eof(value descriptor)
+{
+#ifndef _WIN32
+  int fd = Int_val(descriptor);
+  off_t position = lseek(fd, 0, SEEK_CUR);
+  if (position == (off_t)-1) uerror("lseek", Nothing);
+  char byte;
+  ssize_t count = pread(fd, &byte, 1, position);
+  if (count < 0) uerror("pread", Nothing);
+  return Val_bool(count == 0);
+#else
+  unix_error(ENOSYS, "pread", Nothing);
+#endif
+}
 
 CAMLprim value logibra_open_child(value parent, value name, value directory)
 {

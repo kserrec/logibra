@@ -19,27 +19,45 @@ type unit_ = {
 }
 
 exception Stop of F.diagnostic
-let stop ?at ?line kind path message =
+
+let diagnostic ?at ?line kind path message =
   let span = Option.map (fun s -> s.span) at in
   let start f = Option.map (fun s -> f s.Source.start_pos) span in
-  raise (Stop { F.kind; path; message; span;
-                line = (match line with Some _ -> line | None -> start (fun p -> p.line)); column = start (fun p -> p.column);
-                source_line = Option.map (fun s -> s.source_line) at })
+  let line = match line with Some _ -> line | None -> start (fun p -> p.line) in
+  { F.kind; path; message; span; line;
+    column = start (fun p -> p.column);
+    source_line = Option.map (fun s -> s.source_line) at }
 
+let stop ?at ?line kind path message = raise (Stop (diagnostic ?at ?line kind path message))
 let fail at kind message = stop ~at kind at.path message
-let safe ?at path (e : Safe.failure) =
-  stop ?at (F.safe_kind e.kind) path e.message
+
+(* The core appends a zero-based offset in its own input. This may
+   be a stripped directive or a linked field. Report just the span. *)
+let message_at_source pos message =
+  match pos with
+  | None -> message
+  | Some i ->
+      let suffix = Printf.sprintf " (at position %d)" i in
+      if String.ends_with ~suffix message then
+        String.sub message 0 (String.length message - String.length suffix)
+      else message
+
+let of_safe ?at path (e : Safe.failure) =
+  diagnostic ?at (F.safe_kind e.kind) path (message_at_source e.pos e.message)
+
+let reject_safe ?at path e = raise (Stop (of_safe ?at path e))
 
 let run ?(max_work=Derive.default_max_work) path f =
-  let result = if max_work <= 0 then Error (Safe.resource_failure "No module work available")
-  else Safe.guard ~where:"modules" (fun () ->
+  if max_work <= 0 then Error (diagnostic Resource_limit path "No module work available")
+  else
+    let execute () =
       let limit = min max_work Derive.default_max_work in
       let budget = Derive.create_work_budget ~limit () in
-      try Ok (f budget) with Stop d -> Error d)
-  in match result with
+      try Ok (f budget) with Stop d -> Error d
+    in
+    match Safe.guard ~where:"modules" execute with
     | Ok answer -> answer
-    | Error e ->
-        (try safe path e with Stop d -> Error d)
+    | Error e -> Error (of_safe path e)
 
 let slice cps first last = Program.cps_to_string (Array.sub cps first (last-first))
 let part site cps first last =
@@ -106,19 +124,33 @@ let with_fd fd f =
   Fun.protect ~finally:(fun () -> try Unix.close fd with Unix.Unix_error _ -> ())
     (fun () -> f fd)
 
-let read root ~limit ~request path =
-  let missing message =
-    match request with
-    | None -> stop File path message
-    | Some at -> fail at File (path ^ " — " ^ message) in
+let read budget root ~remaining ~request path =
+  (* Reserve the fixed cost before opening anything. Bound the read
+     itself by both allowances so even malformed UTF-8 fits the budget. *)
+  Derive.consume_work budget 512;
+  let limit = min remaining (budget.remaining / 2) in
   let rec descend fd = function
     | [] -> assert false
     | [file] -> with_fd (open_child fd file false) (F.read_utf8 ~limit path)
     | dir::rest -> with_fd (open_child fd dir true) (fun child -> descend child rest) in
-  match descend root (String.split_on_char '/' path) with
-  | Ok contents -> contents
+  let result =
+    try descend root (String.split_on_char '/' path)
+    with Unix.Unix_error (err,op,_) ->
+      Error (diagnostic File path (op ^ " — " ^ Unix.error_message err)) in
+  match result with
+  | Ok contents ->
+      if contents<>"" then Derive.consume_work budget (2 * String.length contents);
+      contents
+  | Error {kind=Resource_limit;_} when limit < remaining ->
+      stop Resource_limit path (Printf.sprintf "Module loading exceeded the %d-unit work limit" budget.limit)
+  | Error ({kind=File;message;_} as d) ->
+      (match request with
+       | None -> raise (Stop d)
+       | Some at ->
+           let message = if String.starts_with ~prefix:(path ^ ": ") message then message
+             else path ^ " — " ^ message in
+           fail at File message)
   | Error d -> raise (Stop d)
-  | exception Unix.Unix_error (err,op,_) -> missing (op ^ " — " ^ Unix.error_message err)
 
 let import at cps start =
   let name, last = identity at cps start in
@@ -130,7 +162,7 @@ let import at cps start =
       name, text
   | _ -> bad ()
   | exception Notation.Parse_error {message;pos;end_pos} ->
-      fail (part at cps pos end_pos) Lexical message
+      fail (part at cps pos end_pos) Lexical (message_at_source (Some pos) message)
 
 let parse budget ~lines ~edges path contents =
   let header = ref None and imports = ref Names.empty and requests = ref [] in
@@ -181,6 +213,8 @@ let parse budget ~lines ~edges path contents =
       {header;mode;imports=Names.map fst !imports;body=List.rev !body;contents},
       List.rev !requests
 
+type visit_state = Visiting | Loaded
+
 let load budget ~root ~entry =
   if Filename.is_relative root then stop File root "Expected an absolute project root";
   let entry_site = {owner="";path=entry;text=entry;source_line=entry;
@@ -194,6 +228,9 @@ let load budget ~root ~entry =
     if (Unix.fstat fd).st_kind<>S_DIR then stop File root "Expected a directory";
     let rec visit request path =
       let at = Option.map (fun (site,_,_) -> site) request in
+      let reject kind message = match at with
+        | Some site -> fail site kind message
+        | None -> stop kind path message in
       let check file = match request with
         | None -> ()
         | Some (site,name,mode) ->
@@ -201,15 +238,13 @@ let load budget ~root ~entry =
               fail site Name_resolution (path ^ " declares " ^ file.header.owner ^ ", expected " ^ name);
             if mode<>file.mode then fail site Outside_fragment ("Incompatible profile in " ^ path) in
       match Hashtbl.find_opt files path with
-      | Some (file,active) ->
+      | Some (file,state) ->
           check file;
-          if active then fail (Option.get at) Name_resolution ("Import cycle through " ^ path)
+          if state=Visiting then reject Name_resolution ("Import cycle through " ^ path)
       | None ->
-          if Hashtbl.length files >= 128 then stop ?at Resource_limit
-              (match at with Some s -> s.path | None -> path) "More than 128 modules";
-          let contents = read fd ~limit:!remaining ~request:at path in
+          if Hashtbl.length files >= 128 then reject Resource_limit "More than 128 modules";
+          let contents = read budget fd ~remaining:!remaining ~request:at path in
           remaining := !remaining - String.length contents;
-          Derive.consume_work budget (512 + 2 * String.length contents);
           let file, dependencies = parse budget ~lines ~edges path contents in
           check file;
           let name = file.header.owner in
@@ -217,9 +252,9 @@ let load budget ~root ~entry =
            | Some other -> fail file.header Name_resolution
                ("Duplicate module " ^ name ^ ", already declared in " ^ other)
            | None -> Hashtbl.add owners name path);
-          Hashtbl.add files path (file,true);
+          Hashtbl.add files path (file,Visiting);
           List.iter (fun (site,n,p) -> visit (Some (site,n,file.mode)) p) dependencies;
-          Hashtbl.replace files path (file,false);
+          Hashtbl.replace files path (file,Loaded);
           order := file :: !order in
     visit None entry;
     List.rev !order in

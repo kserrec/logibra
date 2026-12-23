@@ -35,8 +35,9 @@ type loaded
 val kind_name : failure_kind -> string
 val safe_kind : Safe.failure_kind -> failure_kind
 
-(** Read a regular file from a caller-owned descriptor, using at most
-    the remaining byte allowance and the program byte cap. *)
+(** Read a regular file from a caller-owned descriptor. Advance by at
+    most the smaller of the remaining allowance and the program byte cap.
+    At that limit, check for an extra byte without advancing the cursor. *)
 val read_utf8 : limit:int -> string -> Unix.file_descr -> (string, diagnostic) result
 
 val load : string -> (loaded, diagnostic list) result

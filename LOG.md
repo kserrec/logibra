@@ -3682,3 +3682,18 @@ OCaml 4.14.5. No runtime or test code changed.
 - The [independent review](docs/test-audit-modules.md) records 64
   two-name comparisons, the guard and replay tests, source diagnostics,
   forced suite, install-tree check and the isolated failure experiments.
+
+### Phase 26 follow-up review
+
+- [Correctness and test review](docs/test-audit-modules.md#phase-26-follow-up)
+  covered import locations, relation roles, original names, multiline
+  diagnostics and exact descriptor limits. A positional read replaced
+  the first repair's assumption that reported file size is accurate.
+- [Local security checks](SECURITY.md#audit-history) covered filesystem
+  access, work and field limits, terminal output and package contents.
+  The loader and linker now stop earlier on oversized inputs. The
+  reading club escapes output while retaining exact evidence.
+- The refactor preserved both example answers, work counts and proof
+  sizes. Three forced Dune runs passed. The final six focused suites
+  passed 67 groups three times. The revised tests caught all 40
+  isolated changes. Phase 27 remains next.

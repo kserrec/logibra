@@ -117,7 +117,11 @@ Limit a graph to 128 files, 1,024 import edges, 1,048,576 total bytes,
 1,024 program entry and 1,024 rule field limits, byte and nesting
 limits to linked inputs as well. The load, each question and each
 replay have separate bounded work allowances. Exhaustion yields a
-resource diagnostic without a partial answer.
+resource diagnostic without a partial answer. The remaining load
+allowance limits how many bytes can reach the UTF-8 decoder. Rule
+fields consume the shared field and byte allowances as names are
+qualified. A limit can therefore take precedence over an error
+farther into the input.
 
 For the example, require two completed questions, one refused reference
 to `People.Staff`, three rule scans per completed question and one copy
@@ -136,9 +140,11 @@ and normalized path once, in link order. `Modules.profile` returns the
 shared rule profile. A new load reads fresh input. An existing snapshot
 performs no further file reads.
 
-The descriptor-relative loader requires POSIX `openat`, directory opens
-and no-follow support. It rejects unsupported platforms. Each relative
-path has at most 4,096 bytes before and after normalization and at most
+The descriptor-relative loader requires POSIX `openat`, directory opens,
+no-follow support and positional reads. At the exact byte limit it
+uses `pread` to check for another byte without advancing the descriptor.
+It rejects unsupported platforms. Each relative path has at most
+4,096 bytes before and after normalization and at most
 128 normalized components. Loading does not lock files against concurrent
 edits. The snapshot records the bytes actually read.
 
@@ -152,14 +158,18 @@ opam exec -- dune exec examples/reading_club.exe
 
 The example loads the three files above, asks both questions and
 replays each answer after a fresh load. It prints the originating rule
-and object declaration for each binding. It then demonstrates the
-private-name refusal. To use the example from a different directory,
+and object declaration for each binding, then demonstrates the
+private-name refusal. The example escapes control characters for
+display. The evidence retains the original bytes.
+To use the example from a different directory,
 pass the absolute path to the reading_club source directory as the
 executable's only argument.
 
 Here is a minimal OCaml caller. Supply an absolute directory containing
 `people.tfl` and `club/`. The question is a single ground expression in
-entry scope.
+entry scope, on one line of at most 65,536 bytes. Within that limit,
+malformed UTF-8 takes precedence over the single-line check. A valid
+multiline string gets a syntax diagnostic at the first newline.
 
 ```ocaml
 let eligibility root =

@@ -3,6 +3,10 @@ module M = Tfl.Modules
 module F = Tfl.Source_file
 
 let path = Filename.concat
+
+let reading_club_exe =
+  path (Filename.dirname (Unix.realpath Sys.executable_name)) Reading_club_path.relative
+
 let write root name contents =
   let ch = open_out_bin (path root name) in
   Fun.protect ~finally:(fun () -> close_out ch) (fun () -> output_string ch contents)
@@ -51,18 +55,31 @@ let () =
       put "lib.tfl" "this unrelated file must never be read";
       let p = ok (M.load ~root ~entry:"./lib/../main.tfl" ()) in
       check (M.files p=["Base","base.tfl";"Lib","lib/lib.tfl";"Main","main.tfl"]
-             && M.profile p="positive-rules-0.1") "diamond"));
+             && M.profile p="positive-rules-0.1") "diamond";
+      put "main.tfl" (main ^ import ^ "@import Other \"./base.tfl\"\n");
+      refused "main.tfl" Name_resolution ~line:3
+        ~prefix:"base.tfl declares Base, expected Other" (simple root);
+      put "main.tfl" (main ^ "@import Base \"base.tfl\"\n" ^ import);
+      put "lib/lib.tfl" (dep ^ "@import Wrong \"../base.tfl\"\n");
+      refused "lib/lib.tfl" Name_resolution ~line:2
+        ~prefix:"base.tfl declares Base, expected Wrong" (simple root)));
   test "missing file, malformed import, incompatible profile and wrong identity" (fun () ->
     fixture (fun root put _ ->
       let reject kind prefix = refused "main.tfl" kind ~line:2 ~prefix (simple root) in
       put "main.tfl" (main ^ import);
       reject File "lib/lib.tfl";
+      put "lib/lib.tfl" (dep ^ "  @import Base \"../base.tfl\"");
+      refused "lib/lib.tfl" File ~line:2 ~column:3 ~prefix:"base.tfl" (simple root);
       put "lib/lib.tfl" (header "Other");
       reject Name_resolution "lib/lib.tfl declares Other";
       put "lib/lib.tfl" "@module Lib acyclic-rules-0.1";
       reject Outside_fragment "Incompatible profile";
       put "main.tfl" (main ^ "@import Lib lib/lib.tfl");
       reject Syntactic "Expected a double-quoted";
+      put "main.tfl" (main ^ "@import Lib \"lib/lib.tfl");
+      let unclosed = simple root in
+      refused "main.tfl" Lexical ~line:2 ~column:13 unclosed;
+      check_eq (Result.get_error unclosed).message "Unclosed quote";
       put "main.tfl" (main ^ "@module Other acyclic-rules-0.1");
       reject Syntactic "Duplicate module";
       put "main.tfl" (main ^ "@term A\n" ^ import);
@@ -102,6 +119,20 @@ let () =
         ["redirect.tfl";"alias/lib.tfl";"pipe.tfl"];
       refused "." File (simple ".");
       refused "redirect.tfl" File (M.load ~root ~entry:"redirect.tfl" ())));
+  test "normalized paths allow 128 components and stop before opening a 129th" (fun () ->
+    fixture (fun root put create ->
+      let directories n = String.concat "" (List.init n (fun _ -> "d/")) in
+      let entry n = directories n ^ "main.tfl" in
+      for n=1 to 127 do
+        create (directories n) (fun name -> Unix.mkdir name 0o700)
+      done;
+      put (entry 127) main;
+      let load entry = M.load ~root ~entry () in
+      ignore (ok (load (entry 127)));
+      ignore (ok (load ("d/../" ^ entry 127)));
+      refused (entry 128) Resource_limit ~prefix:"Module path exceeds" (load (entry 128));
+      put "main.tfl" (main ^ "@import Lib \"" ^ entry 128 ^ "\"");
+      refused "main.tfl" Resource_limit ~line:2 ~prefix:"Module path exceeds" (simple root)));
   test "imports do not expose private, unqualified, undeclared or transitive names" (fun () ->
     fixture (fun root put _ ->
       put "base.tfl" (header "Base" ^ "@export term A");
@@ -147,6 +178,46 @@ let () =
       put "lib/lib.tfl" (dep ^ "@term A");
       refused "main.tfl" Resource_limit (M.load ~max_work:1 ~root ~entry:"main.tfl" ());
       ignore (ok (simple root))));
+  test "load budgets stop reads before UTF-8 decoding, including in dependencies" (fun () ->
+    fixture (fun root put _ ->
+      let tail = "--" ^ String.make 4000 'a' ^ "\xff" in
+      let limited path max_work =
+        refused path Resource_limit ~prefix:"Module loading exceeded"
+          (M.load ~max_work ~root ~entry:"main.tfl" ()) in
+      put "main.tfl" (main ^ tail);
+      (* At 5000 the file fits if only one unit per byte is charged. *)
+      List.iter (limited "main.tfl") [600;3000;5000];
+      refused "main.tfl" Lexical (simple root);
+      put "main.tfl" (main ^ import);
+      put "lib/lib.tfl" (dep ^ tail);
+      limited "lib/lib.tfl" 1700;
+      refused "lib/lib.tfl" Lexical (simple root);
+      put "lib/lib.tfl" dep;
+      ignore (ok (M.load ~max_work:1700 ~root ~entry:"main.tfl" ()))));
+  test "rule count and byte limits stop qualification before the next token" (fun () ->
+    fixture (fun root put _ ->
+      let many n = String.concat " & " (List.init n (fun _ -> "±?x+A")) in
+      let rule n head = "@rule " ^ many n ^ " => " ^ head in
+      let run source = put "main.tfl" source; simple root in
+      let limit result = refused "main.tfl" Resource_limit ~prefix:"Linked rule fields" result in
+      let prefix = main ^ "@term A\n" in
+      ignore (ok (run (prefix ^ rule 1023 "±?x+A")));
+      refused "main.tfl" Lexical (run (prefix ^ rule 1023 "@"));
+      limit (run (prefix ^ rule 1024 "@"));
+      limit (run (prefix ^ rule 1 "±?x+A\n" ^ rule 1022 "@"));
+      (* The written fields are short. Each A grows by over 2 KiB when linked. *)
+      let prefix = header (String.make 2048 'B') ^ "@term A\n" in
+      let large n =
+        let rows = List.init n (fun _ -> rule 28 "±?x+A\n") in
+        run (prefix ^ String.concat "" rows ^ rule 28 "@") in
+      refused "main.tfl" Lexical (large 16);
+      limit (large 17);
+      (* 512 linked fields at exactly 2048 bytes each. *)
+      let prefix = header (String.make 2039 'B') ^ "@term A\n" in
+      let rows = List.init 256 (fun _ -> rule 1 "±?x+A") in
+      let full = prefix ^ String.concat "\n" rows in
+      ignore (ok (run full));
+      List.iter (fun extra -> limit (run (full ^ extra))) ["@";" @";"\n@rule @"]));
   test "a shared dependency consumes one file but each written import consumes one edge" (fun () ->
     fixture (fun root put _ ->
       let id i = "N" ^ string_of_int i in
@@ -171,9 +242,38 @@ let () =
       let e = simple root in
       refused "main.tfl" Syntactic ~line:4 ~column:6 e;
       check_eq (Result.get_error e).message "Expected a term, found end of input";
-      put "main.tfl" (prefix ^ "±a*+(Lib.R±a*±a*)");
-      refused "main.tfl" Name_resolution ~line:4 ~column:6
-        ~prefix:"Expected arity 2 as declared in lib/lib.tfl at line 2" (simple root)));
+      List.iter (fun (suffix,count) ->
+          let objects = String.concat "" (List.init count (fun _ -> "±a*")) in
+          put "main.tfl" (prefix ^ "±a*+(Lib.R" ^ suffix ^ objects ^ ")");
+          refused "main.tfl" Name_resolution ~line:4 ~column:6
+            ~prefix:"Expected arity 2 as declared in lib/lib.tfl at line 2" (simple root))
+        ["",2;"₁₂₃",2;"₃₁₂",2;"₂₄₃₁",3;"",9];
+      List.iter (fun suffix ->
+          put "main.tfl" (prefix ^ "±a*+(Lib.R" ^ suffix ^ "±a*±a*)");
+          refused "main.tfl" Name_resolution ~prefix:"Undeclared relation" (simple root))
+        ["₂₁";"₁₁₁"]));
+  test "diagnostics omit generated offsets and restore written names" (fun () ->
+    fixture (fun root put _ ->
+      let prefix = main ^ "@object a*\n@term A\n" in
+      let diagnostic input kind column message =
+        put "main.tfl" (prefix ^ input);
+        let result = simple root in
+        refused "main.tfl" kind ~line:4 ~column result;
+        check_eq (Result.get_error result).message message in
+      diagnostic "　@export term \"α" Lexical 15 "Unclosed quote";
+      diagnostic "  @object \"a" Lexical 11 "Unclosed quote";
+      diagnostic " @rule ±?x+A => ±?x+\"β" Lexical 21 "Unclosed quote";
+      let unexpected name =
+        "Expected end of input after the proposition, found '" ^ name ^ "'" in
+      diagnostic "±a*+A A" Syntactic 7 (unexpected "A");
+      put "lib/lib.tfl" (dep ^ "@export object a*");
+      put "main.tfl" (main ^ import ^ "@object a*\n@term A");
+      let p = ok (simple root) in
+      List.iter (fun token ->
+          let result = M.ask p (" ±a*+A " ^ token) in
+          refused "<query>" Syntactic ~column:8 result;
+          check_eq (Result.get_error result).message (unexpected token))
+        ["Lib.a*";"\"δ.π\"";"a*"]));
   test "direct declaration checks guard byte limits and decoding" (fun () ->
     let check_line ?raw code kind =
       let raw = Option.value raw ~default:code in
@@ -185,6 +285,32 @@ let () =
     check_line "@term \xff" Lexical;
     check_line ~raw:"@term A" ("@term " ^ String.make 65531 'A') Resource_limit;
     check_line ~raw:("@term A --" ^ String.make 65527 'x') "@term A" Resource_limit);
+  test "a borrowed descriptor never consumes a byte beyond its allowance" (fun () ->
+    fixture (fun root put _ ->
+      let file = path root "bytes.tfl" in
+      put "bytes.tfl" "xαyz";
+      let fd = Unix.openfile file [O_RDONLY] 0 in
+      Fun.protect ~finally:(fun () -> Unix.close fd) (fun () ->
+        List.iter (fun (start,limit) ->
+            ignore (Unix.lseek fd start SEEK_SET);
+            refused file Resource_limit (F.read_utf8 ~limit file fd);
+            check (Unix.lseek fd 0 SEEK_CUR <= start + max 0 limit) "read past limit")
+          [0,0;0,4;1,1;3,1;0,(-1)];
+        ignore (Unix.lseek fd 1 SEEK_SET);
+        check_eq (ok (F.read_utf8 ~limit:4 file fd)) "αyz";
+        check_eq (ok (F.read_utf8 ~limit:0 file fd)) "")));
+  test "the borrowed reader checks readable bytes even when file size is unknown" (fun () ->
+    (* Linux procfs can report a regular file of size zero with data. *)
+    let file = "/proc/version" in
+    match Unix.openfile file [O_RDONLY] 0 with
+    | exception Unix.Unix_error _ -> ()
+    | fd ->
+        Fun.protect ~finally:(fun () -> Unix.close fd) (fun () ->
+          let stats = Unix.fstat fd in
+          if stats.st_kind=S_REG && stats.st_size=0 && Unix.read fd (Bytes.create 2) 0 2=2 then (
+            ignore (Unix.lseek fd 0 SEEK_SET);
+            refused file Resource_limit (F.read_utf8 ~limit:1 file fd);
+            check (Unix.lseek fd 0 SEEK_CUR=1) "unexpected cursor position")));
   let people = header "People" ^
     "@export object Ada*\n@export object Ben*\n@export term Reader\n@term Staff\n" ^
     "  ±Ada*+Staff -- 📚\n−Staff+Reader\n" in
@@ -198,6 +324,50 @@ let () =
     put "lib/members.tfl" members;
     put "lib/main.tfl" entry in
   let load root = ok (M.load ~root ~entry:"lib/main.tfl" ()) in
+  test "reading club escapes source text and diagnostic paths in terminal output" (fun () ->
+    fixture (fun root put create ->
+      put "stdout" "";
+      put "stderr" "";
+      let run args =
+        let capture name f = Out_channel.with_open_bin (path root name)
+            (fun ch -> f (Unix.descr_of_out_channel ch)) in
+        let read name = In_channel.with_open_bin (path root name) In_channel.input_all in
+        let status = capture "stdout" (fun out -> capture "stderr" (fun err ->
+            let exe = reading_club_exe in
+            let pid = Unix.create_process exe (Array.of_list (exe::args)) Unix.stdin out err in
+            snd (Unix.waitpid [] pid))) in
+        status,read "stdout",read "stderr" in
+      let diagnostic args =
+        let status,out,err = run args in
+        check (status=Unix.WEXITED 1 && out="") "expected an error on stderr only";
+        err in
+      create "club" (fun name -> Unix.mkdir name 0o700);
+      let replace text sep = String.concat sep (String.split_on_char ' ' text) in
+      put "people.tfl" (replace people "\t");
+      put "club/members.tfl" (replace members "\u{2028}");
+      put "club/main.tfl" entry;
+      let status,output,err = run [root] in
+      check_eq err "";
+      let lines = String.split_on_char '\n' output in
+      let ends suffix = List.exists (String.ends_with ~suffix) lines in
+      check (status=Unix.WEXITED 0 && not (String.contains output '\t') &&
+             ends "@export\\x09object\\x09Ada*" &&
+             ends "@rule\\u{2028}±?who+People.Reader\\u{2028}=>\\u{2028}±?who+Member")
+        ("unexpected reading club output " ^ String.escaped output);
+      let error = diagnostic ["bad\nroot\027\u{202E}"] in
+      check (String.starts_with ~prefix:"bad\\x0Aroot\\x1B\\u{202E}:" error)
+        ("unexpected reading club diagnostic " ^ String.escaped error);
+      put "club/main.tfl" (main ^ "@import Lib \"gone\u{2028}.tfl\"");
+      let error = diagnostic [root] in
+      check (String.starts_with ~prefix:"club/main.tfl:2:1 club/gone\\u{2028}.tfl " error)
+        ("unexpected import diagnostic " ^ String.escaped error);
+      let cwd = Sys.getcwd () in
+      let error = Fun.protect ~finally:(fun () -> Sys.chdir cwd) (fun () ->
+          Sys.chdir root;
+          diagnostic []) in
+      let prefix = path root "examples/reading_club:0:0 " in
+      check (String.starts_with ~prefix error)
+        ("missing default directory " ^ String.escaped error)));
   let ada = "±People.Ada*+Eligible" and ben = "±People.Ben*+Eligible" in
   let ask project goal expected =
     let r = ok (M.ask project goal) in
@@ -244,6 +414,13 @@ let () =
       let p = e.provenance in
       let fact = List.nth p.premises 4 and first = List.hd p.rules in
       let second = List.nth p.rules 1 and declaration = List.hd p.declarations in
+      let headers = List.map (fun (s:M.source) ->
+          s.header.owner,s.header.path,s.header.text,s.contents) p.sources in
+      check (headers=["People","people.tfl",String.trim (header "People"),people;
+                      "Members","lib/members.tfl",String.trim (header "Members"),members;
+                      "Main","lib/main.tfl",String.trim main,entry]) "ordered source headers and bytes";
+      check (p.question.owner="Main" && p.question.path="<query>" && p.question.text=ada)
+        "question origin";
       check (second.site.owner="Main" && second.site.path="lib/main.tfl" &&
              second.site.span.start_pos.line=5 && second.head.text="±?who+Eligible"
              && List.map (fun (s:M.origin) -> s.text) second.conditions =
@@ -254,7 +431,7 @@ let () =
              declaration.name.path="people.tfl" && declaration.name.span.start_pos.line=2 &&
              declaration.name.span.start_pos.column=16 && declaration.name.span.end_pos.column=20)
         "declaration identity";
-      check (List.length p.sources=3 && List.length p.premises=8 &&
+      check (List.length p.premises=8 &&
              fact.owner="People" && fact.path="people.tfl" && fact.text="±Ada*+Staff"
              && fact.span.start_pos.line=6 && fact.span.start_pos.column=3
              && fact.span.end_pos.column=14 && first.site.owner="Members"
@@ -268,6 +445,10 @@ let () =
         check (not (ok (M.verify project ada {e with provenance}))) "forged provenance" in
       let g = List.hd p.groundings and src = List.hd p.sources in
       reject {p with sources={src with contents=src.contents ^ " "}::List.tl p.sources};
+      let moved = {src with header={src.header with path="other.tfl"}} in
+      reject {p with sources=moved::List.tl p.sources};
+      reject {p with question={p.question with owner="People"}};
+      reject {p with question={p.question with path="lib/main.tfl"}};
       reject {p with premises=List.rev p.premises};
       reject {p with declarations=List.tl p.declarations};
       reject {p with rules={first with head={first.head with path="main.tfl"}}::List.tl p.rules};
@@ -297,8 +478,22 @@ let () =
          "±Lib.a*+A",Open;"±a*+Lib.a*",Open];
       List.iter (fun q -> refused "<query>" Name_resolution (M.ask project q))
         ["±a*+Lib.Hidden";"±a*+Hidden";"±Lib.a*+\"Lib.Hidden\"";"±a*+Other.A"];
-      refused "<query>" Lexical ~column:3 (M.ask project "±a\xff");
-      refused "<query>" Syntactic (M.ask project "±a*\n+A")));
+      List.iter (fun (text,line,column,excerpt) ->
+          let result = M.ask project text in
+          refused "<query>" Lexical ~line ~column result;
+          let e = Result.get_error result in
+          check_eq e.message "Source is not well-formed UTF-8";
+          let span = Option.get e.span in
+          check (span.start_pos=span.end_pos && e.source_line=Some excerpt)
+            "invalid UTF-8 must be located before checking for newlines")
+        ["±a\xff",1,3,"±a\xff";"±a\xff\n+A",1,3,"±a\xff";"±a\nβ\xe2\x82",2,2,"β\xe2\x82"];
+      List.iter (fun (line,column) ->
+          let result = M.ask project (line ^ "\n+A") in
+          refused "<query>" Syntactic ~line:1 ~column result;
+          let error = Result.get_error result in
+          let finish = (Option.get error.span).end_pos in
+          check (error.source_line=Some line && finish.line=2 && finish.column=1)
+            "multiline query excerpt or span") ["±a*",4;"",1;"±\"β\"*\r",7]));
   test "binary roles, shared bindings and alternative producers retain original rule IDs" (fun () ->
     fixture (fun root put _ ->
       put "lib/lib.tfl" (dep ^ "@export relation Edge 2\n@export object a*\n" ^
@@ -310,6 +505,10 @@ let () =
       let r = ask p "±Lib.a*+(Seen±Lib.b*)" Yes in
       ignore (ask p "±Lib.b*+(Seen±Lib.a*)" Open);
       let meta = r.evidence.provenance in
+      List.iter (fun tuples ->
+          let altered = {r.evidence with provenance={meta with tuples}} in
+          check (not (ok (M.verify p "±Lib.a*+(Seen±Lib.b*)" altered)))
+            "accepted an edited tuple index") [[];[2];[3;3]];
       check (meta.tuples=[3] && List.map (fun (g:M.grounding) ->
           g.rule_id,g.premise_id,g.bindings) meta.groundings =
         [1,Some 4,["?y",2;"?x",1];2,None,["?x",1;"?y",2]]) "reversal or producer IDs"));
@@ -338,6 +537,12 @@ let () =
       club put;
       let p = load root in
       let r = ask p ada Yes in
+      let exact = String.make (65_536 - String.length ada) ' ' ^ ada in
+      ignore (ask p exact Yes);
+      List.iter (fun text ->
+          refused "<query>" Resource_limit ~prefix:"Module question exceeds" (M.ask p text);
+          refused "<query>" Resource_limit ~prefix:"Module question exceeds"
+            (M.verify p text r.evidence)) [exact ^ " ";exact ^ "\xff"];
       refused "lib/main.tfl" Resource_limit (M.ask ~max_work:(r.work-1) p ada);
       refused "lib/main.tfl" Resource_limit (M.verify ~max_work:1 p ada r.evidence);
       refused "lib/main.tfl" Incomplete_search (M.ask ~cancelled:(fun () -> true) p ada);

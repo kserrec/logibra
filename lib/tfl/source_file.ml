@@ -113,23 +113,26 @@ let open_regular ?(after_stat = fun () -> ())
                       Error (operation_failure path error)))
           | exception error -> Error (operation_failure path error)))
 
-let read_descriptor ~limit path descriptor =
-  let chunk = Bytes.create 65_536 in
+external at_eof : Unix.file_descr -> bool = "logibra_at_eof"
+
+let read_descriptor ~borrowed ~limit path descriptor =
+  let chunk = Bytes.create (min 65_536 (limit + 1)) in
   let contents = Buffer.create 4_096 in
+  let too_large () =
+    Error (diagnostic Resource_limit path
+             (Printf.sprintf "File exceeds the %d-byte program-source limit" limit)) in
   let rec read total =
-    let remaining = limit + 1 - total in
-    let requested = min (Bytes.length chunk) remaining in
-    match Unix.read descriptor chunk 0 requested with
-    | 0 -> Ok (Buffer.contents contents)
-    | count when total + count > limit ->
-        Error
-          (diagnostic Resource_limit path
-             (Printf.sprintf
-                "File exceeds the %d-byte program-source limit"
-                limit))
-    | count ->
-        Buffer.add_subbytes contents chunk 0 count;
-        read (total + count)
+    let remaining = limit - total in
+    if borrowed && remaining = 0 then
+      if at_eof descriptor then Ok (Buffer.contents contents) else too_large ()
+    else
+      let requested = min (Bytes.length chunk) (if borrowed then remaining else remaining + 1) in
+      match Unix.read descriptor chunk 0 requested with
+      | 0 -> Ok (Buffer.contents contents)
+      | count when count > remaining -> too_large ()
+      | count ->
+          Buffer.add_subbytes contents chunk 0 count;
+          read (total + count)
   in
   match read 0 with
   | result -> result
@@ -148,7 +151,7 @@ let read_bounded ?after_stat ?after_open path =
       Fun.protect
         ~finally:(fun () -> close_noerr descriptor)
         (fun () ->
-          read_descriptor ~limit:Safe.max_program_bytes path descriptor)
+          read_descriptor ~borrowed:false ~limit:Safe.max_program_bytes path descriptor)
 
 let validate_utf8 path source =
   let rec scan byte codepoint_offset line column =
@@ -178,7 +181,7 @@ let read_utf8 ~limit path descriptor =
   | stats when stats.st_kind <> Unix.S_REG -> Error (file_failure path regular_file_message)
   | _ ->
       let limit = max 0 (min Safe.max_program_bytes limit) in
-      Result.bind (read_descriptor ~limit path descriptor) (fun source ->
+      Result.bind (read_descriptor ~borrowed:true ~limit path descriptor) (fun source ->
           Result.map (fun () -> source) (validate_utf8 path source))
 
 let line_number = function

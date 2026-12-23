@@ -3,7 +3,7 @@ module L = Module_link
 type t = L.t
 
 let load ?max_work ~root ~entry () =
-  run ?max_work entry (fun budget -> load budget ~root ~entry |> L.link budget)
+  run ?max_work entry (fun budget -> Module_graph.load budget ~root ~entry |> L.link budget)
 
 let files (t:t) = List.map (fun file -> file.header.owner,file.header.path) t.files
 let profile (t:t) = Rule_engine.profile t.entry.mode
@@ -47,16 +47,25 @@ let question budget (t:t) text =
   if String.length text>Safe.max_source_bytes then
     stop Resource_limit path "Module question exceeds 65536 bytes";
   Derive.consume_work budget (64 + 2 * String.length text);
-  let span = Source.span_on_line ~line:1 ~line_offset:0 ~column_offset:0
-      (Source.range ~start_offset:0 ~end_offset:(Source.codepoint_length text)) in
-  let site = {owner=t.entry.header.owner;path;span;source_line=text;text} in
-  if String.contains text '\n' then fail site Syntactic "Expected a single-line question";
+  let site span source_line = {owner=t.entry.header.owner;path;span;source_line;text} in
   let cps = match Notation.decode text with
     | cps -> cps
     | exception Notation.Parse_error {message;pos;end_pos} ->
-        let span = Source.within_line span ~start_offset:pos ~end_offset:end_pos in
-        fail {site with span} Lexical message in
-  let _,field = L.scan budget t.entry site cps ~rule:false 0 in
+        let span = Source.span_of_range text (Source.range ~start_offset:pos ~end_offset:end_pos) in
+        let line = Source.line_text text span.start_pos.line |> Option.value ~default:"" in
+        fail (site span line) Lexical (message_at_source (Some pos) message) in
+  (match String.index_opt text '\n' with
+   | None -> ()
+   | Some byte ->
+       let source_line = String.sub text 0 byte in
+       let start_offset = Source.codepoint_length source_line in
+       let span = Source.span_of_range text (Source.range ~start_offset
+           ~end_offset:(start_offset+1)) in
+       fail (site span source_line) Syntactic "Expected a single-line question");
+  let span = Source.span_on_line ~line:1 ~line_offset:0 ~column_offset:0
+      (Source.range ~start_offset:0 ~end_offset:(Array.length cps)) in
+  let site = site span text in
+  let _,field = L.scan budget t.entry site cps 0 in
   L.check_claim t.symbols field;
   site,field
 

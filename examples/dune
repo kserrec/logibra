@@ -1,3 +1,9 @@
 (executables
- (names reading_list moss reading_club)
+ (names reading_list moss)
+ (modules reading_list moss)
  (libraries tfl))
+
+(executable
+ (name reading_club)
+ (modules reading_club)
+ (libraries tfl terminal_field))
