@@ -93,6 +93,11 @@
  (libraries tfl test_support))
 
 (test
+ (name test_session)
+ (modules test_session)
+ (libraries tfl test_support))
+
+(test
  (name test_declarations)
  (modules test_declarations)
  (libraries tfl test_support))

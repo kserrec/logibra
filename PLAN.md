@@ -65,8 +65,8 @@ check the manifest and fingerprint the linked program and declared data.
 relocation, changed inputs and configuration failures.
 The [follow-up review](docs/test-audit-projects.md#phase-27-follow-up)
 includes deep working directories, root types and work limits.
-**Next is [Step 28.1](#phase-28--incremental-sessions)**, adding atomic
-updates that preserve the last good snapshot on failure.
+**Next is [Step 28.2](#phase-28--incremental-sessions)**, sharing atomic
+edits between the REPL and embedding clients.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1254,8 +1254,9 @@ A changed semantic input cannot reuse the previous build silently.
 
 ### Phase 28 — Incremental sessions
 
-**28.1** Wrap the existing immutable compiled value in an add, replace and retract
-session. Start with atomic rebuilds. Preserve the last good snapshot on failure.
+**28.1 · Atomic rebuilds. ✅ COMPLETE.** [Sessions](docs/sessions.md)
+add, replace and retract physical lines while preserving the last good
+snapshot on failure. See the [checks](LOG.md#step-281).
 
 **28.2** Share that session between REPL and embedding clients.
 

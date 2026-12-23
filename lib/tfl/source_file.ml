@@ -30,6 +30,7 @@ type statement = {
 
 type loaded = {
   source_path : string;
+  source_text : string;
   compiled : Runtime.program;
   located_statements : statement list;
 }
@@ -45,6 +46,7 @@ let kind_name = function
   | Internal -> "internal"
 
 let path loaded = loaded.source_path
+let source loaded = loaded.source_text
 let runtime loaded = loaded.compiled
 let statements loaded = loaded.located_statements
 
@@ -250,15 +252,29 @@ let locate_statement path (statement : Runtime.statement) =
     proposition = statement.proposition;
   }
 
-let compile path source =
-  let lines = Array.of_list (String.split_on_char '\n' source) in
+let compile_validated path source =
   match Runtime.compile source with
-  | Error failures -> Error (List.map (diagnostic_of_safe path lines) failures)
+  | Error failures ->
+      let lines =
+        if List.exists (fun (f : Safe.failure) -> f.where <> None) failures then
+          Array.of_list (String.split_on_char '\n' source)
+        else [||]
+      in
+      Error (List.map (diagnostic_of_safe path lines) failures)
   | Ok compiled ->
       let located_statements =
         Runtime.statements compiled |> List.map (locate_statement path)
       in
-      Ok { source_path = path; compiled; located_statements }
+      Ok { source_path = path; source_text = source; compiled; located_statements }
+
+let compile ~path source =
+  if String.length source > Safe.max_program_bytes then
+    Error [diagnostic Resource_limit path
+      (Printf.sprintf "File exceeds the %d-byte program-source limit" Safe.max_program_bytes)]
+  else
+    match validate_utf8 path source with
+    | Error failure -> Error [ failure ]
+    | Ok () -> compile_validated path source
 
 let load_with_hooks ?after_stat ?after_open path =
   if not (Filename.check_suffix path ".tfl") then
@@ -270,10 +286,7 @@ let load_with_hooks ?after_stat ?after_open path =
   else
     match read_bounded ?after_stat ?after_open path with
     | Error failure -> Error [ failure ]
-    | Ok source -> (
-        match validate_utf8 path source with
-        | Error failure -> Error [ failure ]
-        | Ok () -> compile path source)
+    | Ok source -> compile ~path source
 
 let load path = load_with_hooks path
 

@@ -44,7 +44,13 @@ val read_bytes : limit:int -> string -> Unix.file_descr -> (string, diagnostic) 
 val read_utf8 : limit:int -> string -> Unix.file_descr -> (string, diagnostic) result
 
 val load : string -> (loaded, diagnostic list) result
+
+(** Validate in-memory UTF-8 source using the file limits. The path is
+    only a label and is never opened. *)
+val compile : path:string -> string -> (loaded, diagnostic list) result
+
 val path : loaded -> string
+val source : loaded -> string
 val runtime : loaded -> Runtime.program
 val statements : loaded -> statement list
 

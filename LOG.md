@@ -3793,3 +3793,15 @@ OCaml 4.14.5. No runtime or test code changed.
   All 96 focused groups passed three times on the final code. The tests
   caught all 38 isolated changes after strengthening six cases.
   Step 28.1 remains next.
+
+### Step 28.1
+
+- Recorded the [acceptance workload](docs/sessions.md#acceptance-workload).
+  [Session](lib/tfl/session.mli) retains the source behind a compiled file
+  and checks a whole candidate before returning a new immutable version.
+  No file edits, new dependencies or changes to inference.
+- On OCaml 4.14.5 all five [session groups](test/test_session.ml),
+  12 source-file groups and 29 public runtime groups passed. The checks
+  cover duplicate occurrences, Unicode and CRLF, earlier uses of a changed
+  declaration, retained versions, invalid edits and the byte, line and
+  proposition boundaries.
