@@ -1,4 +1,4 @@
-type fragment = A | S
+type fragment = A | S | S_dagger
 type domain = Allow_empty | Nonempty
 type source = { written:string; span:Source.span; tfl:string }
 type argument = {
@@ -12,15 +12,16 @@ type report = {
 open Answer_policy
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
-type term = Noun of string
+type term = Noun of string * bool
 type formula = { every:bool; left:term; right:term }
 type parsed = { source:source; original:formula; claim:Binary_form.claim }
 exception Malformed of string
 
+let positive (Noun (_,negative))=not negative
 let admit fragment f =
   match fragment with
-  | A -> f.every
-  | S -> true
+  | A | S -> (fragment=S || f.every) && positive f.left && positive f.right
+  | S_dagger -> true
 
 (* Keep the offsets of the source notation. Only name tokens are read
    by the TFL lexer, so quoted names never introduce operators. *)
@@ -53,7 +54,10 @@ let read fragment focus written =
     else match name () with
       | "all",false -> true | "some",false -> false
       | _ -> raise (Malformed "Expected all or some") in
-  let term () = Noun (fst (name ())) in
+  let negative ()=take 126 || take 0xac in
+  let term () =
+    let neg=negative () in
+    Noun (fst (name ()),neg) in
   ignore (next ());
   let start_offset= !at in
   let every=quantity () in
@@ -71,9 +75,12 @@ let read fragment focus written =
 let translate f =
   let open Ast in
   let atom name=Atom {name;singular=false} in
-  let term (Noun s)=atom s in
+  let term (Noun (s,neg))=if neg then Neg (atom s) else atom s in
+  let predicate=match term f.right with
+    | Neg t -> Infer.st Minus t
+    | t -> Infer.st Plus t in
   {subject=Infer.st (if f.every then Minus else Plus) (term f.left);
-   predicate=Infer.st Plus (term f.right)}
+   predicate}
 
 let parse b fragment ~where written =
   match Safe.source_too_large ~where written with
@@ -111,7 +118,7 @@ let models b domain ps q side (m:Binary_form.model) =
       if i=m.size then every
       else if guard i && body i<>every then not every else loop (i+1) in
     loop 0 in
-  let holds (Noun name) i=Facts.mem (Class ((name,false),i)) facts in
+  let holds (Noun (name,neg)) i=Facts.mem (Class ((name,false),i)) facts <> neg in
   let true_of {original=f;_}=quantify f.every (holds f.left) (holds f.right) in
   (domain=Allow_empty || m.size>0) && List.for_all true_of ps &&
   match side with Base -> true | With_denial -> not (true_of q) | With_query -> true_of q

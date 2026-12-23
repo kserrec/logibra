@@ -3540,3 +3540,10 @@ OCaml 4.14.5. No runtime or test code changed.
   overlap of pets and dogs after inclusion. Two overlaps with Pet can
   be witnessed separately. Re-reading the generated TFL returns the
   same proofs and countermodels.
+
+### Step 16.2c
+
+- Three Moss groups passed. Checked contraposition, disjointness,
+  negative answers, inconsistent premises, both complement spellings
+  and the empty-domain distinction. The positive languages reject
+  complemented nouns.

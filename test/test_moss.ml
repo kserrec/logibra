@@ -47,5 +47,14 @@ let () =
       example S ["all(Hound,Dog)"] "some(Hound,Dog)" Open;
       example S ["some(Dog,Pet)";"some(Pet,Cat)"] "some(Dog,Cat)" Open;
       target S "some(Dog,Pet)" "+Dog+Pet";
-      refused Lexical (read S "some(~Dog,Pet)"));
+      refused Outside_fragment (read S "some(~Dog,Pet)"));
+  test "S dagger complements range over the chosen universe" (fun () ->
+      target S_dagger "some(~Dog,Pet)" "+(−Dog)+Pet";
+      example S_dagger ["all(A,B)"] "all(¬B,~A)" Yes;
+      example S_dagger ["all(A,~B)"] "some(A,B)" No;
+      example S_dagger ["all(~P,P)"] "some(P,P)" Open;
+      ignore (run ~domain:Nonempty S_dagger ["all(~P,P)"] "some(P,P)" Yes);
+      example S_dagger ["all(P,~P)";"some(P,P)"] "all(A,A)" Conflict;
+      example S_dagger [] "some(A,~A)" No;
+      refused Outside_fragment (read A "all(A,~A)"));
   finish "Moss"

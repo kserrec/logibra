@@ -49,7 +49,7 @@ checks the two syllogistic forms and the relational proof across
 eight profiles. See the [final checks](LOG.md#step-155) and
 [independent review](docs/test-audit-synthetic.md).
 
-**Next is [Step 16.2c](#phase-16--moss-compatibility)**, complementary nouns.
+**Next is [Step 16.2d](#phase-16--moss-compatibility)**, ordered relational verbs.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1159,7 +1159,7 @@ checks](LOG.md#step-161).
 
 **16.2b · S — existential overlap. ✅ COMPLETE.** [Checks](LOG.md#step-162b).
 
-**16.2c** S† — complementary nouns.
+**16.2c · S† — complementary nouns. ✅ COMPLETE.** [Checks](LOG.md#step-162c).
 
 **16.2d** R — ordered relational verbs.
 
