@@ -44,8 +44,12 @@ See the [final checks](LOG.md#step-133a).
 reports ordinary validity, the premises used by each proof and
 whether the search settled relevance. See the [final checks](LOG.md#step-142).
 
-**Next is [Step 15.5](#phase-15--synthetic-tfl)**, checking the full
-synthetic system and relational example.
+**Phase 15 is complete.** [Synthetic TFL](docs/synthetic-tfl.md#running-and-replaying-the-example)
+checks the two syllogistic forms and the relational proof across
+eight profiles. See the [final checks](LOG.md#step-155).
+
+**Next is [Step 16.1](#phase-16--moss-compatibility)**, mapping the
+Moss fragments and the assumptions behind each translation.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1132,8 +1136,10 @@ The [uniformity check](docs/synthetic-tfl.md#when-an-allowance-can-move)
 keeps one exception allowance for a group. [Tests](LOG.md#step-154)
 exercise both reductions and counterexamples.
 
-**15.5** Implement νμρ, replay Table 5's relational proof and its
-projections. Test every adjacent reduction and reject unlicensed mixtures.
+**15.5 · Check the full combination and relational proof. ✅ COMPLETE.**
+The [worked example](docs/synthetic-tfl.md#running-and-replaying-the-example)
+replays Table 5 with all three features. [Tests](LOG.md#step-155)
+cover all eight profiles, their reductions and unsupported mixtures.
 
 **Acceptance.** Every published intermediate profile and the top `TFLανμρ`
 (`tfl-alpha-nu-mu-rho`) have separate conformance cases. Replay a source-licensed

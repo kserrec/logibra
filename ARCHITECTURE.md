@@ -178,6 +178,11 @@ Numbers in parentheses refer to the original port steps.
   premise use across the proof. A countermodel is checked directly
   against the original claims. Reports distinguish a limited search
   from exhaustion of the supported proofs.
+- **`synthetic.ml`** implements the [eight synthetic profiles](docs/synthetic-tfl.md).
+  Claim scope determines which occurrences can share a world. Counting
+  and relevance use the same assignment of premise roles. Direct
+  verification reconstructs those roles and all closure pairs,
+  including the two object positions in the relational rule.
 - **`render.ml`** — deterministic English readings of terms, propositions, and
   proofs. This module defines the English output, correcting several readings
   in the frozen reference. Verdicts are independent of the wording.

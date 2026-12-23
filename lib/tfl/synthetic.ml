@@ -1,7 +1,11 @@
-type profile = Alpha | Nu | Rho | Nu_rho | Mu | Mu_rho | Nu_mu
+type profile = Alpha | Nu | Rho | Nu_rho | Mu | Mu_rho | Nu_mu | Nu_mu_rho
+type relation = {
+  head:string; minimum:int; first:string; second:string; possible_second:bool;
+}
+type predicate = Class of string | Relation of relation
 type claim = {
   every:bool; count:int; subject:string;
-  scope:Modal.scope; positive:bool; predicate:string;
+  scope:Modal.scope; positive:bool; predicate:predicate;
 }
 type source = {
   flag:Relevance.flag; written:string; span:Source.span;
@@ -10,7 +14,7 @@ type source = {
 type argument = {
   profile:profile; premises:source list; goal:source; denial:claim;
 }
-type position = Subject | Predicate
+type position = Subject | Predicate | First_object | Second_object
 type origin = Relevance.flag * position
 type world = Actual | Common of Relevance.flag | For_member of Relevance.flag
 type strength = Ordered | Table_3
@@ -18,8 +22,12 @@ type indices = {
   subject_world:world; middle_world:world; predicate_world:world;
   strength:strength; possible_premises:int; possible_conclusion:int;
 }
+type individual =
+  | Member of Relevance.flag
+  | Object_at of Relevance.flag * int
+  | Tuple of Relevance.flag * Relevance.flag
 type tip = {
-  name:string; individual:Relevance.flag; world:world; left:origin; right:origin;
+  name:string; individual:individual; world:world; left:origin; right:origin;
 }
 type charge = {origin:origin; value:int}
 type participation =
@@ -27,7 +35,8 @@ type participation =
   | Relevant
   | Irrelevant of {unused:int list; repeated:int list}
 type proof = {
-  major:int; minor:int; indices:indices option; tips:tip list; vector:charge list;
+  major:int; minor:int; substitution:int option;
+  indices:indices option; tips:tip list; vector:charge list;
   flags:Relevance.flag list; participation:participation;
 }
 type outcome = Derived of proof | Not_derived
@@ -38,10 +47,18 @@ let name = function
   | Rho -> "tfl-alpha-rho" | Nu_rho -> "tfl-alpha-nu-rho"
   | Mu -> "tfl-alpha-mu" | Mu_rho -> "tfl-alpha-mu-rho"
   | Nu_mu -> "tfl-alpha-nu-mu"
+  | Nu_mu_rho -> "tfl-alpha-nu-mu-rho"
 
-let numerical = function Nu | Nu_rho | Nu_mu -> true | _ -> false
-let modal = function Mu | Mu_rho | Nu_mu -> true | _ -> false
-let relevant = function Rho | Nu_rho | Mu_rho -> true | _ -> false
+let profiles=[Alpha;Nu;Mu;Rho;Nu_mu;Nu_rho;Mu_rho;Nu_mu_rho]
+let numerical = function Nu | Nu_rho | Nu_mu | Nu_mu_rho -> true | _ -> false
+let modal = function Mu | Mu_rho | Nu_mu | Nu_mu_rho -> true | _ -> false
+let relevant = function Rho | Nu_rho | Mu_rho | Nu_mu_rho -> true | _ -> false
+let combine op a b =
+  let choose f=op (f a) (f b) in
+  List.find (fun p -> numerical p=choose numerical && modal p=choose modal &&
+                      relevant p=choose relevant) profiles
+let join=combine ( || )
+let meet=combine ( && )
 let ( let* ) = Result.bind
 let pay = Derive.consume_work
 
@@ -51,8 +68,13 @@ let symbol = function Modal.Necessary -> "□" | Possible -> "◇"
 let dual = function Modal.Necessary -> Modal.Possible | Possible -> Necessary
 
 let print profile c =
-  let s=sign (not c.every) ^ (if numerical profile then string_of_int c.count else "") ^
-        atom c.subject and p=atom c.predicate in
+  let value n=if numerical profile then string_of_int n else "" in
+  let s=sign (not c.every) ^ value c.count ^ atom c.subject in
+  let p=match c.predicate with
+    | Class p -> atom p
+    | Relation r ->
+        "(" ^ atom r.head ^ "+" ^ value r.minimum ^ atom r.first ^
+        (if r.possible_second then "+◇" else "+") ^ atom r.second ^ ")" in
   let plain ()=s ^ sign c.positive ^ p in
   match c.scope with
   | Plain -> plain ()
@@ -69,7 +91,7 @@ let deny c =
 
 (* The ordinary lexer owns names, primes, quotation and both minus
    spellings. Only a binder can consume adjacent ASCII digits. *)
-let read profile written =
+let read profile ~is_goal written =
   let open Notation in
   let cps=decode written in
   let length=Array.length cps and at=ref 0 in
@@ -116,7 +138,7 @@ let read profile written =
   let outer=marker () in
   if outer<>None && next ()<>Tok_lparen then outside ();
   let plus=polarity () in
-  let count=count plus in
+  let bound=count plus in
   let subject=general () in
   let copula=polarity () in
   let scope,positive=match outer,marker () with
@@ -128,21 +150,41 @@ let read profile written =
         let inner=if !at<length && List.mem cps.(!at) [43;45;0x2212]
           then polarity () else true in
         De_re (if copula then m else dual m),copula=inner in
-  let predicate=general () in
+  skip ();
+  let predicate =
+    if !at=length || cps.(!at)<>40 then Class (general ())
+    else (
+      (* Table 5 has two positive object positions in written order.
+         Its final diamond qualifies the recipient in the goal. *)
+      if not positive || (match scope with De_re _->true | _->false) then outside ();
+      incr at;
+      let head=general () in
+      if fst (Infer.head_roles head 3)<>head then outside ();
+      if not (polarity ()) then outside ();
+      let minimum=count true in
+      let first=general () in
+      if not (polarity ()) || count true<>1 then outside ();
+      let possible_second=match marker () with
+        | None -> false
+        | Some Possible when is_goal -> true
+        | _ -> outside () in
+      let second=general () in
+      if next ()<>Tok_rparen then outside ();
+      Relation {head;minimum;first;second;possible_second}) in
   if outer<>None && next ()<>Tok_rparen then outside ();
   let end_offset= !at in
   if next ()<>Tok_eof then outside ();
-  {every=not plus;count;subject;scope;positive;predicate},
+  {every=not plus;count=bound;subject;scope;positive;predicate},
   Source.range ~start_offset ~end_offset,List.rev !operators
 
-let parse b profile ~where written =
+let parse b profile ~is_goal ~where written =
   match Safe.source_too_large ~where written with
   | Some failure -> Error failure
   | None ->
       pay b (128+16*String.length written);
       let bounds=ref None in
       Safe.guard ~where (fun () ->
-          match read profile written with
+          match read profile ~is_goal written with
           | exception Notation.Parse_error {message;pos;end_pos} ->
               let range=Source.range ~start_offset:pos ~end_offset:end_pos in
               Error (Safe.locate written range
@@ -167,7 +209,8 @@ let run max_work profile premises goal f =
     Safe.guard (fun () ->
         if List.compare_length_with premises 64>0 then
           Safe.refuse_limit "Synthetic TFL accepts at most 64 premises";
-        let* ps,goal=Statements.inputs (parse b profile) premises goal in
+        let* ps,goal=Statements.inputs_with (parse b profile ~is_goal:false)
+            (parse b profile ~is_goal:true) premises goal in
         let premises=List.mapi (fun i s->{s with flag=Relevance.Premise (i+1)}) ps in
         let a={profile;premises;goal;denial=deny goal.claim} in
         Ok (f b a))
@@ -253,38 +296,80 @@ let align b a major minor =
                              strength;possible_premises;possible_conclusion}
                   else None) worlds) worlds) worlds)
 
-(* Instantiate the two forms in Table 6 at the cited occurrences.
-   Each pair below cancels opposite signs at the same witness. *)
-let instantiate b a major minor =
+(* Table 6 composes the subject bounds. Figure 11 adds an
+   independent, lossless inclusion in the first object position. *)
+let instantiate b a major minor substitution =
   let m=major.claim and s=minor.claim and q=a.goal.claim in
   pay b (weight major+weight minor+weight a.goal);
   if major.flag=minor.flag || not m.every || not s.positive ||
      s.every<>q.every || m.positive<>q.positive ||
-     s.subject<>q.subject || s.predicate<>m.subject || m.predicate<>q.predicate ||
-     s.subject=m.subject || s.subject=m.predicate || m.subject=m.predicate ||
+     s.subject<>q.subject || s.predicate<>Class m.subject || s.subject=m.subject ||
      q.count<>(if s.every then s.count+m.count else s.count-m.count)
   then None
-  else Option.map (fun i ->
-    let individual=if s.every then a.goal.flag else minor.flag in
-    let close world name left right={name;individual;world;left;right} in
-    let tips=[
-      close i.subject_world s.subject (minor.flag,Subject) (a.goal.flag,Subject);
-      close i.middle_world m.subject (minor.flag,Predicate) (major.flag,Subject);
-      close i.predicate_world m.predicate (major.flag,Predicate) (a.goal.flag,Predicate)] in
-    let vector=if numerical a.profile then List.map charge [minor;major;a.goal] else [] in
-    let flags,participation=participation b a tips in
-    let indices=if modal a.profile then Some i else None in
-    {major=number major;minor=number minor;indices;tips;vector;flags;participation})
-    (if modal a.profile then align b a major minor else Some actual)
+  else Option.bind (if modal a.profile then align b a major minor else Some actual) (fun i ->
+    let witness=if s.every then a.goal.flag else minor.flag in
+    let close individual world name left right={name;individual;world;left;right} in
+    let member=close (Member witness) in
+    let subject=member i.subject_world s.subject (minor.flag,Subject) (a.goal.flag,Subject)
+    and middle=member i.middle_world m.subject (minor.flag,Predicate) (major.flag,Subject) in
+    let finish tips vector =
+      let flags,participation=participation b a tips in
+      let indices=if modal a.profile then Some i else None in
+      let vector=if numerical a.profile then vector else [] in
+      Some {major=number major;minor=number minor;substitution=Option.map number substitution;
+            indices;tips;vector;flags;participation} in
+    match m.predicate,q.predicate,substitution with
+    | Class p,Class goal,None when p=goal && s.subject<>p && m.subject<>p ->
+        let last=member i.predicate_world p (major.flag,Predicate) (a.goal.flag,Predicate) in
+        finish [subject;middle;last] (List.map charge [minor;major;a.goal])
+    | Relation x,Relation y,Some rule ->
+        pay b (weight rule);
+        let u=rule.claim and w=i.predicate_world in
+        if rule.flag=major.flag || rule.flag=minor.flag ||
+           x.head<>y.head || x.minimum<>y.minimum || x.second<>y.second ||
+           x.first=y.first || u.subject<>x.first || u.predicate<>Class y.first ||
+           not (u.every && u.count=0 && u.positive) ||
+           not (u.scope=Plain || u.scope=De_dicto Necessary) ||
+           not (accepts rule.flag u.scope w w) ||
+           Modal_tableau.strength u.scope>Modal_tableau.strength q.scope
+        then None
+        else
+          let tuple=close (Tuple (witness,major.flag)) w x.head
+              (major.flag,Predicate) (a.goal.flag,Predicate) in
+          let first=close (Object_at (major.flag,1)) w in
+          let second=close (Object_at (major.flag,2)) w in
+          (* Reuse the very same objects. For a possible second class
+             in the goal, its denial is necessary absence, hence absence
+             at w. This does not change the world of the tuple. *)
+          finish [middle;subject;tuple;
+                  first x.first (major.flag,First_object) (rule.flag,Subject);
+                  first y.first (rule.flag,Predicate) (a.goal.flag,First_object);
+                  second x.second (major.flag,Second_object) (a.goal.flag,Second_object)]
+            [charge minor;charge major;
+             {origin=major.flag,First_object;value=x.minimum};charge a.goal;
+             {origin=a.goal.flag,First_object;value= -y.minimum}]
+    | _ -> None)
 
+(* The target fixes the number of premise roles. Thus every matching
+   proof of a given goal uses the same number of distinct flags. With
+   additional premises none can cover them all. *)
 let find b a =
-  List.find_map (fun major ->
-      List.find_map (instantiate b a major) a.premises) a.premises
+  let with_major major =
+    let with_minor minor =
+      match a.goal.claim.predicate with
+      | Class _ -> instantiate b a major minor None
+      | Relation _ ->
+          List.find_map (fun rule -> instantiate b a major minor (Some rule)) a.premises in
+    List.find_map with_minor a.premises in
+  List.find_map with_major a.premises
 
 let replay b a p =
   let get id=List.find_opt (fun s->pay b 2;number s=id) a.premises in
-  match get p.major,get p.minor with
-  | Some major,Some minor -> instantiate b a major minor=Some p
+  let check major minor rule=instantiate b a major minor rule=Some p in
+  match get p.major,get p.minor,p.substitution with
+  | Some major,Some minor,None -> check major minor None
+  | Some major,Some minor,Some id ->
+      (match get id with None -> false | Some rule -> check major minor (Some rule))
   | _ -> false
 
 let search b a =

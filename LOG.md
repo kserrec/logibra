@@ -3466,3 +3466,26 @@ OCaml 4.14.5. No runtime or test code changed.
   calculation with three and four people confirmed the distinction.
 - All 56 groups across synthetic TFL, modal syntax and tableaux,
   numerical models and rules passed on OCaml 4.14.5.
+
+### Step 15.5
+
+- The [relational example](docs/synthetic-tfl.md#running-and-replaying-the-example)
+  combines ν, μ and ρ. All six matches close in the actual world.
+  Subject and first object counts balance separately. The compiled
+  guide returned `Ok true` for both checks. Derivation used 4,327
+  work units and the OCaml 4.14.5 marshalled report took 463 bytes.
+- The [suite](test/test_synthetic.ml) checked all 512 profile
+  triples, 12 one-feature reductions and all six orders of the
+  three premises in each of eight profiles. Replay rejected altered
+  positions, worlds, participants, substitutions, charges and a
+  cyclic trace. Misplaced modalities and unsupported object forms
+  failed at input.
+- Direct evaluation of the uncounted projection found 14,467 of
+  262,144 one-world structures on two individuals satisfying the
+  premises. All satisfied the conclusion. With fixed classes and
+  sampled relations on two worlds and five individuals, 485 of
+  2,000 structures met the original premises. All met the goal,
+  184 with exactly three qualifying subjects in both worlds.
+- OCaml 4.14.5 built the install targets and passed 265 groups
+  in 27 suites, including 14 synthetic groups. The forced full
+  development suite passed on OCaml 4.14.4.

@@ -133,6 +133,98 @@ let modal_cases profile m n every positive =
   Printf.printf "%s m=%d n=%d every=%b positive=%b: %d proofs, %d refuted of 125\n"
     (name profile) m n every positive !proved !counterexamples;
   check (!proved>0 && !counterexamples>0) "empty modal family"
+let table5=["□(-2A+(G+4B+C))";"+5D+□A";"-0B+E"]
+let table5_goal="◇(+3D+(G+4E+◇C))"
+
+let project profile =
+  let has feature=meet profile feature=feature in
+  let qualify c=if has Mu then c else "" in
+  let n i=if has Nu then string_of_int i else "" in
+  let wrap op c=if has Mu then op^"("^c^")" else c in
+  let a=wrap "□" ("-"^n 2^"A+(G+"^n 4^"B+C)") in
+  let b="+"^n 5^"D+"^qualify "□"^"A" in
+  let c="-"^n 0^"B+E" in
+  [a;b;c],wrap "◇" ("+"^n 3^"D+(G+"^n 4^"E+"^qualify "◇"^"C)")
+
+let permutations = function
+  | [x;y;z] -> [[x;y;z];[y;x;z];[z;x;y];[x;z;y];[y;z;x];[z;y;x]]
+  | _ -> assert false
+
+let lattice () =
+  let open Synthetic in
+  check (List.length profiles=8 && List.length (List.sort_uniq compare (List.map name profiles))=8)
+    "eight named selections";
+  let features=[Nu;Mu;Rho] in
+  let edges=ref 0 in
+  List.iter (fun a ->
+      List.iter (fun b ->
+          check (meet a (join a b)=a && join b (meet a b)=b &&
+                 meet a b=meet b a && join a b=join b a) "absorption or symmetry";
+          List.iter (fun c ->
+              check (join a (meet b c)=meet (join a b) (join a c) &&
+                     meet a (join b c)=join (meet a b) (meet a c)) "distribution") profiles)
+        profiles;
+      let ps,q=project a in
+      let lower=proof (run a ps q) in
+      List.iter (fun f ->
+          let b=join a f in
+          if a<>b then (
+            incr edges;
+            let upper=proof (run b ps q) in
+            let reduced=match f with
+              | Nu -> {upper with vector=[]}
+              | Mu -> {upper with indices=None}
+              | Rho -> {upper with participation=Untracked}
+              | _ -> assert false in
+            check (reduced=lower) (name b^" to "^name a))) features)
+    profiles;
+  check (!edges=12) "profile edges"
+
+(* Evaluate a single-world projection on two people. A bit of G at
+   4*d+2*b+c describes that exact ordered tuple. *)
+let small_relations () =
+  let has set x=set land (1 lsl x)<>0 in
+  let some f=f 0 || f 1 in
+  let relates g d first second =
+    some (fun b->has first b && some (fun c ->
+        has second c && has g (4*d+2*b+c))) in
+  let total=ref 0 and satisfied=ref 0 in
+  for g=0 to 255 do for a=0 to 3 do for b=0 to 3 do for c=0 to 3 do
+    for d=0 to 3 do for e=0 to 3 do
+      incr total;
+      if not (some (fun x->has a x && not (relates g x b c))) &&
+         some (fun x->has d x && has a x) && b land e=b then (
+        incr satisfied;
+        check (some (fun x->has d x && relates g x e c)) "bad relational projection")
+    done done
+  done done done done;
+  check (!total=262144 && !satisfied>0) "empty relation census";
+  Printf.printf "%d of %d small structures satisfy the relation premises\n" !satisfied !total
+
+(* Figure 11 on two worlds with five individuals. Vary the successful
+   subjects and their book counts, including exactly the promised bounds. *)
+let relation_models () =
+  let count f=List.init 5 Fun.id |> List.filter f |> List.length in
+  let block g d first second =
+    count (fun b->first b && count (fun c->second c && g d b c)>0)>=4 in
+  let random=Random.State.make [|1511|] and passing=ref 0 and tight=ref 0 in
+  let pick n=Random.State.int random n in
+  for _sample=1 to 2000 do
+    let books=Array.init 2 (fun _->Array.init 5 (fun _->2+pick 4)) in
+    let targets=Array.init 2 (fun _->Array.init 25 (fun _->pick 4)) in
+    let give w d b c=b<books.(w).(d) && c=targets.(w).(5*d+b) in
+    let b i=i<4 and e i=i<4 || i=4 and c i=i<4 in
+    let major w=count (fun d->not (block (give w) d b c))<=2 in
+    let goal w=count (fun d->block (give w) d e c) in
+    (* D and A contain everyone everywhere, B and C the first
+       four, and E everyone. The actual C supplies possible C. *)
+    if major 0 && major 1 then (
+      incr passing;
+      check (goal 0>=3 || goal 1>=3) "false Table 5 conclusion";
+      if goal 0=3 && goal 1=3 then incr tight)
+  done;
+  check (!passing>0 && !tight>0) "no tight Table 5 instances";
+  Printf.printf "%d of 2000 satisfy the premises, %d tight in both worlds\n" !passing !tight
 let () =
   test "Tables 2 and 6, semantic denial and per-occurrence replay" (fun () ->
       let premises=["-11P+I";"+30F+P"] and goal="+19F+I" in
@@ -277,4 +369,83 @@ let () =
       check ({x with vector=[]}=y) "erase count rule";
       let first=List.hd p.vector in
       reject r {p with vector={first with value=6}::List.tl p.vector});
+  test "eight named profiles, 512 triples and twelve single-feature reductions" lattice;
+  test "Figure 11 and all projections keep all six closures in any premise order" (fun () ->
+      check (project Nu_mu_rho=(table5,table5_goal) && name Nu_mu_rho="tfl-alpha-nu-mu-rho")
+        "Table 5 spelling";
+      List.iter (fun profile ->
+          let ps,goal=project profile in
+          List.iter (fun premises ->
+              let r=run profile premises goal in
+              let p=proof r in
+              let source n=List.nth premises (n-1) in
+              check ([source p.major;source p.minor;source (Option.get p.substitution)]=ps)
+                "wrong premise role";
+              check (List.map (fun t->t.name) p.tips=["A";"D";"G";"B";"E";"C"] &&
+                     List.for_all (fun t->t.world=Actual) p.tips) "Figure 11 tips";
+              check (p.flags=[Premise 1;Premise 2;Premise 3;Conclusion] &&
+                     p.participation=(if meet profile Rho=Rho then Relevant else Untracked))
+                "Figure 11 flags";
+              check (vector p=(if meet profile Nu=Nu then [5;-2;4;-3;-4] else []))
+                "Figure 11 arithmetic";
+              check (Option.is_some p.indices=(meet profile Mu=Mu)) "Figure 11 indices")
+            (permutations ps)) Synthetic.profiles;
+      let r=run Nu_mu_rho table5 table5_goal in
+      let p=proof r in
+      check (r.argument.goal.claim.predicate=
+             Relation {head="G";minimum=4;first="E";second="C";possible_second=true} &&
+             r.argument.goal.claim.scope=Modal.De_dicto Possible &&
+             List.length r.argument.goal.operators=2 &&
+             r.argument.denial.scope=Modal.De_dicto Necessary &&
+             r.argument.denial.count=2 && not r.argument.denial.positive) "scope of denial";
+      check (List.map (fun t->t.individual) p.tips=
+             [Member (Premise 2);Member (Premise 2);Tuple (Premise 2,Premise 1);
+              Object_at (Premise 1,1);Object_at (Premise 1,1);Object_at (Premise 1,2)])
+        "merged indices";
+      List.iteri (fun j t->
+          let alter t'=reject r {p with tips=List.mapi (fun i x->if i=j then t' else x) p.tips} in
+          alter {t with left=t.right};
+          alter {t with world=Common Relevance.Conclusion};
+          alter {t with individual=Member Relevance.Conclusion}) p.tips;
+      reject r {p with substitution=None};
+      reject r {p with substitution=Some 2};
+      reject r {p with vector=List.rev p.vector};
+      let rec loop=List.hd p.tips::loop in
+      reject r {p with tips=loop};
+      let supplementary=proof (run Nu_mu_rho (table5@["-B+E"]) table5_goal) in
+      check (supplementary.participation=Irrelevant {unused=[4];repeated=[]})
+        "merged inclusion flags");
+  test "separate counts, ordered objects and worlds constrain substitution" (fun () ->
+      (* Four D and three E would still make the global sum zero. *)
+      List.iter (fun g->missing (run Nu_mu_rho table5 g))
+        ["◇(+4D+(G+3E+◇C))";"◇(+3D+(G+4C+◇E))";"◇(+3D+(H+4E+◇C))";
+         "◇(+3D+(G+4E+◇X))";"□(+3D+(G+4E+◇C))"];
+      let base=["□(-2A+(G+4B+C))";"+5D+□A"] in
+      List.iter (fun ps ->missing (run Nu_mu_rho (base@ps) table5_goal))
+        [[];["-1B+E"];["-0E+B"];["-0B-E"];["-0B+X"]];
+      missing (run Nu_mu_rho ["◇(-2A+(G+4B+C))";"□(+5D+A)";"-B+E"] table5_goal);
+      ignore (proof (run Nu_mu_rho ["◇(-2A+(G+4B+C))";"□(+5D+A)";"□(-B+E)"] table5_goal));
+      let refuse premises goal =
+        refused Safe.Outside_fragment (compile ~profile:Nu_mu_rho ~premises ~goal ()) in
+      List.iter (refuse table5)
+        ["+3D+(G+4E)";"+3D+(G+4E+C+X)";"+3D+(G+4E+2C)";
+         "+3D+(G₁₃₂+4E+C)";"+3D+(G+4E+□C)";"+3D+(G+4E-C)";
+         "+3D- (G+4E+C)";"+3D+(G+4E+C*)";"+3D+(G+4E+C′)"];
+      refuse [table5_goal] table5_goal;
+      List.iter (fun profile->refused Safe.Outside_fragment
+          (compile ~profile ~premises:table5 ~goal:table5_goal ())) [Nu_rho;Mu_rho];
+      let q=run Nu_mu_rho ["-M+\"◇\"";"+S+M"] "+S+\"◇\"" in
+      check (q.argument.goal.operators=[]) "quoted modal name";
+      let r=run Nu_mu_rho table5 table5_goal in
+      let derive max_work=derive ~max_work ~profile:Nu_mu_rho ~premises:table5 ~goal:table5_goal () in
+      refused Safe.Resource_limit (derive (r.work-1));
+      check (ok (derive r.work)=r) "top budget";
+      refused Safe.Resource_limit (verify_proof ~max_work:1 ~profile:Nu_mu_rho
+          ~premises:table5 ~goal:table5_goal r.argument (proof r)));
+  test "direct evaluation of the relational schema and Table 5" (fun () ->
+      let ps,goal=project Alpha in
+      ignore (proof (run Alpha ps goal));
+      small_relations ();
+      ignore (proof (run Nu_mu_rho table5 table5_goal));
+      relation_models ());
   finish "synthetic TFL"

@@ -177,3 +177,88 @@ universal is instantiated per individual. Thus at most m
 individuals are lost to the major's exceptions, independently
 of n. This is why matching labels for a single person without
 checking the scope of the allowance would be insufficient.
+
+## Running and replaying the example
+
+Use [`Tfl.Synthetic`](../lib/tfl/synthetic.mli) explicitly in OCaml.
+The `profiles` list has eight entries. `join` and `meet` return another
+entry in that list. For example, joining `Nu_rho` with `Mu_rho`
+selects `Nu_mu_rho`, and their meet is `Rho`.
+
+```ocaml
+open Tfl.Synthetic
+
+let profile = Nu_mu_rho
+let premises = ["□(-2A+(G+4B+C))"; "+5D+□A"; "-0B+E"]
+let goal = "◇(+3D+(G+4E+◇C))"
+let result = derive ~profile ~premises ~goal ()
+let checked = Result.bind result (verify ~profile ~premises ~goal)
+
+let replay =
+  Result.bind result (fun r ->
+      match r.outcome with
+      | Not_derived -> Ok false
+      | Derived p -> verify_proof ~profile ~premises ~goal r.argument p)
+```
+
+Both checks return `Ok true`. The report includes the source text,
+Unicode spans, operator positions, normalized claims, shifted denial
+and work used. The proof names premises 1 and 2 as major and minor
+and premise 3 as the object substitution. Its `participation` is
+`Relevant`. Each `tip` records the precise positions that close
+a branch, the world and the participant or tuple concerned.
+
+| Match | Positive occurrence | Opposing occurrence | Index |
+|---|---|---|---|
+| A | 2, predicate | 1, subject | D from premise 2 |
+| D | 2, subject | denied goal, subject | Same D |
+| G | 1, head | denied goal, head | Same D and the two objects from 1 |
+| B | 1, first object | 3, subject | First object from 1 |
+| E | 3, predicate | denied goal, first object | Same first object |
+| C | 1, second object | denied goal, second object | Second object from 1 |
+
+All six matches occur at the actual world. For the last match the
+denial requires absence of C at every world, so its actual presence
+closes the branch. The denial negates the whole object block. It
+does not negate each object restriction independently.
+
+The checker also accepts this relational schema with other names
+and bounds, either minor quantity, and the feature projections in
+the table. A relational predicate is affirmative with an optional
+whole-statement modality. Use two positive objects in their written
+order, with no role suffix. Only the conclusion may have a diamond
+on the second object. The first restriction changes through an
+exception-free affirmative inclusion between different classes,
+plain at the actual world or boxed at the selected world. The head,
+first minimum and second class stay fixed. There is no rule here
+for arbitrary relation composition or moving a count across roles.
+
+### Interpreting a result
+
+* `compile` checks every source before search. It can read a supported
+  claim even when the selected proof forms cannot connect it to the
+  other claims.
+* `derive` chooses the first successful assignment in input order.
+  The monadic rule uses exactly two distinct premises. The relational
+  rule uses three. Every proof for a given goal thus has the same
+  number of contributing occurrences. If there are more premises,
+  no alternative in this family can use all of them. The list of
+  unused positions describes this particular proof.
+* `Untracked` leaves relevance unasked. The proof still records its
+  sources. With ρ, `Irrelevant` preserves an ordinary derivation and
+  identifies unused premises and repetitions of the conclusion.
+  `Not_derived` gives no verdict about relevance or truth in all
+  models. For instance, asking for just two D in the example misses
+  the exact rule even though three D suffice for two.
+* `verify_proof` reinstantiates the indicated roles on the supplied
+  original argument. `verify` repeats the deterministic search and
+  checks the complete report, including a negative search result.
+* At most 64 premises are admitted. The ordinary argument byte limits
+  apply. Reading, matching and internal proof replay share at most
+  8,000,000 work units. A smaller `max_work` can be supplied to any
+  operation. The search tries at most a cubic number of assignments.
+  Exhaustion is a resource refusal and supplies no verdict.
+
+The [conformance tests](../test/test_synthetic.ml) cover all twelve
+one-feature reductions, both numerical forms, indexed counterexamples,
+all six orders of the relational premises and forged evidence.

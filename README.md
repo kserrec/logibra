@@ -112,6 +112,13 @@ either copy may help prove the conclusion. Does any single proof
 use both? The OCaml example shows how to check this and how to tell
 when a limited search leaves the question open.
 
+[Synthetic TFL](docs/synthetic-tfl.md#running-and-replaying-the-example)
+combines counting, modality and premise use. Suppose at least five
+people qualify for a rule with at most two exceptions. How many
+must satisfy the rule in a single possible world? The OCaml example
+proves a lower bound of three and traces all six branches of the
+proof back to their premises.
+
 ## Ask which named people are Readers
 
 In the development checkout, run the [offline example](examples/readers.tfl).
