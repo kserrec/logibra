@@ -562,3 +562,8 @@
  (name test_relevance)
  (modules test_relevance relevance_reference)
  (libraries tfl test_support))
+
+(test
+ (name test_synthetic)
+ (modules test_synthetic)
+ (libraries tfl test_support))

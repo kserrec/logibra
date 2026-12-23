@@ -44,8 +44,8 @@ See the [final checks](LOG.md#step-133a).
 reports ordinary validity, the premises used by each proof and
 whether the search settled relevance. See the [final checks](LOG.md#step-142).
 
-**Next is [Step 15.2](#phase-15--synthetic-tfl)**, checking counted
-syllogisms with occurrence flags.
+**Next is [Step 15.3](#phase-15--synthetic-tfl)**, checking modal
+scope and premise use together.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1117,8 +1117,10 @@ evidence. Display minimization cannot change them.
 The [contract](docs/synthetic-tfl.md) lists the profiles, grammar,
 proof forms, reductions and exclusions. See [checks](LOG.md#step-151).
 
-**15.2** Implement νρ and its α, ν and ρ reductions. Check both
-forms of Table 6, exact balances and source flags. Replay the tips.
+**15.2 · Check numerical relevance. ✅ COMPLETE.**
+[Proofs](docs/synthetic-tfl.md#what-a-proof-checks) match the two
+forms of Table 6. [Checks](LOG.md#step-152) cover the lower profiles,
+exact arithmetic, denial, alternative occurrences and replay.
 
 **15.3** Implement μρ and its μ reduction. Check placements, the
 Table 3 exception, shared indices and the fifth condition.

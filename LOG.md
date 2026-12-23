@@ -3421,3 +3421,18 @@ OCaml 4.14.5. No runtime or test code changed.
   The relational example leaves three subjects and preserves four
   objects. Table 3 requires an explicit exception to a literal
   reading of the strength ranking. All three are conformance cases.
+
+### Step 15.2
+
+- [`Tfl.Synthetic`](lib/tfl/synthetic.mli) now admits α, ν, ρ and
+  νρ for the two first-figure schemas. Occurrences retain their
+  spelling and source span. Direct replay reconstructs a cited pair.
+  Report verification repeats the bounded search.
+- The [tests](test/test_synthetic.ml) compared 736 combinations of
+  bounds, signs and premise orders with the two exact rules. All
+  88 matches held for each of the 512 interpretations of three
+  classes on three individuals. Other checks cover the four
+  ordinary moods, duplicated and unrelated premises, the count
+  ceiling, evidence changes and work refusals.
+- The install build and 52 groups across synthetic TFL, numerical
+  models and rules, and relevance passed on OCaml 4.14.5.
