@@ -54,8 +54,8 @@ eleven source profiles, replays the evidence and distinguishes an
 open question from a resource refusal. See the
 [independent checks](docs/test-audit-moss.md#independent-comparisons).
 
-**Next is [Step 26.1](#phase-26--modules-and-imports)**, specifying module
-identity, exports and imports. Phases 17–25 were completed earlier.
+**Next is [Step 26.2](#phase-26--modules-and-imports)**, resolving and
+checking the [module graph](docs/modules.md).
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1201,9 +1201,9 @@ are already part of the main plan.
 
 ### Phase 26 — Modules and imports
 
-**26.1** Specify exports, private and qualified names, module identity, source-relative
-imports under an explicit project root and profile compatibility. Keep binding scopes
-local.
+**26.1 · Specify modules and imports. ✅ COMPLETE.** The [contract](docs/modules.md)
+defines identity, visibility, local bindings, root-relative containment,
+source-relative imports, compatible profiles and a worked acceptance check.
 
 **26.2** Resolve the graph with diagnostics for missing files, ambiguous or
 duplicate identities and cycles.

@@ -3636,3 +3636,12 @@ OCaml 4.14.5. No runtime or test code changed.
   passed. On OCaml 4.14.5 all 290 groups in the 28 related suites
   passed twice. The install tree and guide examples passed their
   checks. The graph and manifest include the reader and tests.
+
+### Step 26.1
+
+- The [module contract](docs/modules.md) fixes declaration visibility,
+  explicit paths and profile selection before accepting new syntax.
+  The reading club requires both an imported rule and a local rule.
+  The two-model check for Ben guards against treating absence as denial.
+- Checked the decision against the current declaration, named relation
+  and rule contracts. This step changes documentation only.
