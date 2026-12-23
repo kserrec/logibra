@@ -156,4 +156,18 @@ let () =
       refused Outside_fragment (read RC_tr_opp (second "inv(bigger)"));
       refused Outside_fragment (compile ~transitive:["bigger"] ~fragment:RC_tr
           ~domain:Nonempty ~premises:[p] ~goal:(second "bigger⁻¹") ()));
+  test "RC(tr,opp) dagger keeps the noun and verb signs across converse" (fun () ->
+      let run_opp ps goal v=run ~transitive:["r"] RC_tr_opp_dagger ps goal v in
+      let p="some(~Dog,some(Cat,r⁻¹))" in
+      let r=run_opp [p] "some(Cat,some(~Dog,r))" Yes in
+      check ((List.hd r.argument.premises).tfl="+(−Dog)+(r₂₁+Cat)") "negative subject";
+      ignore (run_opp [p] "some(Cat,some(Dog,r))" Open);
+      ignore (run_opp ["some(~A,some(~B,~inv(r)))"] "some(~B,some(~A,~r))" Yes);
+      ignore (run_opp ["all(~P,some(Q,r))";"all(some(~P,r⁻¹),some(~N,r))"]
+                "all(~P,some(~N,r))" Yes);
+      (* A positive outer clause licenses the other side's negative
+         noun in plain RC. A negative object requires the dagger. *)
+      ignore (run ~transitive:["r"] RC_tr_opp [p] p Yes);
+      refused Outside_fragment (compile ~transitive:["r"] ~fragment:RC_tr_opp
+           ~domain:Nonempty ~premises:[] ~goal:"some(~Dog,some(~Cat,r⁻¹))" ()));
   finish "Moss"

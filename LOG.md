@@ -3610,3 +3610,10 @@ OCaml 4.14.5. No runtime or test code changed.
   three-point chain with Q at the top and P at the bottom, the middle
   point satisfies the premise. Q reaches P, not conversely. The test
   checks the printed and forward conclusions separately.
+
+### Step 16.2k
+
+- Eleven groups passed. Tested converse with negative subjects,
+  negative verbs and nested negated objects. The R* outer polarity
+  test permits a negative noun opposite a positive clause. Confirmed
+  that only the dagger variant accepts the negative object here.
