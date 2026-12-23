@@ -93,4 +93,13 @@ let () =
         "some(some(some(Dog,respect),fear),some(some(Mammal,respect),fear))" Open;
       refused Outside_fragment (read RC "some(~A,all(B,~r))");
       refused Outside_fragment (read RC "some(A,all(all(B,~r),s))"));
+  test "RC dagger supports complemented restrictions recursively" (fun () ->
+      let goal="all(some(~Dog,r),some(~Hound,r))" in
+      example RC_dagger ["all(Hound,Dog)"] goal Yes;
+      example RC_dagger ["all(Dog,Hound)"] goal Open;
+      example RC_dagger ["all(Hound,Dog)"]
+        "all(all(some(~Hound,r),s),all(some(~Dog,r),s))" Yes;
+      example RC_dagger ["some(~A,all(B,~r))"] "all(~A,some(B,r))" No;
+      refused Outside_fragment (read RC goal);
+      refused Outside_fragment (read R_dagger goal));
   finish "Moss"

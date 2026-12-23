@@ -1,4 +1,4 @@
-type fragment = A | S | S_dagger | R | R_dagger | RC
+type fragment = A | S | S_dagger | R | R_dagger | RC | RC_dagger
 type domain = Allow_empty | Nonempty
 type source = { written:string; span:Source.span; tfl:string }
 type argument = {
@@ -36,6 +36,7 @@ let admit fragment f =
   | R_dagger -> shallow f.left && shallow f.right && (noun f.left || noun f.right)
   | RC -> positive_object f.left && positive_object f.right &&
           (positive f.left || positive f.right)
+  | RC_dagger -> true
 
 (* Keep the offsets of the source notation. Only name tokens are read
    by the TFL lexer, so quoted names never introduce operators. *)

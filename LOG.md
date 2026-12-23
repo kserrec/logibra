@@ -3575,3 +3575,10 @@ OCaml 4.14.5. No runtime or test code changed.
   countermodels to the stated readings of Tables 8 and 9.
   A negative restriction inside a clause or two negative outer
   terms require the dagger variant.
+
+### Step 16.2g
+
+- Seven groups passed. The inclusion from hounds to dogs reverses
+  for non-dogs and non-hounds and reverses again under a universal
+  object. The converse direction stays open. Both plain RC and the
+  shallower R† reject the combined construction.

@@ -49,7 +49,7 @@ checks the two syllogistic forms and the relational proof across
 eight profiles. See the [final checks](LOG.md#step-155) and
 [independent review](docs/test-audit-synthetic.md).
 
-**Next is [Step 16.2g](#phase-16--moss-compatibility)**, complemented relative clauses.
+**Next is [Step 16.2h](#phase-16--moss-compatibility)**, transitive comparisons.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1167,7 +1167,7 @@ checks](LOG.md#step-161).
 
 **16.2f · RC — relative clauses. ✅ COMPLETE.** [Checks](LOG.md#step-162f).
 
-**16.2g** RC† — complemented relative clauses.
+**16.2g · RC† — complemented relative clauses. ✅ COMPLETE.** [Checks](LOG.md#step-162g).
 
 **16.2h** RC(tr) — transitive comparisons.
 
