@@ -49,8 +49,7 @@ checks the two syllogistic forms and the relational proof across
 eight profiles. See the [final checks](LOG.md#step-155) and
 [independent review](docs/test-audit-synthetic.md).
 
-**Next is [Step 16.1](#phase-16--moss-compatibility)**, mapping the
-Moss fragments and the assumptions behind each translation.
+**Next is [Step 16.2a](#phase-16--moss-compatibility)**, universal inclusions.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1151,14 +1150,34 @@ relational example combining quantities, modality and relevance. State what is d
 
 ### Phase 16 — Moss compatibility
 
-**16.1** Map the [2026 translation](https://doi.org/10.6018/daimon.466741) to the
-actual source languages, including A, S, S-dagger, R, R-dagger, relative clauses,
-transitive and opposite relations where covered. Compare the precise hypotheses
-behind each completeness claim.
+**16.1 · Map the source languages. ✅ COMPLETE.** The [translation
+contract](docs/moss.md) distinguishes eleven profiles, polarity,
+domain assumptions, transitivity and converse. See [sources and
+checks](LOG.md#step-161).
 
-**16.2** Build an opt-in translation for one covered fragment per step. Preserve the
-original statement and its generated TFL. Compare source examples and counterexamples,
-translated execution and direct TFL. Identify extra consequences in the richer system.
+**16.2a** A — universal inclusions.
+
+**16.2b** S — existential overlap.
+
+**16.2c** S† — complementary nouns.
+
+**16.2d** R — ordered relational verbs.
+
+**16.2e** R† — complemented relational arguments.
+
+**16.2f** RC — relative clauses.
+
+**16.2g** RC† — complemented relative clauses.
+
+**16.2h** RC(tr) — transitive comparisons.
+
+**16.2i** RC(tr)† — transitivity with complements.
+
+**16.2j** RC(tr,opp) — converse comparisons.
+
+**16.2k** RC(tr,opp)† — converses with complements.
+
+**16.3** Compare all profiles, ship a runnable example, audit and review.
 
 **Acceptance.** Every covered fragment can be imported or written, queried and
 explained within its own guarantees. Do not attribute stronger TFL results to Moss.

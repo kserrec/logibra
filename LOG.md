@@ -3510,3 +3510,16 @@ OCaml 4.14.5. No runtime or test code changed.
   27 suites twice. The full development suite passed on OCaml 4.14.4
   and the final incremental run passed. Both guide checks succeeded
   against the install tree.
+
+### Step 16.1
+
+- The [source map](docs/moss.md#which-results-apply) compares Tables
+  1–14 and 19–23 of [Castro-Manzano (2026)](https://doi.org/10.6018/daimon.466741)
+  with Moss on complements and comparatives, Pratt-Hartmann and Moss
+  on relational grammar and Kruckman and Moss on nested terms.
+- The sources differ on the empty domain. Requiring at least one
+  point changes the consequence of including every non-P in P.
+  A converse swaps the ordered pair. Transitivity is an additional
+  condition on selected relations. Neither a two-variable bound
+  nor completeness of a finite list of rules transfers to all eleven
+  selections. Step 16.2 is split by selection for separate checks.
