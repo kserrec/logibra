@@ -38,3 +38,24 @@ Compiler limits apply to each file. Up to 64 open documents can retain
 stdio reader accepts at most 8 KiB of headers and 8 MiB per body,
 with 64 levels of JSON nesting. Invalid framing ends the connection.
 A correctly framed JSON parse error leaves the server available.
+
+## Readings and definitions
+
+On a checked statement, `textDocument/hover` returns printed notation
+and the compiler's English reading as plain text. English is a display
+aid. On declarations it describes the symbol and any relation arity.
+
+`textDocument/definition` jumps to the precise written name in an
+[explicit declaration](declarations.md) anywhere in this document.
+For example, in the following file the first `R` goes to line 2 and
+`R₂₁` goes to line 3 because it heads a two-participant relation.
+
+```text
++R+(R₂₁+A)
+@term R
+@relation R 2
+```
+
+An undeclared name has no definition target. Neither operation returns
+a result on comments, inside a UTF-16 surrogate pair, or when the current
+document fails compilation.

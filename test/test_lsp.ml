@@ -67,6 +67,12 @@ let range a b = `Assoc ["start",a;"end",b]
 let result = member "result"
 let error_code msg = member "error" msg |> member "code" |> to_int
 
+let at ?(path=uri) method_ line column = call ~id:4 ("textDocument/" ^ method_)
+    [doc ~path [];"position",point line column]
+
+let symbols = "  + \"😀\" + ( R₂₁ + A ) -- R\r\n@term R\n@relation R 2\n@term A\n\
+               @object \"😀\"*\n±\"😀\"*+R\n +A+[+R+(R₂₁+A)]"
+
 let check_file text =
   let file,oc = Filename.open_temp_file "editor" ".tfl" in
   output_string oc text; close_out oc;
@@ -130,4 +136,40 @@ let () =
       List.iter (fun bad -> check (run ~status:1 [bad] = []) "bad frame accepted")
         [quit; "Content-Length: 9000000\r\n\r\n"; "Content-Length: 9\r\n\r\n{}";
          "Content-Length: 2\r\ncontent-length: 2\r\n\r\n{}";String.make 8193 'x']);
+  test "hover presents the compiler reading as plain text across Unicode and CRLF" (fun () ->
+      let hover = at "hover" in
+      match session [opened symbols;hover 0 14;hover 2 10;hover 0 6;hover 0 26;hover 9 0;
+                     changed 2 "+A";hover 0 1] with
+      | [a;b;c;d;e;f;_;g] ->
+          check (diagnostics (`Int 1) a = []) "bad symbols";
+          let contents x = member "contents" (result x) in
+          check (member "kind" (contents b) = `String "plaintext"
+                 && member "value" (contents b) = `String "+\"😀\"+(R₂₁+A)\nsome 😀 r₂₁ some a"
+                 && member "range" (result b) = range (point 0 2) (point 0 22)) "hover";
+          check (member "value" (contents c) = `String "@relation R 2\nRelation with 2 participants")
+            "declaration";
+          List.iter (fun x -> check (result x = `Null) "spurious reading") [d;e;f;g]
+      | _ -> failwith "wrong hover responses");
+  test "definition uses the written role, arity, namespace and exact name token" (fun () ->
+      let target l a b = `Assoc ["uri",`String uri; "range",range (point l a) (point l b)] in
+      let term = target 1 6 7 and relation = target 2 10 11 and obj = target 4 8 13 in
+      let cases = [0,14,relation;0,19,target 3 6 7;0,5,`Null;0,26,`Null;
+                   5,2,obj;5,3,`Null;5,5,obj;5,7,term;6,6,term;6,10,relation;
+                   2,10,relation;2,12,`Null;0,9,`Null] in
+      let calls = List.map (fun (l,c,_) -> at "definition" l c) cases in
+      let replies = session (opened symbols::calls) |> List.tl in
+      List.iter2 (fun (l,c,expected) response ->
+          check (result response = expected) (Printf.sprintf "definition at %d,%d" l c))
+        cases replies);
+  test "open documents are isolated and definition targets follow edits" (fun () ->
+      let path = "untitled:other.tfl" in
+      match session [opened "@term B\n+A+B";opened ~path "+A+B";
+                     at ~path "definition" 0 3;at "definition" 1 3;
+                     changed 2 "+A+B\n@term B";at "definition" 0 3;
+                     changed 3 "@term B*";at "definition" 0 6] with
+      | [_;_;a;b;_;c;_;d] ->
+          check (result a = `Null && result d = `Null) "stale binding";
+          check (member "range" (result b) = range (point 0 6) (point 0 7)
+                 && member "range" (result c) = range (point 1 6) (point 1 7)) "lost movement"
+      | _ -> failwith "wrong document responses");
   finish "editor protocol"

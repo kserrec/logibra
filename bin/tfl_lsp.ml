@@ -117,6 +117,8 @@ let capabilities =
   `Assoc ["capabilities",`Assoc [
       "positionEncoding",`String "utf-16";
       "textDocumentSync",`Assoc ["openClose",`Bool true; "change",`Int 1];
+      "hoverProvider",`Bool true;
+      "definitionProvider",`Bool true;
       "documentFormattingProvider",`Bool true]]
 
 type state = Starting | Ready | Shutdown
@@ -128,13 +130,19 @@ let request id method_ params =
   | Starting,_ -> error id (-32002) "Server not initialized"
   | Shutdown,_ | Ready,"initialize" -> error id (-32600) "Invalid request"
   | Ready,"shutdown" -> state := Shutdown; reply id `Null
-  | Ready,"textDocument/formatting" ->
+  | Ready,("textDocument/formatting" | "textDocument/hover" | "textDocument/definition") ->
       let uri,_ = document params in
       (match Hashtbl.find_opt buffers uri with
        | Some {text=Some text;_} ->
-           (match Editor.formatting ~uri text with
-            | Ok result -> reply id result
-            | Error reason -> error id (-32803) reason)
+           if method_ = "textDocument/formatting" then
+             (match Editor.formatting ~uri text with
+              | Ok result -> reply id result
+              | Error reason -> error id (-32803) reason)
+           else
+             let pos = get "position" params in
+             let line = int "line" pos and character = int "character" pos in
+             let action = if method_ = "textDocument/hover" then `Hover else `Definition in
+             reply id (Editor.inspect ~uri ~line ~character ~action text)
        | _ -> reply id `Null)
   | Ready,_ -> error id (-32601) "Method not found"
 

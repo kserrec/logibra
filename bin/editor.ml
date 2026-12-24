@@ -68,3 +68,90 @@ let formatting ~uri text =
           let idx = index text in
           Ok (`List [`Assoc ["range",range idx 0 (Array.length idx.cps);
                             "newText",`String replacement]])
+
+(* An offset inside a surrogate pair has no corresponding source cursor. *)
+let cursor {cps;starts} ~line ~character =
+  if line < 0 || line >= Array.length starts || character < 0 then None else
+  let rec advance i left =
+    if left < 0 then None
+    else if left = 0 || i = Array.length cps || cps.(i) = 10 || cps.(i) = 13 then Some i
+    else advance (i+1) (left - units cps.(i)) in
+  advance starts.(line) character
+
+let contains offset (span : Source.span) =
+  span.start_pos.codepoint_offset <= offset && offset < span.end_pos.codepoint_offset
+
+let describe (d : Declarations.declaration) =
+  match d.kind with
+  | Object -> "Fixed individual"
+  | Term -> "General term"
+  | Relation n -> Printf.sprintf "Relation with %d participants" n
+
+let hover idx s text =
+  `Assoc ["range",span idx s; "contents",`Assoc ["kind",`String "plaintext"; "value",`String text]]
+
+let reading idx offset loaded =
+  let declarations = Runtime.declarations (Source_file.runtime loaded) in
+  match List.find_opt (fun (d : Declarations.declaration) -> contains offset d.span) declarations with
+  | Some d -> hover idx d.span (Tfl_format.declaration d ^ "\n" ^ describe d)
+  | None ->
+      match List.find_opt (fun (s : Source_file.statement) -> contains offset s.span)
+              (Source_file.statements loaded) with
+      | None -> `Null
+      | Some s -> hover idx s.span (s.proposition.tfl ^ "\n" ^ s.proposition.english)
+
+(* As in Object_catalog, pair the original name tokens with the syntax
+   tree in source order. A spelling alone cannot distinguish R from the
+   relation head in (R+B) or recover the arity of R₂₁. *)
+let resolve declarations role name singular =
+  let matches key kind =
+    List.find_opt (fun (d : Declarations.declaration) -> d.key = key && kind d.kind)
+      declarations in
+  match role with
+  | Ast.Other -> None
+  | Individual ->
+      matches (name,singular) (function Object | Term -> true | Relation _ -> false)
+  | Relation_head arity ->
+      let base = if arity > 9 then name else fst (Infer.head_roles name arity) in
+      matches (base,singular) ((=) (Declarations.Relation arity))
+
+let reference offset declarations (o : Runtime.occurrence) p =
+  let relative = offset - o.span.start_pos.codepoint_offset in
+  let tokens = Notation.tokenize o.text and i = ref 0 and found = ref None in
+  Ast.iter_prop_atoms (fun role name singular ->
+      while !i < Array.length tokens &&
+            (match tokens.(!i).kind with Tok_name _ -> false | _ -> true) do incr i done;
+      if !i < Array.length tokens then (
+        let t = tokens.(!i) in
+        incr i;
+        match t.kind with
+        | Tok_name key when t.pos <= relative && relative < t.end_pos
+                            && key.text = name && key.singular = singular ->
+            found := resolve declarations role name singular
+        | _ -> ())) p;
+  !found
+
+let definition ~uri idx offset loaded =
+  let program = Source_file.runtime loaded in
+  let ds = Runtime.declarations program in
+  let target =
+    match List.find_opt (fun (d : Declarations.declaration) -> contains offset d.span) ds with
+    | Some d -> if contains offset d.name_span then Some d else None
+    | None -> List.find_map (fun ((o : Runtime.occurrence),p) ->
+        if contains offset o.span then reference offset ds o p else None)
+        (Runtime.premises program) in
+  match target with
+  | None -> `Null
+  | Some d -> `Assoc ["uri",`String uri; "range",span idx d.name_span]
+
+let inspect ~uri ~line ~character ~action text =
+  match Source_file.compile ~path:uri text with
+  | Error _ -> `Null
+  | Ok loaded ->
+      let idx = index text in
+      match cursor idx ~line ~character with
+      | None -> `Null
+      | Some offset ->
+          match action with
+          | `Hover -> reading idx offset loaded
+          | `Definition -> definition ~uri idx offset loaded

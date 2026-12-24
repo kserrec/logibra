@@ -4357,3 +4357,13 @@ OCaml 4.14.5. No runtime or test code changed.
   failed before the handler began retiring that version's old answers.
 - The installed-command CI smoke now checks formatting twice and starts
   and stops the server without installing an editor.
+
+### Step 35.3
+
+- Hover returns plaintext compiler readings. Navigation pairs source
+  tokens with the original tree's roles and targets explicit declarations
+  in the same buffer, including forward references.
+- All eight protocol and eight declaration tests passed. The checks
+  distinguish same-spelled unary and relational names, nested heads,
+  reordered roles, quoted starred names, comments, surrogate interiors,
+  simultaneous documents and moved or invalid declarations.
