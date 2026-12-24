@@ -106,6 +106,9 @@ another output line.
 
 ### Saving and replaying evidence
 
+If `replay` cannot read standard input, it reports a file error and
+exits with status 2. The diagnostic omits system error text and input bytes.
+
 `evidence` writes one complete [versioned JSON record](evidence.md) to
 standard output without a trailing newline. It includes **the whole input
 file, even comments**. Keep it private and preserve the exact bytes.

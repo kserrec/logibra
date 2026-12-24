@@ -96,6 +96,13 @@ let corpus =
 (* ── Ported unit tests ──────────────────────────────────────────────────── *)
 
 let run_unit_tests () =
+  test "printed ASCII names follow the tokenizer before and after Unicode" (fun () ->
+      for code=0 to 127 do
+        let byte=String.make 1 (Char.chr code) in
+        check (is_bare_name (byte ^ "A") = is_name_start code) "initial byte";
+        check (is_bare_name ("A₁" ^ byte) = is_name_char code) "after subscript";
+        check (not (is_bare_name ("é" ^ byte))) "quoted Unicode prefix"
+      done);
   test "printing checks the entire name, including malformed bytes after a quoted prefix"
     (fun () ->
       List.iter (fun (name,expected) ->

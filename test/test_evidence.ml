@@ -67,6 +67,26 @@ let () =
       let rec tree=Runtime.Split (1,[1,tree]) in
       limit (Evidence.check atom (Atomic_answer {r with answer=Inconsistent tree}));
       ignore (save atom (Atomic_answer r)));
+  test "typed reader depth and node quotas distinguish malformed from over-limit proofs" (fun () ->
+      let text=checked (Evidence.export (checked (Evidence.check atom (Atomic_answer r)))) in
+      (* Five named types are active at the leaf. A split adds one.
+         The rest of this record visits 42 nodes outside the first row's
+         elements. Both edits deliberately leave an incorrect proof. *)
+      let tree n =
+        let leaf={|["Closed",1]|} in
+        let prefix=String.concat "" (List.init n (fun _ -> {|["Split",1,[[1,|})) in
+        replace text leaf (prefix ^ leaf ^ String.make (4*n) ']') in
+      let row n =
+        let values=String.init (2*n-1) (fun i -> if i mod 2=0 then '1' else ',') in
+        replace text "[[1,2,3]]" ("[[" ^ values ^ "]]") in
+      let boundary build n =
+        reject (Evidence.replay (build n));
+        limit (Evidence.replay (build (n+1))) in
+      boundary tree (4096-5);
+      (* A stale identity must be caught before reading that same
+         over-depth proof, even when semantic work is plentiful. *)
+      reject (Evidence.replay (replace (tree (4096-4)) "🦉" "🐈"));
+      boundary row (1_000_000-42));
   test "offline module source order, location, text and grounding" (fun () ->
       let request,proof=Module_fixture.fixture (fun root put _ ->
           let open Module_fixture in
@@ -105,6 +125,19 @@ let () =
       round (Ground_find (scan pattern)) (Ground_rows (ok (G.find p pattern)));
       round (Ground_join (scan conditions)) (Join (ok (G.join p conditions)));
       round (Ground_select (scan conditions,columns)) (Projection (ok (G.select p conditions ~columns))));
+  test "a ground scan stopped before the last assignment stays partial" (fun () ->
+      let module G=Runtime.Ground in
+      let p=compile edge in
+      let full=ok (G.find p pattern) in
+      let limit=full.spent-1 in
+      let rows=ok (G.find ~max_work:limit p pattern) in
+      check (rows.coverage<>Complete && List.length rows.rows<List.length full.rows)
+        "expected an unfinished scan";
+      let request=Ground_find {source=edge;query=pattern;limit} in
+      let saved=checked (Evidence.replay (save request (Ground_rows rows))) in
+      check (String.ends_with ~suffix:", partial" (Evidence.summary saved).outcome)
+        "false completeness";
+      reject (Evidence.check request (Ground_rows {rows with coverage=Complete})));
   test "statements, quantified relations, binary assignments and tuples" (fun () ->
       let premises=["-[p]+[q]";"+[p]"] and goal="+[q]" in
       round (Statements {premises;goal}) (Statement_table (ok (Statements.ask ~premises ~goal ())));
@@ -214,6 +247,11 @@ let () =
       limit (Evidence.replay ~max_work:1 text);
       let changed=save next (Atomic_answer r) in
       check (Evidence.replay ~expected:atom changed=Error Different_request) "valid unrelated proof");
+  test "reject mismatched identities before spending semantic work" (fun () ->
+      let text=save atom (Atomic_answer r) in
+      let stale=replace text "🦉" "🐈" in
+      limit (Evidence.replay ~max_work:1 text);
+      reject (Evidence.replay ~max_work:1 stale));
   test "truncation, duplicate fields, noncanonical JSON, invalid strings and oversized numbers" (fun () ->
       let text=save atom (Atomic_answer r) in
       for n=0 to String.length text-1 do reject (Evidence.replay (String.sub text 0 n)) done;
@@ -316,4 +354,5 @@ let () =
         (Evidence.summary v).outcome in
       check_eq (display 1) "2 groups, consistent, 8 assignments checked";
       check_eq (display 2) "1 group, consistent, 8 assignments checked");
+  Evidence_fixtures.run ~replace ~checked;
   finish "Evidence"

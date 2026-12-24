@@ -141,14 +141,15 @@ let rec canon_term (t : term) : term =
       match els with
       | [ { sign = Minus; term; _ } ] -> canon_term (Neg term)
       | [ { term; _ } ] -> term
+      | [ a; b ] ->
+          if Notation.print_signed_term a > Notation.print_signed_term b
+          then Compound [ b; a ] else Compound els
       | els ->
-          Compound
-            (List.sort
-               (fun a b ->
-                 compare
-                   (Notation.print_signed_term a)
-                   (Notation.print_signed_term b))
-               els))
+          (* A comparison can print an entire nested relation. Compute
+             each spelling once per sort and preserve the order of ties. *)
+          let keyed = List.map (fun el -> Notation.print_signed_term el, el) els in
+          let sorted = List.stable_sort (fun (a, _) (b, _) -> String.compare a b) keyed in
+          Compound (List.map snd sorted))
   | Rel { head; objects } ->
       let objects =
         List.map
@@ -161,11 +162,19 @@ let rec canon_term (t : term) : term =
       let head =
         match head with
         | Atom { name; singular } ->
-            (* Identity pairing subscripts say nothing — the bare head is the
-               canonical spelling. *)
-            let base, roles = head_roles name (List.length objects + 1) in
-            let name' = make_head_name base roles in
-            if name' <> name then Atom { name = name'; singular } else head
+            (* Only an identity pairing can change the spelling. It must
+               end in the arity's subscript digit (three UTF-8 bytes).
+               Keep malformed names on the original diagnostic path. *)
+            let arity = List.length objects + 1 and n = String.length name in
+            let possible =
+              arity <= 9 && n > 3 * arity &&
+              let last = String.get_utf_8_uchar name (n - 3) in
+              Uchar.to_int (Uchar.utf_decode_uchar last) = 0x2080 + arity in
+            if not possible && String.is_valid_utf_8 name then head
+            else
+              let base, roles = head_roles name arity in
+              let name' = make_head_name base roles in
+              if name' <> name then Atom { name = name'; singular } else head
         | _ -> head
       in
       Rel { head; objects }

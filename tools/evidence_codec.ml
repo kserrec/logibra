@@ -76,12 +76,18 @@ and apply direction m n args =
 let codec = codec_for "write"
 let decoder = codec_for "read"
 let var i = "x" ^ string_of_int i
-let record m fields =
+let record_pattern fields =
   let names = List.mapi (fun i f -> sprintf "%s=%s" f.pld_name.txt (var i)) fields in
+  "{" ^ String.concat ";" names ^ "}"
+
+let field_prefix i f =
+  (if i=0 then "{" else ",") ^ sprintf "%S:" f.pld_name.txt
+
+let record m fields =
   let body = List.mapi (fun i f ->
-    sprintf "put s %S; %s s %s" ((if i=0 then "{" else ",") ^ sprintf "%S:" f.pld_name.txt)
+    sprintf "put s %S; %s s %s" (field_prefix i f)
       (codec m f.pld_type) (var i)) fields in
-  "{" ^ String.concat ";" names ^ "}",String.concat "; " (body @ ["put s \"}\""])
+  record_pattern fields,String.concat "; " (body @ ["put s \"}\""])
 
 let constructor m c =
   let tag = c.pcd_name.txt in
@@ -96,7 +102,7 @@ let constructor m c =
 
 let read_fields m fields =
   let body = List.mapi (fun i f ->
-    sprintf "expect s %S; let %s=%s s in " ((if i=0 then "{" else ",") ^ sprintf "%S:" f.pld_name.txt)
+    sprintf "expect s %S; let %s=%s s in " (field_prefix i f)
       (var i) (decoder m f.pld_type)) fields in
   String.concat "" body ^ "expect s \"}\"; "
 
@@ -105,7 +111,7 @@ let read_constructor m c =
   let ctor = qualify m tag in
   let body = match c.pcd_args with
     | Pcstr_record fields ->
-        "expect s \",\"; " ^ read_fields m fields ^ ctor ^ " " ^ fst (record m fields)
+        "expect s \",\"; " ^ read_fields m fields ^ ctor ^ " " ^ record_pattern fields
     | Pcstr_tuple [] -> ctor
     | Pcstr_tuple ts ->
         let args=List.mapi (fun i _ -> var i) ts in
@@ -136,7 +142,7 @@ let emit reading first name =
     let body = match d.ptype_kind with
       | Ptype_record fields ->
           let value = if name="Named_query.t" then "named_query x0 x1 x2 x3 x4"
-            else "(" ^ fst (record m fields) ^ " : " ^ args ^ name ^ ")" in
+            else "(" ^ record_pattern fields ^ " : " ^ args ^ name ^ ")" in
           read_fields m fields ^ value
       | Ptype_variant cases ->
           "expect s \"[\"; let v=match read_string s with\n" ^

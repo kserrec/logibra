@@ -1142,7 +1142,12 @@ let read_record () =
 
 let run_replay ~json max_work expected =
   let operation="replay" in
-  let text=evidence_or_fail ~json operation (read_record ()) in
+  let text=match read_record () with
+    | result -> evidence_or_fail ~json operation result
+    | exception (Sys_error _ | Sys_blocked_io) ->
+        emit_failure ~json operation Command_status.Input_failure
+          [unlocated_diagnostic ~class_name:"file" ~source:operation
+             ~message:"Cannot read evidence from standard input"] in
   let checked=evidence_or_fail ~json operation (Evidence.replay ~max_work ?expected text) in
   let s=Evidence.summary checked in
   let scope=if Option.is_some expected then "supplied" else "embedded" in

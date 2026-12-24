@@ -99,10 +99,15 @@ let is_bare_name (name : string) : bool =
   let rec scan s byte offset bare =
     if byte = String.length s then bare
     else
-      let d = checked_uchar s byte offset in
-      let c = Uchar.to_int (Uchar.utf_decode_uchar d) in
-      let valid = if offset = 0 then is_name_start c else is_name_char c in
-      scan s (byte + Uchar.utf_decode_length d) (offset + 1) (bare && valid)
+      let c = Char.code s.[byte] in
+      if c < 128 then
+        let valid = if offset = 0 then is_name_start c else is_name_char c in
+        scan s (byte + 1) (offset + 1) (bare && valid)
+      else
+        let d = checked_uchar s byte offset in
+        let c = Uchar.to_int (Uchar.utf_decode_uchar d) in
+        let valid = offset > 0 && is_name_char c in
+        scan s (byte + Uchar.utf_decode_length d) (offset + 1) (bare && valid)
   in
   scan name 0 0 (name <> "")
 

@@ -103,6 +103,35 @@ let () =
       check
         (not (eq_up_to "−Dog+(Sees₂₁−Cat)" "−Dog+(Sees−Cat)"))
         "swapped roles");
+  test "compound keys preserve signs, quoted heads, multiplicity and role order" (fun () ->
+      let canonical text = print_term (canon_term (parse_term text)) in
+      check_eq (canonical {|(+Z+("two words"−A))|}) {|(+("two words"−A)+Z)|};
+      check_eq (canonical {|(+Z−B+(R₂₁−C)+("two words"−A)+Z+(R₁₂−C))|})
+        {|(+("two words"−A)+(R₂₁−C)+(R−C)+Z+Z−B)|});
+  test "an ASCII suffix cannot hide a malformed relation head" (fun () ->
+      let open Tfl.Ast in
+      let head=Atom {name="é\xffR";singular=false} in
+      let objects=[st Plus (parse_term "A")] in
+      match canon_term (Rel {head;objects}) with
+      | exception Parse_error {pos=1;end_pos=1;_} -> ()
+      | _ -> failwith "wrong relation head diagnostic");
+  test "canonical relation heads agree with full role decoding" (fun () ->
+      let open Tfl.Ast in
+      let digit i = Tfl.Notation.cp_to_string (0x2080+i) in
+      for arity=2 to 10 do
+        let objects=List.init (arity-1) (fun _ -> st Plus (parse_term "A")) in
+        let digits=List.init arity (fun i -> digit ((i+1) mod 10)) in
+        let suffix=String.concat "" digits in
+        List.iter (fun name ->
+            let head=Atom {name;singular=false} in
+            let base,roles=head_roles name arity in
+            let expected=make_head_name base roles in
+            match canon_term (Rel {head;objects}) with
+            | Rel {head=Atom a;_} -> check_eq a.name expected
+            | _ -> failwith "relation shape changed")
+          ["R";"☀";"R"^suffix;"☀"^suffix;suffix;"₁"^suffix;
+           "R₃"^suffix;"R"^String.concat "" (List.rev digits)]
+      done);
   test "subscripted heads round-trip through the printer" (fun () ->
       let src = "+Student+(Teaches₂₁−Philosopher)" in
       check (print_proposition (p src) = src) "round-trip");

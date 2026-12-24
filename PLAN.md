@@ -78,6 +78,9 @@ and the cost of edits that invalidate cached results.
 operations to exact inputs. [Command-line replay](docs/command-line.md#saving-and-replaying-evidence)
 can check a record against an independent request or its embedded sources.
 [Final checks](LOG.md#step-293) include tampering, coverage and byte limits.
+The [follow-up review](docs/test-audit-evidence.md) adds frozen examples,
+independent input and proof edits for all 52 operations, and precise
+checks of replay limits and diagnostics.
 **Next is [Step 30.1](#phase-30--explanations)**, explaining premises,
 bindings and rule parents in the REPL and JSON.
 
@@ -1299,7 +1302,8 @@ See the [tampering and round-trip checks](LOG.md#step-292).
 
 **29.3 · Bound export. ✅ COMPLETE.** [Full records and summaries](docs/evidence.md#saving-and-displaying-a-record)
 have distinct types. Export refuses an insufficient allowance without emitting
-a prefix. See the [commands and independent review](LOG.md#step-293).
+a prefix. See the [commands and independent review](LOG.md#step-293)
+and [compatibility checks](docs/test-audit-evidence.md).
 
 **Acceptance. ✅ COMPLETE.** Every supported claim can be checked back to its premises. Countermodels
 witness the specified failure of entailment. Unresolved work has no fabricated proof.

@@ -24,30 +24,35 @@ let source_field = ",\"request\":"
 let evidence_field = ",\"evidence\":"
 let envelope_size = String.length prefix + 73 + String.length source_field +
                     String.length evidence_field + 1
+module H = Digestif.SHA256
+let start_id () = H.feed_string (H.init ()) (schema ^ "\000")
+let finish_id ctx = "sha256:" ^ H.to_hex (H.get ctx)
 
 (* Size and traverse the entire value before handing it to any verifier.
    Only the request contributes to the identity. Evidence is checked by
    its calculus, never by trusting a digest. *)
 let inspect request evidence =
-  let module H = Digestif.SHA256 in
-  let ctx=ref (H.feed_string (H.init ()) (schema ^ "\000")) in
+  let ctx=ref (start_id ()) in
   let s=J.output (max_bytes-envelope_size) (fun part -> ctx:=H.feed_string !ctx part) in
   C.write_Evidence_data_request s request;
-  let id="sha256:" ^ H.to_hex (H.get !ctx) in
+  let id=finish_id !ctx in
   let measured={s with sink=ignore} in
   C.write_Evidence_data_evidence measured evidence;
   id,max_bytes-measured.left
+
+let verify ~max_work request evidence source_id bytes =
+  let max_work=min max_work Derive.default_max_work in
+  match Evidence_check.check ~max_work request evidence with
+  | Ok true -> Ok {request;evidence;source_id;bytes}
+  | Ok false -> Error Invalid
+  | Error {kind=Resource_limit;_} -> Error Limit
+  | Error f -> Error (Failure f)
 
 let check ?(max_work=Derive.default_max_work) request evidence =
   guard (fun () ->
       if max_work < 1 then Error Limit else
       let source_id,bytes=inspect request evidence in
-      let max_work=min max_work Derive.default_max_work in
-      match Evidence_check.check ~max_work request evidence with
-      | Ok true -> Ok {request;evidence;source_id;bytes}
-      | Ok false -> Error Invalid
-      | Error {kind=Resource_limit;_} -> Error Limit
-      | Error f -> Error (Failure f))
+      verify ~max_work request evidence source_id bytes)
 
 let export ?(max_bytes=J.maximum) (t:t) =
   guard (fun () ->
@@ -72,6 +77,7 @@ let replay ?(max_work=Derive.default_max_work) ?(max_bytes=J.maximum) ?expected 
         J.expect s ",\"source_id\":";
         let id=J.read_string s in
         J.expect s source_field;
+        let off=s.pos in
         let request=C.read_Evidence_data_request s in
         let differs=match expected with
           | None -> false
@@ -79,10 +85,13 @@ let replay ?(max_work=Derive.default_max_work) ?(max_bytes=J.maximum) ?expected 
               C.write_Evidence_data_request (J.output J.maximum ignore) q;
               q<>request in
         if differs then Error Different_request else (
+          (* The typed reader accepts only canonical bytes and counts the
+             same nodes as the writer. Hash the original request directly
+             before decoding the proof or running the semantic checker. *)
+          let actual=finish_id (H.feed_string (start_id ()) ~off ~len:(s.pos-off) text) in
+          if actual<>id then raise J.Invalid;
           J.expect s evidence_field;
           let evidence=C.read_Evidence_data_evidence s in
           J.expect s "}";
           if s.pos<>String.length text then raise J.Invalid;
-          match check ~max_work request evidence with
-          | Ok t when t.source_id<>id -> Error Invalid
-          | result -> result)))
+          verify ~max_work request evidence id s.pos)))

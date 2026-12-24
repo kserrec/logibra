@@ -61,7 +61,9 @@ and inputs, reads the saved result as typed data and rechecks it from
 scratch. Without `expected` the record is self-contained. That mode
 checks only the embedded argument. Someone who controls the entire file
 can substitute a different valid argument and its identifier. Keep an
-independent request when provenance matters.
+independent request when provenance matters. Replay compares that request
+first, then checks the identifier against the canonical request bytes
+before reading the proof or spending the semantic work allowance.
 
 The [version 1 declarations](evidence-v1.txt) describe the 52 request
 and evidence alternatives, including the five legacy operations. Refer
@@ -128,5 +130,11 @@ Replay allows up to 8,000,000 semantic work units. The five legacy
 operations have a fixed allowance and require the full ceiling. For
 scans with a recorded limit, supply at least that much work. Reducing
 the replay budget cannot turn a complete report into a shorter one.
-The [test suite](../test/test_evidence.ml) exercises every operation,
-both sides of the byte limit, tampered proofs and a [frozen record](../test/evidence-v1.record).
+The [test suite](../test/test_evidence.ml) exercises both sides of the
+byte and traversal limits. Keep the [original example](../test/evidence-v1.record)
+and the [52 frozen records](../test/evidence-v1.records) from version 1.
+Each line of the latter file holds one record, excluding the line break.
+The [compatibility tests](../test/evidence_fixtures.ml) require byte-for-byte
+re-export and reject a changed proof and a changed request with a newly
+computed identifier for each operation. See the [review](test-audit-evidence.md)
+for the scope of these checks.

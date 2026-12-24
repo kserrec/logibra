@@ -273,7 +273,9 @@ let unit_checks () =
               check_eq message (Tfl.Derive.work_limit_message Tfl.Derive.default_max_work)
           | _ -> failwith "comparison reuse changed the work refusal")
         [ ("−(s+N')−[Qo_RY4']", "+\"bvd-qta\"−A5_");
-          ("−(a+a')−(−aAa')", "+baa−A") ]);
+          ("−(a+a')−(−aAa')", "+baa−A");
+          ({|+("amil-liquj"−a5ma1)−(−q'')|}, "+N'+M");
+          ({|+("aaaa aaaaa"−aaaa1)−(−a'')|}, "+a'+a") ]);
   test "program bytes and individual line bytes are bounded" (fun () ->
       let over_program = String.make (Tfl.Safe.max_program_bytes + 1) 'x' in
       (match Tfl.Safe.parse_program over_program with

@@ -3927,3 +3927,36 @@ OCaml 4.14.5. No runtime or test code changed.
   against an older executable correctly rejected its compiler fingerprint.
   Build the executable and test together or use Dune's test alias.
   No inference rules changed. Next is [Step 30.1](PLAN.md#phase-30--explanations).
+
+### Phase 29 follow-up
+
+- The [review](docs/test-audit-evidence.md) found two error paths.
+  A wrong identifier reached the native verifier before rejection.
+  An unreadable standard input escaped as an internal failure.
+  Independent review also reproduced it on a nonblocking pipe with
+  a writer still open.
+  Replay now checks the canonical request bytes before decoding the
+  proof, and reports input read failures with status 2. The generator
+  refactor produced identical OCaml and schema bytes. No inference or
+  public type changed.
+- The original evidence suite caught nine of 52 deliberately disabled
+  operation checks. The expanded suite caught all 52, including in a
+  separate run using only the proof edits. It also caught all nine
+  changes to limits, identity checks, canonical quoting, the schema
+  and partial coverage.
+  Keep the [52 original records](test/evidence-v1.records) as a version
+  compatibility check. The independent calculations and local replay
+  measurements are in the review.
+- Three baseline runs passed the command, evidence, JavaScript and
+  forced Dune suites. On the revised build, 79 evidence groups, 47
+  command groups, the forced Dune suite and 201 JavaScript tests passed.
+  A temporary installation replayed the original example and linked
+  module record. Next is [Step 30.1](PLAN.md#phase-30--explanations).
+- A later forced run exposed a [legacy timing case](docs/test-audit-evidence.md#legacy-argument-timing)
+  in the checker used by saved arguments. Reusing printed compound
+  sort keys and skipping unnecessary role decoding cut CPU time on
+  the reduced example with the original work refusal and deadline.
+  The three isolated replays before and three after the change all
+  passed. The two examples now run on every invocation. The 150,000
+  canonical propositions and 180 searches agreed with the prior build.
+  The comparison also records the memory cost of keeping the sort keys.

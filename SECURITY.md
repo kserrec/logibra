@@ -173,6 +173,16 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-23**. The [Phase 29 review](docs/test-audit-evidence.md)
+  checked all 52 saved operations. Replay now verifies the source
+  identifier before decoding evidence or spending semantic work. An
+  unreadable input stream produces a fixed file diagnostic. The module
+  replay trace opened no embedded paths. An independent expected request
+  remains necessary to detect substitution of an entire valid argument.
+  Both manifests passed lint. The 74 locked versions matched the local
+  switch and the [previously reviewed advisory snapshot](https://github.com/ocaml/security-advisories/tree/46477496ea1e86f086371ce1a61ac67398a01b1b/advisories)
+  was still current. No new dependency or workflow permission.
+
 - **2026-12-23**. The [Phase 28 follow-up](docs/test-audit-sessions.md#phase-28-follow-up)
   reviewed in-memory edits, source listing, command recovery and proof
   reuse. Each scan owns its mutable proof table. The initial index stores

@@ -47,13 +47,14 @@ let read_streams stdout_descriptor stderr_descriptor =
   done;
   (Buffer.contents stdout_buffer, Buffer.contents stderr_buffer)
 
-let run_from_streams directory arguments =
+let run_from_streams ?stdin_fd directory arguments =
   let stdout_read, stdout_write = Unix.pipe ~cloexec:true ()
   and stderr_read, stderr_write = Unix.pipe ~cloexec:true () in
   match Unix.fork () with
   | 0 ->
       Unix.close stdout_read;
       Unix.close stderr_read;
+      Option.iter (fun fd -> Unix.dup2 fd Unix.stdin) stdin_fd;
       Unix.dup2 stdout_write Unix.stdout;
       Unix.dup2 stderr_write Unix.stderr;
       Unix.close stdout_write;
@@ -1907,6 +1908,25 @@ let () =
                 "wrong applied parent or source after edit";
               compare_edit ~query "retract 3" base "clear" 0;
               ignore (command "quit"))));
+  test "unreadable replay input is a file error with a fixed diagnostic" (fun () ->
+      let check_input stdin_fd =
+          let run args=run_from_streams ~stdin_fd "." ("replay"::args) in
+          let code,out,err=run [] in
+          check (code=2 && out="") "unreadable input misclassified";
+          check_eq err "replay: file: Cannot read evidence from standard input\n";
+          let code,out,err=run ["--json"] in
+          check (code=2 && err="") "machine error misclassified";
+          let response=json out in
+          check_eq (string_field "operation" response) "replay";
+          let error=Yojson.Safe.Util.(member "errors" response |> index 0) in
+          check_eq (string_field "class" error) "file";
+          check_eq (string_field "message" error) "Cannot read evidence from standard input" in
+      let read,write=Unix.pipe ~cloexec:true () in
+      Fun.protect ~finally:(fun () -> Unix.close read; Unix.close write) (fun () ->
+          check_input write;
+          (* Keep the writer open so an empty nonblocking read cannot return EOF. *)
+          Unix.set_nonblock read;
+          check_input read));
   test "save and replay in fresh processes with and without an original source" (fun () ->
       List.iter (fun (method_name,source,query,outcome) ->
           with_temp ("-- private text\n" ^ source) (fun path ->
