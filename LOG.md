@@ -4692,3 +4692,13 @@ OCaml 4.14.5. No runtime or test code changed.
   The separate scorer checked every witness. Both approaches chose the
   same finite bitset technique. Measured code, edits and limitations.
   This is evidence about a restricted problem, not developer productivity.
+
+### Step 37.11 review protocol
+
+- Two fresh reviewers checked the six policy searches, evidence, scale
+  records and implementation exercises. They reproduced all 453 original
+  policy witnesses and all 536 agent results. Preparation had only one
+  separate observation, the comparative mutation design was known to
+  the author and the receipt check collapsed individual signs. Keep the
+  original results and freeze a separate [review addendum](bench/compare/review_protocol.md)
+  before the additional runs. No changes to the six search implementations.
