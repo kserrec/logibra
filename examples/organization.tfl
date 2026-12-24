@@ -1,0 +1,15 @@
+@module Organization positive-rules-0.1
+@export relation Direct 2
+@export relation Reach 2
+@rule ±?x+(Direct±?y) => ±?x+(Reach±?y)
+@rule ±?x+(Reach±?m) & ±?m+(Direct±?y) => ±?x+(Reach±?y)
+-- Direct goes from a team to its immediate escalation contact.
+@object Desk*
+@object Ops*
+@object Lead*
+@term OnCall
+@term Covered
+±Desk*+(Direct±Ops*)
+±Ops*+(Direct±Lead*)
+±Lead*+OnCall
+@rule ±?team+(Reach±?contact) & ±?contact+OnCall => ±?team+Covered

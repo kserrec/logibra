@@ -3,6 +3,13 @@
 Logibra is an in-development, proof-producing logic programming language based on Term
 Functor Logic (TFL), implemented in OCaml.
 
+[Run the offline examples](examples/README.md) from a built checkout.
+Start with the question of whether Ada kept the same book she chose.
+
+```sh
+opam exec -- dune exec examples/tour.exe -- scope
+```
+
 The project is being rebuilt around the language that was already hiding inside the former
 TFL-Verify research system. The existing engine can parse TFL, decide supported fragments,
 run multi-line programs, answer ground proposition and term queries, check consistency,

@@ -7,3 +7,8 @@
  (name reading_club)
  (modules reading_club)
  (libraries tfl terminal_field))
+
+(executable
+ (name tour)
+ (modules tour tour_check tour_profiles tour_numbers tour_logic tour_database)
+ (libraries tfl terminal_field))

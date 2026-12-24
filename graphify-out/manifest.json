@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798133998.0197115,
-    "seen": 1798140984.0656796,
-    "ast_hash": "0e544b5d16205bec037d539a4eb0584c",
+    "mtime": 1798140987.4778056,
+    "seen": 1798144173.9030576,
+    "ast_hash": "059f80ceb1b01aaa699449a6f3061488",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -2389,9 +2389,45 @@
     "semantic_hash": ""
   },
   "docs/test-audit-editor.md": {
-    "mtime": 1798140924.1032233,
-    "seen": 1798140984.0715475,
-    "ast_hash": "3a1d455544f9d8375aa129219018ea4c",
+    "mtime": 1798140987.343806,
+    "seen": 1798144173.9086285,
+    "ast_hash": "84118825f9950448d525c6d3d271158b",
+    "semantic_hash": ""
+  },
+  "examples/tour.ml": {
+    "mtime": 1798144140.5327923,
+    "seen": 1798144173.882473,
+    "ast_hash": "4e451dd99254e0e215dc5fd867e6e9d0",
+    "semantic_hash": ""
+  },
+  "examples/tour_check.ml": {
+    "mtime": 1798143869.6500154,
+    "seen": 1798144173.8824766,
+    "ast_hash": "bb995c3206beacb2ac88ca680a03e33a",
+    "semantic_hash": ""
+  },
+  "examples/tour_database.ml": {
+    "mtime": 1798144147.2404308,
+    "seen": 1798144173.8824794,
+    "ast_hash": "23aec3e97f3a25f0a2e4d9e14c383c45",
+    "semantic_hash": ""
+  },
+  "examples/tour_logic.ml": {
+    "mtime": 1798143982.7786722,
+    "seen": 1798144173.8824818,
+    "ast_hash": "603a5382a81cd9d479bb5f9a7fc84ff6",
+    "semantic_hash": ""
+  },
+  "examples/tour_numbers.ml": {
+    "mtime": 1798144140.5325112,
+    "seen": 1798144173.882485,
+    "ast_hash": "710d3b03180f58dc33412c11a3d3143b",
+    "semantic_hash": ""
+  },
+  "examples/tour_profiles.ml": {
+    "mtime": 1798144140.532321,
+    "seen": 1798144173.8824875,
+    "ast_hash": "beb9906355e2352cdb35532d5b1f1d5d",
     "semantic_hash": ""
   }
 }

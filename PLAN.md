@@ -123,8 +123,8 @@ See the [checks and independent review](LOG.md#phase-35-review).
 The [editor follow-up](docs/test-audit-editor.md) covers relation roles,
 message limits, repeated edits, cached readings and two-buffer Neovim use.
 
-**Next is [Step 36.1](#phase-36--examples-and-standard-library)**, collecting
-tested examples across the supported features.
+**Next is [Step 36.2](#phase-36--examples-and-standard-library)**, extracting
+only definitions shared by two working programs.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1470,9 +1470,11 @@ language server. See the [review](LOG.md#phase-35-review).
 
 ### Phase 36 — Examples and standard library
 
-**36.1** Consolidate the tested examples built so far, covering classification, family or
-organizational relations, scoped proterms, compound statements, every stable extension,
-recursion, contradictions and imported data.
+**36.1 ✅ COMPLETE.** The [offline tour](examples/README.md)
+runs the classification, relations, scoped references, compound statements,
+[extension profiles](examples/tour_profiles.ml), recursive programs and
+disputed answers. The [roster](examples/import_roster.py) replays imports
+from CSV and JSON. See the [checks](LOG.md#step-361).
 
 **36.2** Extract a versioned library only
 for definitions reused in at least two real examples.

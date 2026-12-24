@@ -4432,3 +4432,23 @@ OCaml 4.14.5. No runtime or test code changed.
   work-limit refusal. The subsequent project test run passed, including
   all 16 safety tests. No change to the timing limit.
 - Next is [Step 36.1](PLAN.md#phase-36--examples-and-standard-library).
+
+### Step 36.1
+
+- Added the [tour](examples/README.md) and two working modules. A
+  parent chain proves ancestry and an escalation chain establishes
+  on-call coverage. Both currently define the same two rules.
+- Ran all 22 sections independently and together. Both human and JSON
+  outputs agreed byte for byte. Three invalid selections returned
+  usage status 2 without answers. Replayed all 96 exported records
+  through the file command and matched their source IDs and byte
+  counts. The requests covered all 52 evidence operations, including
+  eight synthetic profiles and eleven Moss fragments. Seven explicit
+  refusals returned the expected diagnostic class.
+- The binary solver reached its 32-point limit on the regrouped pair.
+  Recorded that refusal, a separate two-point result and an unrestricted
+  example distinguishing an existential from a named binding. The legacy
+  rewrite example keeps the successful result and the incomplete flag.
+- Ran the existing reading list, club, Moss and roster examples. Both
+  imports traced the proof to record 1, field `reads`. No language,
+  compiler, installed executable or dependency changes.
