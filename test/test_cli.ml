@@ -690,7 +690,34 @@ let named_bindings () =
          = `Assoc ["name", `String "n'"; "singular", `Bool false])
   | _ -> failwith "missing large binding reply or recovery"
 
+let fuzz_stream () =
+  let open Boundary_samples in
+  let request i =
+    let query = mutate i fact in
+    let fields = ["cmd",`String "signed-ask";"program",`String program;"query",`String query] in
+    let wire = Yojson.Safe.to_string (`Assoc fields) in
+    match (i/16) mod 3 with
+    | 0 -> let raw = line i wire in if String.trim raw="" then "?" else raw
+    | 1 -> wire
+    | _ -> Yojson.Safe.to_string (`Assoc (("timeout_ms",`Int 5000)::fields)) in
+  let probe = {|{"cmd":"parse","tfl":"-A+B"}|} in
+  let inputs = List.init 192 (fun i -> [request i;probe]) |> List.concat in
+  let results = run inputs |> Array.of_list in
+  check "fuzz response framing" (Array.length results=384);
+  let accepted=ref 0 in
+  for i=0 to 191 do
+    let response=Yojson.Safe.from_string results.(2*i) in
+    let next=results.(2*i+1) in
+    check (Printf.sprintf "engine recovery after sample %d" i)
+      (ordinary response && field "ok" next="true" && field "tfl" next="−A+B");
+    if Yojson.Safe.Util.member "ok" response=`Bool true then incr accepted
+  done;
+  check "engine fuzz mix" (!accepted>0 && !accepted<192);
+  Printf.printf "engine fuzz: %d accepted, %d refused, 192 successful follow-ups\n%!"
+    !accepted (192 - !accepted)
+
 let () =
+  fuzz_stream ();
   named_bindings ();
   declarations ();
   explanation_commands ();

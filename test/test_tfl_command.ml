@@ -383,6 +383,29 @@ let count_char text wanted =
     0 text
 
 let () =
+  test "supervised REPL recovers after every mutated edit" (fun () ->
+      let open Boundary_samples in
+      let open Yojson.Safe.Util in
+      with_temp program (fun path ->
+          let session=start_session "." ["--timeout-ms";"5000";"repl";"--json";path] in
+          Fun.protect ~finally:(fun () -> ignore (stop_session session)) (fun () ->
+              check (string_field "operation" (event session)="ready") "initial load";
+              let submit text = send session text; event session in
+              let last=ref fact and accepted=ref 0 in
+              for i=0 to 95 do
+                let candidate=line i fact in
+                let reply=submit ("replace 3 " ^ candidate) in
+                if member "ok" reply=`Bool true then (incr accepted; last:=String.trim candidate);
+                let next=submit "lines" in
+                check (ordinary reply && member "ok" next=`Bool true &&
+                       member "lines" next=`List [`String "@term Reader";`String "@object a*";`String !last])
+                  (Printf.sprintf "wrong session after sample %d" i)
+              done;
+              check (!accepted>0 && !accepted<96) "session fuzz mix";
+              check (string_field "operation" (submit "quit")="quit") "quit";
+              check (stop_session session=(0,"")) "unclean exit";
+              Printf.printf "REPL fuzz: %d accepted, %d refused, 96 successful follow-ups\n%!"
+                !accepted (96 - !accepted))));
   test "timeout and interrupt stop a blocked replay before EOF" (fun () ->
       let open Yojson.Safe.Util in
       List.iter (fun (duration,reason) ->

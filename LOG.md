@@ -4195,3 +4195,17 @@ OCaml 4.14.5. No runtime or test code changed.
 - The installed consumer, project build, seven snapshot tests and engine
   compile passed outside the checkout. No new dependency or inference
   change. Next is [Step 33.3](PLAN.md#phase-33--operational-safety).
+
+### Step 33.3
+
+- The [seeded samples](docs/operational-safety.md#recovery-checks)
+  cover six boundaries with a known-good follow-up after each mutation.
+  Source compilation accepted 111 and refused 401. Projects accepted 92
+  and refused 164. Queries accepted 74 and refused 438. Sessions accepted
+  114 and refused 398. The engine accepted 29 and refused 163. The REPL
+  accepted 22 and refused 74. All 2,080 follow-ups succeeded.
+- Fixed two test expectations during development. A final newline can
+  already separate the next appended line. The summary must flush before
+  terminal probes fork. The focused rerun passed all four library groups,
+  409 engine checks and 70 command tests. Phase acceptance follows the
+  independent review.

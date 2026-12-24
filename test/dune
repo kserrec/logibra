@@ -6,8 +6,13 @@
  (name test_support)
  (wrapped false)
  (modules gen ast_json result_json shim_client harness semantics atomic_reference ground_reference
-  module_fixture)
+  module_fixture boundary_samples)
  (libraries tfl qcheck-core yojson unix))
+
+(test
+ (name test_boundary_fuzz)
+ (modules test_boundary_fuzz)
+ (libraries tfl test_support))
 
 (test
  (name test_operation)
@@ -346,7 +351,7 @@
 (test
  (name test_cli)
  (modules test_cli)
- (libraries tfl yojson unix)
+ (libraries tfl test_support yojson unix)
  (deps ../bin/tfl_cli.exe))
 
 ; Phase 3 file loading plus Phase 5 half-open source spans, original-line

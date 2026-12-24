@@ -95,3 +95,30 @@ can delay return. Waiting for request bytes in a persistent stream or
 writing a completed reply to a slow peer requires separate transport
 deadlines. This mechanism does not isolate malicious code or enforce
 a process memory quota.
+
+## Recovery checks
+
+The [deterministic generator](../test/boundary_samples.ml) inserts, deletes,
+duplicates and truncates bytes, including bytes within UTF-8 sequences.
+It includes valid controls. The seed is derived from the sample number.
+These are sampled regression checks. They do not enumerate all possible
+programs, paths, edits, wire encodings or signal delivery times.
+
+| Boundary | Samples | Successful follow-up checked after each |
+| --- | ---: | --- |
+| Source and file compilation | 512 | Compile the reference program and compare its statements |
+| Project manifest, modules and data | 256 | Restore the private fixture and reproduce the build fingerprint, linked program and work |
+| Signed query | 512 | Repeat a known query and compare the complete report |
+| Session edit | 512 | Check the old version, compare against fresh compilation and append a comment |
+| Engine request | 192 | Parse a known proposition in the same process |
+| Supervised REPL edit | 96 | Read the exact last accepted lines in the same session |
+
+Run the library and process checks from the checkout with the test
+dependencies installed.
+
+```sh
+opam exec -- dune build bin/tfl_cli.exe bin/tfl_command.exe
+opam exec -- dune exec test/test_boundary_fuzz.exe
+opam exec -- dune exec test/test_cli.exe
+opam exec -- dune exec test/test_tfl_command.exe
+```
