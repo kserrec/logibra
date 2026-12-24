@@ -35,8 +35,32 @@ let replay j =
   | Error Incompatible -> "incompatible"
   | Error (Failure f) -> failwith f.message
 
+let selection source rules conditions columns =
+  let program = Result.get_ok (Runtime.compile source) in
+  match Support_query.select ~rules program conditions ~columns with
+  | Error f -> `Assoc ["status", `String (Safe.kind_name f.kind)]
+  | Ok selection ->
+      let row = List.hd selection.rows in
+      let check = List.hd row.checks in
+      let ids = List.filter_map (fun (s : Support.step) ->
+          match s.reason with
+          | Applied a when List.mem s.id check.support || List.mem s.id check.opposition ->
+              Some (`Int a.rule_id)
+          | _ -> None) selection.evidence.steps in
+      if List.length selection.rows <> 1 || List.length row.checks <> 1 then
+        invalid_arg "single-case policy expected";
+      `Assoc ["status", `String "ok"; "state", `String (Support.name check.state);
+              "ids", `List ids; "work", `Int selection.work]
+
+let policy input =
+  match request input with
+  | Selection (source, rules, conditions, columns) -> selection source rules conditions columns
+  | _ -> invalid_arg "selection expected"
+
 let () =
   try while true do
     let j = J.from_string (read_line ()) in
-    print_endline (replay j)
+    match member "mode" j with
+    | `String "policy" -> print_endline (J.to_string (policy j))
+    | _ -> print_endline (replay j)
   done with End_of_file -> ()

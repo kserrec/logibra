@@ -133,7 +133,7 @@ revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
 
-**Next is [Step 37.8](#phase-37--comparative-trials)**. Hold Phase 38 until
+**Next is [Step 37.9](#phase-37--comparative-trials)**. Hold Phase 38 until
 all extended trials and their independent review are recorded.
 
 Phases 1–5 shipped
@@ -1545,7 +1545,7 @@ a different source or query. Distinguish embedded and external replay.
 Python and Z3 on appropriate original tasks. Check models, cores, provenance
 and plan output. Account for host logic, reusable code and weaker answers.
 
-**37.8 · Policy changes.** Define a finite, collect-all subset of GoRules
+**37.8 · Policy changes. ✅ COMPLETE.** [Results](LOG.md#step-378). Define a finite, collect-all subset of GoRules
 decision tables. Compare fixed examples, property generators, enumeration,
 Z3 and Logibra against declared intents. Include bidirectional differences,
 unknowns, unsupported inputs and conflicting decisions. Check translated

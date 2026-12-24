@@ -4654,3 +4654,13 @@ OCaml 4.14.5. No runtime or test code changed.
   and returns the ordered row IDs. Preflight checked all 38 translations
   on their threshold boundaries and rejected 11 unsupported cases.
   The generator supplies cases to the search arms without witness inputs.
+
+### Step 37.8
+
+- [38 paired JDM revisions](bench/compare/policy.md). Four complete
+  approaches found all 17 violations. The fixed and generated samples
+  detected seven and twelve. All 453 returned witnesses ran as claimed.
+  Four test groups passed. No defect specific to Logibra was needed
+  to find these changes. The host contributes the interval cover.
+- Freeze [cost cases](bench/compare/cost_protocol.md) for explanations
+  and scaling.
