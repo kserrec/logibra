@@ -79,7 +79,20 @@ another child reaper. The parent checks a monotonic deadline and polls
 cancellation while draining a private pipe at intervals of up to 10 ms.
 It checks again after decoding. On a stop it discards the response and
 kills and reaps any live worker. The result must fit 64 MiB including
-transfer framing. A smaller `max_bytes` can lower that limit.
+transfer framing. A smaller `max_bytes` can lower that limit. The parent
+checks the frame size before allocating the payload and requires a full
+frame, end of file and a successful worker exit. The child still pays
+for constructing and encoding the result.
+
+The worker resets and unblocks SIGALRM and reserves ITIMER_REAL for
+the remaining time. Leave these alone inside the callback. The parent
+keeps its own timer and signal mask. Linux workers also require
+`prctl(PR_SET_PDEATHSIG)` to request SIGKILL if the parent dies. They
+check the parent identity after registration. If setup fails the
+worker exits before calling the callback. Other POSIX systems rely on
+the timer after the initial parent check. If the supervisor exits,
+the operating system assigns responsibility for reaping the orphan
+to another process.
 
 Only trusted callbacks returning plain serializable data may run in the
 worker. The private pipe carries OCaml values from the same program via
@@ -116,11 +129,14 @@ programs, paths, edits, wire encodings or signal delivery times.
 | Engine request | 192 | Parse a known proposition in the same process |
 | Supervised REPL edit | 96 | Read the exact last accepted lines in the same session |
 
-Run the library and process checks from the checkout with the test
-dependencies installed.
+See the [Phase 33 review](test-audit-operations.md) for worker lifetime,
+memory measurements and boundary coverage. Run the library and process
+checks from the checkout with the test dependencies installed.
 
 ```sh
 opam exec -- dune build bin/tfl_cli.exe bin/tfl_command.exe
+opam exec -- dune exec test/test_operation.exe
+opam exec -- dune exec test/test_resource_limits.exe
 opam exec -- dune exec test/test_boundary_fuzz.exe
 opam exec -- dune exec test/test_cli.exe
 opam exec -- dune exec test/test_tfl_command.exe

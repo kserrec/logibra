@@ -406,6 +406,17 @@ let () =
               check (stop_session session=(0,"")) "unclean exit";
               Printf.printf "REPL fuzz: %d accepted, %d refused, 96 successful follow-ups\n%!"
                 !accepted (96 - !accepted))));
+  test "the REPL reader skips blank input before dispatch" (fun () ->
+      let open Repl_input in
+      let read following =
+        let inputs=ref [Line "";Line "\t\r\012";Line (String.make max_line_bytes ' ');following] in
+        let editing_reader _ ~prompt:_ ~display:_ =
+          match !inputs with
+          | next::rest -> inputs:=rest; next
+          | [] -> failwith "reader went past command" in
+        check (read_line ~editing_reader (create_history ()) ~mode:Editing_terminal
+                 ~prompt:"" ~display:Fun.id = following) "dispatched blank input" in
+      List.iter read [Line "  lines ";Line "　";Line_too_long;Display_limit;Interrupted;End_of_input]);
   test "supervised blank input never owns a reply" (fun () ->
       with_temp "" (fun path ->
           let padding = String.make Repl_input.max_line_bytes ' ' in
@@ -415,6 +426,34 @@ let () =
           check (code=0 && err="" &&
                  List.map (string_field "operation") (json_records out)=["ready";"lines";"quit"])
             "unexpected reply for empty, whitespace-only or full-size blank input"));
+  test "repeated cancellation restores the caller's interrupt handler" (fun () ->
+      let owner=Unix.getpid () and outside=ref 0 in
+      let previous=Sys.signal Sys.sigint (Sys.Signal_handle (fun _ -> incr outside)) in
+      let r,w=Unix.pipe ~cloexec:true () in
+      Fun.protect ~finally:(fun () ->
+          Sys.set_signal Sys.sigint previous;
+          Unix.close r;
+          Unix.close w) (fun () ->
+          let check_restored () =
+            let before= !outside in
+            Unix.kill owner Sys.sigint;
+            check (!outside=before+1) "previous interrupt handler was lost" in
+          for _=1 to 8 do
+            let stopped=Process_control.run ~timeout_ms:2000 (fun () ->
+                Unix.kill owner Sys.sigint;
+                ignore (Unix.read r (Bytes.create 1) 0 1)) in
+            check (stopped=Error Tfl.Operation.Cancelled) "worker interrupt escaped";
+            check_restored ();
+            check (Process_control.run ~timeout_ms:2000 (fun () -> false)=Ok false)
+              "interrupt carried into the next result";
+            check_restored ()
+          done;
+          check (Process_control.run ~timeout_ms:1 (fun () ->
+              Unix.read r (Bytes.create 1) 0 1)=Error Tfl.Operation.Timed_out) "timeout";
+          check_restored ();
+          check (Process_control.run ~timeout_ms:2000 (fun () -> failwith "failure")
+                 =Error Tfl.Operation.Worker_failed) "wrong failure";
+          check_restored ()));
   test "timeout and interrupt stop a blocked replay before EOF" (fun () ->
       let open Yojson.Safe.Util in
       List.iter (fun (duration,reason) ->

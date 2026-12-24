@@ -108,6 +108,9 @@ proofs, verification limits, assignment counts and allocation costs.
 **Phase 33 is complete.** [Operational safety](docs/operational-safety.md)
 covers resource limits, cancellable OCaml calls, command deadlines
 and recovery after rejected input. See [the review](LOG.md#phase-33-review).
+The [follow-up review](docs/test-audit-operations.md) covers worker
+lifetime after supervisor loss, transfer costs, the resource limits
+and repeated cancellation.
 **Next is [Step 34.1](#phase-34--data-and-embedding)**, defining how
 external fields map to declared symbols.
 

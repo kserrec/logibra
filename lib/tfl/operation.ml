@@ -16,14 +16,27 @@ let message = function
 
 external monotonic : unit -> float = "logibra_monotonic"
 external pipe_ready : Unix.file_descr -> int -> bool = "logibra_pipe_ready"
+external watch_parent : int -> bool = "logibra_watch_parent"
+
+(* A blocked read can outlive its supervisor. Arm the backup only in the
+   worker, before calling user code. Parent timers and masks stay intact. *)
+let arm_worker ~parent ~deadline =
+  if not (watch_parent parent) then Unix._exit 1;
+  Sys.set_signal Sys.sigint Sys.Signal_ignore;
+  Sys.set_signal Sys.sigalrm Sys.Signal_default;
+  ignore (Unix.sigprocmask Unix.SIG_UNBLOCK [Sys.sigalrm]);
+  let left = deadline -. monotonic () in
+  if left <= 0. then Unix._exit 1;
+  ignore (Unix.setitimer Unix.ITIMER_REAL
+            {it_interval=0.; it_value=max 0.000001 left})
 
 (* The only writer is our trusted fork, running the same executable. No
    user-supplied wire format is ever decoded by Marshal. Keep sharing so
    that repeated subproofs retain their original space cost. *)
-let child read_end write_end compute =
+let child ~parent ~deadline read_end write_end compute =
   try
     Unix.close read_end;
-    Sys.set_signal Sys.sigint Sys.Signal_ignore;
+    arm_worker ~parent ~deadline;
     let out = Unix.out_channel_of_descr write_end in
     let value = compute () in
     Marshal.to_channel out value [];
@@ -40,6 +53,45 @@ let rec wait flags pid =
 
 let close fd = try Unix.close fd with Unix.Unix_error _ -> ()
 
+(* Read the private frame header first. This keeps an oversized result
+   out of the parent heap and avoids a growing buffer plus a full copy.
+   The child still owns the cost of constructing and encoding the value. *)
+let read_frame ~remaining ~max_bytes fd =
+  let rec read bytes offset length =
+    let delay = remaining () in
+    if not (pipe_ready fd (int_of_float (ceil (delay *. 1000.)))) then
+      read bytes offset length
+    else
+      match Unix.read fd bytes offset length with
+      | n -> n
+      | exception Unix.Unix_error (Unix.EINTR,_,_) -> read bytes offset length
+  in
+  let rec fill bytes offset =
+    let length = Bytes.length bytes - offset in
+    if length > 0 then (
+      let count = read bytes offset length in
+      if count = 0 then (ignore (remaining ()); raise (Stopped Worker_failed));
+      fill bytes (offset + count))
+  in
+  let header = Bytes.create Marshal.header_size in
+  fill header 0;
+  let size = Marshal.total_size header 0 in
+  if size > max_bytes then raise (Stopped Result_too_large);
+  let frame = Bytes.create size in
+  Bytes.blit header 0 frame 0 Marshal.header_size;
+  fill frame Marshal.header_size;
+  if read header 0 1 <> 0 then raise (Stopped Worker_failed);
+  frame
+
+let rec await_exit ~remaining pid =
+  let delay = remaining () in
+  match wait [Unix.WNOHANG] pid with
+  | 0,_ ->
+      (try ignore (Unix.select [] [] [] (min 0.001 delay))
+       with Unix.Unix_error (Unix.EINTR,_,_) -> ());
+      await_exit ~remaining pid
+  | _,status -> status
+
 let supervise ~deadline ~cancelled ~max_bytes read_end write_end pid =
   let reaped = ref false in
   let cleanup () =
@@ -51,44 +103,21 @@ let supervise ~deadline ~cancelled ~max_bytes read_end write_end pid =
           ignore (wait [] pid))
       with Unix.Unix_error (Unix.ECHILD,_,_) -> ()
   in
+  let remaining () =
+    if cancelled () then raise (Stopped Cancelled);
+    let left = deadline -. monotonic () in
+    if left <= 0. then raise (Stopped Timed_out);
+    min 0.01 left
+  in
   close write_end;
   Fun.protect ~finally:cleanup (fun () ->
-      let remaining () =
-        if cancelled () then raise (Stopped Cancelled);
-        let left = deadline -. monotonic () in
-        if left <= 0. then raise (Stopped Timed_out);
-        min 0.01 left
-      in
-      let chunk = Bytes.create 65536 and bytes = Buffer.create 4096 in
-      let rec receive () =
-        let delay = remaining () in
-        if not (pipe_ready read_end (int_of_float (ceil (delay *. 1000.)))) then receive ()
-        else
-          match Unix.read read_end chunk 0 (Bytes.length chunk) with
-          | 0 -> finish ()
-          | n ->
-              if n > max_bytes - Buffer.length bytes then raise (Stopped Result_too_large);
-              Buffer.add_subbytes bytes chunk 0 n;
-              receive ()
-          | exception Unix.Unix_error (Unix.EINTR,_,_) -> receive ()
-      and finish () =
-        let delay = remaining () in
-        match wait [Unix.WNOHANG] pid with
-        | 0,_ ->
-            (try ignore (Unix.select [] [] [] (min 0.001 delay))
-             with Unix.Unix_error (Unix.EINTR,_,_) -> ());
-            finish ()
-        | _,status ->
-            reaped := true;
-            if status <> Unix.WEXITED 0 then raise (Stopped Worker_failed);
-            let data = Buffer.to_bytes bytes in
-            if Bytes.length data < Marshal.header_size ||
-               Marshal.total_size data 0 <> Bytes.length data then raise (Stopped Worker_failed);
-            let value = Marshal.from_bytes data 0 in
-            ignore (remaining ());
-            Ok value
-      in
-      receive ())
+      let frame = read_frame ~remaining ~max_bytes read_end in
+      let status = await_exit ~remaining pid in
+      reaped := true;
+      if status <> Unix.WEXITED 0 then raise (Stopped Worker_failed);
+      let value = Marshal.from_bytes frame 0 in
+      ignore (remaining ());
+      Ok value)
 
 let run ~timeout_ms ?(cancelled=fun () -> false) ?(max_bytes=Limits.worker_bytes) compute =
   if timeout_ms <= 0 || timeout_ms > Limits.timeout_ms || max_bytes <= 0 then Error Invalid_limit
@@ -96,9 +125,10 @@ let run ~timeout_ms ?(cancelled=fun () -> false) ?(max_bytes=Limits.worker_bytes
     let deadline = monotonic () +. float timeout_ms /. 1000. in
     if cancelled () then Error Cancelled
     else
+      let parent = Unix.getpid () in
       let read_end, write_end = Unix.pipe ~cloexec:true () in
       match Unix.fork () with
-      | 0 -> child read_end write_end compute
+      | 0 -> child ~parent ~deadline read_end write_end compute
       | pid -> supervise ~deadline ~cancelled ~max_bytes:(min max_bytes Limits.worker_bytes)
                  read_end write_end pid
       | exception e -> close read_end; close write_end; raise e

@@ -176,6 +176,17 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-24**. The [Phase 33 review](docs/test-audit-operations.md)
+  reproduced a blocked replay worker retaining inherited pipes after
+  its supervisor exited. A worker timer now backs up the parent deadline.
+  Linux also requests termination on parent death. The parent checks
+  the private frame length before allocating the payload. Trusted
+  callbacks and separate host limits remain necessary. No dependency,
+  lock or workflow change. Both manifests passed lint, all 74 locked
+  versions matched the switch and the [advisory revision](https://github.com/ocaml/security-advisories/commit/46477496ea1e86f086371ce1a61ac67398a01b1b)
+  matched the previous review. A scan of added lines found no matches
+  for the sampled credential patterns. It cannot rule out every secret.
+
 - **2026-12-23**. The [Phase 32 replay review](docs/test-audit-indexes.md)
   checked round-local reuse and altered proofs. Both verification
   paths rejected 1,262 changed certificates. Saved-record replay

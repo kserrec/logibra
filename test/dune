@@ -14,9 +14,19 @@
  (modules test_boundary_fuzz)
  (libraries tfl test_support))
 
+; Compile the same supervisor without its public interface for the
+; private pipe tests. No descriptor guessing or public testing hooks.
+(rule
+ (target worker_protocol.ml)
+ (deps ../lib/tfl/operation.ml)
+ (action
+  (with-stdout-to %{target}
+   (progn (echo "open Tfl\n") (cat %{deps})))))
+
 (test
  (name test_operation)
- (modules test_operation)
+ (modules test_operation worker_protocol)
+ (foreign_stubs (language c) (names worker_signals))
  (libraries tfl test_support unix))
 
 (test

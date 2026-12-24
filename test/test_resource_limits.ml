@@ -15,6 +15,36 @@ let distinct i =
   "+(" ^ String.concat "" (List.init 6 bit) ^ ")+X"
 
 let () =
+  test "argument bytes include the conclusion and all premises" (fun () ->
+      let line n="+A+B" ^ String.make (n-4) ' ' in
+      let full=List.init 15 (fun _ -> line 65_536) in
+      List.iter (fun delta ->
+          let result=Safe.check ~premises:(line (65_532+delta)::full) ~conclusion:"+A+B" in
+          if delta<=0 then accepted result
+          else refused ~where:"argument" "Argument source exceeds the 1048576-byte limit" result;
+          let result=Safe.check ~premises:(List.init (1024+delta) (fun _ -> "+A+B"))
+              ~conclusion:"+A+B" in
+          if delta<=0 then accepted result
+          else refused ~where:"argument" "Argument exceeds the 1024-premise limit" result)
+        [-1;0;1]);
+  test "statement byte and visit thresholds use complete rows" (fun () ->
+      (* At 16 labels a complete row can consume 128 bytes or visit 128
+         nodes. A one-unit change moves the estimate by 65,536. *)
+      let label name = Result.get_ok (Statement.parse ("+[" ^ name ^ "]")) in
+      let build sources =
+        Safe.guard (fun () -> Statements.build (Derive.create_work_budget ())
+                       sources (List.hd sources)) in
+      List.iter (fun delta ->
+          let labels=List.init 16 (fun i ->
+              label (if i=0 then String.make (5+delta) 'a' else Printf.sprintf "p%04d" i)) in
+          let bytes=build labels in
+          if delta<=0 then accepted bytes
+          else refused "Statement rows exceed 8388608 bytes" bytes;
+          let names=List.init 16 (fun i -> label ("p" ^ string_of_int i)) in
+          let visits=build (names @ List.init (111+delta) (fun _ -> List.hd names)) in
+          if delta<=0 then accepted visits
+          else refused "Statement table exceeds 8388608 node visits" visits)
+        [-1;0;1]);
   test "rule field count and total bytes have separate refusals" (fun () ->
       let plan body = Rule_engine.plan ~source:"±a*+A\n@term B" ~goal:"±a*+B"
           ~rules:[Rule_syntax.{body;head="±?x+B"}] () in

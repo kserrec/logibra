@@ -23,12 +23,17 @@ let sources () =
   let expected = Result.get_ok (Runtime.compile program) |> Runtime.statements in
   exercise "source" 512 (fun i ->
       let text = match i mod 64 with
-        | 9 -> "--" ^ String.make (Safe.max_source_bytes-3+(i/64 mod 3)) 'x'
-        | 10 -> String.make (Safe.max_program_lines-1+(i/64 mod 3)) '\n'
+        | 9 -> "--" ^ String.make (65_533+(i/64 mod 3)) 'x'
+        | 10 -> String.make (9_998+(i/64 mod 3)) '\n'
         | _ -> mutate i program in
       let accepted = match Runtime.compile text with
         | Ok _ -> true
         | Error errors -> check (errors<>[]) "empty refusal"; List.iter ordinary_failure errors; false in
+      (* Recovery alone cannot notice an off-by-one refusal. These
+         comment-only and empty-line samples straddle exact boundaries. *)
+      (match i mod 64 with
+       | 9 | 10 -> check (accepted=(i/64 mod 3<=1)) "wrong acceptance at source limit"
+       | _ -> ());
       (match F.compile ~path:"input.tfl" text with
        | Ok loaded -> check_eq (F.source loaded) text
        | Error errors -> check (errors<>[]) "empty diagnostic"; List.iter ordinary_diagnostic errors);

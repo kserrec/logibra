@@ -374,7 +374,7 @@ let read_terminal_line ?(terminal_scope = with_raw_terminal) ?output_limit
 let default_editing_reader history ~prompt ~display =
   read_terminal_line history ~prompt ~display
 
-let read_line ?(editing_reader = default_editing_reader) history ~mode ~prompt
+let rec read_line ?(editing_reader = default_editing_reader) history ~mode ~prompt
     ~display =
   let result =
     try
@@ -393,5 +393,11 @@ let read_line ?(editing_reader = default_editing_reader) history ~mode ~prompt
         write "\n";
         Display_limit
   in
-  remember_result history ~mode result;
-  result
+  (* A blank line never owns a reply. Consume it here, before the caller
+     can start a worker or publish a timeout for the line. *)
+  match result with
+  | Line line when String.trim line = "" ->
+      read_line ~editing_reader history ~mode ~prompt ~display
+  | _ ->
+      remember_result history ~mode result;
+      result

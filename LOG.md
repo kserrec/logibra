@@ -4233,3 +4233,27 @@ OCaml 4.14.5. No runtime or test code changed.
   replayed with and without a deadline. No inference semantics,
   proof format or package dependencies changed.
 - Next is [Step 34.1](PLAN.md#phase-34--data-and-embedding).
+
+### Phase 33 follow-up review
+
+- A blocked replay worker kept its pipes open past the deadline after
+  supervisor loss. The child now reserves its own timer and Linux
+  requests termination on parent death. All three parent termination
+  probes released the output pipe. A delayed-parent test also covers
+  inherited signal settings.
+- The parent bounds the private frame before allocating its payload.
+  At the 64 MiB limit this halved parent allocation for a returned
+  string. Small interactive replies showed higher sampled resident
+  memory. The REPL reader now consumes blank input before dispatch.
+- The [review report](docs/test-audit-operations.md) covers all 52
+  shared limits, 34 targeted mutations, 2,080 recovery checks and
+  repeated engine and REPL calls. The installed consumer and timed
+  package checks passed. The two-worker suite exceeded the existing
+  comparison CPU assertion once. All 20 direct calls gave the correct
+  refusal and the unchanged safety executable passed three reruns.
+  The forced single-worker suite passed in 282.34 seconds.
+- Independent reviews exposed six more gaps in the initial tests
+  and two one-byte changes missed by the first large-frame test.
+  The expanded 14-test supervision suite caught all eight mutations
+  and passed three consecutive runs.
+- Next is [Step 34.1](PLAN.md#phase-34--data-and-embedding).

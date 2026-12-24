@@ -15,6 +15,7 @@ val message : stop -> string
     Fork copies memory. External effects (including I/O, descriptor offsets
     and descendants) cannot be rolled back. Do not start threads or children,
     print, write files, or return closures, handles or exception values.
+    The child reserves SIGALRM and ITIMER_REAL for deadline enforcement.
     The caller must own child reaping and supply a prompt, nonraising
     cancellation predicate. See docs/operational-safety.md for OS assumptions.
 

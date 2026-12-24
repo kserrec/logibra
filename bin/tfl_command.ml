@@ -744,7 +744,6 @@ type repl_command =
   | Repl_reload
   | Repl_help
   | Repl_quit
-  | Repl_empty
 
 let command_and_argument line =
   let line = String.trim line in
@@ -891,7 +890,6 @@ let parse_repl_command line =
     else Error (command ^ " does not accept an argument")
   in
   match command with
-  | "" -> Ok Repl_empty
   | "query" -> request (fun source -> Query source)
   | "ask" -> request (fun source -> Ask source)
   | "describe" -> request (fun source -> Describe source)
@@ -1062,7 +1060,6 @@ let repl_step ~json path session line =
       emit_repl_failure ~json "command" Command_status.Input_failure
         [ repl_usage_diagnostic message ];
       Some session
-  | Ok Repl_empty -> Some session
   | Ok Repl_quit ->
       emit_repl_result ~json "quit" Command_status.Success "Goodbye."
         [ ("reason", `String "command") ]; None
@@ -1151,9 +1148,6 @@ let run_repl ~timeout_ms ~json path =
         emit_repl_failure ~json "command" Command_status.Input_failure
           [ diagnostic ];
         loop session
-    (* A blank line never owns a reply, even if a fresh worker would
-       exceed its deadline. Check the same whitespace as the parser. *)
-    | Repl_input.Line line when String.trim line = "" -> loop session
     | Repl_input.Line line ->
         match controlled timeout_ms (fun () ->
             try repl_step ~json path session line with Runtime_json.Output_limit ->

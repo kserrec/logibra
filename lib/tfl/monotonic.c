@@ -6,7 +6,28 @@
 #include <time.h>
 #ifndef _WIN32
 #include <poll.h>
+#include <unistd.h>
 #endif
+#ifdef __linux__
+#include <sys/prctl.h>
+#include <signal.h>
+#endif
+
+/* Linux can also stop the worker immediately when its supervisor
+   disappears. Check the parent after arming to cover death during fork.
+   A private interval timer bounds the worker on all supported systems. */
+CAMLprim value logibra_watch_parent(value parent)
+{
+#ifdef __linux__
+  if (prctl(PR_SET_PDEATHSIG, SIGKILL, 0, 0, 0) != 0)
+    uerror("prctl", Nothing);
+#endif
+#ifndef _WIN32
+  return Val_bool(getppid() == Long_val(parent));
+#else
+  unix_error(ENOSYS, "getppid", Nothing);
+#endif
+}
 
 /* select rejects pipes numbered FD_SETSIZE or higher. Wait on just
    this private descriptor and let the parent recheck on interruption.
