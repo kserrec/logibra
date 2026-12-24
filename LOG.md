@@ -4664,3 +4664,13 @@ OCaml 4.14.5. No runtime or test code changed.
   to find these changes. The host contributes the interval cover.
 - Freeze [cost cases](bench/compare/cost_protocol.md) for explanations
   and scaling.
+
+### Step 37.9
+
+- [Trust experiment](bench/compare/trust.md). Saved six examples each for
+  ZEN, Z3, Logibra and independently checked row receipts. The first
+  preflight rejected equal objects in different key order. Corrected
+  host comparison to sort object keys while preserving array order and
+  reran all six. No external solver proof verification claimed.
+- The native timer also records preparation, repeated query, session
+  edits and replay for the scale experiments.

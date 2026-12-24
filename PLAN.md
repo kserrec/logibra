@@ -133,7 +133,7 @@ revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
 
-**Next is [Step 37.9](#phase-37--comparative-trials)**. Hold Phase 38 until
+**Next is [Step 37.7](#phase-37--comparative-trials)**. Hold Phase 38 until
 all extended trials and their independent review are recorded.
 
 Phases 1–5 shipped
@@ -1552,7 +1552,7 @@ unknowns, unsupported inputs and conflicting decisions. Check translated
 rows and reproduce witnesses in both source versions. Score misses and
 false alarms separately from inconclusive results.
 
-**37.9 · Explanations.** Follow a change, conflict and absence from the
+**37.9 · Explanations. ✅ COMPLETE.** [Results](LOG.md#step-379). Follow a change, conflict and absence from the
 source through a witness and saved artifacts. Time generation and checking
 separately. Identify what each checker trusts and what it can establish.
 
