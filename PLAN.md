@@ -88,8 +88,8 @@ command and JSON engine. [Checks and limits](LOG.md#step-302).
 The [follow-up review](docs/test-audit-explanations.md) covers proof
 selection through identities, scoped source locations and the tests
 that compare displayed evidence to native results.
-**Next is [Step 31.2](#phase-31--testable-programs)**, running
-the versioned test declarations with located results.
+**Next is [Step 31.3](#phase-31--testable-programs)**, saving
+and checking answer and evidence snapshots.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1336,7 +1336,9 @@ isolates tests from facts and specifies signed answers, support for
 either or both signs, absence, refusals, consistency, coverage and
 exact answer sets. [Checks](LOG.md#step-311).
 
-**31.2** Implement `tfl test` with located failures and machine results.
+**31.2 ✅ COMPLETE.** [`tfl test`](docs/program-tests.md) runs
+isolated assertions with located failures and machine results.
+[Checks](LOG.md#step-312).
 
 **31.3** Add versioned answer and evidence snapshots.
 

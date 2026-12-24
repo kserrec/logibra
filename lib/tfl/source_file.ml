@@ -189,6 +189,10 @@ let read_utf8 ~limit path descriptor =
   Result.bind (read_bytes ~limit path descriptor) (fun source ->
       Result.map (fun () -> source) (validate_utf8 path source))
 
+let read_text path =
+  Result.bind (read_bounded path) (fun source ->
+      Result.map (fun () -> source) (validate_utf8 path source))
+
 let line_number = function
   | None -> None
   | Some where ->

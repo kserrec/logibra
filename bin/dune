@@ -31,5 +31,5 @@
 (executable
  (name tfl_command)
  (public_name tfl)
- (modules tfl_command)
+ (modules tfl_command program_suite program_test)
  (libraries tfl tfl_cli_support tfl_repl_support terminal_field yojson))

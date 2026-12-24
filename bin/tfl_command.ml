@@ -32,6 +32,7 @@ module Session = Tfl.Session
 let usage =
   {|Usage:
   tfl check [--json] FILE.tfl
+  tfl test [--json] FILE.tfl SUITE.jsonl
   tfl check [--json] [--max-work N] [--project] PATH/logibra.json
   tfl build [--json] [--max-work N] [--project] PATH/logibra.json
   tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
@@ -1188,6 +1189,15 @@ let run_replay ~json max_work expected =
      "inputs",`String scope;"method",`String s.operation;"outcome",`String s.outcome;
      "bytes",`Int s.bytes]
 
+let run_tests ~json path suite =
+  let operation="test" in
+  let loaded=load_or_fail ~json operation path in
+  match Program_test.run loaded suite with
+  | status,human,fields ->
+      emit_result ~json operation status human (file_field loaded :: fields)
+  | exception Program_suite.Problem e ->
+      emit_failure ~json operation (status_of_source_failures [e]) [source_diagnostic e]
+
 let limit_option flag = function
   | name::n::rest when name=flag -> Some n,rest
   | rest -> None,rest
@@ -1200,6 +1210,8 @@ let main () =
   | Ok (json, ([ "--help" ] | [ "-h" ])) ->
       emit_result ~json "help" Command_status.Success usage
         [ ("usage", `String usage) ]
+  | Ok (json, ["test";path;suite]) -> run_tests ~json path suite
+  | Ok (json, "test"::_) -> usage_failure ~json "expected test [--json] FILE.tfl SUITE.jsonl"
   | Ok (json, [ "check"; path ])
     when Filename.basename path <> "logibra.json" && path <> "--project" && path <> "--max-work" ->
       run_check ~json path

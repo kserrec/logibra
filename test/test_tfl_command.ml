@@ -265,11 +265,15 @@ let replace_file path contents =
   output_string channel contents;
   close_out channel
 
-let with_temp contents run =
-  let path, channel = Filename.open_temp_file "logibra-command-" ".tfl" in
+let with_extension suffix contents run =
+  let path, channel = Filename.open_temp_file "logibra-command-" suffix in
   output_string channel contents;
   close_out channel;
   Fun.protect ~finally:(fun () -> Sys.remove path) (fun () -> run path)
+
+let with_temp contents run = with_extension ".tfl" contents run
+let with_jsonl contents run = with_extension ".jsonl" contents run
+let suite cases = String.concat "\n" ({|{"schema":"logibra-tests-1"}|}::cases) ^ "\n"
 
 let json output = Yojson.Safe.from_string output
 
@@ -370,6 +374,88 @@ let count_char text wanted =
     0 text
 
 let () =
+  test "test runs both published suites and reports all checked outcomes" (fun () ->
+      let open Yojson.Safe.Util in
+      let examples=if Sys.file_exists "../examples/readers.tfl" then "../examples" else "examples" in
+      List.iter (fun (base,count) ->
+          let path=Filename.concat examples base in
+          let args=[path^".tfl";path^".test.jsonl"] in
+          let code,out,err=run_from_streams "." ("test"::"--json"::args) in
+          let r=json out in
+          let rows=member "tests" r |> to_list in
+          check (code=0 && err="" && string_field "operation" r="test" &&
+                 int_field "passed" r=count && int_field "failed" r=0 &&
+                 List.length rows=count && List.for_all (fun a ->
+                   bool_field "passed" a && member "expected" a=member "actual" a) rows)
+            ("unexpected test result for "^base);
+          let code,human=run_from "." ("test"::args) in
+          check (code=0 && contains human (string_of_int count^" passed, 0 failed")) "summary")
+        ["readers",7;"disputed",6]);
+  test "assertions cannot supply premises, introduce names or change subsequent tests" (fun () ->
+      let open Yojson.Safe.Util in
+      let cases=suite [
+          "";{|   {"name":"±a*+A","method":"signed-ask","query":"±a*+A","expect":"yes"}|};
+          {|{"name":"still open","method":"signed-ask","query":"±a*+A","expect":"open"}|};
+          {|{"name":"not declared","method":"signed-ask","query":"±x*+A","expect":{"refusal":"name_resolution","where":"query"}}|};
+          {|{"name":"unknown is not false","method":"support","query":"±a*+A","expect":"opposed-only"}|};
+          {|{"name":"no new candidate","method":"signed-find","query":"±?who+A","expect":{"coverage":"complete","answers":{"a*":"open"}}}|};
+          {|{"name":"limited","method":"signed-ask","query":"±a*+A","max_work":1,"expect":{"refusal":"resource_limit","where":"program"}}|};
+          {|{"name":"wrong method","method":"signed-ask","query":"±a*+(Read+A)","expect":{"refusal":"lexical","where":"query"}}|}] in
+      with_temp "@object a*\n@term A\n" (fun path -> with_jsonl cases (fun tests ->
+          let code,out,err=run_from_streams "." ["test";"--json";path;tests] in
+          let r=json out in
+          let rows=member "tests" r |> to_list in
+          check (code=1 && err="" && string_field "status" r="test-failed"
+                 && int_field "failed" r=3 && int_field "passed" r=4
+                 && List.map (member "reason") rows =
+                    [`String "wrong_verdict";`Null;`Null;`String "wrong_support";`Null;`Null;`String "wrong_refusal"]
+                 && int_field "line" (List.hd rows)=3 && int_field "column" (List.hd rows)=4 &&
+                 member "actual" (List.hd rows)=`String "open") "self-support or mislabeled refusal";
+          let status,human=run_from "." ["test";path;tests] in
+          check (status=1 && contains human (tests^":3:4") && contains human "wrong_verdict" &&
+                 contains human "4 passed, 3 failed") "unlocated failure")));
+  test "answer sets separate lost names, wrong signs, coverage and unchecked order" (fun () ->
+      let open Yojson.Safe.Util in
+      let row n tail=Printf.sprintf
+          {|{"name":"case%d","method":"signed-find","query":"±?who+Reader","expect":%s}|} n tail in
+      let cases=suite (List.mapi row [
+          {|{"coverage":"complete","answers":{"Cal*":"open","Ada*":"yes","Ben*":"no"}}|};
+          {|{"coverage":"complete","answers":{"Ada*":"yes","Cal*":"open"}}|};
+          {|{"coverage":"complete","answers":{"Ada*":"yes","Ben*":"no","Cal*":"open","Dee*":"yes"}}|};
+          {|{"coverage":"complete","answers":{"Ada*":"yes","Ben*":"no","Cal*":"no"}}|};
+          {|{"coverage":"complete","answers":{"Ada*":"yes","Ben*":"no","Cal*":"open"}},"max_work":20000|};
+          {|{"coverage":"work_limit","answers":{"Ada*":"yes"},"unchecked":["Cal*","Ben*"]},"max_work":20000|};
+          {|{"coverage":"complete","consistency":"inconsistent","answers":{}}|}]) in
+      with_temp "±Ada*+(+Reader−Staff)\n±Ben*−Reader\n±Cal*+Staff\n+Reader+Staff\n" (fun path ->
+          with_jsonl cases (fun tests ->
+              let code,out=run_from "." ["test";path;tests;"--json"] in
+              check (code=1 && (json out |> member "tests" |> to_list |> List.map (member "reason"))=
+                     [`Null;`String "unexpected_binding";`String "missing_binding";`String "wrong_binding";
+                      `String "wrong_coverage";`String "wrong_unchecked";`String "wrong_consistency"])
+                "collapsed set failure")) );
+  test "test rejects invalid declarations and limits atomically" (fun () ->
+      let open Yojson.Safe.Util in
+      let valid={|{"name":"ok","method":"signed-consistency","expect":"consistent"}|} in
+      with_temp "±a*+A\n" (fun path ->
+          let invalid input =
+            with_jsonl input (fun tests ->
+                let code,out,err=run_from_streams "." ["test";"--json";path;tests] in
+                let r=json out in
+                check (code=2 && err="" && not (bool_field "ok" r) && member "tests" r=`Null
+                       && (member "errors" r |> index 0 |> member "source")=`String tests)
+                  "partial or successful run of invalid suite") in
+          List.iter (fun line -> invalid (suite [valid;line])) [
+            valid;valid^" // ignored";"{";"\255";String.make 80 '[';
+            {|{name:"bad","method":"signed-consistency","expect":"consistent"}|};
+            {|{"name":"x","method":"signed-ask","query":"±a*+A","expect":"yes","expect":"no"}|};
+            {|{"name":"x","method":"support","query":"±a*+A","premises":["±a*+A"],"expect":"both"}|};
+            {|{"name":"x","method":"signed-consistency","expect":{"refusal":"internal","where":null}}|};
+            {|{"name":"x","method":"signed-find","query":"±?x+A","expect":{"coverage":"work_limit","answers":{"a*":"yes"},"unchecked":["a*"]}}|};
+            {|{"name":"x","method":"signed-find","query":"±?x+A","expect":{"coverage":"complete","answers":{"a*":"yes","a*":"no"}}}|}];
+          invalid (suite []); invalid {|{"schema":"future"}|};
+          invalid (suite (List.init 17 (fun i -> Printf.sprintf
+              {|{"name":"%d","method":"signed-consistency","expect":"consistent"}|} i)));
+          invalid (String.make 1048577 ' ')));
   test "public outcome classes have stable exit statuses" (fun () ->
       check (Command_status.exit_code Success = 0) "success";
       check (Command_status.exit_code Non_entailment = 1) "non-entailment";

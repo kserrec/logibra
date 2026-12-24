@@ -1,5 +1,26 @@
 # Testing Term Logibra programs
 
+Run the [reader suite](../examples/readers.test.jsonl) from a checkout.
+
+```sh
+opam exec -- dune exec tfl -- test examples/readers.tfl examples/readers.test.jsonl
+```
+
+Each result starts with the suite path and the assertion's physical
+line and column. A failure shows the expected and actual observations.
+The runner continues after a failed comparison. In scripts use
+`--json` to get one record with `test_schema`, `file`, `suite`,
+`passed`, `failed` and `tests`. Each test gives its name, method,
+location, span, pass flag, mismatch reason, expected and actual
+observations and work when available. A completed comparison has
+`ok:true`. Exit 0 means all cases passed. Exit 1 with `test-failed`
+means at least one assertion failed. Bad input exits 2. An internal
+failure exits 4. Neither produces a partial suite report.
+
+For an offline failure example, change Cal's expected `open` to
+`yes` in a copy of the reader suite. The result on line 5 is
+`wrong_verdict`. The all-readers case still reports Cal as open.
+
 ## Assertion contract
 
 A test checks the answer from a specific method on a separately compiled
@@ -85,3 +106,15 @@ program's valid record. Each must fail for its own reason.
 This version covers single-file programs and the four host operations
 above. It introduces no TFL syntax or inference rule. Project linking,
 session scripts and host-supplied rule sets are outside the fixture.
+
+## Limits
+
+Each input must be a regular UTF-8 file of at most one MiB. The suite
+allows 10,000 physical lines, 128 cases, 256 bytes per test name,
+eight levels of JSON nesting and at most 32,768 entries in each list
+of expected or unchecked names. The sum of the case allowances cannot
+exceed 128,000,000 units, enough for 16 default cases. Set smaller
+limits for larger suites. An operation and its independent evidence
+check each use the case allowance. The combined human and JSON case
+displays have a separate eight MiB limit. Limits on the suite or its
+display produce an input error before any result is emitted.

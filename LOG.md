@@ -4038,3 +4038,15 @@ OCaml 4.14.5. No runtime or test code changed.
   all six disputed cases against the existing JSON engine. The contract
   records how to falsify a claim, a set, coverage and a saved proof.
   Next is [Step 31.2](PLAN.md#phase-31--testable-programs).
+
+### Step 31.2
+
+- Added [`tfl test`](docs/program-tests.md) with a read-only compiled
+  program and prevalidated suite. Each observation uses its native
+  operation and successful results pass the evidence checker before
+  comparison. Refusals match on both class and input label.
+- Both example suites passed. The command tests caught a self-support
+  attempt, changed membership, a missing or extra name, changed coverage,
+  reordered unchecked names, a different refusal and malformed suites.
+  All 56 command groups, 12 source-file groups and 203 engine checks
+  passed. Next is [Step 31.3](PLAN.md#phase-31--testable-programs).

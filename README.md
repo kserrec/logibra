@@ -176,6 +176,16 @@ one book and keeping another changes the answer.
 opam exec -- dune exec tfl -- why-not examples/readers.tfl '±?who+Reader'
 ```
 
+## Test a program
+
+Run [versioned assertions](docs/program-tests.md) against a separate
+file of facts. This example checks the three named answers, consistency,
+an unsupported question and a deliberately limited search.
+
+```sh
+opam exec -- dune exec tfl -- test examples/readers.tfl examples/readers.test.jsonl
+```
+
 ## Which non-staff readers read a named book?
 
 Run the [reading-list example](docs/filters.md#run-the-example) from the checkout.

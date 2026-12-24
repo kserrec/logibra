@@ -43,6 +43,10 @@ val read_bytes : limit:int -> string -> Unix.file_descr -> (string, diagnostic) 
 (** As [read_bytes], with UTF-8 validation and located text diagnostics. *)
 val read_utf8 : limit:int -> string -> Unix.file_descr -> (string, diagnostic) result
 
+(** Read one regular UTF-8 file within the program byte limit, without
+    interpreting it as a program. The caller selects the file format. *)
+val read_text : string -> (string, diagnostic) result
+
 val load : string -> (loaded, diagnostic list) result
 
 (** Validate in-memory UTF-8 source using the file limits. The path is

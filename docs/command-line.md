@@ -74,6 +74,7 @@ Other commands default to human-readable output.
 
 ```text
 tfl check [--json] FILE.tfl
+tfl test [--json] FILE.tfl SUITE.jsonl
 tfl check [--json] [--max-work N] [--project] PATH/logibra.json
 tfl build [--json] [--max-work N] [--project] PATH/logibra.json
 tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
@@ -105,6 +106,13 @@ malformed bytes use `\xNN`, while C1, Unicode bidirectional, and zero-width form
 controls use `\u{NNNN}`. Ordinary well-formed UTF-8 remains unchanged. A hostile filename
 therefore cannot clear or retitle the terminal, create a terminal hyperlink, or forge
 another output line.
+
+### `test`
+
+Run a [separate assertion suite](program-tests.md) against a single
+compiled program. The runner reports the assertion's location and the
+specific comparison that failed. It never compiles the expectations
+as facts. A completed suite returns a `tests` array in JSON mode.
 
 ### Saving and replaying evidence
 
@@ -429,6 +437,7 @@ failure record, and exits with status `2` or `4`.
 |---:|---|---|
 | `0` | `success` | The file checked, a project checked or built, rendering succeeded, a query received positive support or a named enumeration completed without conflict. A support selection finished or a complete integrity scan found no violations. |
 | `1` | `logical-non-entailment` | A complete query method established the contradictory or found support for neither side, or the compared propositions disagree. |
+| `1` | `test-failed` | A suite ran and at least one assertion failed. |
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, or proposition input failed. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
