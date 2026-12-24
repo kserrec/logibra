@@ -4026,3 +4026,15 @@ OCaml 4.14.5. No runtime or test code changed.
   the file command, REPL and engine. Additional checks covered 816
   combinations of identity paths and 3,072 traces with both signs.
   Next is [Step 31.1](PLAN.md#phase-31--testable-programs).
+
+### Step 31.1
+
+- Defined [separate assertion files](docs/program-tests.md) with an
+  explicit method and a version header. No assertion supplies a fact.
+  The first workload covers readers and disputed evidence, including
+  an open answer, independent signs, an unsupported predicate and the
+  unchecked suffix after 20,000 units.
+- Before implementing the runner, checked all seven reader cases and
+  all six disputed cases against the existing JSON engine. The contract
+  records how to falsify a claim, a set, coverage and a saved proof.
+  Next is [Step 31.2](PLAN.md#phase-31--testable-programs).

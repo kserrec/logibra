@@ -88,8 +88,8 @@ command and JSON engine. [Checks and limits](LOG.md#step-302).
 The [follow-up review](docs/test-audit-explanations.md) covers proof
 selection through identities, scoped source locations and the tests
 that compare displayed evidence to native results.
-**Next is [Step 31.1](#phase-31--testable-programs)**, specifying
-assertions and separating test declarations from facts.
+**Next is [Step 31.2](#phase-31--testable-programs)**, running
+the versioned test declarations with located results.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1331,8 +1331,10 @@ from the same formal evidence in both interfaces.
 
 ### Phase 31 — Testable programs
 
-**31.1** Specify assertions for signed support, both, neither, refusal, consistency,
-coverage and answer sets. Isolate test declarations from facts.
+**31.1 ✅ COMPLETE.** The [assertion contract](docs/program-tests.md)
+isolates tests from facts and specifies signed answers, support for
+either or both signs, absence, refusals, consistency, coverage and
+exact answer sets. [Checks](LOG.md#step-311).
 
 **31.2** Implement `tfl test` with located failures and machine results.
 

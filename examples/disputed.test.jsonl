@@ -1,0 +1,7 @@
+{"schema":"logibra-tests-1"}
+{"name":"Both signs survive","method":"support","query":"±a*+Reader","expect":"both"}
+{"name":"Missing evidence is open","method":"support","query":"±a*+Book","expect":"neither"}
+{"name":"Only the requested sign","method":"support","query":"±b*+Book","expect":"supported-only"}
+{"name":"Only the opposite sign","method":"support","query":"±b*−Book","expect":"opposed-only"}
+{"name":"Classical inconsistency","method":"signed-consistency","expect":"inconsistent"}
+{"name":"Classical conflict","method":"signed-ask","query":"±b*+Book","expect":"conflict"}

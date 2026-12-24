@@ -1,0 +1,8 @@
+{"schema":"logibra-tests-1"}
+{"name":"The readers can coexist","method":"signed-consistency","expect":"consistent"}
+{"name":"Ada reads","method":"signed-ask","query":"±Ada*+Reader","expect":"yes"}
+{"name":"Ben is excluded","method":"signed-ask","query":"±Ben*+Reader","expect":"no"}
+{"name":"Cal remains open","method":"signed-ask","query":"±Cal*+Reader","expect":"open"}
+{"name":"All named readers","method":"signed-find","query":"±?who+Reader","expect":{"coverage":"complete","answers":{"Ada*":"yes","Ben*":"no","Cal*":"open"}}}
+{"name":"A limited scan","method":"signed-find","query":"±?who+Reader","max_work":20000,"expect":{"coverage":"work_limit","answers":{"Ada*":"yes"},"unchecked":["Ben*","Cal*"]}}
+{"name":"Relations need another method","method":"signed-ask","query":"±Ada*+(Read+Book)","expect":{"refusal":"outside_fragment","where":"query"}}
