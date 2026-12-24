@@ -20,6 +20,8 @@ jobs:
       - run: opam exec -- dune test
       - name: offline examples and evidence replay
         run: opam exec -- dune build @examples/offline --sandbox=copy --force
+      - name: check Logibra trials and recorded comparison results
+        run: opam exec -- dune build @bench/trials/recorded --sandbox=copy --force
 
       # Dotenv names are opaque secret containers regardless of where they
       # appear or which suffix they use. Check both the ignore contract and

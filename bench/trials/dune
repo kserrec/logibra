@@ -1,0 +1,12 @@
+(executable
+ (name trial)
+ (libraries tfl yojson unix))
+
+; CI checks all Logibra requests and the recorded observations without
+; requiring a Racket distribution or optional solver on the build machine.
+(rule
+ (alias recorded)
+ (deps run.py checks.py programs.py expected.json classes.json README.md)
+ (action
+  (run python3 -ESB run.py --recorded --trial %{exe:trial.exe}
+   --tfl %{exe:../../bin/tfl_command.exe})))

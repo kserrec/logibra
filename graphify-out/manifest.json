@@ -1,8 +1,8 @@
 {
   ".github/workflows/ci.yml": {
-    "mtime": 1798144567.0523388,
-    "seen": 1798144601.7268722,
-    "ast_hash": "5ccd488f467d3b56c66b3917166bd598",
+    "mtime": 1798145666.750446,
+    "seen": 1798145693.3065906,
+    "ast_hash": "30fe93c2d1de2e772c11e77c40403573",
     "semantic_hash": ""
   },
   "bench/cfr.ml": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798144717.5295851,
-    "seen": 1798144794.1763964,
-    "ast_hash": "60f42bb6c90f976cc901ba6cbd208926",
+    "mtime": 1798145692.4956274,
+    "seen": 1798145693.345041,
+    "ast_hash": "f7064510972d835fad2bcf7964da3afc",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798144717.5285852,
-    "seen": 1798144794.1765842,
-    "ast_hash": "fdb70d4d78e89b2593d93dffe637e6dc",
+    "mtime": 1798145692.3726237,
+    "seen": 1798145693.3451438,
+    "ast_hash": "906c22880cc6122188b65636447b781e",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2440,6 +2440,54 @@
     "mtime": 1798144536.0195794,
     "seen": 1798144601.7300098,
     "ast_hash": "4ff08db3e23f45647c177d24ae02b3b3",
+    "semantic_hash": ""
+  },
+  "bench/trials/checks.py": {
+    "mtime": 1798145574.6080992,
+    "seen": 1798145693.307916,
+    "ast_hash": "0d032b27f89ec68eb82bc044c22ab199",
+    "semantic_hash": ""
+  },
+  "bench/trials/classes.json": {
+    "mtime": 1798145630.5861418,
+    "seen": 1798145693.3079228,
+    "ast_hash": "0a00d0ab8c4d926abf38929b52581ace",
+    "semantic_hash": ""
+  },
+  "bench/trials/expected.json": {
+    "mtime": 1798145383.264865,
+    "seen": 1798145693.307928,
+    "ast_hash": "2aa8e0fa98b91ec975e5bb69031e2938",
+    "semantic_hash": ""
+  },
+  "bench/trials/programs.py": {
+    "mtime": 1798145574.6082644,
+    "seen": 1798145693.307933,
+    "ast_hash": "a2b0e5a1fec3ed96e82375aa295ab45e",
+    "semantic_hash": ""
+  },
+  "bench/trials/run.py": {
+    "mtime": 1798145650.1157815,
+    "seen": 1798145693.3079379,
+    "ast_hash": "7290c93e846e36e29d6855a908629e84",
+    "semantic_hash": ""
+  },
+  "bench/trials/trial.ml": {
+    "mtime": 1798145496.54429,
+    "seen": 1798145693.3079429,
+    "ast_hash": "fbcc14ced065004c1016ac0a5b1f2ad0",
+    "semantic_hash": ""
+  },
+  "bench/trials/README.md": {
+    "mtime": 1798145650.1159647,
+    "seen": 1798145693.3453097,
+    "ast_hash": "27aea06956d1e402e8bbcc406eff7237",
+    "semantic_hash": ""
+  },
+  "bench/trials/protocol.md": {
+    "mtime": 1798145392.0232897,
+    "seen": 1798145693.3453138,
+    "ast_hash": "1101feebc21c3476c51808a3dcad6825",
     "semantic_hash": ""
   }
 }

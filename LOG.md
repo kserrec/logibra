@@ -4525,3 +4525,22 @@ OCaml 4.14.5. No runtime or test code changed.
   Neither enters the opam, install or production dependency graph.
   The installed versions matched local package index candidates.
   Security advisory status is unverified.
+
+### Step 37.2
+
+- Both programs matched all 16 eligibility answers against the fixed
+  targets and exhaustive local models. Replayed four Logibra records,
+  checked low-budget refusal and rejected a truncated copy of each.
+- A probe of the Racket parse/eval route returned no row for a matching
+  fact because the predicate key included a location. Used quoted
+  predicates there and checked the same unquoted clauses with the
+  ordinary Datalog reader. Both executions agreed on all snapshots.
+  The spelling reverses the source size ordering.
+- [Recorded](bench/trials/classes.json) nine fresh-process pairs and
+  nine batches of 20 in-process requests per revision. The speed
+  ordering varies in the warm case. Logibra supplies checked evidence,
+  while the comparison driver combines positive and opposition tuples.
+- The isolated CI target reruns Logibra and validates the observations.
+  It detected all six sampled recording edits. Four duplicate, misplaced
+  or malformed tuple probes were also rejected. Live comparisons remain
+  an explicit offline run with the external tools installed.
