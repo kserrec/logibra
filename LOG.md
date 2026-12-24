@@ -4544,3 +4544,19 @@ OCaml 4.14.5. No runtime or test code changed.
   It detected all six sampled recording edits. Four duplicate, misplaced
   or malformed tuple probes were also rejected. Live comparisons remain
   an explicit offline run with the external tools installed.
+
+### Step 37.3
+
+- All 64 ordered pair states agreed across Logibra, Racket Datalog,
+  the fixed targets and independent walks through four links. The
+  ordinary Datalog language reader also matched both returned signs.
+  Opposing support survived the cycle and both edits.
+- Checked parent counts and actual middle bindings for desk to lead.
+  Both initial paths survived adding the back edge. After one deletion
+  only legal remained. The second removed the last path.
+- [Recorded](bench/trials/routes.json) every sample and the two
+  Datalog answer sets. Logibra had lower warm medians on these inputs.
+  Datalog used fewer bytes. No demonstrated expressiveness or edit
+  advantage for TFL on reachability.
+- The isolated target passed for both tasks. Rejected six edits per
+  recording to sources, returned answers, work, size and sample count.

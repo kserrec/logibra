@@ -29,4 +29,30 @@ def classes(stage):
     return encode(request), [datalog]
 
 
-PROGRAMS = {"classes": classes}
+def routes(stage):
+    edges = [("desk", "ops"), ("ops", "lead"), ("desk", "legal"), ("legal", "lead")]
+    if stage >= 1:
+        edges.append(("lead", "ops"))
+    if stage >= 2:
+        edges.remove(("ops", "lead"))
+    if stage >= 3:
+        edges.remove(("legal", "lead"))
+
+    facts = [f"±{a}*+(Direct±{b}*)" for a, b in edges] + ["±lead*−(Reach±ops*)"]
+    rules = [
+        dict(body=["±?x+(Direct±?y)"], head="±?x+(Reach±?y)"),
+        dict(body=["±?x+(Reach±?m)", "±?m+(Direct±?y)"], head="±?x+(Reach±?y)"),
+    ]
+    request = dict(task="routes", source="\n".join(facts), rules=rules,
+                   conditions=["±?from+(Reach±?to)"], columns=["?from", "?to"])
+    clauses = [f'"direct"({a},{b}).' for a, b in edges] + [
+        '"denied"(lead,ops).',
+        '"reach"(X,Y) :- "direct"(X,Y).',
+        '"reach"(X,Y) :- "reach"(X,M), "direct"(M,Y).',
+        '"reach"(X,Y)?',
+        '"denied"(X,Y)?',
+    ]
+    return encode(request), ["\n".join(clauses)]
+
+
+PROGRAMS = {"classes": classes, "routes": routes}

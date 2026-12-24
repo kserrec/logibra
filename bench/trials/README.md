@@ -102,3 +102,43 @@ and 668.120–870.722 ms respectively. That gap includes Racket startup
 and loading its libraries. Warm samples ranged from 0.279–1.427 and
 0.650–1.556 ms. The warm medians favor different programs on different
 revisions. The clearest gain here is the checked explanation.
+
+## Escalation routes
+
+[Raw inputs and observations](routes.json)
+
+| Revision | Input bytes | Work | Evidence bytes | Fresh ms | Warm ms |
+|---|---:|---:|---:|---:|---:|
+| routes 0 | 359 / 208 | 355335 | 11673 | 4.877 / 720.109 | 0.848 / 1.339 |
+| routes 1 | 383 / 228 | 357015 | 15496 | 5.275 / 813.715 | 0.962 / 2.081 |
+| routes 2 | 359 / 208 | 355922 | 12083 | 5.877 / 928.066 | 1.070 / 1.354 |
+| routes 3 | 333 / 186 | 248657 | 9921 | 5.590 / 863.531 | 0.575 / 0.873 |
+
+Both sides matched **64 pair states**, with no refusals. Five, nine,
+six and three pairs respectively had positive support. The explicit
+denial of lead→ops remained present. Adding that direct edge changed
+the answer from opposed-only to both and enabled the two self-routes.
+Withdrawing ops→lead broke the cycle. Only the second withdrawal
+removed the last path from desk to lead.
+
+Both programs start with four edges, one denial and two rules. Each
+edit changes one edge. Logibra asks for the full two-column selection
+in one call, including the query and column names in 65 bytes of JSON.
+Datalog asks for two relations in 28 bytes and the host restores the
+four-state table over the known catalog. Datalog expresses the recursion
+directly and has the smaller input on every revision, even with quotes.
+There is **no demonstrated TFL advantage for expressing reachability**
+or maintaining these links. Logibra gives the caller both signs and
+the missing pairs together.
+
+The first Logibra record cites two distinct applications for desk→lead,
+one through ops and one through legal. Each has two parents. The
+[checks](checks.py) follow the proof bindings across the edits and
+require the legal route alone and then no support. Datalog returned
+the endpoint once in each of the first three snapshots. A path trace
+would require more work from that caller.
+
+Fresh samples ranged from 4.365–9.382 and 669.413–1093.276 ms. Warm
+samples ranged from 0.513–1.418 and 0.793–3.302 ms. Logibra had lower
+warm medians on all four snapshots against this particular Racket
+interpreter. Four teams give no evidence about scaling.

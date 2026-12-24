@@ -10,7 +10,7 @@ import sys
 import tempfile
 from time import perf_counter_ns
 
-from checks import NORMALIZE, TARGETS, require
+from checks import NORMALIZE, TARGETS, explanations, require
 from programs import PROGRAMS, encode
 
 HERE = Path(__file__).resolve().parent
@@ -117,6 +117,7 @@ def check(task, mode):
         target = TARGETS[task](stage, expected)
         source, other = PROGRAMS[task](stage)
         work, size, record = replay(source, target)
+        explanations(stage, json.loads(source), record)
         result = dict(inputs=[source, other], work=work, bytes=size)
         if mode == "recorded":
             prior = saved[stage]

@@ -50,5 +50,60 @@ def classify(answers):
             for p in PEOPLE}
 
 
-TARGETS = {"classes": classes}
-NORMALIZE = {"classes": classify}
+TEAMS = {"d": "desk", "o": "ops", "l": "lead", "g": "legal"}
+
+
+def routes(stage, target):
+    # Test full walks against the edge list, with no reachability rules.
+    edges = ["do ol dg gl", "do ol dg gl lo", "do dg gl lo", "do dg lo"][stage].split()
+    positive = set()
+    for length in range(1, 5):
+        for walk in product(TEAMS, repeat=length+1):
+            if all(x+y in edges for x, y in zip(walk, walk[1:])):
+                positive.add(walk[0]+walk[-1])
+    require(sorted(positive) == target, (stage, positive, target))
+    expected = {a+" "+b: "neither" for a, b in product(TEAMS.values(), repeat=2)}
+    for a, b in target:
+        expected[TEAMS[a]+" "+TEAMS[b]] = "supported-only"
+    expected["lead ops"] = "opposed-only" if stage == 0 else "both"
+    return expected
+
+
+def reach(answers):
+    pos, neg = tuples(answers, 2, TEAMS.values())
+    state = {(False, False): "neither", (False, True): "opposed-only",
+             (True, False): "supported-only", (True, True): "both"}
+    return {" ".join(pair): state[pair in pos, pair in neg]
+            for pair in product(TEAMS.values(), repeat=2)}
+
+
+def explanations(stage, program, record):
+    request = record["request"]
+    result = record["evidence"][1]
+    if program["task"] == "classes":
+        require(request == ["Signed_find", dict(source=program["source"], query=program["query"],
+                                                limit=8000000)], request)
+        require(result["coverage"] == ["Complete"], "partial classification")
+        if stage == 0:
+            rows = {r["candidate"]["key"][0]: r["evidence"]["result"]["answer"][1]
+                    for r in result["rows"]}
+            require(rows["ada"]["positive"][0] == "Closed", "missing refutation")
+            require(all(rows["cal"][sign][0] == "Model" for sign in ("positive", "negative")),
+                    "missing model for Cal")
+    elif program["task"] == "routes":
+        require(request == ["Selection", program["source"], program["rules"],
+                            program["conditions"], program["columns"]], request)
+        steps = {s["id"]: s for s in result["evidence"]["steps"]}
+        row, = [r for r in result["rows"] if dict(r["binding"]) ==
+                {"?from": ["desk", True], "?to": ["lead", True]}]
+        via = []
+        for step_id in row["checks"][0]["support"]:
+            reason, proof = steps[step_id]["reason"]
+            require(reason == "Applied" and proof["rule_id"] == 2 and len(proof["parents"]) == 2,
+                    "missing rule parents")
+            via.append(dict(proof["binding"])["?m"][0])
+        require(sorted(via) == [["legal", "ops"], ["legal", "ops"], ["legal"], []][stage], via)
+
+
+TARGETS = {"classes": classes, "routes": routes}
+NORMALIZE = {"classes": classify, "routes": reach}

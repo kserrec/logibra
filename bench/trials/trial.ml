@@ -21,10 +21,23 @@ let classes input =
       fst row.candidate.key, `String (Runtime.answer_verdict_name verdict)) result.rows in
   `Assoc answer, result.spent, Signed_find {source;query;limit}, Signed_rows result
 
+let routes input =
+  let strings key obj = member key obj |> to_list |> List.map to_string in
+  let source = text "source" input in
+  let rules = member "rules" input |> to_list |> List.map (fun r ->
+      Rule_syntax.{body=strings "body" r; head=text "head" r}) in
+  let conditions = strings "conditions" input and columns = strings "columns" input in
+  let result = ok (Support_query.select ~rules (compile source) conditions ~columns) in
+  let answer = List.map (fun (group:Support_query.group) ->
+      String.concat " " (List.map fst group.values), `String (Support.name group.state))
+      result.groups in
+  `Assoc answer, result.work, Selection (source,rules,conditions,columns), Groups result
+
 let solve source =
   let input = J.from_string source in
   match text "task" input with
   | "classes" -> classes input
+  | "routes" -> routes input
   | _ -> failwith "Unexpected fixture"
 
 let record request evidence =
