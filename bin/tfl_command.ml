@@ -32,6 +32,7 @@ module Session = Tfl.Session
 let usage =
   {|Usage:
   tfl check [--json] FILE.tfl
+  tfl format [--json] FILE.tfl
   tfl test [--json] [--snapshot SAVED.jsonl] FILE.tfl SUITE.jsonl
   tfl test --record FILE.tfl SUITE.jsonl
   tfl check [--json] [--max-work N] [--project] PATH/logibra.json
@@ -62,6 +63,7 @@ special characters.
 
 Evidence writes the entire source and proof as JSON. Replay reads one
 record on standard input. Success means the evidence checked.
+Format writes the checked source to stdout and leaves the file alone.
 Test --record writes the entire source, answers and proofs to stdout.
 
 Projects require an explicit logibra.json path. Build --json emits the
@@ -411,6 +413,32 @@ let run_check ~json path =
     Printf.sprintf "%s: OK (%s)" (escape_terminal_field path) (loaded_counts loaded)
   in
   emit_result ~json "check" Command_status.Success human (loaded_fields loaded)
+
+let format_to_terminal = Unix.isatty Unix.stdout
+
+let run_format ~json path =
+  let loaded = load_or_fail ~json "format" path in
+  let reject status class_name message =
+    emit_failure ~json "format" status [unlocated_diagnostic ~class_name ~message ~source:path] in
+  match Tfl_format.format loaded with
+  | Error (kind,message) ->
+      let status = if kind = Tfl.Source_file.Internal then Command_status.Internal_failure
+        else Command_status.Input_failure in
+      reject status (Tfl.Source_file.kind_name kind) message
+  | Ok source when json ->
+      output_json (success_json "format" Command_status.Success
+        [file_field loaded; "source",`String source])
+  | Ok source ->
+      (* A source stream must keep the bytes in comments. Refuse unsafe
+         terminal display instead of silently escaping the program. *)
+      if format_to_terminal then (
+        let visible = String.mapi (fun i -> function
+            | '\n' | '\t' -> ' '
+            | '\r' when i+1 < String.length source && source.[i+1]='\n' -> ' '
+            | c -> c) source in
+        if escape_terminal_field visible <> visible then
+          reject Command_status.Input_failure "terminal" "Redirect formatted source to a file");
+      send Standard source
 
 let run_project ~json ~max_work operation path =
   let module M = Tfl.Modules in
@@ -1281,6 +1309,7 @@ let dispatch ~initial_json = function
       run_tests ~json Program_snapshot.Plain path suite
   | Ok (json, "test"::_) ->
       usage_failure ~json "expected test [--json] [--snapshot SAVED.jsonl] FILE.tfl SUITE.jsonl or test --record FILE.tfl SUITE.jsonl"
+  | Ok (json, [ "format"; path ]) -> run_format ~json path
   | Ok (json, [ "check"; path ])
     when Filename.basename path <> "logibra.json" && path <> "--project" && path <> "--max-work" ->
       run_check ~json path

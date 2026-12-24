@@ -80,6 +80,7 @@ Other commands default to human-readable output.
 
 ```text
 tfl check [--json] FILE.tfl
+tfl format [--json] FILE.tfl
 tfl test [--json] [--snapshot SAVED.jsonl] FILE.tfl SUITE.jsonl
 tfl test --record FILE.tfl SUITE.jsonl
 tfl check [--json] [--max-work N] [--project] PATH/logibra.json
@@ -113,6 +114,22 @@ malformed bytes use `\xNN`, while C1, Unicode bidirectional, and zero-width form
 controls use `\u{NNNN}`. Ordinary well-formed UTF-8 remains unchanged. A hostile filename
 therefore cannot clear or retitle the terminal, create a terminal hyperlink, or forge
 another output line.
+
+### `format`
+
+`tfl format examples/readers.tfl` writes checked UTF-8 source to standard
+output. To save a copy, redirect to a **different** file. The shell
+truncates a redirection target before the command begins. With `--json`,
+read the `source` field of the successful `format` result.
+
+Formatting uses the single-file `check` grammar. It prints compact signs
+and terms and one space before a trailing comment. It keeps blank lines,
+comment text and line endings. Before returning changed source, it compiles
+the result and compares the original statement trees, declaration bindings,
+line numbers and comments. A second pass produces identical bytes.
+Invalid input and output beyond compiler limits produce diagnostics
+without a partial program. The raw stream may contain private comments.
+Terminal display refuses unsafe controls.
 
 ### `test`
 

@@ -115,8 +115,8 @@ and repeated cancellation.
 **Phase 34 is complete.** [Typed CSV and JSON imports](docs/data-import.md)
 preserve record and field origins. [Versioned embedding](docs/embedding.md)
 supports repeated queries and proof replay. See the [review](LOG.md#phase-34-review).
-**Next is [Step 35.1](#phase-35--formatter-and-editor)**, preserving
-semantics, comments, binding and scope through formatting.
+**Next is [Step 35.2](#phase-35--formatter-and-editor)**, adding compiler
+diagnostics over the Language Server Protocol.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1438,8 +1438,9 @@ Field names alone create no facts. See the [checks](LOG.md#phase-34-review).
 
 ### Phase 35 — Formatter and editor
 
-**35.1** Preserve semantics, binding, comments and scope across parse, print and parse
-again. Test idempotence.
+**35.1 ✅ COMPLETE.** [Formatting](docs/command-line.md#format) checks
+binding, scope and comments through recompilation. [Two passes](LOG.md#step-351)
+produce identical source.
 
 **35.2** Add Language Server Protocol diagnostics using the
 compiler, with explicit conversion of Unicode positions.

@@ -28,8 +28,13 @@
  (modules tfl_cli embedding_json)
  (libraries tfl tfl_verify tfl_cli_support yojson))
 
+(library
+ (name tfl_format)
+ (modules tfl_format)
+ (libraries tfl))
+
 (executable
  (name tfl_command)
  (public_name tfl)
  (modules tfl_command program_suite program_snapshot program_test)
- (libraries tfl tfl_cli_support tfl_repl_support terminal_field yojson))
+ (libraries tfl tfl_format tfl_cli_support tfl_repl_support terminal_field yojson))

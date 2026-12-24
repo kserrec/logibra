@@ -383,6 +383,23 @@ let count_char text wanted =
     0 text
 
 let () =
+  test "format preserves raw output, leaves the file alone and shares check errors" (fun () ->
+      let original = "  - A + B   -- comment  \r\n\t+ A+B " in
+      let expected = "−A+B -- comment  \r\n+A+B" in
+      with_temp original (fun path ->
+          let run args = run_from_streams "." (args @ [path]) in
+          check (run ["--timeout-ms";"5000";"format"] = (0,expected,"")) "raw stream";
+          let code,out,err = run ["format";"--json"] in
+          check (code=0 && err="" && string_field "source" (json out)=expected) "JSON source";
+          check (Tfl.Source_file.read_text path = Ok original) "input was modified");
+      with_temp "+A+B\n@term B*" (fun path ->
+          let errors command =
+            let code,out,_ = run_from_streams "." [command;"--json";path] in
+            check (code<>0) "accepted bad binding";
+            Yojson.Safe.Util.member "errors" (json out) in
+          check (errors "format" = errors "check") "diagnostic drift";
+          let _,out,_ = run_from_streams "." ["format";path] in
+          check_eq out ""));
   test "supervised REPL recovers after every mutated edit" (fun () ->
       let open Boundary_samples in
       let open Yojson.Safe.Util in

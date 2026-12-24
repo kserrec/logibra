@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "bin/tfl_command.ml": {
-    "mtime": 1798128050.304029,
-    "seen": 1798129475.4349701,
-    "ast_hash": "d1bd30a2b0776de9874df97b95d883e3",
+    "mtime": 1798132606.3271794,
+    "seen": 1798132713.3179514,
+    "ast_hash": "e6593ba0910f0a45f28c9bf06544b386",
     "semantic_hash": ""
   },
   "engine/oracle.js": {
@@ -409,9 +409,9 @@
     "semantic_hash": "491ae39c455db0fee9f0992e9ea0c57f"
   },
   "test/test_tfl_command.ml": {
-    "mtime": 1798128497.1229455,
-    "seen": 1798129475.455438,
-    "ast_hash": "09119819ea61b6d5eabeafd49e3823de",
+    "mtime": 1798132606.3281794,
+    "seen": 1798132713.3643072,
+    "ast_hash": "91d973543a5880aa5d7f7c33d14b4c70",
     "semantic_hash": ""
   },
   "test/test_translator.ml": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798131806.0658066,
-    "seen": 1798131835.500646,
-    "ast_hash": "e701d040e1cbfecbe0e16d43d100ab7b",
+    "mtime": 1798132711.7257042,
+    "seen": 1798132713.3682916,
+    "ast_hash": "d635a305c60b2d8055b6b576025f3467",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798131805.9690447,
-    "seen": 1798131835.5008466,
-    "ast_hash": "f988d9c407ef4d4d21ab362a465b6d53",
+    "mtime": 1798132711.3987024,
+    "seen": 1798132713.3684797,
+    "ast_hash": "a6817e67e2f8d41e59362421940a0b8c",
     "semantic_hash": ""
   },
   "README.md": {
@@ -601,9 +601,9 @@
     "semantic_hash": "cad9e112ecea06cfa422521eb3569756"
   },
   "docs/command-line.md": {
-    "mtime": 1798122895.5563455,
-    "seen": 1798123045.6847203,
-    "ast_hash": "e5d53fb6530b3787b5e5dfed8ed26432",
+    "mtime": 1798132711.1013446,
+    "seen": 1798132713.3706217,
+    "ast_hash": "dd13d0299f8be45d7d0ecba5b0bd112f",
     "semantic_hash": ""
   },
   "docs/core-language.md": {
@@ -2332,6 +2332,18 @@
     "mtime": 1798131570.8283942,
     "seen": 1798131835.504968,
     "ast_hash": "fba9785a6169cfaee53ffca1c8b6e002",
+    "semantic_hash": ""
+  },
+  "bin/tfl_format.ml": {
+    "mtime": 1798132547.1502433,
+    "seen": 1798132713.31796,
+    "ast_hash": "322e5dbe3c747d2bc1ee43a5ae2b092d",
+    "semantic_hash": ""
+  },
+  "test/test_formatter.ml": {
+    "mtime": 1798132640.7283294,
+    "seen": 1798132713.3524556,
+    "ast_hash": "ea2f1baf95776d4c4d66c9dfb21a7ba0",
     "semantic_hash": ""
   }
 }

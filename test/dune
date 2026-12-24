@@ -35,6 +35,11 @@
  (libraries tfl test_support qcheck-core qcheck-core.runner))
 
 (test
+ (name test_formatter)
+ (modules test_formatter)
+ (libraries tfl tfl_format test_support qcheck-core))
+
+(test
  (name test_notation)
  (modules test_notation)
  (libraries tfl test_support qcheck-core qcheck-core.runner))

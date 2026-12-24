@@ -4330,3 +4330,17 @@ OCaml 4.14.5. No runtime or test code changed.
   As with other library source changes, the compiler stamp and project
   fingerprints change. The frozen evidence format remains version 1.
 - Next is [Step 35.1](PLAN.md#phase-35--formatter-and-editor).
+
+## 2026-12-24
+
+### Step 35.1
+
+- `tfl format` emits source or JSON on stdout. The private formatter
+  prints the compiler's original trees, preserves declaration lines and
+  uses the compiler's quote-aware comment boundary. No inference or file
+  mutation is involved.
+- All four formatter tests passed, including 500 generated trees compared
+  after a second pass, mixed line endings, nested terms, role permutations,
+  primes, quoted comment markers and output exceeding the line limit.
+  All 74 command, 8 declaration and 12 source-file tests and the notation
+  suite passed. The command test compares rejected input with `check`.
