@@ -1,0 +1,20 @@
+{
+  "classes": [
+    ["yes", "no", "open", "yes"],
+    ["yes", "no", "yes", "yes"],
+    ["open", "no", "yes", "yes"],
+    ["conflict", "conflict", "conflict", "conflict"]
+  ],
+  "routes": [
+    ["dg", "dl", "do", "gl", "ol"],
+    ["dg", "dl", "do", "gl", "go", "ll", "lo", "ol", "oo"],
+    ["dg", "dl", "do", "gl", "go", "lo"],
+    ["dg", "do", "lo"]
+  ],
+  "counts": [
+    ["open", 0, 5],
+    ["yes", 1, 4],
+    ["no", 5, 7],
+    ["conflict", null, null]
+  ]
+}

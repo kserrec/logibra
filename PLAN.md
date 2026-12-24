@@ -127,8 +127,8 @@ message limits, repeated edits, cached readings and two-buffer Neovim use.
 include a versioned path module and replay all 52 evidence operations.
 See the [checks and independent review](LOG.md#phase-36-review).
 
-**Next is [Step 37.1](#phase-37--comparative-trials)**, defining the
-tasks, expected results, measures and comparison tools before the trials.
+**Next is [Step 37.2](#phase-37--comparative-trials)**, comparing
+the eligibility database with Racket Datalog.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1497,9 +1497,10 @@ checkout and explicit boundaries on the results.
 
 ### Phase 37 — Comparative trials
 
-**37.1** Fix tasks, expected results, measures and closest appropriate alternative
-before each comparison. Include Datalog, Prolog or a description-logic tool where
-appropriate. Match the open-world and identity assumptions or report the differences.
+**37.1 ✅ COMPLETE.** The [protocol](bench/trials/protocol.md)
+fixes the three tasks, twelve snapshots, alternatives, identity and
+open-world assumptions, [expected answers](bench/trials/expected.json)
+and measurement rules before the trials. See [selection](LOG.md#step-371).
 
 **37.2** Compare a classification database.
 

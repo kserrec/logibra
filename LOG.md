@@ -4508,3 +4508,20 @@ OCaml 4.14.5. No runtime or test code changed.
   inference, supported syntax, installed commands or package dependencies.
   A fresh review found no remaining material issues.
 - Next is [Step 37.1](PLAN.md#phase-37--comparative-trials).
+
+### Step 37.1
+
+- Recorded the [comparison protocol](bench/trials/protocol.md) and
+  hand targets before implementing the pairs. Cross-checked the class
+  choices on 64 assignments, the paths with walks through length four
+  and the finite exception bounds. The final numerical constraints
+  require both five and at most two badge exceptions, hence conflict.
+- Selected existing local tools for opt-in runs only. Racket 8.10
+  supplies Datalog with its parser and syntax libraries. Racket and
+  racket-common occupy 437,878 KiB here, with system compression,
+  terminal and C libraries. The lp-solve 5.5.2.5 package occupies
+  700 KiB plus COLAMD and SuiteSparse configuration (118 KiB here)
+  and system libraries. These run the actual alternative programs.
+  Neither enters the opam, install or production dependency graph.
+  The installed versions matched local package index candidates.
+  Security advisory status is unverified.
