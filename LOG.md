@@ -4560,3 +4560,20 @@ OCaml 4.14.5. No runtime or test code changed.
   advantage for TFL on reachability.
 - The isolated target passed for both tasks. Rejected six edits per
   recording to sources, returned answers, work, size and sample count.
+
+### Step 37.4
+
+- Both tools gave open, yes, no and conflict in order for the four
+  [credential queries](bench/trials/counts.json). The independent
+  checks tried 216 candidate triples per revision, with 20, 8, 6
+  and 0 feasible. They checked both optimizer witnesses and mapped
+  every Logibra model back to the same three exception counts.
+- The Logibra operation checks the original class goal and exports
+  replayable evidence. The two lp_solve inputs together were shorter
+  and the optimizer reported the attainable range. The timing includes
+  two launches on that side. It supports no solver speed claim.
+- All twelve live pairs passed. The isolated recording check passed
+  in a fresh build without needing the other tools. Eighteen edits
+  to copies of the recordings were rejected. Further probes rejected
+  four malformed solver messages, eight invalid optima or statuses,
+  two bad path lists and a substituted model.

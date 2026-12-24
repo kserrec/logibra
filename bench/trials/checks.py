@@ -77,10 +77,76 @@ def reach(answers):
             for pair in product(TEAMS.values(), repeat=2)}
 
 
+def feasible(stage):
+    return {(x, y, z) for x, y, z in product(range(6), repeat=3)
+            if y + z <= 3 and (stage == 0 or z >= 1)
+            and (stage < 2 or x + z == 5) and (stage == 2 or x + z <= 2)}
+
+
+def counts(stage, target):
+    totals = {sum(row) for row in feasible(stage)}
+    outcomes = {n <= 4 for n in totals}
+    verdict = ("conflict" if not outcomes else "open" if len(outcomes) == 2
+               else "yes" if True in outcomes else "no")
+    require([verdict, min(totals, default=None), max(totals, default=None)] == target, target)
+    return verdict
+
+
+def optimize(stage, answers):
+    allowed = feasible(stage)
+    if not allowed:
+        require(answers == [None, None], answers)
+        return "conflict"
+    require(len(answers) == 2, answers)
+    for solution, bound in zip(answers, (min, max)):
+        require(isinstance(solution, list) and len(solution) == 4 and
+                all(type(n) is int for n in solution), solution)
+        value, *triple = solution
+        require(tuple(triple) in allowed and sum(triple) == value == bound(map(sum, allowed)), solution)
+    return "yes" if answers[1][0] <= 4 else "no" if answers[0][0] > 4 else "open"
+
+
+def regions(model):
+    # Project a full class model onto the same three disjoint exception counts.
+    sizes = [0, 0, 0]
+    for region in model:
+        names = region["classes"]
+        if "Applicant" in names:
+            badge, diploma = "Badge" in names, "Diploma" in names
+            if not (badge and diploma):
+                sizes[0 if diploma else 1 if badge else 2] += region["size"]
+    return tuple(sizes)
+
+
+def numerical_evidence(stage, program, request, answer):
+    def statement(fields):
+        op, value, body = fields
+        if op == "exactly":
+            return ["Exactly", dict(value=value, body=body)]
+        return ["Count", dict(value=value, body=body, denied=False)]
+    expected = dict(premises=list(map(statement, program["premises"])), goal=statement(program["goal"]))
+    require(request == ["Numerical_exact", expected], request)
+    allowed = feasible(stage)
+    if not allowed:
+        require(answer[0] == "Inconsistent", answer[0])
+        return
+    require(answer[0] == "Compared" and regions(answer[1]["base"]) in allowed, "base model")
+    for key in ("positive", "negative"):
+        # A positive check tries the denial, a negative check the question.
+        alternatives = {row for row in allowed if (sum(row) > 4) == (key == "positive")}
+        tag, evidence = answer[1][key]
+        if alternatives:
+            require(tag == "Model" and regions(evidence) in alternatives, (stage, key))
+        else:
+            require(tag == "Closed", (stage, key))
+
+
 def explanations(stage, program, record):
     request = record["request"]
     result = record["evidence"][1]
-    if program["task"] == "classes":
+    if program["task"] == "counts":
+        numerical_evidence(stage, program, request, result["answer"])
+    elif program["task"] == "classes":
         require(request == ["Signed_find", dict(source=program["source"], query=program["query"],
                                                 limit=8000000)], request)
         require(result["coverage"] == ["Complete"], "partial classification")
@@ -105,5 +171,5 @@ def explanations(stage, program, record):
         require(sorted(via) == [["legal", "ops"], ["legal", "ops"], ["legal"], []][stage], via)
 
 
-TARGETS = {"classes": classes, "routes": routes}
+TARGETS = {"classes": classes, "routes": routes, "counts": counts}
 NORMALIZE = {"classes": classify, "routes": reach}

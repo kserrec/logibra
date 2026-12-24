@@ -55,4 +55,19 @@ def routes(stage):
     return encode(request), ["\n".join(clauses)]
 
 
-PROGRAMS = {"classes": classes, "routes": routes}
+def counts(stage):
+    badge = (["count", 2, "−Applicant+Badge"], "x + z <= 2;")
+    limits = [badge, (["count", 3, "−Applicant+Diploma"], "y + z <= 3;")]
+    if stage >= 1:
+        limits.append((["count", 1, "+Applicant+(−Badge−Diploma)"], "z >= 1;"))
+    if stage >= 2:
+        limits[0] = (["exactly", 5, "+Applicant−Badge"], "x + z = 5;")
+    if stage >= 3:
+        limits.append(badge)
+    premises, constraints = zip(*limits)
+    request = dict(task="counts", premises=premises, goal=["count", 4, "−Applicant+(+Badge+Diploma)"])
+    shared = "\n".join((*constraints, "int x, y, z;"))
+    return encode(request), [f"{op}: x + y + z;\n{shared}\n" for op in ("min", "max")]
+
+
+PROGRAMS = {"classes": classes, "routes": routes, "counts": counts}

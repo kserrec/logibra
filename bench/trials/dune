@@ -6,7 +6,7 @@
 ; requiring a Racket distribution or optional solver on the build machine.
 (rule
  (alias recorded)
- (deps run.py checks.py programs.py expected.json classes.json routes.json README.md)
+ (deps run.py checks.py programs.py expected.json classes.json routes.json counts.json README.md)
  (action
   (run python3 -ESB run.py --recorded --trial %{exe:trial.exe}
    --tfl %{exe:../../bin/tfl_command.exe})))

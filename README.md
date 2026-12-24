@@ -256,6 +256,15 @@ core behavior, and must identify its contribution in proof output. Practical val
 not assumed: the roadmap ends with concrete comparative applications that record where TFL
 is uniquely useful, merely competitive, or worse.
 
+## Compare programs
+
+The [comparative trials](bench/trials/README.md) run the same changes
+against Racket Datalog for classification and recursive routes, and
+against an integer optimizer for an applicant eligibility bound.
+The report includes input sizes, checks, explanations and timings.
+You can [verify the recorded comparisons](bench/trials/README.md)
+without installing the other tools.
+
 ## Existing correctness evidence
 
 The [historical comparison](docs/differential-report.md) tested the OCaml kernel

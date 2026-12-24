@@ -33,11 +33,23 @@ let routes input =
       result.groups in
   `Assoc answer, result.work, Selection (source,rules,conditions,columns), Groups result
 
+let counts input =
+  let statement = function
+    | `List [`String "count"; `Int n; `String body] -> Numerical.count n body
+    | `List [`String "exactly"; `Int n; `String body] -> Numerical.exactly n body
+    | _ -> failwith "Expected a counted statement" in
+  let premises = member "premises" input |> to_list |> List.map statement in
+  let goal = statement (member "goal" input) in
+  let result = ok (Numerical.Exact.ask ~premises ~goal ()) in
+  let answer = Runtime.answer_verdict_name (Exact_counting.verdict result) in
+  `String answer, result.work, Numerical_exact {premises;goal}, Numerical_decision result.certificate
+
 let solve source =
   let input = J.from_string source in
   match text "task" input with
   | "classes" -> classes input
   | "routes" -> routes input
+  | "counts" -> counts input
   | _ -> failwith "Unexpected fixture"
 
 let record request evidence =

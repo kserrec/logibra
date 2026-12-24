@@ -4,7 +4,8 @@
 
 Run from the root of a [source checkout](../../README.md#build-and-test-from-source).
 Use Python 3.9 or newer. Live database comparisons also need Racket with
-its Datalog collection. The trial programs use local processes only.
+its Datalog collection. The numerical trial uses the `lp_solve` executable
+(5.5.2.5 here). The trial programs use local processes only.
 The comparison tools stay outside Logibra's package dependencies.
 
 ```sh
@@ -13,7 +14,7 @@ python3 -ESB bench/trials/run.py
 ```
 
 To inspect the inputs and answers for one task or collect new timings
-on standard output, use the task name. Measurement prints its summary
+on standard output, use `classes`, `routes` or `counts`. Measurement prints its summary
 to standard error and the complete recording to standard output.
 It leaves the checked-in results alone.
 
@@ -142,3 +143,69 @@ Fresh samples ranged from 4.365–9.382 and 669.413–1093.276 ms. Warm
 samples ranged from 0.513–1.418 and 0.793–3.302 ms. Logibra had lower
 warm medians on all four snapshots against this particular Racket
 interpreter. Four teams give no evidence about scaling.
+
+## Missing credentials
+
+[Raw inputs and observations](counts.json)
+
+| Revision | Input bytes | Work | Evidence bytes | Fresh ms | Warm ms |
+|---|---:|---:|---:|---:|---:|
+| counts 0 | 149 / 106 | 3231 | 1375 | 3.574 / 4.353 | — |
+| counts 1 | 195 / 122 | 27382 | 2016 | 3.801 / 4.270 | — |
+| counts 2 | 197 / 120 | 19277 | 1998 | 4.047 / 4.544 | — |
+| counts 3 | 230 / 144 | 15474 | 2116 | 3.658 / 4.522 | — |
+
+Both programs matched **four decisions**, with no refusals. Each
+revision has 216 candidate triples. The [checker](checks.py) determines
+which satisfy the conditions, checks the optimizer's exact integer
+objectives and assignments, and maps the Logibra models back to the
+same three coordinates. Two explicit infeasibility reports are required
+for the conflict. An error or missing assignment cannot count as one.
+
+Let x count applicants missing only a badge, y those missing only a
+diploma and z those missing both. The two exception totals are x + z
+and y + z. Adding them counts z twice. For the first two revisions,
+the number missing something is therefore at most 2 + 3 − z.
+
+| Revision | Feasible triples | Range | At most four? | Why |
+|---|---:|---|---|---|
+| 0 | 20 | 0–5 | Open | No exceptions are required. Two missing only badges and three missing only diplomas also work. |
+| 1 | 8 | 1–4 | Yes | One must lack both. The upper bound is attained by (1, 2, 1). |
+| 2 | 6 | 5–7 | No | Exactly five lack badges. At most two more lack only diplomas. |
+| 3 | 0 | Empty | Conflict | Exactly five and at most two missing badges cannot coexist. |
+
+This arithmetic explains the results independently. Logibra returns
+checked models, refutations or a base conflict. For example, its first
+countermodel has two applicants with only a diploma and three with
+only a badge. Its other model has no applicants. The optimizer gives
+the actual extrema and concrete assignments on feasible inputs.
+The recordings store each optimum as `[value, x, y, z]`, with `null`
+for an explicitly infeasible solve. These outputs alone do not certify
+optimality. The independent enumeration does that for these inputs.
+
+The initial problem has two constraints in each system, plus the
+optimizer's integrality declaration. One addition, one replacement
+and one further addition suffice on both sides. The Logibra goal
+takes 43 bytes in the typed request. It asks about the original
+intersection directly. The alternative uses two 16-byte objective
+lines, each followed by the same constraints and declaration (37, 45,
+44 and 56 shared bytes respectively). The caller designs the three
+regions, compares the extrema with four and combines both statuses.
+The optimizer wins on rendered size and reports a sharper interval.
+Logibra avoids that manual translation and supplies replayable evidence.
+
+Fresh samples ranged from 3.413–8.018 ms for one Logibra invocation
+and 3.927–6.608 ms for two solver invocations combined. Logibra's
+medians were lower. This comparison includes different process counts
+and different outputs. It does not establish an algorithmic speed
+advantage. No in-process optimizer timing was taken.
+
+## What the trials establish
+
+All twelve revisions agreed on the questions asked. The comparisons
+show a practical gain for Logibra when a caller needs checked evidence,
+explicit open answers or provenance through a dispute. The alternative
+programs for routes and counts were smaller. The two database programs
+were equally easy to change by the registered measure of edited
+statements. No trial establishes an overall language winner, a
+scaling result or a preference among human readers.
