@@ -1,3 +1,9 @@
 (executable
  (name compiler_stamp)
+ (modules compiler_stamp)
  (libraries digestif))
+
+(executable
+ (name evidence_codec)
+ (modules evidence_codec)
+ (libraries compiler-libs.common))

@@ -257,7 +257,7 @@ type visit_state = Visiting | Loaded
 
 (* The entry has already been normalized. A project keeps this same
    descriptor open for its manifest, module graph and declared data. *)
-let load_from budget selection fd =
+let traverse budget selection read_source =
   let entry,entry_site,data = match selection with
     | Standalone path -> path,None,Names.empty
     | Project p -> p.entry,Some p.entry_site,p.data in
@@ -292,7 +292,7 @@ let load_from budget selection fd =
         let input = match request,entry_site with
           | None,Some site -> Entry site
           | _ -> Module at in
-        let contents = read budget fd ~remaining:!remaining input path in
+        let contents = read_source ~remaining:!remaining input path in
         remaining := !remaining - String.length contents;
         let file, dependencies = parse budget ~lines ~edges path contents in
         (match selection with
@@ -314,10 +314,38 @@ let load_from budget selection fd =
   visit None entry;
   List.rev !order
 
-let load budget ~root ~entry =
-  if Filename.is_relative root then stop File root "Expected an absolute project root";
+let load_from budget selection fd = traverse budget selection (read budget fd)
+
+let normalize_entry budget entry =
   let entry_site = {owner="";path=entry;text=entry;source_line=entry;
     span=Source.span_on_line ~line:1 ~line_offset:0 ~column_offset:0
         (Source.range ~start_offset:0 ~end_offset:0)} in
-  let entry = normalize budget ~at:entry_site ~base:"" entry in
+  normalize budget ~at:entry_site ~base:"" entry
+
+let load budget ~root ~entry =
+  if Filename.is_relative root then stop File root "Expected an absolute project root";
+  let entry = normalize_entry budget entry in
   with_root root (load_from budget (Standalone entry))
+
+(* Replay uses the same path checks and graph traversal, with no fallback
+   to a filesystem reader. Also reject duplicate, unreachable or reordered
+   files. Their locations are part of the source identity. *)
+let restore budget ~entry sources =
+  if List.compare_length_with sources 128 > 0 then
+    stop Resource_limit entry "More than 128 modules";
+  if normalize_entry budget entry <> entry then stop File entry "Noncanonical entry";
+  let files = List.fold_left (fun files (path,text) ->
+      Derive.consume_work budget (512 + String.length path + 2 * String.length text);
+      if String.length path > 4096 || not (String.is_valid_utf_8 text) then
+        stop Lexical entry "Invalid saved module";
+      Names.add path text files) Names.empty sources in
+  let get ~remaining _ path =
+    match Names.find_opt path files with
+    | None -> stop File path "Missing saved module"
+    | Some text when String.length text > remaining ->
+        stop Resource_limit path "Saved sources exceed module size limit"
+    | Some text -> text in
+  let loaded = traverse budget (Standalone entry) get in
+  if List.map (fun file -> file.header.path) loaded <> List.map fst sources then
+    stop File entry "Expected exactly the dependencies in source order";
+  loaded

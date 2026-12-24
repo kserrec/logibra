@@ -69,3 +69,9 @@ val ask : ?max_work:int -> ?cancelled:(unit -> bool) ->
 (** Check against the supplied snapshot. Load again first to check disk edits. *)
 val verify : ?max_work:int -> ?cancelled:(unit -> bool) ->
   t -> string -> evidence -> (bool, Source_file.diagnostic) result
+
+(** Entry path and exact dependency-first source texts. Includes private
+    declarations and comments. [verify_sources] never opens a path. *)
+val sources : t -> string * (string * string) list
+val verify_sources : ?max_work:int -> entry:string -> files:(string * string) list ->
+  string -> evidence -> (bool, Source_file.diagnostic) result

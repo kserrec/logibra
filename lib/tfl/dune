@@ -2,7 +2,8 @@
  (name tfl)
  (public_name logibra.tfl)
  (private_modules region_automaton counting_decision module_graph module_link
-  project_manifest project_build compiler_id session_rules)
+  project_manifest project_build compiler_id session_rules
+  evidence_codec evidence_json evidence_check)
  (foreign_stubs (language c) (names module_open))
  (libraries unix yojson digestif))
 
@@ -12,7 +13,8 @@
  (target compiler_id.ml)
  (deps
   (:inputs
-   dune ../../tools/compiler_stamp.ml
+   dune ../../tools/compiler_stamp.ml ../../tools/evidence_codec.ml
+   evidence_data.ml evidence_check.ml evidence_json.ml evidence.ml evidence.mli
    answer_policy.ml ast.ml atomic.ml atomic_replay.ml binary.ml binary_form.ml
    binary_query.ml binary_tableau.ml binding_space.ml class_terms.ml counted.ml
    counted.mli counted_finite.ml counted_finite.mli counted_general.ml
@@ -36,3 +38,21 @@
  (action
   (with-stdout-to %{target}
    (run %{exe:../../tools/compiler_stamp.exe} %{version:yojson} %{version:digestif} %{inputs}))))
+
+(rule
+ (target evidence_codec.ml)
+ (deps
+  (:types
+   evidence_data.ml answer_policy.ml ast.ml atomic.ml binary.ml binary_form.ml
+   binary_query.ml binary_tableau.ml class_terms.ml counted.mli counted_finite.mli
+   counted_general.mli counted_rules.mli counts.ml declarations.mli exact_counting.ml
+   existence.mli finite.ml finite_structure.ml ground_source.ml ground_terms.mli
+   infer.ml integrity.ml modal.mli modal_model.mli modal_tableau.mli modules.mli
+   moss.mli named_query.mli numerical.mli object_catalog.mli poly_ground.ml
+   projection.ml proportions.mli query_plan.ml relation_query.ml relevance.mli
+   rule_engine.ml rule_syntax.ml runtime.mli safe.ml scoped.ml signed_derivation.mli
+   signed_terms.mli source.mli statement.ml statements.ml support.ml
+   support_identity.ml support_query.ml synthetic.mli szabolcsi.mli))
+ (action
+  (with-stdout-to %{target}
+   (run %{exe:../../tools/evidence_codec.exe} %{types}))))

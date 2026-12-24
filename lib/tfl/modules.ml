@@ -150,9 +150,19 @@ let ask ?max_work ?(cancelled=fun () -> false) (t:t) text =
       let evidence = evaluate budget cancelled t text None in
       {evidence;work=budget.limit-budget.remaining})
 
+let replay budget cancelled t text evidence =
+  try
+    let checked = evaluate budget cancelled t text (Some evidence.proof) in
+    checked.provenance = evidence.provenance
+  with Rule_engine.Invalid -> false
+
 let verify ?max_work ?(cancelled=fun () -> false) (t:t) text evidence =
-  run ?max_work t.entry.header.path (fun budget ->
-      try
-        let checked = evaluate budget cancelled t text (Some evidence.proof) in
-        checked.provenance = evidence.provenance
-      with Rule_engine.Invalid -> false)
+  run ?max_work t.entry.header.path (fun budget -> replay budget cancelled t text evidence)
+
+let sources (t:t) =
+  t.entry.header.path,List.map (fun (f:unit_) -> f.header.path,f.contents) t.files
+
+let verify_sources ?max_work ~entry ~files text evidence =
+  run ?max_work entry (fun budget ->
+      let t = restore budget ~entry files |> L.link budget in
+      replay budget (fun () -> false) t text evidence)

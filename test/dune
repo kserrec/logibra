@@ -624,3 +624,8 @@
   ../examples/reading_club/logibra.json ../examples/reading_club/people.tfl
   ../examples/reading_club/club/main.tfl ../examples/reading_club/club/members.tfl)
  (libraries tfl test_support unix yojson digestif))
+
+(test
+ (name test_evidence)
+ (modules test_evidence)
+ (libraries tfl test_support unix yojson digestif))

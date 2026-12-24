@@ -3874,3 +3874,15 @@ OCaml 4.14.5. No runtime or test code changed.
   dependencies. Independent review checked both the implementation and
   the repaired tests. [Step 29.1](PLAN.md#phase-29--stable-proofs-and-provenance)
   remains next.
+
+### Step 29.1
+
+- Added the [versioned evidence writer](docs/evidence.md) and typed
+  verification for 51 operations. Generated concrete codecs use the
+  existing OCaml compiler at build time. No new package or inference rule.
+- Module replay takes the original dependency-ordered texts through the
+  same path validation, graph traversal, scope resolution and rule checker
+  without a filesystem reader. Ordinary file loading retains its reader.
+- Four evidence groups, 24 module groups and 17 project groups passed.
+  The evidence tests include a cyclic value, a changed model, altered
+  premises, rejected closure and a project removed before verification.

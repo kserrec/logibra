@@ -73,8 +73,8 @@ proof locations, budget boundaries and failed edits.
 The [follow-up review](docs/test-audit-sessions.md#phase-28-follow-up)
 checks history independence, simultaneous rules, retained snapshots
 and the cost of edits that invalidate cached results.
-**Next is [Step 29.1](#phase-29--stable-proofs-and-provenance)**,
-versioning evidence and validating references before serialization.
+**Next is [Step 29.2](#phase-29--stable-proofs-and-provenance)**,
+checking saved evidence independently of a running session.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1284,9 +1284,9 @@ change. Failed updates never mix old answers with new locations.
 
 ### Phase 29 — Stable proofs and provenance
 
-**29.1** Stabilize the evidence already built per construction. Version source identities,
-assumptions, signed claims, profile rules, substitutions, finite derivations, model
-assignments, closures and branch discharge. Validate references before serialization.
+**29.1 · Version evidence. ✅ COMPLETE.** [Checked records](docs/evidence.md)
+bind an operation and exact source inputs to native evidence before export.
+The [checks](LOG.md#step-291) include corrupt branches and offline modules.
 
 **29.2** Replay saved evidence without the live session. Reject a changed premise,
 cycle, escaped witness, scope swap, wrong world or incompatible version.
