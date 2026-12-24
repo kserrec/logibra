@@ -70,6 +70,14 @@ flags, then verifies the opened descriptor is still regular before reading. The
 second check closes the type-check/open race for nonregular replacements; a FIFO
 or symlink to one cannot wait for a writer before refusal.
 
+The [evidence reader](docs/evidence.md) takes at most 16 MiB of
+canonical JSON and checks it as typed data against the native profile.
+Embedded module paths are resolved only within the supplied texts. A
+source identifier can be recomputed by anyone. Use an independent
+expected request to check which premises a record concerns. Keep full
+records private. They contain comments and private module sources.
+Replay summaries omit all source strings.
+
 The optional translation client retains at most 1,048,576 body bytes per
 attempt, including error responses. It discards overflow within the attempt
 timeout and refuses to retry once overflow is known. This bounds the body

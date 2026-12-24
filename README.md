@@ -47,6 +47,10 @@ The [typed ground operation](docs/runtime-api.md#named-ground-relations)
 also checks fixed binary facts, aliases, explicit negative tuples and
 [queries over several conditions](docs/filters.md).
 
+[Save and replay an answer](docs/evidence.md) with `tfl evidence` and
+`tfl replay`. A full record contains all source text, including comments.
+The reader can check it on its own or require the original question and file.
+
 Phase 7 adds [explicit OCaml operations](docs/ordinary-tfl.md#explicit-ocaml-operations)
 for compound statements, quantified relations and local references.
 The [reader argument](docs/scoped-proterms.md#reader-argument) shows

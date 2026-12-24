@@ -34,6 +34,8 @@ let usage =
   tfl check [--json] FILE.tfl
   tfl check [--json] [--max-work N] [--project] PATH/logibra.json
   tfl build [--json] [--max-work N] [--project] PATH/logibra.json
+  tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
+  tfl replay [--json] [--max-work N] [(ask|signed-ask) FILE.tfl PROPOSITION]
   tfl query [--json] FILE.tfl PROPOSITION
   tfl ask [--json] FILE.tfl PROPOSITION
   tfl signed-ask [--json] FILE.tfl PROPOSITION
@@ -49,6 +51,9 @@ let usage =
 FILE.tfl must name a regular UTF-8 file. PROPOSITION, TERM and QUERY are
 single command-line arguments; quote them in the shell when they contain spaces or
 special characters.
+
+Evidence writes the entire source and proof as JSON. Replay reads one
+record on standard input. Success means the evidence checked.
 
 Projects require an explicit logibra.json path. Build --json emits the
 linked program, including private declarations and rules, on stdout.
@@ -792,8 +797,7 @@ let split_equivalence_pair command source =
   | Many_delimiters ->
       Error (command ^ " contains more than one possible <=> delimiter")
 
-let work_limit limit =
-  let ceiling = Tfl.Derive.default_max_work in
+let positive_limit flag ceiling limit =
   let work =
     match limit with
     | None -> Some ceiling
@@ -803,7 +807,9 @@ let work_limit limit =
   in
   match work with
   | Some n when n > 0 && n <= ceiling -> Ok n
-  | _ -> Error (Printf.sprintf "--max-work requires an integer from 1 to %d" ceiling)
+  | _ -> Error (Printf.sprintf "%s requires an integer from 1 to %d" flag ceiling)
+
+let work_limit = positive_limit "--max-work" Tfl.Derive.default_max_work
 
 let signed_find_request limit source =
   Result.bind (work_limit limit) (fun n ->
@@ -1091,6 +1097,66 @@ let extract_json arguments =
   in
   collect false [] arguments
 
+module Evidence = Tfl.Evidence
+module Data = Tfl.Evidence_data
+
+(* Saved records can contain private or terminal-unsafe input. Report
+   only fixed diagnostics, even when a native checker returns a span. *)
+let evidence_or_fail ~json operation = function
+  | Ok v -> v
+  | Error e ->
+      let status,class_name,message = match e with
+        | Evidence.Invalid -> Command_status.Input_failure,"invalid","Evidence did not verify"
+        | Incompatible -> Input_failure,"incompatible","Unsupported evidence schema"
+        | Different_request -> Input_failure,"different_request","The source or question differs"
+        | Limit -> Input_failure,"resource_limit","Evidence exceeds a byte, traversal or work limit"
+        | Failure f -> status_of_safe_failure f,Tfl.Safe.kind_name f.kind,"Evidence check failed" in
+      emit_failure ~json operation status [unlocated_diagnostic ~class_name ~message ~source:operation]
+
+let evidence_request ~json operation method_name path query =
+  let loaded=load_or_fail ~json operation path in
+  let q:Data.question={source=Tfl.Source_file.source loaded;query} in
+  let request=if method_name="ask" then Data.Ask q else Data.Signed_ask q in
+  request,Tfl.Source_file.runtime loaded
+
+let run_evidence max_bytes method_name path query =
+  let operation="evidence" and json=false in
+  let request,p=evidence_request ~json operation method_name path query in
+  let result=if method_name="ask" then
+      Result.map (fun r -> Data.Atomic_answer r) (Tfl.Runtime.ask p query)
+    else Result.map (fun r -> Data.Signed_answer r) (Signed.ask p query) in
+  let proof=safe_or_fail ~json ~operation ~input_label:"query" result in
+  let checked=evidence_or_fail ~json operation (Evidence.check request proof) in
+  let text=evidence_or_fail ~json operation (Evidence.export ~max_bytes checked) in
+  output_string stdout text;
+  flush stdout
+
+let read_record () =
+  let b=Buffer.create 4096 and chunk=Bytes.create 8192 in
+  let rec read remaining =
+    match input stdin chunk 0 (min (Bytes.length chunk) (remaining+1)) with
+    | 0 -> Ok (Buffer.contents b)
+    | n when n>remaining -> Error Evidence.Limit
+    | n -> Buffer.add_subbytes b chunk 0 n; read (remaining-n) in
+  read Evidence.max_bytes
+
+let run_replay ~json max_work expected =
+  let operation="replay" in
+  let text=evidence_or_fail ~json operation (read_record ()) in
+  let checked=evidence_or_fail ~json operation (Evidence.replay ~max_work ?expected text) in
+  let s=Evidence.summary checked in
+  let scope=if Option.is_some expected then "supplied" else "embedded" in
+  let human=Printf.sprintf "Verified %s against %s inputs. Result %s. Record size %d bytes."
+      s.operation scope s.outcome s.bytes in
+  emit_result ~json operation Command_status.Success human
+    ["evidence_schema",`String Evidence.schema;"source_id",`String s.source_id;
+     "inputs",`String scope;"method",`String s.operation;"outcome",`String s.outcome;
+     "bytes",`Int s.bytes]
+
+let limit_option flag = function
+  | name::n::rest when name=flag -> Some n,rest
+  | rest -> None,rest
+
 let main () =
   let arguments = Array.to_list Sys.argv |> List.tl in
   let initial_json = List.exists (( = ) "--json") arguments in
@@ -1115,6 +1181,22 @@ let main () =
        | Ok max_work,(["--project";path] | [path]) ->
            run_project ~json ~max_work operation path
        | _ -> usage_failure ~json ("invalid arguments for " ^ operation))
+  | Ok (false, "evidence"::args) ->
+      let limit,args=limit_option "--max-bytes" args in
+      (match positive_limit "--max-bytes" Evidence.max_bytes limit,args with
+       | Error message,_ -> usage_failure ~json:false message
+       | Ok n,[(("ask"|"signed-ask") as method_name);path;query] ->
+           run_evidence n method_name path query
+       | _ -> usage_failure ~json:false "expected evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION")
+  | Ok (json, "replay"::args) ->
+      let limit,args=limit_option "--max-work" args in
+      (match work_limit limit,args with
+       | Error message,_ -> usage_failure ~json message
+       | Ok n,[] -> run_replay ~json n None
+       | Ok n,[(("ask"|"signed-ask") as method_name);path;query] ->
+           let request,_=evidence_request ~json "replay" method_name path query in
+           run_replay ~json n (Some request)
+       | _ -> usage_failure ~json "expected replay [--max-work N] [(ask|signed-ask) FILE.tfl PROPOSITION]")
   | Ok (json, [ "query"; path; source ]) -> run_request ~json path (Query source)
   | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)
   | Ok (json, [ "support"; path; source ]) -> run_request ~json path (Support source)

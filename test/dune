@@ -627,6 +627,7 @@
 
 (test
  (name test_evidence)
+ (deps evidence-v1.record)
  (modules test_evidence)
  (libraries tfl test_support unix yojson digestif))
 

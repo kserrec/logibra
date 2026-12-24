@@ -3902,3 +3902,28 @@ OCaml 4.14.5. No runtime or test code changed.
   exactly. Both decisions and evaluations passed the regression. The
   separate free-term, restricted and explicit-import suites passed 23 groups.
   No inference behavior changed.
+
+### Step 29.3
+
+- Separated display summaries from checked evidence and bounded full
+  export by exact serialized byte length. Added [command-line export
+  and replay](docs/command-line.md#saving-and-replaying-evidence).
+  Saving covers atomic and signed questions. Replay accepts all 52
+  operations and optionally checks the original file and question.
+- The frozen Ada example replays in a separate process and occupies
+  1,573 UTF-8 bytes. One byte less emits nothing. Recomputed the request
+  identifier independently and rejected four altered input records even
+  after regenerating their identifiers. A summary cannot act as a proof.
+- Independent review found that projected assignment counts could hide
+  group counts, and that a partial relevance search can already succeed.
+  The final tests distinguish both coverage states, inconsistent bases,
+  projected groups, conflicts and assignments checked. The finite example
+  checks eight assignments and supports two groups on one point but one
+  group on two points. Final independent review found no remaining
+  projection issue.
+- Two forced Dune runs passed in 140 and 147 seconds. After the final
+  finite display adjustment, the build, 23 evidence groups, 11 finite
+  groups and 46 command groups passed. A standalone command-test run
+  against an older executable correctly rejected its compiler fingerprint.
+  Build the executable and test together or use Dune's test alias.
+  No inference rules changed. Next is [Step 30.1](PLAN.md#phase-30--explanations).

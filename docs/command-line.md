@@ -7,6 +7,7 @@
 | Interactive-stream schema | `tfl-repl-0.1` |
 | Checked answer schema | `logibra-answer-0.1` |
 | Signed class answer schema | `logibra-signed-0.1` |
+| Saved evidence | `logibra-evidence-1` |
 | Named answers | `logibra-bindings-0.1` |
 | Introduced | 2026-08-10 |
 | Source-span fields added | 2026-08-11 |
@@ -67,13 +68,16 @@ identifies an implementation defect rather than blaming user input.
 
 ## Commands
 
-The machine-output flag may appear once anywhere after `tfl`. Without it, output is plain
-text intended for a terminal.
+Where supported, the machine-output flag may appear once anywhere after
+`tfl`. The `evidence` command always writes a machine record on success.
+Other commands default to human-readable output.
 
 ```text
 tfl check [--json] FILE.tfl
 tfl check [--json] [--max-work N] [--project] PATH/logibra.json
 tfl build [--json] [--max-work N] [--project] PATH/logibra.json
+tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
+tfl replay [--json] [--max-work N] [(ask|signed-ask) FILE.tfl PROPOSITION]
 tfl query [--json] FILE.tfl PROPOSITION
 tfl ask [--json] FILE.tfl PROPOSITION
 tfl signed-ask [--json] FILE.tfl PROPOSITION
@@ -99,6 +103,33 @@ malformed bytes use `\xNN`, while C1, Unicode bidirectional, and zero-width form
 controls use `\u{NNNN}`. Ordinary well-formed UTF-8 remains unchanged. A hostile filename
 therefore cannot clear or retitle the terminal, create a terminal hyperlink, or forge
 another output line.
+
+### Saving and replaying evidence
+
+`evidence` writes one complete [versioned JSON record](evidence.md) to
+standard output without a trailing newline. It includes **the whole input
+file, even comments**. Keep it private and preserve the exact bytes.
+The optional `--max-bytes` ceiling ranges from 1 to 16,777,216.
+On refusal the command writes diagnostics to standard error and emits
+no record. Output redirection opens the destination before the command
+runs, so choose a new file when saving a record.
+
+`replay` reads one record from standard input and checks its evidence.
+The default uses only the embedded inputs. For an independent comparison,
+supply the original operation, file and question. Even a changed comment
+will then cause a refusal. The JSON summary identifies which inputs
+were used and includes the operation, outcome, record size and source
+identifier. It omits the source, paths and proof itself.
+`--max-work` lowers the semantic verification budget.
+
+```sh
+tfl evidence signed-ask examples/readers.tfl '±Ada*+Reader' | tfl replay --json
+```
+
+This yields `yes` for Ada. Both commands exit 0 on successful processing,
+including when the verified result is open or conflicting. Invalid
+records, changed requests and limit refusals exit 2. The summary
+cannot be replayed as evidence.
 
 ### `check`
 
@@ -415,7 +446,7 @@ output; an initialization failure still uses standard error. This separation let
 parse machine output without merging diagnostic streams.
 
 Successful operations add their corresponding stable runtime fields. File-backed
-operations also add `file`; `check` statement records add `source_path`, the one-based
+operations except replay also add `file`. The `check` statement records add `source_path`, the one-based
 `line` and `column`, `source_line`, and `span`. Query and description results use the same
 proposition, completeness, support, proof, and evidence encodings as
 `logibra-runtime-0.1`.

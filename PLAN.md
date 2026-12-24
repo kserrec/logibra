@@ -73,8 +73,13 @@ proof locations, budget boundaries and failed edits.
 The [follow-up review](docs/test-audit-sessions.md#phase-28-follow-up)
 checks history independence, simultaneous rules, retained snapshots
 and the cost of edits that invalidate cached results.
-**Next is [Step 29.3](#phase-29--stable-proofs-and-provenance)**,
-separating full evidence from display summaries and bounding export.
+
+**Phase 29 is complete.** [Saved evidence](docs/evidence.md) binds 52
+operations to exact inputs. [Command-line replay](docs/command-line.md#saving-and-replaying-evidence)
+can check a record against an independent request or its embedded sources.
+[Final checks](LOG.md#step-293) include tampering, coverage and byte limits.
+**Next is [Step 30.1](#phase-30--explanations)**, explaining premises,
+bindings and rule parents in the REPL and JSON.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1292,9 +1297,11 @@ The [checks](LOG.md#step-291) include corrupt branches and offline modules.
 checks the entire typed result against embedded or independently supplied inputs.
 See the [tampering and round-trip checks](LOG.md#step-292).
 
-**29.3** Separate full machine evidence from display summaries and bounded export.
+**29.3 · Bound export. ✅ COMPLETE.** [Full records and summaries](docs/evidence.md#saving-and-displaying-a-record)
+have distinct types. Export refuses an insufficient allowance without emitting
+a prefix. See the [commands and independent review](LOG.md#step-293).
 
-**Acceptance.** Every supported claim can be checked back to its premises. Countermodels
+**Acceptance. ✅ COMPLETE.** Every supported claim can be checked back to its premises. Countermodels
 witness the specified failure of entailment. Unresolved work has no fabricated proof.
 
 ### Phase 30 — Explanations

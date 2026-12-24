@@ -27,11 +27,17 @@ let compile s=Result.get_ok (Runtime.compile s)
 let save q e =
   let v=checked (Evidence.check q e) in
   let text=checked (Evidence.export v) in
+  let summary=Evidence.summary v in
+  let bytes=String.length text in
+  check (summary.bytes=bytes && summary.operation<>"" && summary.outcome<>"") "summary";
+  limit (Evidence.export ~max_bytes:(bytes-1) v);
+  limit (Evidence.replay ~max_bytes:(bytes-1) text);
+  check_eq text (checked (Evidence.export ~max_bytes:bytes v));
   let fields=Yojson.Basic.Util.to_assoc (Yojson.Basic.from_string text) in
   check (List.assoc "schema" fields=`String "logibra-evidence-1") "version";
   check (List.assoc "source_id" fields=`String (Evidence.source_id v)) "source identity";
   check_eq text (checked (Evidence.export v));
-  let replayed=checked (Evidence.replay ~expected:q text) in
+  let replayed=checked (Evidence.replay ~expected:q ~max_bytes:bytes text) in
   check_eq text (checked (Evidence.export replayed));
   text
 
@@ -249,4 +255,65 @@ let () =
       | [header;result] -> reject (Evidence.replay (header ^ section ^
             replace result "\"binder\":\"b\"" "\"binder\":\"a\""))
       | _ -> failwith "wrong number of sections");
+  test "frozen record replays with no session, file or regenerated proof" (fun () ->
+      let path="evidence-v1.record" in
+      let path=if Sys.file_exists path then path else Filename.concat "test" path in
+      let bytes=In_channel.with_open_bin path In_channel.input_all in
+      let v=checked (Evidence.replay bytes) in
+      check_eq bytes (checked (Evidence.export v));
+      let s=Evidence.summary v in
+      check (s.operation="signed-ask" && s.outcome="yes" && s.bytes=1573) "summary";
+      check_eq s.source_id "sha256:8c9dee94414d902a35436f770f531d0c8c832a11da4cea1e4ad289e1062f6503";
+      reject (Evidence.replay s.outcome);
+      limit (Evidence.replay (String.make (Evidence.max_bytes+1) ' ')));
+  test "partial scans, open questions and misses keep their meaning" (fun () ->
+      let source="±a*+A\n±b*+B" and query="±a*+B" in
+      let p=compile source in
+      let display q e =
+        let v=checked (Evidence.replay (save q e)) in
+        (Evidence.summary v).outcome in
+      check_eq (display (Ask {source;query}) (Atomic_answer (ok (Runtime.ask p query)))) "open";
+      let query="±?x+A" in
+      let full=ok (Runtime.Signed.find p query) in
+      let limit=full.spent-1 in
+      let partial=ok (Runtime.Signed.find ~max_work:limit p query) in
+      check (partial.coverage<>Complete) "fixture unexpectedly complete";
+      let q=Signed_find {source;query;limit} in
+      let txt=save q (Signed_rows partial) in
+      check (String.ends_with ~suffix:", partial" (display q (Signed_rows partial))) "false completeness";
+      reject (Evidence.check q (Signed_rows {partial with coverage=Complete}));
+      check (Evidence.replay ~max_work:(limit-1) txt=Error Limit) "silently shortened";
+      let premises=["-A+B"] and goal="-B+A" and profile=Synthetic.Alpha in
+      check_eq (display (Synthetic (profile,{premises;goal}))
+         (Synthetic_report (ok (Synthetic.derive ~profile ~premises ~goal ())))) "not derived");
+  test "projection distinguishes groups, assignments, conflicts and a closed base" (fun () ->
+      let conditions=[Query_plan.Relation pattern] and columns=["?x"] in
+      let summary source =
+        let q=Ground_select ({source;query=conditions;limit=limit_work},columns) in
+        let r=ok (Runtime.Ground.select (compile source) conditions ~columns) in
+        let t=checked (Evidence.replay (save q (Projection r))) in
+        (Evidence.summary t).outcome in
+      check_eq (summary edge) "1 group, 0 conflicts, consistent, 2 assignments checked, complete";
+      let conflict=summary (edge ^ "\n±a*−(R±b*)") in
+      check (String.starts_with ~prefix:"0 groups, 2 conflicts, inconsistent," conflict) conflict);
+  test "a relevant proof need not exhaust all alternatives" (fun () ->
+      let premises=["+[A]";"-[A]-[B]"] and goal="-[B]+[A]" in
+      let display max_proofs =
+        let q=Relevance (max_proofs,{premises;goal}) in
+        let r=ok (Relevance.analyze ~max_proofs ~premises ~goal ()) in
+        let t=checked (Evidence.replay (save q (Relevance_report r))) in
+        (Evidence.summary t).outcome in
+      check_eq (display 1) "unresolved, partial";
+      check_eq (display 2) "relevant, partial";
+      check_eq (display 256) "relevant, complete");
+  test "finite projection distinguishes supported groups with the same assignment count" (fun () ->
+      let query="±?giver+(G±?who±?what)" and select=["?giver"] in
+      let premises=[Scoped.Plain "±a*+(G±b*±a*)"] in
+      let display size =
+        let request=Finite_find (size,premises,query,select) in
+        let result=ok (Finite.find ~size ~premises ~query ~select ()) in
+        let v=checked (Evidence.replay (save request (Finite_rows result))) in
+        (Evidence.summary v).outcome in
+      check_eq (display 1) "2 groups, consistent, 8 assignments checked";
+      check_eq (display 2) "1 group, consistent, 8 assignments checked");
   finish "Evidence"

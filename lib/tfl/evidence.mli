@@ -13,11 +13,17 @@ val request : t -> Evidence_data.request
 val evidence : t -> Evidence_data.evidence
 val source_id : t -> string
 
-(** Full JSON contains all source text, including private modules. *)
-val export : t -> (string,error) result
+(** A display summary never contains source text and is not a proof.
+    [bytes] is the exact length of the complete record. *)
+type summary = { operation:string; outcome:string; source_id:string; bytes:int }
+val summary : t -> summary
+
+(** Full JSON contains all source text, including private modules.
+    [max_bytes] may lower the ceiling. A refusal emits no prefix. *)
+val export : ?max_bytes:int -> t -> (string,error) result
 
 (** Decode and recheck the entire saved record. Supply [expected] to
     require an exact match to an independently held request. Otherwise
     this establishes only what follows from the embedded inputs. *)
-val replay : ?max_work:int -> ?expected:Evidence_data.request -> string ->
+val replay : ?max_work:int -> ?max_bytes:int -> ?expected:Evidence_data.request -> string ->
   (t,error) result

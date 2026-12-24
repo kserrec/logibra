@@ -79,3 +79,54 @@ Unknown schemas return `Incompatible`, an unexpected input returns
 `Different_request`, malformed records or rejected evidence return
 `Invalid`, and an operation diagnostic is retained in `Failure`.
 `Limit` means checking did not finish. It decides nothing about the claim.
+
+## Saving and displaying a record
+
+The [commands](command-line.md#saving-and-replaying-evidence) export
+`ask` and `signed-ask` and replay saved records for every operation.
+For example, this starts two separate processes and checks the result
+against an independent copy of the question.
+
+```sh
+tfl evidence signed-ask examples/readers.tfl '±Ada*+Reader' | tfl replay signed-ask examples/readers.tfl '±Ada*+Reader'
+```
+
+For an OCaml application that already has an atomic answer, use the
+same source text the program was compiled from.
+
+```ocaml
+open Tfl
+
+let save ~source ~query answer =
+  let request = Evidence_data.Ask {source; query} in
+  let proof = Evidence_data.Atomic_answer answer in
+  Result.bind (Evidence.check request proof) (Evidence.export ~max_bytes:65536)
+
+let inspect ~source ~query bytes =
+  let expected = Evidence_data.Ask {source; query} in
+  Result.map Evidence.summary (Evidence.replay ~expected bytes)
+```
+
+`Evidence.request` and `Evidence.evidence` recover the typed values.
+`Evidence.summary` gives the operation, outcome, source identifier and
+exact full byte count. It omits all source strings and has no proof
+payload. It cannot be supplied to replay. A partial scan reports partial
+coverage even if its prefix contains a match. A local miss reports
+“not derived”. A model evaluation reports a countermodel only if every
+premise holds and the goal fails.
+
+The hard limit is 16,777,216 bytes, with at most 1,000,000 visits to
+typed values and collection elements and 4,096 active named types.
+These are bounds on the representation, separate from the operation's
+own model, source and work limits. A sufficiently large valid answer
+can exceed them. Both export and replay accept a lower `max_bytes`.
+A byte limit below the exact length refuses the entire export before
+allocating the output buffer. There is no truncated proof format.
+These limits do not specify peak process memory or elapsed time.
+
+Replay allows up to 8,000,000 semantic work units. The five legacy
+operations have a fixed allowance and require the full ceiling. For
+scans with a recorded limit, supply at least that much work. Reducing
+the replay budget cannot turn a complete report into a shorter one.
+The [test suite](../test/test_evidence.ml) exercises every operation,
+both sides of the byte limit, tampered proofs and a [frozen record](../test/evidence-v1.record).

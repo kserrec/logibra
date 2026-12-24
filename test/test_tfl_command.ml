@@ -1907,4 +1907,39 @@ let () =
                 "wrong applied parent or source after edit";
               compare_edit ~query "retract 3" base "clear" 0;
               ignore (command "quit"))));
+  test "save and replay in fresh processes with and without an original source" (fun () ->
+      List.iter (fun (method_name,source,query,outcome) ->
+          with_temp ("-- private text\n" ^ source) (fun path ->
+              let dir=Filename.dirname path in
+              let request=[method_name;path;query] in
+              let export args=run_from_streams dir ("evidence"::args @ request) in
+              let status,text,err=export [] in
+              check (status=0 && err="" && contains text "private text") "full evidence";
+              check_eq (string_field "schema" (json text)) "logibra-evidence-1";
+              let size=String.length text in
+              let bounded n=export ["--max-bytes";string_of_int n] in
+              check (bounded size=(0,text,"")) "exact byte ceiling";
+              List.iter (fun n ->
+                  let status,out,err=bounded n in
+                  check (status=2 && out="" && err<>"") "partial export")
+                [0;size-1;Tfl.Evidence.max_bytes+1];
+              let replay args bytes=run_from_input_streams dir ("replay"::args) bytes in
+              let status,summary,err=replay ("--json"::request) text in
+              let value=json summary in
+              check (status=0 && err="" && not (contains summary "private text") &&
+                     string_field "inputs" value="supplied" && int_field "bytes" value=size &&
+                     string_field "outcome" value=outcome) "summary";
+              replace_file path (source ^ " -- changed");
+              let refuse args bytes =
+                let status,out,err=replay args bytes in
+                check (status=2 && out="" && err<>"" && not (contains err "private text")) "rejected replay" in
+              refuse request text;
+              refuse ["--max-work";"1"] text;
+              refuse [] summary;
+              refuse [] (text ^ "x");
+              let status,human,err=replay [] text in
+              check (status=0 && err="" && contains human "embedded" &&
+                     contains human outcome && not (contains human "private text")) "standalone"))
+        ["ask","±a*+A\n±b*+B","±a*+B","open";
+         "signed-ask","±Ada*+(+Reader−Staff)","±Ada*+Reader","yes"]);
   finish "tfl command tests"
