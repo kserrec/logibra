@@ -1,8 +1,9 @@
 # Security
 
-Term Logibra is currently a local OCaml library, a JSON-lines command process, and the
-human-facing `tfl` command. It has no network server, authentication layer,
-browser surface, or multi-user state. Its primary hostile-input boundary is
+Term Logibra includes a local OCaml library, a JSON-lines command process,
+the human-facing `tfl` command and an optional stdio language server.
+It has no network server, authentication layer, browser surface, or
+multi-user state. Its primary hostile-input boundary is
 nevertheless real: formulas, JSON, paths, and source files may come from language
 models, scripts, repositories, or future integrations and must be treated as
 untrusted.
@@ -18,10 +19,13 @@ can use the repository's GitHub issue tracker.
 
 ## Security boundaries
 
-Untrusted complete programs must enter through `Tfl.Runtime`; individual propositions may
-enter through `Tfl.Safe`, and external process requests enter through `bin/tfl_cli.ml`.
-They must not use the low-level parser and inference modules directly. Those low-level modules
-remain available to trusted OCaml callers and do not independently promise
+Untrusted complete programs must enter through `Tfl.Runtime`. Individual
+propositions may enter through `Tfl.Safe`. Engine requests enter through
+`bin/tfl_cli.ml` and editor messages through `bin/tfl_lsp.ml`. The editor
+also scans bounded lines for incomplete tokens during completion. It uses
+the guarded parser for a statement's tree and the file compiler for the
+rest of the document. The low-level parser and inference modules remain
+available to trusted OCaml callers and do not independently promise
 hostile-input resource isolation.
 
 The [operational limits](docs/operational-safety.md) also cover search,
@@ -30,6 +34,8 @@ grounding, recursion, proof size and output. The guarded input limits follow.
 | Boundary | Limit | Refusal |
 |---|---:|---|
 | One JSON-lines request | 1,048,576 bytes and 64 levels | Protocol error with class `resource_limit`; the rest of the line is drained so later requests remain synchronized |
+| One [editor message](docs/editor.md#language-server) | 8 KiB of headers, 8 MiB for the UTF-8 body, 64 JSON levels | Stop on invalid framing. Reject invalid JSON or unsupported encodings within a delimited frame and accept a later request. |
+| Editor session | 64 open documents, 16 MiB of retained text, one successful compilation for up to 64 KiB of source | Refuse excess input and invalidate answers on a rejected replacement. |
 | One proposition source | 65,536 bytes | `resource_limit` |
 | One argument | 1,024 premises and 1,048,576 combined source bytes | `resource_limit` attributed to `argument` |
 | One program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed entries including declarations | `resource_limit` |
@@ -38,6 +44,16 @@ grounding, recursion, proof size and output. The guarded input limits follow.
 | One [project](docs/projects.md) | 65,536 manifest bytes, 128 data files totaling at most 1,048,576 bytes, one shared limit of 8,000,000 work units | Apply module path checks to all declared inputs and withhold the output on failure. |
 | Parser nesting | 64 open parentheses or brackets | `syntactic` refusal before recursive descent |
 | Complete truth-table equivalence | 16 atoms, at most 8,388,608 estimated DNF bytes, and at most 8,388,608 estimated AST-node visits | Falls back to bounded, incomplete rewrite equivalence |
+
+The language server works on client-supplied snapshots. A URI is a
+label. The server neither opens it nor reads workspace settings. A client
+can address any of its open documents. Use a separate process for each
+trust domain. Installing the [Neovim configuration](docs/editor.md#neovim)
+opts into sending local TFL buffers to the executable found on `PATH`.
+Trust that executable and the location of the configuration. Raw formatted
+source can include private comments and terminal controls. The formatter
+checks direct terminal output and preserves the original bytes of comments
+when redirected. Review the destination before sharing that stream.
 
 [Versioned embedding](docs/embedding.md) retains a base and one optional
 batch per engine. Use a separate process for each trust domain. Imports
@@ -184,6 +200,16 @@ rerunning the dependency audit and full test gates.
   result pipe. Apply independent transport and host resource limits.
 
 ## Audit history
+
+- **2026-12-24**. The [Phase 35 review](docs/test-audit-editor.md)
+  covered the local formatter, server and editor. The server checks the
+  declared character encoding and rejects partial replacement metadata.
+  Both opam manifests passed lint. All 74 locked versions matched the
+  installed switch. The [OCaml advisory revision](https://github.com/ocaml/security-advisories/commit/46477496ea1e86f086371ce1a61ac67398a01b1b)
+  matched the previous review. No new dependency or workflow permission.
+  The sampled credential patterns matched none of 1,274 added lines
+  from the five Phase 35 commits outside generated graph data.
+  This limited scan cannot rule out every credential.
 
 - **2026-12-24**. The [Phase 33 review](docs/test-audit-operations.md)
   reproduced a blocked replay worker retaining inherited pipes after

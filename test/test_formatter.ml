@@ -42,4 +42,29 @@ let () =
       match Tfl_format.format (compile input) with
       | Error (Resource_limit,_) -> ()
       | _ -> failwith "expected resource refusal");
+  test "refuse changed meaning and moved comments even when both versions compile" (fun () ->
+      let baseline = "@relation R 2\n+A+(R₂₁+B) -- roles\n+A+[+B+C]" in
+      let loaded = compile baseline in
+      let refuse text =
+        ignore (compile text);
+        match Tfl_format.check_output loaded text with
+        | Error (Internal,_) -> ()
+        | _ -> failwith ("accepted " ^ text) in
+      List.iter refuse [
+        "@relation Q 2\n+A+(R₂₁+B) -- roles\n+A+[+B+C]";
+        "@relation R 2\n+A+(R+B) -- roles\n+A+[+B+C]";
+        "@relation R 2\n+A+(R₂₁+B) -- roles\n+[+A+B]+C";
+        "@relation R 2 -- roles\n+A+(R₂₁+B)\n+A+[+B+C]";
+        "@relation R 2\n+A+(R₂₁+B) -- Roles\n+A+[+B+C]"];
+      check (Tfl_format.check_output loaded ("  "^baseline) = Ok ("  "^baseline))
+        "rejected equivalent source");
+  test "each accepted comment marker and quoted name survives both passes" (fun () ->
+      List.iter (fun marker ->
+          List.iter (fun (raw,printed) ->
+              let suffix = marker ^ " trailing 😀 \t" in
+              verify ("\t" ^ raw ^ "\t" ^ suffix ^ "\r\n")
+                (printed ^ " " ^ suffix ^ "\r\n"))
+            ["+ A\" + B","+A''+B";" +- \"a--b\"* + B","±\"a--b\"*+B";
+             "@term   \"a−-b\"","@term \"a−-b\""; "+A^2 - B","+A²−B"])
+        ["--";"−-";"-−";"−−"]);
   finish "formatter"

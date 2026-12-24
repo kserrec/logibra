@@ -4409,3 +4409,26 @@ OCaml 4.14.5. No runtime or test code changed.
   installation. The server needs no workspace access or running editor
   to serve a client over stdio.
 - Next is [Step 36.1](PLAN.md#phase-36--examples-and-standard-library).
+
+### Phase 35 follow-up
+
+- [Editor review](docs/test-audit-editor.md) covers the formatter,
+  editor operations, protocol, installed package and tests. Fixed
+  completion in gaps, arity selection, preservation of written roles
+  and physical-line counting. Rejected partial replacement metadata
+  and unsupported encodings. Independent review extended the fixes
+  to empty relation heads and quoted header parameters.
+- Reusing one successful compilation for up to 64 KiB of source reduced
+  measured median hover and definition latency from 18.50 and 16.96 ms
+  to 1.51 and 1.72 ms. Replacement and completion were slower in this
+  sample. The compiler, dependencies and inference behavior are unchanged.
+- Tests caught all 41 sampled mutations after strengthening assertions.
+  All six formatter and 30 protocol tests passed three runs. Neovim
+  completed 300 paired-buffer edits with 20 undo and redo cycles per
+  extended run. Both editor tests, 127 comparisons and 600 document
+  transitions passed with the clean installation.
+- The forced run hit the known comparison CPU check. It failed once
+  in three unchanged reruns. All 20 direct checks returned the correct
+  work-limit refusal. The subsequent project test run passed, including
+  all 16 safety tests. No change to the timing limit.
+- Next is [Step 36.1](PLAN.md#phase-36--examples-and-standard-library).

@@ -42,8 +42,7 @@ let meaning loaded =
   List.map binding (Runtime.declarations program),
   List.map comment (String.split_on_char '\n' (Source_file.source loaded))
 
-let format loaded =
-  let source = render loaded in
+let check_output loaded source =
   if source = Source_file.source loaded then Ok source
   else
     match Source_file.compile ~path:(Source_file.path loaded) source with
@@ -52,3 +51,5 @@ let format loaded =
         d.kind = Resource_limit) errors -> Error (Source_file.Resource_limit,
           "Formatted source exceeds the compiler limits")
     | _ -> Error (Source_file.Internal, "Formatted source failed the round-trip check")
+
+let format loaded = check_output loaded (render loaded)

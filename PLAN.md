@@ -120,6 +120,8 @@ supports repeated queries and proof replay. See the [review](LOG.md#phase-34-rev
 checks each changed result. The optional [language server](docs/editor.md)
 provides single-file diagnostics, readings, navigation, completion and formatting.
 See the [checks and independent review](LOG.md#phase-35-review).
+The [editor follow-up](docs/test-audit-editor.md) covers relation roles,
+message limits, repeated edits, cached readings and two-buffer Neovim use.
 
 **Next is [Step 36.1](#phase-36--examples-and-standard-library)**, collecting
 tested examples across the supported features.

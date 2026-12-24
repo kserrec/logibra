@@ -3,21 +3,24 @@
    space but never offer a cursor between them. *)
 open Tfl
 
-type index = { cps : int array; starts : int array }
+type index = { cps : int array; starts : int array; physical_lines : int }
 
 let index text =
   let cps = Notation.decode text in
   let ends i cp = cp = 10 || (cp = 13 && (i+1 = Array.length cps || cps.(i+1) <> 10)) in
-  let lines = ref 1 in
-  Array.iteri (fun i c -> if ends i c then incr lines) cps;
+  (* LSP also starts a line after a lone CR. The compiler counts LF only. *)
+  let lines = ref 1 and physical_lines = ref 1 in
+  Array.iteri (fun i c ->
+      if c = 10 then incr physical_lines;
+      if ends i c then incr lines) cps;
   let starts = Array.make !lines 0 and line = ref 0 in
   Array.iteri (fun i c -> if ends i c then (incr line; starts.(!line) <- i+1)) cps;
-  {cps;starts}
+  {cps;starts;physical_lines= !physical_lines}
 
 let units cp = if cp > 0xffff then 2 else 1
 let point line character = `Assoc ["line",`Int line; "character",`Int character]
 
-let position {cps;starts} offset =
+let position {cps;starts;_} offset =
   let offset = min offset (Array.length cps) in
   let rec find lo hi =
     if hi-lo <= 1 then lo else
@@ -39,8 +42,7 @@ let diagnostic range code message =
 
 let origin = `Assoc ["start",point 0 0; "end",point 0 0]
 
-let diagnostics ~uri text =
-  match Source_file.compile ~path:uri text with
+let diagnostics text = function
   | Ok _ -> []
   | Error errors ->
       let idx = lazy (index text) in
@@ -57,10 +59,10 @@ let diagnostics ~uri text =
             | _ -> origin in
           diagnostic location (Source_file.kind_name d.kind) d.message) errors
 
-let formatting ~uri text =
-  match Source_file.compile ~path:uri text with
+let formatting = function
   | Error _ -> Ok `Null
   | Ok loaded ->
+      let text = Source_file.source loaded in
       match Tfl_format.format loaded with
       | Error (_,reason) -> Error reason
       | Ok replacement when replacement = text -> Ok (`List [])
@@ -70,7 +72,7 @@ let formatting ~uri text =
                             "newText",`String replacement]])
 
 (* An offset inside a surrogate pair has no corresponding source cursor. *)
-let cursor {cps;starts} ~line ~character =
+let cursor {cps;starts;_} ~line ~character =
   if line < 0 || line >= Array.length starts || character < 0 then None else
   let rec advance i left =
     if left < 0 then None
@@ -103,7 +105,10 @@ let reading idx offset loaded =
 (* As in Object_catalog, pair the original name tokens with the syntax
    tree in source order. A spelling alone cannot distinguish R from the
    relation head in (R+B) or recover the arity of R₂₁. *)
-let resolve declarations role name singular =
+let relation_base name arity =
+  if arity > 9 then name else fst (Infer.head_roles name arity)
+
+let resolve declarations (role,name,singular) =
   let matches key kind =
     List.find_opt (fun (d : Declarations.declaration) -> d.key = key && kind d.kind)
       declarations in
@@ -112,12 +117,11 @@ let resolve declarations role name singular =
   | Individual ->
       matches (name,singular) (function Object | Term -> true | Relation _ -> false)
   | Relation_head arity ->
-      let base = if arity > 9 then name else fst (Infer.head_roles name arity) in
+      let base = relation_base name arity in
       matches (base,singular) ((=) (Declarations.Relation arity))
 
-let reference offset declarations (o : Runtime.occurrence) p =
-  let relative = offset - o.span.start_pos.codepoint_offset in
-  let tokens = Notation.tokenize o.text and i = ref 0 and found = ref None in
+let atom_at relative (tokens : Notation.token array) p =
+  let i = ref 0 and found = ref None in
   Ast.iter_prop_atoms (fun role name singular ->
       while !i < Array.length tokens &&
             (match tokens.(!i).kind with Tok_name _ -> false | _ -> true) do incr i done;
@@ -127,7 +131,7 @@ let reference offset declarations (o : Runtime.occurrence) p =
         match t.kind with
         | Tok_name key when t.pos <= relative && relative < t.end_pos
                             && key.text = name && key.singular = singular ->
-            found := resolve declarations role name singular
+            found := Some (role,name,singular)
         | _ -> ())) p;
   !found
 
@@ -138,17 +142,19 @@ let definition ~uri idx offset loaded =
     match List.find_opt (fun (d : Declarations.declaration) -> contains offset d.span) ds with
     | Some d -> if contains offset d.name_span then Some d else None
     | None -> List.find_map (fun ((o : Runtime.occurrence),p) ->
-        if contains offset o.span then reference offset ds o p else None)
+        if not (contains offset o.span) then None else
+        let relative = offset - o.span.start_pos.codepoint_offset in
+        Option.bind (atom_at relative (Notation.tokenize o.text) p) (resolve ds))
         (Runtime.premises program) in
   match target with
   | None -> `Null
   | Some d -> `Assoc ["uri",`String uri; "range",span idx d.name_span]
 
-let inspect ~uri ~line ~character ~action text =
-  match Source_file.compile ~path:uri text with
+let inspect ~line ~character ~action = function
   | Error _ -> `Null
   | Ok loaded ->
-      let idx = index text in
+      let uri = Source_file.path loaded in
+      let idx = index (Source_file.source loaded) in
       match cursor idx ~line ~character with
       | None -> `Null
       | Some offset ->
@@ -173,6 +179,28 @@ let context idx offset =
   let body = if offset < b && cps.(b-1) = 13 then Array.sub raw 0 (b-a-1) else raw in
   a,body,bytes,rest
 
+(* When the enclosing statement parses, its tree supplies the arity.
+   Replacing a whole token must carry any written role permutation over
+   to the selected base. With incomplete syntax, do not guess the meaning
+   of an existing subscript. *)
+let head_site code start stop =
+  (* In an empty slot the original tree may be a compound. Parse the
+     proposed shape with a one-character head to count its objects. *)
+  let code =
+    if start <> stop then code
+    else Array.concat [Array.sub code 0 start; [|Char.code 'H'|];
+                       Array.sub code start (Array.length code - start)] in
+  let parse tokens =
+    let p = Notation.parse_proposition_tokens tokens in
+    atom_at start tokens p in
+  match Safe.parse_with parse (Program.cps_to_string code) with
+  | Ok (Some (Ast.Relation_head arity,name,_)) ->
+      let base = relation_base name arity in
+      let suffix = String.sub name (String.length base) (String.length name - String.length base) in
+      Some (`Head (Some (arity,suffix)),start,stop)
+  | _ when Array.exists Notation.is_subscript_digit (Array.sub code start (stop-start)) -> None
+  | _ -> Some (`Head None,start,stop)
+
 let completion_site raw pos =
   let code = Program.strip_comment raw in
   let n = Array.length code in
@@ -184,15 +212,18 @@ let completion_site raw pos =
     let start = spaces i in
     let site stop =
       match previous with
-      | Some Notation.Tok_lparen -> Some (`Head, min pos start, stop)
+      | Some Notation.Tok_lparen -> head_site code (min pos start) stop
       | Some Tok_wild -> Some (`Fixed, min pos start, stop)
       | Some (Tok_plus | Tok_minus) -> Some (`Term, min pos start, stop)
       | _ -> None in
-    if start > pos || start = n then site pos else
+    if start = n then site pos else
     match Notation.first_token ~start code with
-    | {kind=Tok_name _;end_pos;_} when pos <= end_pos -> site end_pos
+    | {kind=Tok_name _;end_pos;_} when start <= pos && pos <= end_pos -> site end_pos
     | token when token.end_pos <= pos -> scan token.end_pos (Some token.kind)
-    | _ when start = pos -> site pos
+    (* In a gap, only insert before a delimiter. An existing operand
+       ahead of the cursor must never acquire a second name. *)
+    | {kind=(Tok_plus | Tok_minus | Tok_wild | Tok_rparen | Tok_rbracket);_}
+        when pos <= start -> site pos
     | _ -> None
     | exception Notation.Parse_error _ ->
         if code.(start) = 0x22 && pos = n then site pos else None in
@@ -212,8 +243,15 @@ let suggestions ~uri ~rest site prefix =
       Hashtbl.add choices label (kind,detail) in
   let symbol key kind =
     match site,kind with
-    | `Head,Declarations.Relation n ->
-        add (Tfl_format.name key) 3 (Printf.sprintf "Relation with %d participants" n)
+    | `Head context,Declarations.Relation n ->
+        let arity,suffix = Option.value context ~default:(n,"") in
+        if arity = n then (
+          let name,singular = key in
+          let base = relation_base name n in
+          let candidate = if suffix = "" then name else base ^ suffix in
+          if relation_base candidate n = base then
+            add (Tfl_format.name (candidate,singular)) 3
+              (Printf.sprintf "Relation with %d participants" n))
     | (`Term | `Fixed),Object -> add (Tfl_format.name key) 6 "Fixed individual"
     | `Term,Term -> add (Tfl_format.name key) 7 "General term"
     | _ -> () in
@@ -227,7 +265,7 @@ let suggestions ~uri ~rest site prefix =
       | Other -> () in
   (match site with
    | `Keyword -> List.iter (fun s -> add s 14 "Declaration") ["@object";"@term";"@relation"]
-   | `Term | `Fixed | `Head ->
+   | `Term | `Fixed | `Head _ ->
        match Source_file.compile ~path:uri (rest ()) with
        | Error _ -> ()
        | Ok loaded ->
@@ -243,7 +281,7 @@ let completion ~uri ~line ~character text =
   | None -> `List []
   | Some offset ->
       let base,raw,bytes,rest = context idx offset in
-      if bytes > Limits.source_bytes || Array.length idx.starts > Limits.program_lines
+      if bytes > Limits.source_bytes || idx.physical_lines > Limits.program_lines
       then `List [] else
       match completion_site raw (offset-base) with
       | None -> `List []

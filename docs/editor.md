@@ -19,9 +19,10 @@ headers and full document synchronization. After initialization, send
 `textDocument/didOpen`, then complete replacements in `didChange` with
 increasing versions. If one notification contains several replacements,
 the last supplies the current text after the server validates every edit.
-Each accepted version publishes its compiler
-diagnostics, including an empty list on success. A newer malformed
-replacement invalidates previous answers. `didClose` clears diagnostics
+Each accepted version publishes compiler diagnostics, including an
+empty list on success. A replacement carrying `range` or `rangeLength`
+cannot be used as the whole document. A newer malformed replacement
+invalidates previous answers. `didClose` clears diagnostics
 and discards the text. End the session with `shutdown` and `exit`.
 
 The server uses [zero-based UTF-16 positions](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#position)
@@ -41,6 +42,13 @@ to 4,096 bytes. Numeric IDs use signed 32-bit integers. The
 stdio reader accepts at most 8 KiB of headers and 8 MiB per body,
 with 64 levels of JSON nesting. Invalid framing ends the connection.
 A correctly framed JSON parse error leaves the server available.
+An explicit charset must be UTF-8. The older spelling `utf8` also
+works. Unsupported encodings receive a parse error after the server
+consumes the frame, so the next message stays aligned.
+
+For repeated reads, the server can keep one successful compilation
+of up to 64 KiB of source. Replacing or closing that document retires
+the saved result. Reopening the same URI can start at version 1.
 
 ## Readings and definitions
 
@@ -71,9 +79,17 @@ As in `tfl check`, LF starts a new physical line, including within CRLF.
 A lone carriage return is whitespace within the same compiler line.
 After `±` or its `+-` alias, only fixed names are offered. Bare statement
 symbols inside brackets occupy a separate role and get no unary names.
-Completion replaces the whole token, including quotes or a star. For example,
-type `±Ada*+Re` below `@term Reader` to complete `Reader`. While the active
-line is unfinished the server checks the other lines together. A name
+Completion replaces the whole token, including quotes or a star.
+Move onto the name to replace it. The server avoids inserting a second
+name in whitespace before an operand. When a relation parses, completion
+matches its participant count and keeps a written role permutation.
+For example, completing `Re` in `+X+(Re₂₁+Y)` with a declaration
+`@relation Reads 2` yields `+X+(Reads₂₁+Y)`. If a subscript's role
+is still ambiguous in an unfinished statement, completion waits.
+
+To try general term completion, type `±Ada*+Re` below `@term Reader` to
+complete `Reader`. While the active line is unfinished the server checks
+the other lines together. A name
 must occur in that checked text, in the same role, to be suggested.
 There are at most 256 distinct labels per list. A comment, invalid
 cursor, or conflicting declarations elsewhere give no name suggestions.
@@ -108,4 +124,12 @@ separate headless process.
 
 ```sh
 nvim --headless -u NONE -i NONE -n -c 'luafile test/neovim_smoke.lua'
+```
+
+The [extended editor test](../test/neovim_edits.lua) exercises two
+unsaved buffers sharing a client, including undo, redo, completion,
+navigation, formatting, closing and reopening.
+
+```sh
+nvim --headless -u NONE -i NONE -n -c 'luafile test/neovim_edits.lua'
 ```
