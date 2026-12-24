@@ -4257,3 +4257,13 @@ OCaml 4.14.5. No runtime or test code changed.
   The expanded 14-test supervision suite caught all eight mutations
   and passed three consecutive runs.
 - Next is [Step 34.1](PLAN.md#phase-34--data-and-embedding).
+
+### Step 34.1
+
+- Defined the [mapping and workload](docs/data-import.md) before
+  implementation. The base explicitly declares every subject, object,
+  class and relation. Linked project builds keep data opaque.
+- Ran the four hand-written reference questions through the existing
+  support engine on the expected expansion. Ada's derived membership and
+  link had support only. Ben's reader claim had opposition only. Ben's
+  membership had neither. No new language syntax or inference rule.

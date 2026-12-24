@@ -111,8 +111,8 @@ and recovery after rejected input. See [the review](LOG.md#phase-33-review).
 The [follow-up review](docs/test-audit-operations.md) covers worker
 lifetime after supervisor loss, transfer costs, the resource limits
 and repeated cancellation.
-**Next is [Step 34.1](#phase-34--data-and-embedding)**, defining how
-external fields map to declared symbols.
+[Step 34.1](docs/data-import.md) defines typed imports.
+**Next is [Step 34.2](#phase-34--data-and-embedding)**, implementing CSV.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1411,8 +1411,9 @@ are distinct from logical failure. See the [review](LOG.md#phase-33-review).
 
 ### Phase 34 — Data and embedding
 
-**34.1** Define a typed mapping from external fields to declared symbols. Specify missing
-values, duplicate keys, explicit negatives and transactional failure.
+**34.1 ✅ COMPLETE.** The [mapping contract](docs/data-import.md) defines
+explicit declarations, missing values, duplicate keys, signed facts and
+transactional failure. See the [acceptance workload](docs/data-import.md#acceptance-example).
 
 **34.2** Implement CSV with row and field provenance.
 

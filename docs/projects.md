@@ -71,8 +71,8 @@ Data may contain arbitrary bytes. Diagnostics and build summaries must
 omit its contents. For example, `"data": ["roster.csv"]` requires that
 file at the root. Its extension selects no decoder and a row naming
 Ben creates no premise, binding or declaration.
-[Phase 34](../PLAN.md#phase-34--data-and-embedding)
-will define how a typed mapping can introduce facts.
+The separate [mapping contract](data-import.md) defines how clients
+explicitly introduce facts.
 
 ## Resolving and checking inputs
 
