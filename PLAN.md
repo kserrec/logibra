@@ -123,8 +123,12 @@ See the [checks and independent review](LOG.md#phase-35-review).
 The [editor follow-up](docs/test-audit-editor.md) covers relation roles,
 message limits, repeated edits, cached readings and two-buffer Neovim use.
 
-**Next is [Phase 36 acceptance](#phase-36--examples-and-standard-library)**,
-closing the independent review and verifying CI on `next`.
+**Phase 36 is complete.** The [offline examples](examples/README.md)
+include a versioned path module and replay all 52 evidence operations.
+See the [checks and independent review](LOG.md#phase-36-review).
+
+**Next is [Step 37.1](#phase-37--comparative-trials)**, defining the
+tasks, expected results, measures and comparison tools before the trials.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1486,7 +1490,10 @@ exercise source, query, answers, proof replay and limits. The normal
 OCaml tests run the tour. CI also checks the host commands and Python
 import client in a fresh Dune sandbox. See the [results](LOG.md#step-363).
 
-**Acceptance.** A new user can run an example for every supported feature.
+**Acceptance. ✅ COMPLETE.** The [guide](examples/README.md) links the
+commands and sources for all 22 sections and the existing clients.
+[Checks and review](LOG.md#phase-36-review) include replay outside the
+checkout and explicit boundaries on the results.
 
 ### Phase 37 — Comparative trials
 

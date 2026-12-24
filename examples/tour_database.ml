@@ -50,7 +50,8 @@ let readers () =
   say "  Ada yes, Ben no, Cal open. The existential premise adds no name.";
   require (scan 20000 "consistent, 1 row, partial" = [ada]) "Unexpected prefix";
   say "  With 20,000 work units, Ben and Cal remain unchecked.";
-  refusal "A relation in a class-only question" Outside_fragment (S.ask p "±Ada*+(Reads+Book)")
+  refusal "A relation in a class-only question" Outside_fragment
+    Signed_terms.unsupported (S.ask p "±Ada*+(Reads+Book)")
 
 let books () =
   let source,p = program "library" in
@@ -136,7 +137,8 @@ let family () =
   let plan = ok (Rule_engine.plan ~mode ~source ~rules ~goal ()) in
   require (plan.catalog_size = 3 && plan.total_assignments = 9 + 27) "Unexpected plan";
   say "  Three names give 9 direct and 27 extension assignments per full scan.";
-  refusal "A one-unit budget" Resource_limit (Rule_engine.ask ~max_work:1 ~mode ~source ~rules ~goal ());
+  refusal "A one-unit budget" Resource_limit (Derive.work_limit_message 1)
+    (Rule_engine.ask ~max_work:1 ~mode ~source ~rules ~goal ());
   let report = ok (Rule_engine.ask ~mode ~source ~rules ~goal ()) in
   replay "Ancestry with incremental evaluation" (Rules (mode,{source;rules;goal}))
     (Rule_rounds report.evidence) "yes"

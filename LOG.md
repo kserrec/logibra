@@ -4487,3 +4487,24 @@ OCaml 4.14.5. No runtime or test code changed.
 - Seven separate edits to temporary copies of the facts and rules
   were detected, including removal of either library rule and a lost
   book witness. All original programs passed before those edits.
+
+### Phase 36 review
+
+- Independent review identified that a different failure of the same
+  class could pass the two limit examples. The tour now checks the
+  reason for all seven refusals, including the 32-point search ceiling
+  and the 131,072-interpretation bound. It also checks the premise flags
+  of each relevance proof and both copies across the complete search.
+  The guide explains the expected status 1 of the open question.
+- The forced single-worker suite passed in 298.04 seconds, including
+  16 safety tests, 79 evidence tests and 409 engine checks. After the
+  review, the focused tour, isolated offline check and project tests
+  passed. Checked the guide's 43 local links and headings.
+- Installed into a temporary prefix. An independent OCaml consumer,
+  project build, seven reader snapshots, formatter and engine passed.
+  The installed command replayed all 96 records outside the checkout.
+  Those records matched the final tour's output byte for byte.
+- The tour and standard library are checkout examples. No changes to
+  inference, supported syntax, installed commands or package dependencies.
+  A fresh review found no remaining material issues.
+- Next is [Step 37.1](PLAN.md#phase-37--comparative-trials).

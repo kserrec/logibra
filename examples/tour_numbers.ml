@@ -42,6 +42,7 @@ let comparison () =
     (Szabolcsi_exact (domain,{premises;goal}))
     (Szabolcsi_decision (ok (Exact.ask ~domain ~premises ~goal ())).certificate) "yes";
   refusal "Include infinite sizes in this comparison" Outside_fragment
+    "Szabolcsi's counts require finite models"
     (Exact.ask ~domain:Unrestricted ~premises ~goal ())
 
 let shares () =
@@ -66,6 +67,7 @@ let shares () =
   replay "One student passes out of three" (Proportions_evaluate (system,model,{premises;goal}))
     (Proportion_values (ok (evaluate ~system ~model ~premises ~goal ()))) "premises true, goal true";
   refusal "Many without a threshold" Outside_fragment
+    "Many needs an explicit share for “many”"
     (ask ~system:(Peterson {many=None}) ~premises ~goal ())
 
 let teachers () =

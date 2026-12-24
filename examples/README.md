@@ -125,6 +125,8 @@ opam exec -- dune exec examples/tour.exe -- --records relevance
 
 Run a saved suite including the answers, work limit and unsupported
 question. Then inspect the countermodel for two separate books.
+Here `why-not` prints `open` and exits with status 1 because the premises
+allow the claim to fail. This is the expected result.
 
 ```sh
 opam exec -- dune exec tfl -- test --snapshot examples/readers.snapshot.jsonl examples/readers.tfl examples/readers.test.jsonl

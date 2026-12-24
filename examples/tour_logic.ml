@@ -17,12 +17,13 @@ let relations () =
   let premises = [text] and goal = Notation.print_proposition shift.shifted in
   require (goal = "+(Reads₂₁+Reader)+Book") "Changed pair";
   say "Some reader reads a book. Regroup the pair around the book.";
-  refusal "Open-domain search for this regrouping reaches the point limit"
-    Resource_limit (Binary.ask ~premises ~goal ());
+  refusal "Open-domain search for this regrouping" Resource_limit
+    "Binary search would exceed 32 points" (Binary.ask ~premises ~goal ());
   let size = 2 and premises = [Scoped.Plain text] and goal = Scoped.Plain goal in
   replay "On two points, does +(Reads₂₁+Reader)+Book follow?" (Finite (size,{premises;goal}))
     (Finite_answer (ok (Finite.ask ~size ~premises ~goal ()))) "yes";
-  refusal "Regroup on the wrong role" Outside_fragment (Polyadic.associate ~paired:2 text);
+  refusal "Regroup on the wrong role" Outside_fragment
+    "Association requires a matching positive binary pair" (Polyadic.associate ~paired:2 text);
   let premises = ["±Ada*+Reader"; "−Reader+(Reads+Book)"] and query = "±Ada*+(Reads±?book)" in
   let goal = "±Ada*+(Reads+Book)" in
   replay goal (Binary {premises;goal}) (Binary_answer (ok (Binary.ask ~premises ~goal ()))) "yes";
@@ -87,7 +88,8 @@ let finite () =
     {size;owners=[("Ada",true),0; ("Ben",true),1];members=[];tuples=[("Visits",2),[0;1]]} in
   replay "Separate people and just the original visit" (Finite_evaluate (structure,{premises;goal}))
     (Finite_values (ok (Finite_structure.evaluate ~structure ~premises ~goal ()))) "countermodel";
-  refusal "All visits over five points exceed the interpretation limit" Resource_limit (ask 5)
+  refusal "Enumerate all visits over five points" Resource_limit
+    "More than 131072 finite interpretations" (ask 5)
 
 let existence () =
   let open Existence in

@@ -22,9 +22,16 @@ let relevance () =
   say "All S are M. All M are P, stated twice. Does one proof use both copies?";
   List.iter (fun (max_proofs,expected) ->
       let report = ok (Relevance.analyze ~max_proofs ~premises ~goal ()) in
-      replay (if max_proofs = 1 then "Stop after one proof" else "Allow up to 256 proofs") (Relevance (max_proofs,{premises;goal}))
-        (Relevance_report report) expected;
-      require (match report.validity with Valid _ -> true | _ -> false) "Lost ordinary validity")
+      let label = if max_proofs = 1 then "Stop after one proof" else "Allow up to 256 proofs" in
+      replay label (Relevance (max_proofs,{premises;goal})) (Relevance_report report) expected;
+      let proofs = match report.validity with
+        | Valid first -> first :: report.alternatives
+        | Countermodel _ -> failwith "Lost ordinary validity" in
+      let uses n (proof:Relevance.proof) = List.mem (Relevance.Premise n) proof.flags in
+      require (List.for_all (fun p -> uses 1 p <> uses 3 p) proofs) "Expected one copy per proof";
+      if report.coverage = Complete then
+        require (List.exists (uses 1) proofs && List.exists (uses 3) proofs)
+          "Expected separate proofs using each copy")
     [1,"unresolved, partial"; 256,"irrelevant, complete"];
   say "  The conclusion follows. Each proof uses just one copy."
 

@@ -37,8 +37,8 @@ let replay label request evidence expected =
   if !records then print_endline json
   else Printf.printf "  %s  →  %s  [%s replayed]\n" label outcome operation
 
-let refusal label kind = function
-  | Error e when e.Safe.kind = kind ->
-      say ("  " ^ label ^ "  →  refused (" ^ Safe.kind_name kind ^ ")")
+let refusal label kind reason = function
+  | Error e when e.Safe.kind = kind && e.message = reason ->
+      say ("  " ^ label ^ "  →  refused (" ^ Safe.kind_name kind ^ ")  " ^ reason)
   | Error e -> failwith (label ^ "  " ^ e.message)
   | Ok _ -> failwith ("Expected a refusal for " ^ label)
