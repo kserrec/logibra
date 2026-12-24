@@ -647,7 +647,9 @@ let evaluate target request =
       Tfl.Runtime.ask program source
       |> locate_program_failure loaded |> Result.map (ask_presentation loaded)
   | Support source -> present (Support_view.text support source)
-  | Explain (mode,limit,source) -> present (Explain.from_text ?limit mode program source)
+  | Explain (mode,limit,source) ->
+      let program_source=Tfl.Source_file.source loaded in
+      present (Explain.from_text ?limit ~program_source mode program source)
   | Signed_ask source ->
       Signed.ask program source
       |> locate_program_failure loaded |> Result.map (signed_ask_presentation loaded)

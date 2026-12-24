@@ -58,7 +58,28 @@ let input = function
       method_name,fields ("goal"::"method"::"max_work"::extras) obj
   | _ -> bad "Expected a question or explanation object"
 
-let request ?limit mode program json =
+(* Scoped parses each plain premise as a separate field. Restore the
+   original program coordinates only for fields taken from that program. *)
+let scoped_result program origins = function
+  | Error ({Safe.where=Some label;_} as failure) ->
+      let matches (o:Runtime.occurrence) =
+        label=Printf.sprintf "premise %d body" o.id in
+      (match List.find_opt matches origins with
+       | None -> raise (Reject failure)
+       | Some o ->
+           let s=List.nth (Runtime.statements program) (o.id-1) in
+           let span=match failure.span with
+             | None -> s.span
+             | Some local ->
+                 Source.within_line s.span ~start_offset:local.start_pos.codepoint_offset
+                   ~end_offset:local.end_pos.codepoint_offset in
+           let shift=Option.map ((+) s.span.start_pos.codepoint_offset) in
+           raise (Reject {failure with where=Some (Printf.sprintf "line %d" s.line);
+                    pos=shift failure.pos;end_pos=shift failure.end_pos;
+                    span=Some span;source_line=Some s.source_line}))
+  | result -> get result
+
+let request ?limit ~program_source mode program json =
   run (fun budget ->
       let method_name,p=input json in
       let max_work=match limit,List.assoc_opt "max_work" p with
@@ -76,27 +97,33 @@ let request ?limit mode program json =
             let rules=optional_array rule "rules" p in
             Explain_support.explain t (get (Support.ask ~max_work ~rules program (text "goal" p)))
         | "scoped" | "scoped-project" ->
-            if Runtime.declarations program<>[] then
-              reject "program" "" "Scoped arguments require plain statements without declarations";
+            (match Runtime.declarations program with
+             | [] -> ()
+             | d::_ ->
+                 reject ~span:d.span (Printf.sprintf "line %d" d.span.start_pos.line)
+                   program_source "Scoped arguments require plain statements without declarations");
             let origins=List.map fst (Runtime.premises program) in
             let premises=List.map (fun (o:Runtime.occurrence) -> Scoped.Plain o.text) origins
                          @ optional_array scoped_input "premises" p in
             let goal=scoped_input (field "goal" p) in
             (match method_name,goal with
-             | "scoped",_ -> Trace.scoped t origins (get (Scoped.ask ~limit:max_work ~premises ~goal ()))
+             | "scoped",_ ->
+                 Scoped.ask ~limit:max_work ~premises ~goal ()
+                 |> scoped_result program origins |> Trace.scoped t origins
              | _,Shared pattern ->
-                 Trace.projection t origins (get (Scoped.project ~limit:max_work ~premises ~pattern ()))
+                 Scoped.project ~limit:max_work ~premises ~pattern ()
+                 |> scoped_result program origins |> Trace.projection t origins
              | _ -> bad "A scoped projection needs a shared goal")
         | _ -> assert false in
       let detail=`Assoc (["schema",`String "logibra-explanation-1";
                           "method",`String method_name;"max_work",`Int max_work] @ fields) in
       {V.status;lines=List.rev t.rev;fields=["explanation",detail]})
 
-let from_text ?limit mode program source =
+let from_text ?limit ~program_source mode program source =
   if String.length source>Safe.max_argument_bytes then
     Error (Safe.resource_failure "Explanation input exceeds one MiB")
   else if String.starts_with ~prefix:"{" (String.trim source) then
     match Yojson.Safe.from_string source with
-    | json -> request ?limit mode program json
+    | json -> request ?limit ~program_source mode program json
     | exception _ -> run (fun _ -> bad "Expected a JSON explanation request")
-  else request ?limit mode program (`String source)
+  else request ?limit ~program_source mode program (`String source)

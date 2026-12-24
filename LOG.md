@@ -4010,3 +4010,19 @@ OCaml 4.14.5. No runtime or test code changed.
   The ordinary ground and
   projection examples finish within the limit. The interface preserves
   this refusal. Next is [Step 31.1](PLAN.md#phase-31--testable-programs).
+
+### Phase 30 follow-up review
+
+- [Evidence and test review](docs/test-audit-explanations.md) corrected
+  the choice of recorded proofs when several names denote the same
+  individual. Scoped refusals now preserve physical locations for both
+  plain statements and declarations. No inference rule changed.
+- The revised tests detected all 12 deliberate output changes. Fresh
+  review found no blocking issue. The build, 203 engine checks, 52
+  command groups and final forced Dune run passed. An earlier run hit
+  the existing comparison deadline once. All 24 direct timing probes
+  and three replays of the original seed passed with the limit intact.
+- The temporary installation passed 21 comparisons per command across
+  the file command, REPL and engine. Additional checks covered 816
+  combinations of identity paths and 3,072 traces with both signs.
+  Next is [Step 31.1](PLAN.md#phase-31--testable-programs).

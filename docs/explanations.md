@@ -71,6 +71,15 @@ parents and counts shared steps once. There is no search for a global
 minimum. Signed and scoped decisions supply a single proof per closed
 check. All branches of that proof matter.
 
+If two names denote the same object, the trace includes the identity
+links connecting the spellings that differ. For example, given
+`±a*+b*`, `±x*+y*`, `±a*+(Read±x*)` and `±b*+(Read±x*)`,
+asking for `±b*+(Read±y*)` selects the last fact. Only `x*=y*`
+is needed. Relation arguments keep their role order. An identity can
+be read in either direction. In JSON, `representative` identifies the
+original group of names. The `via` entries give the selected links
+from the [identity evidence](support.md#identity-evidence).
+
 ## Did Ada choose and keep the same book?
 
 ```sh
@@ -131,6 +140,9 @@ Here `S` has string fields `binder`, `target` and `body`. See the
 [complete request](../examples/shared-book.json). Scoped methods
 append these premises to the program's plain statements and reject
 program declarations. Supplied fields retain their own source spans.
+If a scoped method refuses a statement from the program, its
+diagnostic uses the original physical line, indentation and
+code-point offsets, including after a REPL edit.
 
 Set a work limit once, as `--max-work N` or JSON `max_work` in the
 envelope or query object. The range is 1 through 8,000,000. A separate

@@ -9,26 +9,54 @@ module Ids = Set.Make(Int)
 type path = { steps:Ids.t; premises:Ids.t; aliases:Ids.t; rules:Ids.t }
 let empty = {steps=Ids.empty;premises=Ids.empty;aliases=Ids.empty;rules=Ids.empty}
 
+(* Keep shared prefixes of the recorded forest once per explanation.
+   Two spellings need just the edges below their common ancestor. *)
+let substitutions t identities =
+  let links=Atomic.Atoms.of_seq (List.to_seq identities) in
+  let paths=ref Atomic.Atoms.empty in
+  let rec ancestors x =
+    charge t (64 + String.length (fst x));
+    match Atomic.Atoms.find_opt x !paths with
+    | Some result -> result
+    | None ->
+        let result=match (Atomic.Atoms.find x links).Support_identity.via with
+          | None -> 0,Ids.empty
+          | Some (parent,id) ->
+              let depth,ids=ancestors parent in depth+1,Ids.add id ids in
+        paths:=Atomic.Atoms.add x result !paths;
+        result in
+  let connect ids x y =
+    if x=y then ids else
+    let dx,left=ancestors x and dy,right=ancestors y in
+    charge t (dx+dy);
+    Ids.union ids (Ids.union (Ids.diff left right) (Ids.diff right left)) in
+  let root x=(Atomic.Atoms.find x links).root in
+  fun key actual ->
+    match key.symbol,key.names,actual.names with
+    | Identity,[a;b],[x;y] ->
+        (* Either orientation of an identity can match. Pair only names
+           from the same tree, keeping the shorter justification. *)
+        let pair x y=connect (connect Ids.empty a x) b y in
+        if root a<>root x then pair y x
+        else if root a<>root y then pair x y
+        else
+          let direct=pair x y and reversed=pair y x in
+          if Ids.cardinal direct<=Ids.cardinal reversed then direct else reversed
+    | _ -> List.fold_left2 connect Ids.empty key.names actual.names
+
 let explain t (r:report) =
   let e=r.evidence in
   let steps=Array.of_list e.steps and rules=Array.of_list e.rules in
-  let links=List.fold_left (fun m (x,v) -> Atomic.Atoms.add x v m)
-      Atomic.Atoms.empty e.identities in
-  let rec alias path x =
-    charge t (64 + String.length (fst x));
-    match (Atomic.Atoms.find x links).Support_identity.via with
-    | None -> path
-    | Some (_,id) when Ids.mem id path.aliases -> path
-    | Some (parent,id) ->
-        alias {path with aliases=Ids.add id path.aliases;
-                        premises=Ids.add id path.premises} parent in
+  let aliases=substitutions t e.identities in
   let rec visit path = function
     | [] -> path
     | (key,id)::rest ->
         let step=steps.(id-1) in
         charge t (weight key + weight step.conclusion);
         let path=if key=step.conclusion then path else
-            List.fold_left alias (List.fold_left alias path key.names) step.conclusion.names in
+            let used=aliases key step.conclusion in
+            {path with aliases=Ids.union path.aliases used;
+                       premises=Ids.union path.premises used} in
         if Ids.mem id path.steps then visit path rest else
         let path={path with steps=Ids.add id path.steps} in
         match step.reason with

@@ -85,6 +85,9 @@ checks of replay limits and diagnostics.
 **Phase 30 is complete.** [Explanations](docs/explanations.md) trace
 premises, bindings, rule parents and countermodels in the REPL, file
 command and JSON engine. [Checks and limits](LOG.md#step-302).
+The [follow-up review](docs/test-audit-explanations.md) covers proof
+selection through identities, scoped source locations and the tests
+that compare displayed evidence to native results.
 **Next is [Step 31.1](#phase-31--testable-programs)**, specifying
 assertions and separating test declarations from facts.
 

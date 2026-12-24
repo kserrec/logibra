@@ -1846,6 +1846,28 @@ let () =
                      && int_field "command_exit_status" conflict=5
                      && reasons conflict=["conflict";"conflict";"conflict"]) "stale or partial answer"
           | _ -> failwith "why-not session"));
+  test "scoped refusals keep the physical file line after session edits" (fun () ->
+      let open Yojson.Safe.Util in
+      with_temp "-- note\n\n   +A¹+B  -- original\n" (fun path ->
+          let query={|{"method":"scoped-project","goal":{"shared":{"binder":"b","target":"+Book","body":"±Ada*+(+(Kept±b')+(Chose±b'))"}}}|} in
+          let located r line =
+            let e=member "errors" r |> index 0 in
+            member "class" e=`String "outside_fragment" && member "source" e=`String path
+            && member "line" e=`Int line && member "column" e=`Int 4
+            && member "source_line" e=`String "   +A¹+B  -- original" in
+          let dir=Filename.dirname path in
+          let code,out=run_from dir ["why-not";"--json";path;query] in
+          check (code=2 && located (json out) 3) "scoped-project file location";
+          let code,out,err=run_from_input_streams dir ["repl";"--json";path]
+              ("retract 1\nwhy "^query^"\nreplace 2 @relation Read 2\nwhy "^query^
+               "\nreload\nwhy-not "^query^"\nquit\n") in
+          match json_records out with
+          | [_;_;edited;_;declared;_;reloaded;_] ->
+              let e=member "errors" declared |> index 0 in
+              check (member "source" e=`String path && member "line" e=`Int 2 &&
+                     member "source_line" e=`String "@relation Read 2") "lost current declaration";
+              check (code=0 && err="" && located edited 2 && located reloaded 3) "stale scoped location"
+          | _ -> failwith "scoped location stream"));
   test "scoped REPL separates the existential answer from its candidate names" (fun () ->
       let open Yojson.Safe.Util in
       with_temp "±Ada*+(+Reader−Staff)\n" (fun path ->

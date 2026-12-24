@@ -106,7 +106,98 @@ let occurrence json id text line column offset last =
   member "id" json = `Int id && member "text" json = `String text
   && at "start" column offset && at "end" (column + last - offset) last
 
+(* Consume the flat reply following the checked tree. Merely counting
+   branches would allow a detached subtree or an empty clash to pass. *)
+let check_shared_proof nodes =
+  let open Yojson.Safe.Util in
+  let open Tfl.Scoped in
+  let premise=Plain "±Ada*+(+Reader−Staff)" in
+  let rule=Each {binder="r";guard="+Reader-Staff";effect=Same
+      {binder="b";target="+Book";body="±r'+(+(Chose±b')+(Kept±b'))"}} in
+  let goal=Shared {binder="b";target="+Book";body="±Ada*+(+(Kept±b')+(Chose±b'))"} in
+  let report=Result.get_ok (ask ~premises:[premise;rule] ~goal ()) in
+  let atom (name,singular) json =
+    member "name" json=`String name && member "singular" json=`Bool singular in
+  let id=ref 0 in
+  let rec visit parent remaining tree =
+    let open Tfl.Binary_tableau in
+    let node,rest=match remaining with
+      | node::rest -> node,rest | [] -> failwith "missing scoped proof node" in
+    incr id;
+    if member "id" node<>`Int !id || member "parent" node<>`Int parent then
+      failwith "detached scoped proof node";
+    match tree with
+    | Split (rule,children) ->
+        let arg=member "argument" node in
+        let kind,correct=match rule with
+          | Name a -> "name",atom a arg
+          | Witness -> "witness",arg=`Null
+          | Universal i -> "universal",arg=`Int i
+          | Complement i -> "complement",arg=`Int i in
+        if not correct || member "split" node<>`String kind ||
+           member "children" node<>`Int (List.length children) then failwith "wrong scoped split";
+        List.fold_left (visit !id) rest children
+    | Clash clash ->
+        let f=member "fact" node in
+        let correct=match clash with
+          | Literal_clash (Class (a,i)) ->
+              f<>`Null && atom a (member "class" f) && member "point" f=`Int i
+          | Literal_clash (Edge (v,i,j)) ->
+              f<>`Null && member "relation" f=`String v && member "from" f=`Int i && member "to" f=`Int j
+          | Opposed (i,All [Member ("Reader",false);Not (Member ("Staff",false))]) ->
+              member "point" node=`Int i && member "test" node=`String "(Reader and complement of Staff)"
+          | Opposed _ -> failwith "unexpected opposed term in shared-reader proof" in
+        if member "clash" node<>`Bool true || not correct then failwith "wrong scoped clash";
+        rest in
+  match report.answer with
+  | Compared {positive=Closed proof;_} ->
+      check "scoped trace follows every checked branch" (visit 0 nodes proof=[])
+  | _ -> failwith "shared proof missing from scoped solver"
+
+(* Matching a relation at one role needs no substitution in the other.
+   The first written root below needs both identities. A later one only
+   needs the link for the role that still differs. *)
+let explanation_identity_paths () =
+  let open Yojson.Safe.Util in
+  let request program goal rules =
+    let query=`Assoc ["method",`String "support";"goal",`String goal;"rules",`List rules] in
+    Yojson.Safe.to_string (`Assoc ["cmd",`String "why-not";"program",`String program;"query",query]) in
+  let reply line=run [line] |> List.hd |> Yojson.Safe.from_string |> member "explanation" in
+  let expect side root size premises links =
+    let ids field f=member field side |> to_list |> List.map f |> List.sort compare in
+    check "selected proof cites just the connecting identities and recorded steps"
+      (member "root" side=`Int root && member "size" side=`Int size
+       && ids "premises" (fun p -> member "id" p |> to_int)=premises
+       && ids "identities" (fun l -> member "via" l |> member "premise" |> to_int)=links) in
+  List.iter (fun (sign,side) ->
+      let edge a x="±"^a^"*"^sign^"(Read±"^x^"*)" in
+      List.iter (fun (a,x,link) ->
+          let source=String.concat "\n" ["±a*+b*";"±x*+y*";edge "a" "x";edge a x] in
+          List.iter (fun q ->
+              let r=reply (request source q []) in
+              expect (member side r) 4 2 [link;4] [link])
+            ["±b*+(Read±y*)";"±y*+(Read₂₁±b*)"])
+        ["b","x",2;"a","y",1]) ["+","support";"−","opposition"];
+  let both=reply (request "±a*+b*\n±b*+c*\n±b*−c*" "±c*+b*" []) in
+  expect (member "support" both) 2 1 [2] [];
+  expect (member "opposition" both) 3 1 [3] [];
+  let separate="±a*+b*\n±x*+y*\n±b*−x*" in
+  List.iter (fun (goal,size,premises,links) ->
+      let answer=reply (request separate goal []) in
+      expect (member "opposition" answer) 3 size premises links)
+    ["±x*+b*",1,[3],[]; "±b*+y*",2,[2;3],[2]; "±y*+a*",3,[1;2;3],[1;2]];
+  let link i=Printf.sprintf "±p%d*+p%d*" i (i+1) in
+  let chain=String.concat "\n" (List.init 256 link) in
+  (* Repeated walks to the representative used up the display budget
+     before reaching the exact match near the end of a long chain. *)
+  let last=reply (request chain (link 255) []) in
+  expect (member "support" last) 256 1 [256] [];
+  let rule=`Assoc ["body",`List [`String "±b*+A"];"head",`String "±a*+B"] in
+  let derived=reply (request "±a*+b*\n±b*+c*\n±c*+A\n@term B" "±a*+B" [rule]) in
+  expect (member "support" derived) 5 3 [2;3] [2]
+
 let explanation_commands () =
+  explanation_identity_paths ();
   let open Yojson.Safe.Util in
   let replies = run [
       {|{"cmd":"signed-ask","program":"±Ada*+Reader","query":"±Ada*+Reader"}|};
@@ -129,29 +220,42 @@ let explanation_commands () =
       check "smaller second root, original binding and exact parent"
         (member "alternatives" side = `Int 2 && member "size" side = `Int 2
          && member "root" side = member "id" step && member "rule" step = `Int 2
+         && (member "binding" step |> index 0 |> member "variable") = `String "?x"
          && (member "binding" step |> index 0 |> member "value" |> member "name") = `String "a"
          && (member "parents" step |> index 0 |> member "step") = `Int 1
          && List.length (member "premises" side |> to_list) = 1);
       let alias = detail alias |> member "support" in
       check "substitution includes its identity premise"
-        (List.length (member "premises" alias |> to_list) = 2
+        (member "size" alias = `Int 2 && List.length (member "premises" alias |> to_list) = 2
          && (member "identities" alias |> index 0 |> member "via" |> member "premise") = `Int 1);
       List.iter (fun r -> check "no ambiguous or ignored fields"
           (member "ok" r = `Bool false && detail r = `Null)) [duplicate;limit;ignored];
       let p = detail shared in
       let answer = member "answer" p in
       let nodes = member "proof" answer |> member "positive" |> to_list in
+      check_shared_proof nodes;
       check "shared witness proved independently of names"
         (member "verdict" answer = `String "yes" && member "named_witness" p = `Bool false
-         && (member "rows" p |> index 0 |> member "answer" |> member "verdict") = `String "open"
-         && member "parent" (List.hd nodes) = `Int 0
-         && List.exists (fun n -> member "clash" n = `Bool true) nodes
-         && List.fold_left (fun n node -> n + Option.value ~default:0
-                 (to_int_option (member "children" node))) 1 nodes = List.length nodes)
+         && (member "rows" p |> index 0 |> member "answer" |> member "verdict") = `String "open")
   | _ -> failwith "explanation stream"
 
 let why_not_commands () =
   let open Yojson.Safe.Util in
+  let partial command=Printf.sprintf
+      {|{"cmd":"%s","program":"±Ada*+(+Reader−Staff)\n±Ben*−Reader\n±Cal*+Staff\n+Reader+Staff\n","query":"±?who+Reader","max_work":20000}|} command in
+  (match run (List.map partial ["signed-find";"why";"why-not"]) |> List.map Yojson.Safe.from_string with
+   | [native;why;why_not] ->
+       let r=member "answer" native in
+       let candidate field c=member field c,member "statement_id" c,member "span" c in
+       let expected=member "coverage" r |> member "unchecked" |> to_list |> List.map (candidate "key") in
+       List.iter (fun reply ->
+           let p=member "explanation" reply in
+           check "partial trace retains each unchecked key, order and original position"
+             (List.length expected=2 && member "complete" p=`Bool false
+              && member "stop" p=`String "work_limit" && member "work" p=member "work" r
+              && (member "unchecked" p |> to_list |> List.map (candidate "value"))=expected))
+         [why;why_not]
+   | _ -> failwith "partial explanations");
   let replies=run [
       {|{"cmd":"signed-ask","program":"±Cal*+Staff\n@term Reader","query":"±Cal*+Reader"}|};
       {|{"cmd":"why-not","program":"±Cal*+Staff\n@term Reader","query":"±Cal*+Reader"}|};
@@ -230,6 +334,42 @@ let why_not_commands () =
 
 let explanation_diagnostics () =
   let open Yojson.Safe.Util in
+  List.iter (fun directive ->
+      let raw="   "^directive^" -- here" in
+      let program=`String ("-- α\n"^raw^"\n+T+T") in
+      let request cmd fields=Yojson.Safe.to_string
+          (`Assoc (["cmd",`String cmd;"program",program] @ fields)) in
+      let query=`Assoc ["method",`String "scoped";"goal",`String "+T+T"] in
+      match run [request "compile" [];request "why-not" ["query",query]]
+            |> List.map Yojson.Safe.from_string with
+      | [compiled;error] ->
+          let declared=member "declarations" compiled |> index 0 |> member "span" in
+          let failure=member "errors" error |> index 0 in
+          check ("refusal identifies the original "^directive)
+            (declared<>`Null && member "span" failure=declared &&
+             member "where" failure=`String "line 2" && member "source_line" failure=`String raw)
+      | _ -> failwith "declaration refusal replies")
+    ["@object Ada*";"@term A";"@relation R 2"];
+  (* The same local field label can denote a program line or an extra
+     premise supplied by the caller. Only the former has a file offset. *)
+  let located=run [
+      {|{"cmd":"why-not","program":"-- αβ\n  +B+B\n  +A¹+B  -- doc","query":{"method":"scoped","goal":"+B+B"}}|};
+      {|{"cmd":"why","program":"-- αβ\n  +B+B","query":{"method":"scoped","premises":["+A¹+B"],"goal":"+B+B"}}|}
+    ] |> List.map (fun line -> Yojson.Safe.from_string line |> member "errors" |> index 0) in
+  let at err where raw line col offset =
+    let span=member "span" err in
+    let start=member "start" span in
+    member "class" err=`String "outside_fragment" && member "where" err=`String where &&
+    member "source_line" err=`String raw && member "line" start=`Int line &&
+    member "column" start=`Int col && member "codepoint_offset" start=`Int offset &&
+    (member "end" span |> member "codepoint_offset")=`Int (offset+5) in
+  (match located with
+   | [source;extra] ->
+       check "scoped program refusal points into the original Unicode source"
+         (at source "line 3" "  +A¹+B  -- doc" 3 3 15);
+       check "scoped extra premise stays local to its own body"
+         (at extra "premise 2 body" "+A¹+B" 1 1 0)
+   | _ -> failwith "scoped diagnostic count");
   (* The repeated verb fits the source limit but its many occurrences
      across the checked tree exceed the independent display budget. *)
   let verb=String.make 61000 'K' in

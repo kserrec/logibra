@@ -173,7 +173,7 @@ let cmd_why mode json =
   | (["cmd";"program";"query"] | ["cmd";"max_work";"program";"query"]),Ok limit,Some query ->
       with_string_field "program" json (fun source ->
           with_compiled_program source (fun program ->
-              Explain.request ?limit mode program query
+              Explain.request ?limit ~program_source:source mode program query
               |> runtime_response operation (fun v -> v.Support_view.fields)))
   | _ -> error (operation ^ " expects cmd, program, query and optional max_work")
 
