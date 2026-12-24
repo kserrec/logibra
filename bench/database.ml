@@ -17,10 +17,11 @@ let require label ok = if not ok then failwith label
 let get = function Ok v -> v | Error (f:Safe.failure) -> failwith f.message
 let ceiling = Derive.default_max_work
 
-let records = Array.to_list Sys.argv = [Sys.argv.(0); "--records"]
+let records = ref false
+let reference = ref false
 let sample label source batch run inspect =
   let status,work,wire = inspect (run ()) in
-  if records then Printf.printf "%s\t%s\t%s\n" label status wire
+  if !records then Printf.printf "%s\t%s\t%s\n" label status wire
   else (
     let samples = Array.init 11 (fun _ ->
         Gc.full_major ();
@@ -95,7 +96,8 @@ let paths label edges goal expected limit =
         "@object a*";"@object b*";"@object c*";"@object d*"] @
       List.map (fun (x,y) -> "±"^x^"*+(Edge±"^y^"*)") edges) in
   let mode = R.Incremental in
-  sample label source 1 (fun () -> R.ask ~mode ~max_work:limit ~source ~rules ~goal ())
+  let ask = if !reference then R.ask_reference else R.ask in
+  sample label source 1 (fun () -> ask ~mode ~max_work:limit ~source ~rules ~goal ())
     (function
       | Error {Safe.kind=Resource_limit;_} when limit=1 -> "resource_limit","-",""
       | r ->
@@ -107,8 +109,10 @@ let paths label edges goal expected limit =
             (D.Rules (mode,{source;rules;goal})) (D.Rule_rounds r.evidence))
 
 let () =
-  if not records && Array.length Sys.argv<>1 then failwith "expected no arguments or --records";
-  if not records then print_endline "workload             source status                work    bytes  median-ms";
+  Arg.parse ["--records", Arg.Set records, "write stable evidence instead of timings";
+             "--reference", Arg.Set reference, "use direct source replay for rule evaluation"]
+    (fun _ -> raise (Arg.Bad "unexpected argument")) "database [--reference] [--records]";
+  if not !records then print_endline "workload             source status                work    bytes  median-ms";
   library (read "examples/library.tfl");
   readers (read "examples/readers.tfl");
   relations ();

@@ -96,8 +96,8 @@ See the [checks and review](LOG.md#step-313).
 The [follow-up review](docs/test-audit-programs.md) covers malformed
 snapshots, exact limits and the distinction between refused queries
 and negative answers.
-**Next is [Step 32.2](#phase-32--indexes-and-planning)**, reducing the
-dominant measured cost of replaying models in recursive rule rounds.
+**Next is [Step 32.3](#phase-32--indexes-and-planning)**, exposing
+the deterministic plan and comparing generated programs.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1363,8 +1363,8 @@ completeness or invalid proof fails a fixture for the intended reason.
 for compilation, ground questions, enumeration, joins and recursion.
 See [the baseline](LOG.md#step-321).
 
-**32.2** Add one measured improvement at a time, starting with the dominant cost.
-Consider symbol, shape, relation-position or dependency indexes.
+**32.2 ✅ COMPLETE.** A [round-local symbol index](docs/database-planning.md#replaying-a-rule-round)
+reduces repeated lookups during model replay. [Comparisons](LOG.md#step-322).
 
 **32.3** Expose a deterministic plan and compare indexed and reference evaluation
 on generated programs.

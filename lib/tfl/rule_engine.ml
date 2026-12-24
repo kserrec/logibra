@@ -56,7 +56,7 @@ let each budget plan groups poll visit =
       scan rest in
   scan groups
 
-let evaluate mode cancelled budget supplied ~source ~rules ~goal =
+let evaluate_using ~indexed mode cancelled budget supplied ~source ~rules ~goal =
   let profile = profile mode in
   let initial = context budget (program budget source) in
   let plan = prepare budget initial rules in
@@ -80,7 +80,9 @@ let evaluate mode cancelled budget supplied ~source ~rules ~goal =
       | Some _,r::rs -> pending:=rs; Some r in
     let consistency = match prior with
       | Some r -> r.consistency | None -> G.consistency budget ctx.problem in
-    require (G.verify_consistency budget ctx.problem consistency);
+    let replay = match G.round_replay ~indexed budget ctx.problem consistency with
+      | Some check -> check
+      | None -> raise Invalid in
     let available = ref (match prior with None -> [] | Some r -> r.answers) in
     let tested = ref Keys.empty and answers = ref [] in
     let check pattern key = within pattern (fun () ->
@@ -93,7 +95,7 @@ let evaluate mode cancelled budget supplied ~source ~rules ~goal =
             | None,_ -> G.ask budget ctx.problem claim
             | Some _,(k,a)::rest -> require (k=key); available:=rest; a
             | _ -> raise Invalid in
-          require (G.replay budget ctx.problem claim answer);
+          require (replay claim answer);
           let v = verdict answer in
           require (v<>Conflict);
           answers := (key,answer) :: !answers;
@@ -139,7 +141,7 @@ let evaluate mode cancelled budget supplied ~source ~rules ~goal =
         | _,Closed proof -> Inconsistent proof
         | Some report,_ -> report.answer
         | None,Model _ -> G.ask budget ctx.problem question in
-      require (G.replay budget ctx.problem question answer);
+      require (replay question answer);
       Option.iter (fun proof -> require (proof.answer=answer)) supplied;
       poll [];
       {profile;source;rules;goal;rounds=List.rev history;answer})
@@ -152,10 +154,15 @@ let evaluate mode cancelled budget supplied ~source ~rules ~goal =
   in
   loop initial [] Keys.empty [] None 1
 
-let ask ?(mode=Acyclic) ?(cancelled=fun () -> false) ?max_work ~source ~rules ~goal () =
+let evaluate = evaluate_using ~indexed:true
+
+let ask_using ~indexed ?(mode=Acyclic) ?(cancelled=fun () -> false) ?max_work ~source ~rules ~goal () =
   run ?max_work (fun budget ->
-      let evidence = evaluate mode cancelled budget None ~source ~rules ~goal in
+      let evidence = evaluate_using ~indexed mode cancelled budget None ~source ~rules ~goal in
       {evidence; work=budget.limit-budget.remaining})
+
+let ask = ask_using ~indexed:true
+let ask_reference = ask_using ~indexed:false
 
 let verify ?(mode=Acyclic) ?(cancelled=fun () -> false) ?max_work ~source ~rules ~goal proof =
   run ?max_work (fun budget ->

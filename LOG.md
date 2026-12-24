@@ -4108,3 +4108,17 @@ OCaml 4.14.5. No runtime or test code changed.
   signed replay. Nine focused suites passed, including 1,077 ground
   questions over 123,892 interpretations and 79 evidence checks.
   Next is [Step 32.2](PLAN.md#phase-32--indexes-and-planning).
+
+### Step 32.2
+
+- [Indexed atomic operands](docs/database-planning.md#replaying-a-rule-round)
+  during consistency replay. The index belongs to one rule round.
+  Rule scheduling, inference, tuple roles and the saved format retain
+  their existing behavior. Direct replay remains available through
+  `Rule_engine.ask_reference`.
+- All three recursive examples improved in all seven paired runs.
+  The four-cycle median fell from 21.3418 to 13.6459 ms. The original
+  and both new evidence streams matched exactly. Fourteen focused
+  suites passed. The [model comparison](test/test_model_index.ml)
+  checked 1,017 valid and malformed inputs at exact work boundaries.
+  Next is [Step 32.3](PLAN.md#phase-32--indexes-and-planning).

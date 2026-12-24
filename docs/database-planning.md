@@ -61,3 +61,46 @@ seconds, including 0.886 in signed replay and 0.226 in tuple checks.
 Solving took 0.752 seconds. Those timings include instrumentation.
 The first optimization targets signed replay, where each point
 repeats symbol lookups on the same premises within a rule round.
+
+## Replaying a rule round
+
+The [model checker](../lib/tfl/signed_replay.ml) resolves both atomic
+operands of a simple premise to their integer positions in the current
+vocabulary. The key includes the singular flag. The index retains
+polarity, the requirement for a witness, premise order and the work
+cost of reading both names. Compound operands still use the original
+term trees. The first check pays for preparation before building the
+tables. Each reuse incurs the same deterministic charges, including
+the visit to each point up to the first decisive one.
+
+The [ground checker](../lib/tfl/ground_terms.ml) builds this index
+while checking the round's initial model and binds it to that problem.
+An extra tuple changes the edge list only. An added unary assumption
+changes the premise list and goes through direct replay. Refutations
+also use the original checker. The tuple check still interprets each
+coordinate from its source role. No lookup supplies a verdict. Every
+new round checks its own premises and model.
+
+To compare the two paths, run these from the repository root.
+
+```sh
+opam exec -- dune exec bench/database.exe -- --reference
+opam exec -- dune exec bench/database.exe
+```
+
+The same rule schedule ran in both calls. Seven pairs alternated
+which path ran first. The table gives the median of the seven batch
+medians in milliseconds. The indexed path was faster in all seven
+pairs for each example.
+
+| Workload | Direct replay | Indexed replay | Time reduction |
+|---|---:|---:|---:|
+| Chain | 11.5428 | 7.3390 | 36.4% |
+| Diamond | 10.1209 | 6.9971 | 30.9% |
+| Cycle | 21.3418 | 13.6459 | 36.1% |
+
+The complete `--records` streams for the original build, the new
+`--reference` control and the default build matched byte for byte
+(354,635 bytes each). The eight saved records, partial coverage,
+work counts and one refusal were unchanged. No general speed claim
+follows for other machines, rule shapes or ordinary ground calls.

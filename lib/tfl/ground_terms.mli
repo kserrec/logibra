@@ -35,3 +35,8 @@ val consistency : Derive.work_budget -> problem -> check
 val verify_consistency : Derive.work_budget -> problem -> check -> bool
 val ask : Derive.work_budget -> problem -> claim -> answer
 val replay : Derive.work_budget -> problem -> claim -> answer -> bool
+
+(** Verify consistency and return an answer checker for the same immutable
+    problem and budget. The index resolves atomic model operands once. *)
+val round_replay :
+  indexed:bool -> Derive.work_budget -> problem -> check -> (claim -> answer -> bool) option

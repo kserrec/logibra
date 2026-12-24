@@ -47,7 +47,7 @@ let violates budget vocabulary value r =
   in
   if r.witness then subject = Some false || wrong else subject = Some true && wrong
 
-let model budget vocabulary fixed requirements rows =
+let check_points budget fixed count rows check =
   let width = Array.length fixed - 1 in
   let named = Array.make (width + 1) false in
   let rec row last yes = function
@@ -68,19 +68,74 @@ let model budget vocabulary fixed requirements rows =
         | None -> None
         | Some yes -> read (left - 1) (yes :: acc) rest
   in
-  match read (width + Array.length requirements) [] rows with
+  match read (width + count) [] rows with
   | None -> false
-  | Some points ->
-      named = fixed &&
-      Array.for_all
-        (function
-          | None -> true
-          | Some r ->
-              let holds yes =
-                not (violates budget vocabulary (fun id -> Some (Ids.mem id yes)) r)
+  | Some points -> named = fixed && check points
+
+let holds budget vocabulary points r =
+  let at yes = not (violates budget vocabulary (fun id -> Some (Ids.mem id yes)) r) in
+  if r.witness then List.exists at points else List.for_all at points
+
+let model budget vocabulary fixed requirements rows =
+  check_points budget fixed (Array.length requirements) rows (fun points ->
+      Array.for_all (function None -> true | Some r -> holds budget vocabulary points r)
+        requirements)
+
+let fixed_names (vocabulary : Atomic.vocabulary) width =
+  let fixed = Array.make (width + 1) false in
+  List.iteri (fun i (name, singular) ->
+      fixed.(i + 1) <- Infer.is_fixed_ref (Atom { name; singular })) vocabulary.atoms;
+  fixed
+
+(* A rule round can check many different models of exactly the same
+   premises. Resolve atomic operands once, retaining source order, polarity
+   and the cost of visiting both terms. Compound terms use the tree checker. *)
+type indexed_requirement =
+  | Pair of { subject:int; predicate:int; positive:bool; witness:bool; cost:int }
+  | Tree of requirement
+type model_index = {
+  vocabulary : Atomic.vocabulary;
+  fixed : bool array;
+  tests : indexed_requirement array;
+  preparation : int;
+}
+
+let indexed_points budget index rows =
+  check_points budget index.fixed (Array.length index.tests + 1) rows (fun points ->
+      Array.for_all (function
+          | Tree r -> holds budget index.vocabulary points r
+          | Pair p ->
+              let at yes =
+                pay budget p.cost;
+                let subject = Ids.mem p.subject yes in
+                let predicate = Ids.mem p.predicate yes = p.positive in
+                if p.witness then subject && predicate else not subject || predicate
               in
-              if r.witness then List.exists holds points else List.for_all holds points)
-        requirements
+              if p.witness then List.exists at points else List.for_all at points)
+        index.tests)
+
+let index_model budget (vocabulary : Atomic.vocabulary) premises rows =
+  let width = List.length vocabulary.atoms in
+  let preparation = 3 * width + List.length premises + 1 in
+  pay budget preparation;
+  let fixed = fixed_names vocabulary width in
+  let resolve key = Atomic.Atoms.find key vocabulary.indices in
+  let index prop =
+    let r = requirement prop true in
+    match prop.subject.term, prop.predicate.term with
+    | Atom a, Atom b ->
+        Pair {subject=resolve (a.name,a.singular); predicate=resolve (b.name,b.singular);
+              positive=prop.predicate.sign=Plus; witness=r.witness;
+              cost=2 + String.length a.name + String.length b.name}
+    | _ -> Tree r
+  in
+  let tests = Array.of_list (List.map index premises) in
+  let indexed = {vocabulary; fixed; tests; preparation} in
+  if indexed_points budget indexed rows then Some indexed else None
+
+let check_model budget index rows =
+  pay budget index.preparation;
+  indexed_points budget index rows
 
 type point = { id : int; names : Ids.t; witnesses : Ids.t }
 
@@ -157,9 +212,7 @@ let refutation budget vocabulary fixed requirements proof =
 let check budget (vocabulary : Atomic.vocabulary) premises assumption evidence =
   let width = List.length vocabulary.atoms in
   pay budget ((3 * width) + List.length premises + 1);
-  let fixed = Array.make (width + 1) false in
-  List.iteri (fun i (name, singular) ->
-      fixed.(i + 1) <- Infer.is_fixed_ref (Atom { name; singular })) vocabulary.atoms;
+  let fixed = fixed_names vocabulary width in
   let requirements = Array.make (List.length premises + 1) None in
   requirements.(0) <- Option.map (fun (p, truth) -> requirement p truth) assumption;
   List.iteri (fun i p -> requirements.(i + 1) <- Some (requirement p true)) premises;

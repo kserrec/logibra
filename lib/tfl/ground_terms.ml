@@ -211,7 +211,7 @@ let verify_tuples b vocabulary edges {rows;tuples} =
 (* Check a supplied tree without solving. Opposite literals of one
    relation justify the split for every model, irrespective of which
    clash a search would have picked. Require each distinct coordinate. *)
-let verify b problem assumption evidence =
+let verify ?index b problem assumption evidence =
   let facts, edges = with_claim problem assumption in
   let unary facts result =
     Signed_replay.check b problem.vocabulary facts None result
@@ -237,7 +237,13 @@ let verify b problem assumption evidence =
   match evidence with
   | Closed proof -> closed facts proof
   | Model m ->
-      unary facts (Model m.rows) && verify_tuples b problem.vocabulary edges m
+      (* A tuple assumption changes only edges. A unary assumption appends
+         a premise, so its model needs a fresh source check. *)
+      let valid = match index with
+        | Some compiled when facts == problem.unary -> Signed_replay.check_model b compiled m.rows
+        | _ -> unary facts (Model m.rows)
+      in
+      valid && verify_tuples b problem.vocabulary edges m
 
 let assumption query = function
   | Base -> None | With_denial -> Some (deny query) | With_query -> Some query
@@ -246,15 +252,29 @@ let ask b problem query =
   if not (known problem query) then Infer.engine_error "Unknown ground symbol";
   decide (fun side -> Ok (solve b problem (assumption query side))) |> Result.get_ok
 
-let replay b problem query answer =
-  let check side = verify b problem (assumption query side) in
+let replay_with index b problem query answer =
+  let check side = verify ?index b problem (assumption query side) in
   known problem query &&
   match answer with
   | Inconsistent p -> check Base (Closed p)
   | Compared {base;positive;negative} ->
       check Base (Model base) && check With_denial positive && check With_query negative
 
+let replay b problem = replay_with None b problem
+
 let vocabulary problem = problem.vocabulary
 let relations problem = problem.relations
 let consistency b problem = solve b problem None
 let verify_consistency b problem = verify b problem None
+
+(* Bind the checker and budget to the same round. Never accept an index
+   supplied by a proof or reuse it across changed heads. *)
+let round_replay ~indexed b problem consistency =
+  match indexed,consistency with
+  | true,Model m ->
+      (match Signed_replay.index_model b problem.vocabulary problem.unary m.rows with
+       | Some index when verify_tuples b problem.vocabulary problem.edges m ->
+           Some (replay_with (Some index) b problem)
+       | _ -> None)
+  | _ ->
+      if verify_consistency b problem consistency then Some (replay b problem) else None
