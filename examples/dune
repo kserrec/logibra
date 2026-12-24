@@ -12,3 +12,25 @@
  (name tour)
  (modules tour tour_check tour_profiles tour_numbers tour_logic tour_database)
  (libraries tfl terminal_field))
+
+; Keep the ordinary OCaml test run independent of Python.
+(rule
+ (alias runtest)
+ (deps readers.tfl disputed.tfl library.tfl family.tfl organization.tfl
+  stdlib/v1/paths.tfl reading_club/logibra.json reading_club/people.tfl
+  reading_club/club/main.tfl reading_club/club/members.tfl)
+ (action (chdir .. (with-stdout-to %{null} (run %{exe:tour.exe})))))
+
+(rule
+ (alias offline)
+ (deps README.md readers.tfl readers.snapshot.jsonl readers.test.jsonl
+  disputed.tfl disputed.test.jsonl library.tfl family.tfl organization.tfl
+  stdlib/v1/paths.tfl reading_club/logibra.json reading_club/people.tfl
+  reading_club/club/main.tfl reading_club/club/members.tfl
+  shared-reader.tfl shared-book.json separate-books.json
+  import_roster.py roster.tfl roster.csv roster.json ../test/evidence-v1.records)
+ (action
+  (chdir ..
+   (run python3 -I -B %{dep:check_offline.py} %{exe:tour.exe}
+    %{exe:../bin/tfl_command.exe} %{bin:logibra-engine}
+    %{exe:reading_list.exe} %{exe:reading_club.exe} %{exe:moss.exe}))))

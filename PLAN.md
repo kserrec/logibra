@@ -123,8 +123,8 @@ See the [checks and independent review](LOG.md#phase-35-review).
 The [editor follow-up](docs/test-audit-editor.md) covers relation roles,
 message limits, repeated edits, cached readings and two-buffer Neovim use.
 
-**Next is [Step 36.3](#phase-36--examples-and-standard-library)**, checking the
-examples and their limits offline in CI.
+**Next is [Phase 36 acceptance](#phase-36--examples-and-standard-library)**,
+closing the independent review and verifying CI on `next`.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1481,8 +1481,10 @@ exports only direct links and reachability by one or more links.
 The family and organization programs import the same module.
 [Before and after](LOG.md#step-362).
 
-**36.3** Exercise source, query,
-answers, evidence and documented limits offline in CI without an account or live model.
+**36.3 ✅ COMPLETE.** The [offline checks](examples/README.md#run-the-offline-checks)
+exercise source, query, answers, proof replay and limits. The normal
+OCaml tests run the tour. CI also checks the host commands and Python
+import client in a fresh Dune sandbox. See the [results](LOG.md#step-363).
 
 **Acceptance.** A new user can run an example for every supported feature.
 

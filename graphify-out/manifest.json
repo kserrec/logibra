@@ -1,8 +1,8 @@
 {
   ".github/workflows/ci.yml": {
-    "mtime": 1798132980.2402065,
-    "seen": 1798133011.169323,
-    "ast_hash": "21aca74ccafb2474c10d8de585aba95f",
+    "mtime": 1798144567.0523388,
+    "seen": 1798144601.7268722,
+    "ast_hash": "5ccd488f467d3b56c66b3917166bd598",
     "semantic_hash": ""
   },
   "bench/cfr.ml": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798144241.9082994,
-    "seen": 1798144302.2474012,
-    "ast_hash": "b5afbafc1594f93aa515ddec276c9f39",
+    "mtime": 1798144325.6727657,
+    "seen": 1798144601.7672558,
+    "ast_hash": "9b837e7b419571bbe4dc15db926df536",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,15 +529,15 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798144241.7779672,
-    "seen": 1798144302.2474768,
-    "ast_hash": "6214560592b7672ee4a8554096a797d0",
+    "mtime": 1798144325.5363345,
+    "seen": 1798144601.7673697,
+    "ast_hash": "6efea7936812a7fb2228e2478496f0b7",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798144241.5523446,
-    "seen": 1798144302.2474804,
-    "ast_hash": "a8f0a3fb4e57c9fdcf21fe3f6e7a1de8",
+    "mtime": 1798144567.052792,
+    "seen": 1798144601.7673812,
+    "ast_hash": "a8f3bfbdf4bb3c644a83b0c9dce9ab1b",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -2431,9 +2431,15 @@
     "semantic_hash": ""
   },
   "examples/README.md": {
-    "mtime": 1798144241.5525613,
-    "seen": 1798144302.2550473,
-    "ast_hash": "0f67eb9f58a5b27b2e02e9e5bd12f7db",
+    "mtime": 1798144567.0525982,
+    "seen": 1798144601.7787936,
+    "ast_hash": "f374ac093c9384c430dff6de287a88ad",
+    "semantic_hash": ""
+  },
+  "examples/check_offline.py": {
+    "mtime": 1798144536.0195794,
+    "seen": 1798144601.7300098,
+    "ast_hash": "4ff08db3e23f45647c177d24ae02b3b3",
     "semantic_hash": ""
   }
 }

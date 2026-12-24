@@ -20,6 +20,25 @@ opam exec -- dune exec examples/tour.exe
 opam exec -- dune exec examples/tour.exe -- --list
 ```
 
+## Run the offline checks
+
+The ordinary `dune test` run includes the OCaml tour. For the full
+[CI check](check_offline.py), including the Python roster client, use
+Python 3.7 or newer and the same checkout. Dune copies the declared
+inputs into a fresh directory. The checks use local executables and
+need no account, API key, network or live model.
+
+```sh
+opam exec -- dune build @examples/offline --sandbox=copy --force
+```
+
+This runs each section separately and together, compares coverage with
+the [version 1 evidence fixtures](../test/evidence-v1.records) and
+replays each record through the command. It also exercises the reading
+list and club, Moss comparison, formatting, in-memory edits, assertions,
+explanations and both data formats. A different source, changed question,
+truncated proof or exhausted replay budget must withhold the answer.
+
 ## Choose a question
 
 The source column links to the actual inputs. For OCaml examples,
@@ -88,7 +107,7 @@ opam exec -- dune exec examples/tour.exe -- organization
 Each answer passes the [checker](tour_check.ml), export and replay
 against its original source and query. An open answer has models for
 both sides. A partial scan leaves some assignments unchecked. A refusal
-produces a diagnostic and no evidence. A derivation procedure can also
+produces a diagnostic and no evidence for that request. A derivation procedure can also
 report that it found no proof. See [the guarantees](../docs/evidence.md)
 for the difference between certificate replay and recomputing a result.
 

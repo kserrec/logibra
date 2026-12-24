@@ -10,6 +10,9 @@ Start with the question of whether Ada kept the same book she chose.
 opam exec -- dune exec examples/tour.exe -- scope
 ```
 
+The [complete offline check](examples/README.md#run-the-offline-checks)
+also exercises imports, sessions, saved answers and proof replay.
+
 The project is being rebuilt around the language that was already hiding inside the former
 TFL-Verify research system. The existing engine can parse TFL, decide supported fragments,
 run multi-line programs, answer ground proposition and term queries, check consistency,

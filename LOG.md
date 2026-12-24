@@ -4467,3 +4467,23 @@ OCaml 4.14.5. No runtime or test code changed.
   against their snapshots. An empty graph left all three queries open.
   A single directed edge supported only the forward query. A two-edge
   cycle supported both directions and a path back to the start.
+
+### Step 36.3
+
+- Added the OCaml tour to `dune test` and [the full example check](examples/check_offline.py)
+  to CI. Ran it in a fresh copy of the required inputs with
+  `opam exec -- dune build @examples/offline --sandbox=copy --force`.
+  It uses the existing Python client and the standard library only.
+  The build supplies the engine by its internal name. A temporary
+  directory exposes that binary as `logibra-engine` to the client.
+- Matched the guide, 22 selectors and all 52 version 1 operations.
+  All 96 records replayed independently. Changed source and question,
+  truncated evidence and a short verification budget all withheld
+  the result. An undersized export emitted no prefix.
+- Checked five formatted inputs, 13 program assertions, saved evidence,
+  two scoped explanations, rejected session edits, retraction, addition
+  and reload. Ran all four existing clients. A local system-call trace
+  of the check and its children showed no IPv4 or IPv6 sockets.
+- Seven separate edits to temporary copies of the facts and rules
+  were detected, including removal of either library rule and a lost
+  book witness. All original programs passed before those edits.
