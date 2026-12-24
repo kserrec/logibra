@@ -1779,6 +1779,43 @@ let () =
           let code,out=run_from (Filename.dirname path) ["support";path;q] in
           check (code=0 && contains out "\\u{200B}" && not (contains out "\u{200B}"))
             "raw control in proof"));
+  test "why traces just the checked bindings and uses current lines after an edit" (fun () ->
+      let open Yojson.Safe.Util in
+      with_temp "±Ada*+(+Reader−Staff)\n±Ben*−Reader\n±Cal*+Staff\n+Reader+Staff\n" (fun path ->
+          let dir=Filename.dirname path in
+          let q="±?who+Reader" in
+          let code,human=run_from dir ["why";path;q] in
+          check (code=0 && contains human "Binding ?who = Ada*" &&
+                 contains human "Fails premise 1" && contains human "Neither side follows.")
+            "human trace";
+          let code,out=run_from dir ["why";"--json";"--max-work";"20000";path;q] in
+          let p=member "explanation" (json out) in
+          check (code=3 && member "complete" p=`Bool false && member "stop" p=`String "work_limit"
+                 && List.length (member "rows" p |> to_list)=1
+                 && List.length (member "unchecked" p |> to_list)=2) "lost partial coverage";
+          let code,out,err=run_from_input_streams dir ["repl";"--json";path]
+              ("why "^q^"\nreplace 1 ±Ada*−Reader\nwhy {bad}\nwhy ±Ada*+Reader\nquit\n") in
+          match json_records out with
+          | [_;before;_;bad;after;_] ->
+              let p=member "explanation" after in
+              let verdicts=member "explanation" before |> member "rows" |> to_list
+                |> List.map (fun row -> row |> member "answer" |> member "verdict") in
+              check (code=0 && err="" && verdicts=[`String "yes";`String "no";`String "open"]
+                     && not (bool_field "ok" bad) && int_field "command_exit_status" after=1
+                     && (member "premises" p |> index 0 |> member "text")=`String "±Ada*−Reader"
+                     && (member "answer" p |> member "verdict")=`String "no") "stale answer"
+          | _ -> failwith "why stream"));
+  test "why displays the assigned rule, parents and escaped source" (fun () ->
+      with_temp "±Ada*+Reader\n@term Member\n" (fun path ->
+          let query={|{"method":"support","goal":"±Ada*+Member","rules":[{"body":["±?r+Reader"],"head":"±?r+Member"}]}|} in
+          let code,out=run_from (Filename.dirname path) ["why";path;query] in
+          check (code=0 && contains out "Rule 1" && contains out "?r" &&
+                 contains out "Parent #1" && contains out "line 1") "lost rule");
+      let q="±\"a\u{200B}b\"*+P" in
+      with_temp q (fun path ->
+          let code,out=run_from (Filename.dirname path) ["why";path;q] in
+          check (code=0 && contains out "\\u{200B}" && not (contains out "\u{200B}"))
+            "raw control in explanation"));
   test "edits use current physical lines and preserve the file and prior answers" (fun () ->
       let open Yojson.Safe.Util in
       let text = "-- notes\n\n±a*+Reader\n" in

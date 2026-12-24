@@ -168,6 +168,8 @@ is open. The existential statement supplies no fourth name. The
 [walkthrough](docs/command-line.md#named-query-example) shows how
 to check non-Staff Readers, inspect each proof or countermodel and
 tell which names remain unchecked after a limit.
+Use [`why`](docs/explanations.md) to follow each binding back to its
+premises, inspect rule applications or trace a shared book through a proof.
 
 ## Which non-staff readers read a named book?
 

@@ -3960,3 +3960,19 @@ OCaml 4.14.5. No runtime or test code changed.
   passed. The two examples now run on every invocation. The 150,000
   canonical propositions and 180 searches agreed with the prior build.
   The comparison also records the memory cost of keeping the sort keys.
+
+### Step 30.1
+
+- Added [`why`](docs/explanations.md) to the file command, REPL and
+  JSON engine. It recomputes a question against the current program.
+  The same traversal renders signed proof branches, named support
+  parents with bindings and identity links, and scoped proof trees.
+- The reader example gave yes, no and open. At 20,000 work units the
+  trace covered Ada and marked Ben and Cal unchecked. The shared-book
+  example proved existence while the only named candidate stayed open.
+  Separate existential statements left the goal open.
+- Passed 140 engine checks and 49 command groups. These include a
+  shorter second rule application, comparison with the signed proof,
+  live edits, terminal escaping and recovery after a refused request.
+  Inference and saved evidence formats are behaviorally unchanged.
+  Next is [Step 30.2](PLAN.md#phase-30--explanations).

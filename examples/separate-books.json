@@ -1,0 +1,1 @@
+{"method":"scoped-project","premises":["−(+Reader−Staff)+(+(Chose+Book)+(Kept+Book))"],"goal":{"shared":{"binder":"b","target":"+Book","body":"±Ada*+(+(Kept±b')+(Chose±b'))"}}}

@@ -81,8 +81,8 @@ can check a record against an independent request or its embedded sources.
 The [follow-up review](docs/test-audit-evidence.md) adds frozen examples,
 independent input and proof edits for all 52 operations, and precise
 checks of replay limits and diagnostics.
-**Next is [Step 30.1](#phase-30--explanations)**, explaining premises,
-bindings and rule parents in the REPL and JSON.
+**Next is [Step 30.2](#phase-30--explanations)**, explaining why a
+question did not follow or could not be decided.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1310,8 +1310,9 @@ witness the specified failure of entailment. Unresolved work has no fabricated p
 
 ### Phase 30 — Explanations
 
-**30.1** Add `why` and inspection of premises, bindings and rule parents in the REPL
-and JSON. Show the smallest available proof without promising global minimality.
+**30.1 ✅ COMPLETE.** [`why`](docs/explanations.md) traces premises,
+bindings and rule parents in the REPL and JSON. It selects the smallest
+recorded derivation for each sign. [Checks](LOG.md#step-301).
 
 **30.2** Add `why-not` for contrary evidence, conflict, a countermodel, open-world
 absence, unsupported input and exhausted work. Mark possible missing links as suggestions.

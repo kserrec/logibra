@@ -161,6 +161,21 @@ let cmd_support json =
               Support_view.request (Program program) query
               |> runtime_response "support" (fun v -> v.Support_view.fields)))
 
+let cmd_why json =
+  let keys=Yojson.Safe.Util.keys json |> List.sort String.compare in
+  let limit=match member "max_work" json with
+    | None -> Ok None
+    | Some (`Int n) when n>0 && n<=Tfl.Derive.default_max_work -> Ok (Some n)
+    | _ -> Error "max_work must be an integer between 1 and 8000000" in
+  match keys,limit,member "query" json with
+  | _,Error message,_ -> error message
+  | (["cmd";"program";"query"] | ["cmd";"max_work";"program";"query"]),Ok limit,Some query ->
+      with_string_field "program" json (fun source ->
+          with_compiled_program source (fun program ->
+              Explain.request ?limit program query
+              |> runtime_response "why" (fun v -> v.Support_view.fields)))
+  | _ -> error "why expects cmd, program, query and optional max_work"
+
 let cmd_signed_ask =
   program_request "signed-ask" "query"
     (fun p q -> Tfl.Runtime.Signed.ask p q) signed_ask_fields
@@ -233,6 +248,7 @@ let commands =
     ("consistency", cmd_consistency);
     ("equivalence", cmd_equivalence);
     ("support", cmd_support);
+    ("why", cmd_why);
     ("signed-ask", cmd_signed_ask);
     ("signed-find", cmd_signed_find);
     ("signed-consistency", cmd_signed_consistency);
@@ -280,6 +296,7 @@ let usage program_name =
   {"cmd":"consistency","program":"+-Socrates*+Man\n+-Socrates*-Man"}
   {"cmd":"equivalence","left":"-Dog+Mammal","right":"-(−Mammal)+(−Dog)"}
   {"cmd":"signed-ask","program":"−X+(+Y+Z)","query":"−X+Y"}
+  {"cmd":"why","program":"±Ada*+(+Reader−Staff)","query":"±?who+Reader"}
   {"cmd":"support","program":"±a*+Reader\n±a*−Reader","query":"±a*+Reader"}
   {"cmd":"signed-find","program":"±Ada*+Reader","query":"±?who+Reader","max_work":20000}
   {"cmd":"signed-consistency","program":"±Ada*+(+Reader−Staff)"}

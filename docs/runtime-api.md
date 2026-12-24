@@ -627,6 +627,16 @@ base even when no rows exist. With `~columns:[]` any supported rows
 contribute to a single empty tuple. See [the named existential distinction](filters.md#coverage-and-projection)
 and the [worked application](../examples/reading_list.ml).
 
+## Explanations
+
+```json
+{"cmd":"why","program":"±Ada*+(+Reader−Staff)","query":"±?who+Reader"}
+```
+
+The response includes an `explanation` record. See [methods, evidence
+and limits](explanations.md#request-and-reply-fields) for rule and
+scoped requests and the correspondence with the REPL.
+
 ## Named support
 
 Use `cmd` set to `support` with exactly `program` and `query`.

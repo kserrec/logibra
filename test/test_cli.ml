@@ -106,6 +106,50 @@ let occurrence json id text line column offset last =
   member "id" json = `Int id && member "text" json = `String text
   && at "start" column offset && at "end" (column + last - offset) last
 
+let explanation_commands () =
+  let open Yojson.Safe.Util in
+  let replies = run [
+      {|{"cmd":"signed-ask","program":"±Ada*+Reader","query":"±Ada*+Reader"}|};
+      {|{"cmd":"why","program":"±Ada*+Reader","query":"±Ada*+Reader"}|};
+      {|{"cmd":"why","program":"±a*+A\n±a*+B\n@term C","query":{"method":"support","rules":[{"body":["±?x+A","±?x+B"],"head":"±?x+C"},{"body":["±?x+A"],"head":"±?x+C"}],"goal":"±a*+C"}}|};
+      {|{"cmd":"why","program":"±a*+b*\n±b*+B","query":{"method":"support","goal":"±a*+B"}}|};
+      {|{"cmd":"why","program":"","query":{"method":"signed-ask","goal":"±a*+A","goal":"±b*+B"}}|};
+      {|{"cmd":"why","program":"","max_work":10,"query":{"method":"signed-ask","goal":"+A+A","max_work":10}}|};
+      {|{"cmd":"why","program":"","query":{"method":"signed-ask","premises":["+A+A"],"goal":"+A+A"}}|};
+      {|{"cmd":"why","program":"±Ada*+(+Reader−Staff)","query":{"method":"scoped-project","premises":[{"each":"r","guard":"+Reader-Staff","same":{"binder":"b","target":"+Book","body":"±r'+(+(Chose±b')+(Kept±b'))"}}],"goal":{"shared":{"binder":"b","target":"+Book","body":"±Ada*+(+(Kept±b')+(Chose±b'))"}}}}|}
+    ] |> List.map Yojson.Safe.from_string in
+  match replies with
+  | [native;why;rules;alias;duplicate;limit;ignored;shared] ->
+      let detail = member "explanation" in
+      let proof = detail why |> member "answer" |> member "proof" |> member "positive" in
+      check "why preserves the entire signed refutation"
+        (proof <> `Null && proof = (native |> member "answer" |> member "positive" |> member "refutation"));
+      let side = detail rules |> member "support" in
+      let step = member "steps" side |> index 1 in
+      check "smaller second root, original binding and exact parent"
+        (member "alternatives" side = `Int 2 && member "size" side = `Int 2
+         && member "root" side = member "id" step && member "rule" step = `Int 2
+         && (member "binding" step |> index 0 |> member "value" |> member "name") = `String "a"
+         && (member "parents" step |> index 0 |> member "step") = `Int 1
+         && List.length (member "premises" side |> to_list) = 1);
+      let alias = detail alias |> member "support" in
+      check "substitution includes its identity premise"
+        (List.length (member "premises" alias |> to_list) = 2
+         && (member "identities" alias |> index 0 |> member "via" |> member "premise") = `Int 1);
+      List.iter (fun r -> check "no ambiguous or ignored fields"
+          (member "ok" r = `Bool false && detail r = `Null)) [duplicate;limit;ignored];
+      let p = detail shared in
+      let answer = member "answer" p in
+      let nodes = member "proof" answer |> member "positive" |> to_list in
+      check "shared witness proved independently of names"
+        (member "verdict" answer = `String "yes" && member "named_witness" p = `Bool false
+         && (member "rows" p |> index 0 |> member "answer" |> member "verdict") = `String "open"
+         && member "parent" (List.hd nodes) = `Int 0
+         && List.exists (fun n -> member "clash" n = `Bool true) nodes
+         && List.fold_left (fun n node -> n + Option.value ~default:0
+                 (to_int_option (member "children" node))) 1 nodes = List.length nodes)
+  | _ -> failwith "explanation stream"
+
 let signed_commands () =
   let open Yojson.Safe.Util in
   let cmd name fields = Yojson.Safe.to_string (`Assoc (("cmd", `String name) :: fields)) in
@@ -380,6 +424,7 @@ let named_bindings () =
 let () =
   named_bindings ();
   declarations ();
+  explanation_commands ();
   signed_commands ();
   (match
      run

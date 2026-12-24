@@ -40,6 +40,7 @@ let usage =
   tfl ask [--json] FILE.tfl PROPOSITION
   tfl signed-ask [--json] FILE.tfl PROPOSITION
   tfl support [--json] FILE.tfl QUESTION-OR-JSON
+  tfl why [--json] [--max-work N] FILE.tfl QUESTION-OR-JSON
   tfl signed-find [--json] [--max-work N] FILE.tfl QUERY
   tfl signed-consistency [--json] FILE.tfl
   tfl signed-equivalence [--json] LEFT RIGHT
@@ -77,6 +78,8 @@ let repl_help =
       Check both sides under signed unary class semantics.
   support QUESTION-OR-JSON
       Inspect each sign or check denial constraints against named facts.
+  why [--max-work N] QUESTION-OR-JSON
+      Trace a question, for example why ±?who+Reader.
   signed-find [--max-work N] QUERY
       Check each named object, for example signed-find ±?who+Reader.
   signed-consistency
@@ -600,6 +603,7 @@ type request =
   | Ask of string
   | Signed_ask of string
   | Support of string
+  | Why of int option * string
   | Signed_find of int * string
   | Signed_consistency
   | Describe of string
@@ -609,6 +613,7 @@ let request_labels = function
   | Ask _ -> ("ask", "query")
   | Signed_ask _ -> ("signed-ask", "query")
   | Support _ -> ("support", "query")
+  | Why _ -> ("why", "query")
   | Signed_find _ -> ("signed-find", "query")
   | Signed_consistency -> ("signed-consistency", "program")
   | Describe _ -> ("describe", "term")
@@ -620,6 +625,11 @@ let evaluate target request =
     | File file -> file, Support_view.Program (Tfl.Source_file.runtime file)
     | Interactive s -> Session.snapshot s, Support_view.Session s in
   let program = Tfl.Source_file.runtime loaded in
+  let present result =
+    result |> locate_program_failure loaded
+    |> Result.map (fun (v:Support_view.view) ->
+        v.status, String.concat "\n" (List.rev (List.rev_map escape_terminal_field v.lines)),
+        file_field loaded :: v.fields) in
   match request with
   | Query source ->
       Tfl.Runtime.query program source
@@ -627,12 +637,8 @@ let evaluate target request =
   | Ask source ->
       Tfl.Runtime.ask program source
       |> locate_program_failure loaded |> Result.map (ask_presentation loaded)
-  | Support source ->
-      Support_view.text support source
-      |> locate_program_failure loaded
-      |> Result.map (fun (v:Support_view.view) ->
-          v.status, String.concat "\n" (List.rev (List.rev_map escape_terminal_field v.lines)),
-          file_field loaded :: v.fields)
+  | Support source -> present (Support_view.text support source)
+  | Why (limit,source) -> present (Explain.from_text ?limit program source)
   | Signed_ask source ->
       Signed.ask program source
       |> locate_program_failure loaded |> Result.map (signed_ask_presentation loaded)
@@ -811,6 +817,12 @@ let positive_limit flag ceiling limit =
 
 let work_limit = positive_limit "--max-work" Tfl.Derive.default_max_work
 
+let why_request limit source =
+  if source="" then Error "why requires a question"
+  else match limit with
+    | None -> Ok (Why (None,source))
+    | Some _ -> Result.map (fun n -> Why (Some n,source)) (work_limit limit)
+
 let signed_find_request limit source =
   Result.bind (work_limit limit) (fun n ->
       if source = "" then Error "signed-find requires a query"
@@ -832,6 +844,12 @@ let parse_repl_command line =
   | "describe" -> request (fun source -> Describe source)
   | "consistency" -> takes_no_argument Repl_consistency
   | "support" -> request (fun source -> Support source)
+  | "why" ->
+      let limit,source=match command_and_argument argument with
+        | "--max-work",rest ->
+            let n,source=command_and_argument rest in Some n,source
+        | _ -> None,argument in
+      Result.map (fun req -> Repl_request req) (why_request limit source)
   | "signed-ask" -> request (fun source -> Signed_ask source)
   | "signed-find" ->
       let limit, source = match command_and_argument argument with
@@ -1205,6 +1223,13 @@ let main () =
   | Ok (json, [ "query"; path; source ]) -> run_request ~json path (Query source)
   | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)
   | Ok (json, [ "support"; path; source ]) -> run_request ~json path (Support source)
+  | Ok (json,"why"::args) ->
+      (match limit_option "--max-work" args with
+       | limit,[path;source] ->
+           (match why_request limit source with
+            | Ok request -> run_request ~json path request
+            | Error message -> usage_failure ~json message)
+       | _ -> usage_failure ~json "expected why [--max-work N] FILE.tfl QUESTION-OR-JSON")
   | Ok (json, [ "signed-ask"; path; source ]) ->
       run_request ~json path (Signed_ask source)
   | Ok (json, ("signed-find" :: args)) ->
