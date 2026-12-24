@@ -4629,3 +4629,11 @@ OCaml 4.14.5. No runtime or test code changed.
   Evaluate policy changes before choosing the scaling cases. The independent
   programming exercise starts before any of its test cases are exposed.
 - Hold Phase 38 until the comparative work and review are complete.
+
+### Step 37.5
+
+- [Re-audit](bench/compare/audit.md) reproduced the twelve originals from
+  a clean export of `6e1cef5`. The new sandbox target passed 73 checks,
+  including six valid substitutions rejected against external requests.
+- Freeze both independently authored attempts for Step 37.10 before
+  disclosing the requirements change or creating hidden tests.

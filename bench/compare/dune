@@ -1,0 +1,9 @@
+(executable
+ (name native)
+ (libraries tfl yojson unix))
+
+(rule
+ (alias audit)
+ (deps audit.py ../trials/programs.py)
+ (action
+  (run python3 -ESB audit.py %{exe:native.exe} %{exe:../trials/trial.exe})))

@@ -133,7 +133,7 @@ revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
 
-**Next is [Step 37.5](#phase-37--comparative-trials)**. Hold Phase 38 until
+**Next is [Step 37.6](#phase-37--comparative-trials)**. Hold Phase 38 until
 all extended trials and their independent review are recorded.
 
 Phases 1–5 shipped
@@ -1536,7 +1536,7 @@ before collecting results. Keep optional software and experimental adapters
 outside the package. A negative finding completes a trial. Record failures,
 limits and the scope of each conclusion. No optimization work in this phase.
 
-**37.5 · Audit and bind evidence.** Reproduce the original comparisons
+**37.5 · Audit and bind evidence. ✅ COMPLETE.** [Results](LOG.md#step-375). Reproduce the original comparisons
 from an export. Recheck semantics, independence, startup, hidden work and
 selection. Test altered valid structures and substitute a valid record for
 a different source or query. Distinguish embedded and external replay.
