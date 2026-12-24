@@ -4646,3 +4646,11 @@ OCaml 4.14.5. No runtime or test code changed.
   The optional tools, costs, native features and omissions are documented.
 - Freeze the [policy protocol](bench/compare/policy_protocol.md) before
   observing business-rule results.
+
+### Step 37.8 fixtures
+
+- [Source generator and independent formulas](bench/compare/fixtures.py)
+  fix 38 contrasts before timed searches. ZEN handles the collect table
+  and returns the ordered row IDs. Preflight checked all 38 translations
+  on their threshold boundaries and rejected 11 unsupported cases.
+  The generator supplies cases to the search arms without witness inputs.
