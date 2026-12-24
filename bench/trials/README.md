@@ -7,6 +7,8 @@ Use Python 3.9 or newer. Live database comparisons also need Racket with
 its Datalog collection. The numerical trial uses the `lp_solve` executable
 (5.5.2.5 here). The trial programs use local processes only.
 The comparison tools stay outside Logibra's package dependencies.
+The [follow-up review](../../docs/test-audit-trials.md) covers independent
+checks, repeat measurements and the effects of input formatting.
 
 ```sh
 opam exec -- dune build bench/trials/trial.exe bin/tfl_command.exe
@@ -27,7 +29,8 @@ To check Logibra against the saved observations without the comparison
 tools, use the following command. This mode **does not run the alternatives**.
 It rebuilds every input, checks the recorded answers against the independent
 targets, runs Logibra again, compares evidence sizes and work, and checks
-the reported medians. A live run fails when a required tool is missing.
+the reported medians and ranges. It also runs the [driver regression
+tests](test_trials.py). A live run fails when a required tool is missing.
 
 ```sh
 opam exec -- dune build @bench/trials/recorded --sandbox=copy --force
@@ -35,8 +38,9 @@ opam exec -- dune build @bench/trials/recorded --sandbox=copy --force
 
 ## How to read the tables
 
-Each row is one snapshot in the order fixed by the
-[protocol](protocol.md) at commit `dd943fd`. Pairs put Logibra first.
+The four numbered rows give medians for the snapshots fixed by the
+[protocol](protocol.md) at commit `dd943fd`. The sample range covers
+all 36 individual measurements per side in that column. Pairs put Logibra first.
 Input bytes include the entire UTF-8 request. The [OCaml driver](trial.ml)
 uses compact JSON to pass fields to public operations. This transport is
 local to the experiment. Source size includes those field names and
@@ -45,13 +49,17 @@ escaping. It excludes both drivers and shared test code.
 Work counts the units reported by the Logibra operation. Compilation
 of the base file has its own limits. Evidence bytes count a complete
 export with the request. The driver checks the record against that request,
-then the built `tfl` command replays it and rejects a truncated copy. Other tools have no corresponding Logibra work unit or evidence size.
+then the built `tfl` command replays it and rejects a truncated copy.
+The other tools have no corresponding Logibra work unit or evidence size.
 
 The host ran Ubuntu 24.04.5 on an Intel Core i5-8350U with OCaml 4.14.5,
 Dune 3.25.0, Python 3.12.3 and Racket 8.10 CS. The Datalog collection
 checksum was `d6557f7f2d6a918348195c6121e2ef52cccd341c`. Each fresh
 median includes process startup, input, solving, output and process exit.
-The Python clock stops before answer normalization and independent checks.
+The Python clock stops before the host normalizes the answers or checks
+them. Logibra has already classified its rows by then. Datalog still
+needs the host to combine the signs and restore missing pairs. The
+optimizer needs it to compare the two bounds with the threshold.
 The warm medians include parsing and fresh evaluation within each process.
 The OCaml driver uses elapsed wall time and the Racket driver uses its
 monotonic clock. Both keep every answer in the batch for comparison
@@ -70,6 +78,7 @@ These small local measurements are descriptive. There is no speed gate.
 | classes 1 | 216 / 243 | 99596 | 12371 | 5.676 / 839.981 | 0.973 / 0.952 |
 | classes 2 | 199 / 216 | 93358 | 11425 | 5.169 / 759.707 | 0.827 / 0.883 |
 | classes 3 | 214 / 231 | 58148 | 12056 | 4.820 / 738.159 | 0.316 / 0.793 |
+| Sample range | — | — | — | 3.872–9.337 / 668.120–870.722 | 0.279–1.427 / 0.650–1.556 |
 
 Both programs returned **16 correct classifications** with no refusals.
 Cal moved from open to yes when visitors gained access. Withdrawing the
@@ -98,11 +107,9 @@ clauses and questions take **186 bytes** before the language header,
 compared with 214 quoted and 197 for this Logibra request. There is no
 demonstrated general size or maintenance advantage.
 
-Across all snapshots, individual fresh samples ranged from 3.872–9.337
-and 668.120–870.722 ms respectively. That gap includes Racket startup
-and loading its libraries. Warm samples ranged from 0.279–1.427 and
-0.650–1.556 ms. The warm medians favor different programs on different
-revisions. The clearest gain here is the checked explanation.
+The fresh timing gap includes Racket startup and loading its libraries.
+The warm medians favor different programs on different revisions.
+The clearest gain here is the checked explanation.
 
 ## Escalation routes
 
@@ -114,6 +121,7 @@ revisions. The clearest gain here is the checked explanation.
 | routes 1 | 383 / 228 | 357015 | 15496 | 5.275 / 813.715 | 0.962 / 2.081 |
 | routes 2 | 359 / 208 | 355922 | 12083 | 5.877 / 928.066 | 1.070 / 1.354 |
 | routes 3 | 333 / 186 | 248657 | 9921 | 5.590 / 863.531 | 0.575 / 0.873 |
+| Sample range | — | — | — | 4.365–9.382 / 669.413–1093.276 | 0.513–1.418 / 0.793–3.302 |
 
 Both sides matched **64 pair states**, with no refusals. Five, nine,
 six and three pairs respectively had positive support. The explicit
@@ -139,10 +147,8 @@ require the legal route alone and then no support. Datalog returned
 the endpoint once in each of the first three snapshots. A path trace
 would require more work from that caller.
 
-Fresh samples ranged from 4.365–9.382 and 669.413–1093.276 ms. Warm
-samples ranged from 0.513–1.418 and 0.793–3.302 ms. Logibra had lower
-warm medians on all four snapshots against this particular Racket
-interpreter. Four teams give no evidence about scaling.
+Logibra had lower warm medians on all four snapshots against this
+particular Racket interpreter. Four teams give no evidence about scaling.
 
 ## Missing credentials
 
@@ -154,6 +160,7 @@ interpreter. Four teams give no evidence about scaling.
 | counts 1 | 195 / 122 | 27382 | 2016 | 3.801 / 4.270 | — |
 | counts 2 | 197 / 120 | 19277 | 1998 | 4.047 / 4.544 | — |
 | counts 3 | 230 / 144 | 15474 | 2116 | 3.658 / 4.522 | — |
+| Sample range | — | — | — | 3.413–8.018 / 3.927–6.608 | — |
 
 Both programs matched **four decisions**, with no refusals. Each
 revision has 216 candidate triples. The [checker](checks.py) determines
@@ -194,11 +201,10 @@ regions, compares the extrema with four and combines both statuses.
 The optimizer wins on rendered size and reports a sharper interval.
 Logibra avoids that manual translation and supplies replayable evidence.
 
-Fresh samples ranged from 3.413–8.018 ms for one Logibra invocation
-and 3.927–6.608 ms for two solver invocations combined. Logibra's
-medians were lower. This comparison includes different process counts
-and different outputs. It does not establish an algorithmic speed
-advantage. No in-process optimizer timing was taken.
+Fresh timings compare one Logibra invocation to the combined time of
+two solver invocations. Logibra's medians were lower. The different
+process counts and outputs prevent an inference about algorithmic
+speed. No in-process optimizer timing was taken.
 
 ## What the trials establish
 

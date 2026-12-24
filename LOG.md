@@ -4598,3 +4598,25 @@ OCaml 4.14.5. No runtime or test code changed.
   general speed or scaling claim. The drivers are private to the trials.
   Inference, installed commands and package dependencies are unchanged.
 - Next is [Step 38.1](PLAN.md#phase-38--documentation-packaging-and-version-1).
+
+### Phase 37 follow-up
+
+- [Comparative trial review](docs/test-audit-trials.md) checked the
+  expected answers independently, including all 15 partitions of the
+  four names. Fifteen live runs gave identical results. Repeated timings
+  changed the eligibility ordering on three snapshots. The report
+  separates solver work, driver formatting and host interpretation.
+- The original verification could accept repeated JSON keys, incomplete
+  replies, inconsistent replay statuses, mistyped numbers, a missing
+  task and stale tables or ranges. The trial checks now reject those
+  cases. Cold review extended the checks to replay results, extra
+  diagnostics, duplicate ranges and the UTF-8 output and diagnostic
+  contract. The existing CI target includes ten regression tests.
+  They detected all 24 sampled changes after strengthening the duplicate
+  row and optimality cases.
+- The forced single-worker project suite passed in 298.61 seconds,
+  including 16 safety tests, 79 evidence tests and 409 engine checks.
+  The final trial target passed three times in the isolated export.
+- Preserved the original protocol, targets, measurements, trial programs
+  and inference behavior. No new dependencies.
+- Next is [Step 38.1](PLAN.md#phase-38--documentation-packaging-and-version-1).

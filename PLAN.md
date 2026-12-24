@@ -130,6 +130,8 @@ See the [checks and independent review](LOG.md#phase-36-review).
 **Phase 37 is complete.** The [comparative trials](bench/trials/README.md)
 cover eligibility, recursive routes and missing credentials across twelve
 revisions. See the [checks and independent review](LOG.md#phase-37-review).
+The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
+measurement choices and detection of incomplete or stale results.
 
 **Next is [Step 38.1](#phase-38--documentation-packaging-and-version-1)**.
 Set a literature cutoff, refresh primary sources and apply the admission test.

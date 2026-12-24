@@ -84,6 +84,7 @@ def feasible(stage):
 
 
 def counts(stage, target):
+    require(all(n is None or type(n) is int for n in target[1:]), target)
     totals = {sum(row) for row in feasible(stage)}
     outcomes = {n <= 4 for n in totals}
     verdict = ("conflict" if not outcomes else "open" if len(outcomes) == 2
