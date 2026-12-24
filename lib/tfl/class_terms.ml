@@ -60,7 +60,7 @@ let rec literal b = function
 
 (* Region and statement values. Region totals stay below 63 bits. *)
 let max_value = 1_000_000_000_000
-let region_limit = 1024
+let region_limit = Limits.model_regions
 
 type region = { classes:string list; size:int }
 module Names = Set.Make(String)

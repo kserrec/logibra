@@ -207,7 +207,7 @@ let query_term_detailed ?max_lines ?max_work ?(slack = 6) (program : prop list)
   let work_budget = Derive.create_work_budget ?limit:max_work () in
   let lines, (_ : unit option) =
     Derive.saturate ~work_budget
-      ~max_lines:(Option.value max_lines ~default:300)
+      ~max_lines:(Option.value max_lines ~default:Limits.describe_lines)
       ~rules:[ "IN"; "Contrap"; "Simp"; "DON" ]
       ~size_cap
       (fun push ->
@@ -252,7 +252,7 @@ let query_term_detailed ?max_lines ?max_work ?(slack = 6) (program : prop list)
     else
       let cap = max (Infer.prop_nodes a) (Infer.prop_nodes b) + 2 in
       let _, hit =
-        Derive.saturate ~work_budget ~max_lines:60
+        Derive.saturate ~work_budget ~max_lines:Limits.subsumption_lines
           ~rules:[ "IN"; "Contrap"; "Simp" ]
           ~size_cap:cap
           (fun push -> ignore (push (Infer.canon_prop a) "a" []))

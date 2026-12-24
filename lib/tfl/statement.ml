@@ -102,7 +102,7 @@ let parse_with ?where ~validate ~read_claim source =
       let stop message = Error (Safe.locate source range (Safe.resource_failure ?where message)) in
       if String.length result.canonical > Safe.max_source_bytes then
         stop "Canonical statement exceeds the source byte limit"
-      else if String.length result.reading > 4 * Safe.max_source_bytes then
+      else if String.length result.reading > Limits.statement_reading_bytes then
         stop "Statement reading exceeds the display byte limit"
       else Ok result
 

@@ -1151,6 +1151,9 @@ let run_repl ~timeout_ms ~json path =
         emit_repl_failure ~json "command" Command_status.Input_failure
           [ diagnostic ];
         loop session
+    (* A blank line never owns a reply, even if a fresh worker would
+       exceed its deadline. Check the same whitespace as the parser. *)
+    | Repl_input.Line line when String.trim line = "" -> loop session
     | Repl_input.Line line ->
         match controlled timeout_ms (fun () ->
             try repl_step ~json path session line with Runtime_json.Output_limit ->

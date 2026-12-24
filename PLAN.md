@@ -104,7 +104,12 @@ three [recursive workloads](docs/database-planning.md#replaying-a-rule-round).
 See [the checks and review](LOG.md#step-323).
 The [follow-up review](docs/test-audit-indexes.md) covers altered
 proofs, verification limits, assignment counts and allocation costs.
-**Phase 33 review is in progress.** All three steps have focused checks.
+
+**Phase 33 is complete.** [Operational safety](docs/operational-safety.md)
+covers resource limits, cancellable OCaml calls, command deadlines
+and recovery after rejected input. See [the review](LOG.md#phase-33-review).
+**Next is [Step 34.1](#phase-34--data-and-embedding)**, defining how
+external fields map to declared symbols.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1396,8 +1401,10 @@ interfaces. See the [checks](LOG.md#step-332).
 cover source, project, query, session and both process boundaries with
 2,080 successful follow-up requests. See the [results](LOG.md#step-333).
 
-**Acceptance.** Every operation is bounded or cancellable under documented conditions.
-Cancellation does not publish partial state or pass as logical failure.
+**Acceptance. ✅ COMPLETE.** The [execution conditions](docs/operational-safety.md#execution-conditions)
+define the limits and when supervision applies. Cancelled calls withhold
+results and leave the published session usable. Timeouts and cancellation
+are distinct from logical failure. See the [review](LOG.md#phase-33-review).
 
 ### Phase 34 — Data and embedding
 

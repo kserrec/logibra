@@ -83,7 +83,7 @@ let parse b ~where written =
 let prepare b ~premises ~goal =
   let* ps,(language,goal)=Statements.inputs (parse b) premises goal in
   Safe.guard (fun () ->
-      if List.length ps>64 then Safe.refuse_limit "Relevance accepts at most 64 premises";
+      if List.length ps>Limits.relevance_premises then Safe.refuse_limit "Relevance accepts at most 64 premises";
       let premises=List.mapi (fun i (lang,s) ->
           if lang<>language then Infer.engine_error "Cannot mix classes and statement labels";
           {s with flag=Premise (i+1)}) ps in
@@ -290,7 +290,7 @@ let search b argument ctx max_proofs =
   {argument;validity;alternatives;coverage;usage;relevance;max_proofs;
    work=b.Derive.limit-b.remaining}
 
-let allowed n=n>=1 && n<=1024
+let allowed n=n>=1 && n<=Limits.relevance_proofs
 
 let analyze ?(max_work=Derive.default_max_work) ?(max_proofs=256)
     ~premises ~goal () =

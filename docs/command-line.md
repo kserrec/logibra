@@ -442,7 +442,8 @@ describe that command's logical or operational outcome but do not terminate the 
 For example, a malformed query has command status `input-failure`, then the next input line
 is still processed. The REPL process itself exits `0` on `quit` or end-of-input. A failure
 to initialize the file occurs before the stream exists, uses the ordinary `tfl-cli-0.1`
-failure record, and exits with status `2` or `4`.
+failure record, and exits with status `2` for input problems, `3` for timeout
+or cancellation, or `4` for an internal error.
 
 ## Exit statuses
 

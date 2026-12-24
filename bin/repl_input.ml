@@ -26,7 +26,7 @@ type navigation = {
   mutable draft : string option;
 }
 
-let create_history ?(capacity = 100) ?(byte_capacity = max_history_bytes) () =
+let create_history ?(capacity = Tfl.Limits.history_entries) ?(byte_capacity = max_history_bytes) () =
   if capacity < 1 then invalid_arg "history capacity must be positive";
   if byte_capacity < 1 then invalid_arg "history byte capacity must be positive";
   { capacity; byte_capacity; bytes = 0; entries = [] }

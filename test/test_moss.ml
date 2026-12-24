@@ -233,8 +233,12 @@ let () =
       let read_depth n=read RC ("all(B,"^nested n^")") in
       ignore (ok (read_depth 24));
       refused Resource_limit (read_depth 25);
-      refused Resource_limit (compile ~transitive:(List.init 17 string_of_int)
-                                ~fragment:RC_tr ~domain ~premises ~goal ());
+      let comparative transitive message =
+        match compile ~transitive ~fragment:RC_tr ~domain ~premises ~goal () with
+        | Error {kind=Resource_limit;message=actual;_} -> check_eq actual message
+        | _ -> failwith "expected a comparative limit" in
+      comparative (List.init 17 string_of_int) "Moss accepts at most 16 comparative names";
+      comparative [String.make 129 'x'] "Moss comparative name exceeds 128 bytes";
       List.iter (fun max_work ->
           refused Resource_limit (ask ~max_work ~fragment:A ~domain ~premises ~goal ()))
         [min_int;0;1;256];

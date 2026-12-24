@@ -15,6 +15,7 @@ let message = function
   | Worker_failed -> "Operation worker failed. No result."
 
 external monotonic : unit -> float = "logibra_monotonic"
+external pipe_ready : Unix.file_descr -> int -> bool = "logibra_pipe_ready"
 
 (* The only writer is our trusted fork, running the same executable. No
    user-supplied wire format is ever decoded by Marshal. Keep sharing so
@@ -61,17 +62,15 @@ let supervise ~deadline ~cancelled ~max_bytes read_end write_end pid =
       let chunk = Bytes.create 65536 and bytes = Buffer.create 4096 in
       let rec receive () =
         let delay = remaining () in
-        match Unix.select [read_end] [] [] delay with
-        | [],_,_ -> receive ()
-        | _ ->
-            (match Unix.read read_end chunk 0 (Bytes.length chunk) with
-             | 0 -> finish ()
-             | n ->
-                 if n > max_bytes - Buffer.length bytes then raise (Stopped Result_too_large);
-                 Buffer.add_subbytes bytes chunk 0 n;
-                 receive ()
-             | exception Unix.Unix_error (Unix.EINTR,_,_) -> receive ())
-        | exception Unix.Unix_error (Unix.EINTR,_,_) -> receive ()
+        if not (pipe_ready read_end (int_of_float (ceil (delay *. 1000.)))) then receive ()
+        else
+          match Unix.read read_end chunk 0 (Bytes.length chunk) with
+          | 0 -> finish ()
+          | n ->
+              if n > max_bytes - Buffer.length bytes then raise (Stopped Result_too_large);
+              Buffer.add_subbytes bytes chunk 0 n;
+              receive ()
+          | exception Unix.Unix_error (Unix.EINTR,_,_) -> receive ()
       and finish () =
         let delay = remaining () in
         match wait [Unix.WNOHANG] pid with

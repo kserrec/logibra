@@ -30,9 +30,9 @@ let space_for b size ~names ~classes ~relations =
     let owners=List.fold_left (fun n _ -> multiply n size) 1 names in
     let slots=Keys.fold (fun (_,arity) total ->
         let total=total+pow arity in
-        if total>17 then raise Capacity else total)
+        if total>Limits.finite_slots then raise Capacity else total)
         relations (multiply size (List.length classes)) in
-    if slots>17 then raise Capacity;
+    if slots>Limits.finite_slots then raise Capacity;
     let count=multiply owners (1 lsl slots) in
     pay b (1+slots*16);
     let bits=ref [] in

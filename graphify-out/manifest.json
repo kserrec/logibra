@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "bin/repl_input.ml": {
-    "mtime": 1798121695.4912043,
-    "seen": 1798122100.0660887,
-    "ast_hash": "22b239a7d8dc003cbe7fe217b5b84dfe",
+    "mtime": 1798122963.4336324,
+    "seen": 1798123045.6307304,
+    "ast_hash": "2c36f921ac8910c7d6c245769ea57424",
     "semantic_hash": ""
   },
   "bin/runtime_json.ml": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "bin/tfl_command.ml": {
-    "mtime": 1798122248.8500395,
-    "seen": 1798122454.2315712,
-    "ast_hash": "27b2cf59df977f44697af236c4075d7c",
+    "mtime": 1798122895.555148,
+    "seen": 1798123045.6318865,
+    "ast_hash": "a7dc06dd7947027b0151bb27ee1b9e85",
     "semantic_hash": ""
   },
   "engine/oracle.js": {
@@ -133,9 +133,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/program.ml": {
-    "mtime": 1798121695.4891455,
-    "seen": 1798122100.071437,
-    "ast_hash": "4a72d54cd9ef6ca91cccbbe957aeeb42",
+    "mtime": 1798122963.4322927,
+    "seen": 1798123045.646602,
+    "ast_hash": "a83612da0ece5a78447be245ebf31e22",
     "semantic_hash": ""
   },
   "lib/tfl/relational.ml": {
@@ -409,9 +409,9 @@
     "semantic_hash": "491ae39c455db0fee9f0992e9ea0c57f"
   },
   "test/test_tfl_command.ml": {
-    "mtime": 1798122604.3266428,
-    "seen": 1798122793.3115096,
-    "ast_hash": "f7455b21a4de5ba41529b1c1215e9b8a",
+    "mtime": 1798122895.557148,
+    "seen": 1798123045.6771638,
+    "ast_hash": "456ca288c3eaec4c168b8db6c2b6a0cf",
     "semantic_hash": ""
   },
   "test/test_translator.ml": {
@@ -601,9 +601,9 @@
     "semantic_hash": "cad9e112ecea06cfa422521eb3569756"
   },
   "docs/command-line.md": {
-    "mtime": 1798122455.5897489,
-    "seen": 1798122793.3173268,
-    "ast_hash": "718eb4fcb58b626865b4d645937f8233",
+    "mtime": 1798122895.5563455,
+    "seen": 1798123045.6847203,
+    "ast_hash": "e5d53fb6530b3787b5e5dfed8ed26432",
     "semantic_hash": ""
   },
   "docs/core-language.md": {
@@ -1123,9 +1123,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/statement.ml": {
-    "mtime": 1798121908.815882,
-    "seen": 1798122100.0736966,
-    "ast_hash": "ba09faca2c2e0b49e992f6b5f0743b8b",
+    "mtime": 1798122963.432489,
+    "seen": 1798123045.6532526,
+    "ast_hash": "1d128787ae010e6076d996c56dfad6c3",
     "semantic_hash": ""
   },
   "lib/tfl/statements.ml": {
@@ -1249,9 +1249,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/finite.ml": {
-    "mtime": 1798121908.816144,
-    "seen": 1798122100.0692022,
-    "ast_hash": "f7206b19ed21d8796bd5bb167a258225",
+    "mtime": 1798122963.4327629,
+    "seen": 1798123045.6426468,
+    "ast_hash": "3eaab6bba7294c10a5e7db0a53a1660c",
     "semantic_hash": ""
   },
   "test/test_finite.ml": {
@@ -1507,9 +1507,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/class_terms.ml": {
-    "mtime": 1797874407.884233,
-    "seen": 1797956397.3328593,
-    "ast_hash": "6cc5ef9eb2fdf31322974ec08d70da62",
+    "mtime": 1798122963.4326348,
+    "seen": 1798123045.6378899,
+    "ast_hash": "a0652ac7395ec4d6f3ee05efa4690950",
     "semantic_hash": ""
   },
   "lib/tfl/counting_decision.ml": {
@@ -1729,9 +1729,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/modal_tableau.ml": {
-    "mtime": 1797993462.3234634,
-    "seen": 1797993842.4329734,
-    "ast_hash": "e65199e0839e9a8fc5d976d101c892eb",
+    "mtime": 1798122963.4328966,
+    "seen": 1798123045.6445189,
+    "ast_hash": "45633928526b1aec5943499c1e1d9700",
     "semantic_hash": ""
   },
   "lib/tfl/modal_tableau.mli": {
@@ -1759,9 +1759,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/relevance.ml": {
-    "mtime": 1797993462.3234634,
-    "seen": 1797993842.4330285,
-    "ast_hash": "e3cd1676a8d9d772dd572b6921f9f102",
+    "mtime": 1798122963.433007,
+    "seen": 1798123045.6481245,
+    "ast_hash": "92b90aa2811d2d93de554074e16e31c1",
     "semantic_hash": ""
   },
   "lib/tfl/relevance.mli": {
@@ -1795,9 +1795,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/synthetic.ml": {
-    "mtime": 1798006457.6567302,
-    "seen": 1798044403.6167405,
-    "ast_hash": "c3df455109e07a960f8ce93e2ffa3bdb",
+    "mtime": 1798122963.4331832,
+    "seen": 1798123045.6539767,
+    "ast_hash": "1d9187c93edabddec83facbd59595166",
     "semantic_hash": ""
   },
   "lib/tfl/synthetic.mli": {
@@ -1831,9 +1831,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/moss.ml": {
-    "mtime": 1798006457.6567302,
-    "seen": 1798044403.6134286,
-    "ast_hash": "58e42d07cf12dd8a01a8ff3ee9c9204b",
+    "mtime": 1798122963.4333658,
+    "seen": 1798123045.6452763,
+    "ast_hash": "e3eceb200ba5e68265d5e62216a676e2",
     "semantic_hash": ""
   },
   "lib/tfl/moss.mli": {
@@ -1843,9 +1843,9 @@
     "semantic_hash": ""
   },
   "test/test_moss.ml": {
-    "mtime": 1798006457.6577303,
-    "seen": 1798044403.6206784,
-    "ast_hash": "aa50e20399a14d96f769018a304b5f2f",
+    "mtime": 1798122963.4335134,
+    "seen": 1798123045.6638863,
+    "ast_hash": "c9b720162f4c2a37af35c01591862949",
     "semantic_hash": ""
   },
   "docs/moss.md": {
@@ -2197,9 +2197,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/limits.ml": {
-    "mtime": 1798122178.3825395,
-    "seen": 1798122454.2354176,
-    "ast_hash": "681e0de81276454963fdcf5965fca251",
+    "mtime": 1798122963.431975,
+    "seen": 1798123045.6438117,
+    "ast_hash": "71fcc8ee61b703bfe90ae1f39a2832a4",
     "semantic_hash": ""
   },
   "bin/process_control.ml": {
@@ -2209,15 +2209,15 @@
     "semantic_hash": ""
   },
   "lib/tfl/monotonic.c": {
-    "mtime": 1798122178.4856195,
-    "seen": 1798122454.2362392,
-    "ast_hash": "015c0403e00273c5e1556251694c5d61",
+    "mtime": 1798122895.5501478,
+    "seen": 1798123045.6452656,
+    "ast_hash": "0347130a36d9374386db1d3bd0ac3c80",
     "semantic_hash": ""
   },
   "lib/tfl/operation.ml": {
-    "mtime": 1798122178.2029228,
-    "seen": 1798122454.2369316,
-    "ast_hash": "65e3814ca3a4c5f16cb5e66fcb558faf",
+    "mtime": 1798122895.5511582,
+    "seen": 1798123045.6462393,
+    "ast_hash": "07cc48d36c9bfacba53e297e9b9d942a",
     "semantic_hash": ""
   },
   "lib/tfl/operation.mli": {
@@ -2227,15 +2227,15 @@
     "semantic_hash": ""
   },
   "test/test_operation.ml": {
-    "mtime": 1798122306.8137522,
-    "seen": 1798122454.2445748,
-    "ast_hash": "ecb5e274cb671277756e6e25fbf19cce",
+    "mtime": 1798122895.5568118,
+    "seen": 1798123045.6650157,
+    "ast_hash": "1485b4708e9eef5d52b7762e40836b5f",
     "semantic_hash": ""
   },
   "docs/operational-safety.md": {
-    "mtime": 1798122775.8426967,
-    "seen": 1798122793.3231153,
-    "ast_hash": "861a2c8eea8a185a29e83b490f1af5c0",
+    "mtime": 1798122963.433755,
+    "seen": 1798123045.6896074,
+    "ast_hash": "5aff6c9acab2290fa3c375c23e044929",
     "semantic_hash": ""
   },
   "test/boundary_samples.ml": {

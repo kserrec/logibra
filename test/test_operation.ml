@@ -53,6 +53,23 @@ let () =
       check (run ~timeout_ms:5000 (fun () -> false)=Ok false) "false";
       check (run ~timeout_ms:5000 (fun () -> Runtime.compile "±a*+")=Ok (Runtime.compile "±a*+"))
         "refusal");
+  test "supervision can use high descriptor numbers" (fun () ->
+      let descriptors = ref [] in
+      Fun.protect ~finally:(fun () -> List.iter Unix.close !descriptors) (fun () ->
+          (* Exercise systems with a large descriptor allowance. On hosts
+             with a low soft limit there is no high pipe to exercise. *)
+          let room =
+            try
+              for _ = 1 to 1030 do
+                let fd=Unix.openfile "/dev/null" [Unix.O_RDONLY;Unix.O_CLOEXEC] 0 in
+                descriptors:=fd::!descriptors
+              done;
+              true
+            with Unix.Unix_error ((Unix.EMFILE|Unix.ENFILE),_,_) -> false in
+          if room then (
+            List.iter Unix.close (List.filteri (fun i _ -> i<4) !descriptors);
+            descriptors:=List.filteri (fun i _ -> i>=4) !descriptors;
+            check (run ~timeout_ms:5000 (fun () -> 42)=Ok 42) "high descriptor pipe")));
   test "workers reaped after cancellation and timeout" (fun () ->
       for _ = 1 to 8 do
         pipe (fun r _ ->

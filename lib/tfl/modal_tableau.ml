@@ -209,7 +209,7 @@ let expand b path line rule =
   | _ -> assert false
 
 let limit path =
-  if path.next-1>128 then Safe.refuse_limit "Modal branch exceeds 128 line positions"
+  if path.next-1>Limits.modal_lines then Safe.refuse_limit "Modal branch exceeds 128 line positions"
 
 let model b path =
   let members=List.filter_map (fun line->

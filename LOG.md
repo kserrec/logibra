@@ -4209,3 +4209,27 @@ OCaml 4.14.5. No runtime or test code changed.
   terminal probes fork. The focused rerun passed all four library groups,
   409 engine checks and 70 command tests. Phase acceptance follows the
   independent review.
+
+### Phase 33 review
+
+- The full forced suite passed in 253.47 seconds before the review
+  fixes. Independent review found that starting a worker before
+  recognizing a blank line could emit a spurious REPL timeout. The
+  parent now skips blank lines. Repeating three 1 MiB blank lines
+  at 5 and 10 ms yielded only ready, lines and quit in both runs.
+- A worker pipe numbered 1024 failed under select while 1023 worked.
+  POSIX poll now handles both. The suite exercises high descriptors
+  where the open-file allowance permits them. All ten SIGINT probes
+  passed again with successful follow-up requests.
+- Documented initial timeout status 3, LF accounting and search
+  thresholds between batches. Specialized search and model limits
+  now use shared constants. Moss identifies whether the count of
+  comparative names or a name's byte length exceeded its limit.
+- Independent recheck found no further defects. The focused rerun
+  passed 71 command tests, 409 engine checks, seven supervision tests
+  and all seven related logic and program suites. Installed checks
+  passed again. Five timed engine operations matched the untimed
+  responses byte for byte. A saved proof from before the phase
+  replayed with and without a deadline. No inference semantics,
+  proof format or package dependencies changed.
+- Next is [Step 34.1](PLAN.md#phase-34--data-and-embedding).

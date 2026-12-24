@@ -247,7 +247,7 @@ let run max_work profile premises goal f =
   else
     let b=Derive.create_work_budget ~limit:(min max_work Derive.default_max_work) () in
     Safe.guard (fun () ->
-        if List.compare_length_with premises 64>0 then
+        if List.compare_length_with premises Limits.synthetic_premises>0 then
           Safe.refuse_limit "Synthetic TFL accepts at most 64 premises";
         let* ps,goal=Statements.inputs_with (parse b profile ~is_goal:false)
             (parse b profile ~is_goal:true) premises goal in

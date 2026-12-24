@@ -73,7 +73,7 @@ let read fragment transitive focus written =
     at:=t.end_pos;
     match t.kind with
     | Tok_name {text;singular=false} when not (Infer.is_proterm_name text) ->
-        if String.length text>128 then Safe.refuse_limit "Moss name exceeds 128 bytes";
+        if String.length text>Limits.moss_name_bytes then Safe.refuse_limit "Moss name exceeds 128 bytes";
         text,quoted
     | Tok_name _ -> Infer.engine_error "Expected a general name"
     | _ -> raise (Malformed "Expected a name") in
@@ -102,7 +102,7 @@ let read fragment transitive focus written =
       Infer.engine_error "An inverse needs a declared comparison and an opposition profile";
     {base;negated;reverse} in
   let rec term depth =
-    if depth>24 then Safe.refuse_limit "Moss clauses exceed depth 24";
+    if depth>Limits.moss_depth then Safe.refuse_limit "Moss clauses exceed depth 24";
     let clause every =
       expect (Char.code '(') "Expected '('";
       let obj=term (depth+1) in comma ();
@@ -197,12 +197,13 @@ let comparative = function RC_tr | RC_tr_dagger -> true | f -> opposition f
 let run max_work transitive fragment domain premises goal use =
   if max_work<=0 then Error (Safe.resource_failure "No Moss work available")
   else Safe.guard (fun () ->
-      if List.compare_length_with premises 64>0 then
+      if List.compare_length_with premises Limits.moss_premises>0 then
         Safe.refuse_limit "Moss accepts up to 64 premises";
       let b=Derive.create_work_budget ~limit:(min max_work Derive.default_max_work) () in
-      if List.compare_length_with transitive 16>0 ||
-         List.exists (fun r -> String.length r>128) transitive then
-        Safe.refuse_limit "Expected up to 16 comparative names of at most 128 bytes";
+      if List.compare_length_with transitive Limits.moss_comparatives>0 then
+        Safe.refuse_limit "Moss accepts at most 16 comparative names";
+      if List.exists (fun r -> String.length r>Limits.moss_name_bytes) transitive then
+        Safe.refuse_limit "Moss comparative name exceeds 128 bytes";
       if transitive<>[] && not (comparative fragment) then
         Infer.engine_error "Transitivity requires a comparative profile";
       if List.length (List.sort_uniq compare transitive)<>List.length transitive then

@@ -406,6 +406,15 @@ let () =
               check (stop_session session=(0,"")) "unclean exit";
               Printf.printf "REPL fuzz: %d accepted, %d refused, 96 successful follow-ups\n%!"
                 !accepted (96 - !accepted))));
+  test "supervised blank input never owns a reply" (fun () ->
+      with_temp "" (fun path ->
+          let padding = String.make Repl_input.max_line_bytes ' ' in
+          let input = "\n\r\t\012\n" ^ padding ^ "\nlines\nquit\n" in
+          let code,out,err = run_from_input_streams "."
+              ["--timeout-ms";"5000";"repl";"--json";path] input in
+          check (code=0 && err="" &&
+                 List.map (string_field "operation") (json_records out)=["ready";"lines";"quit"])
+            "unexpected reply for empty, whitespace-only or full-size blank input"));
   test "timeout and interrupt stop a blocked replay before EOF" (fun () ->
       let open Yojson.Safe.Util in
       List.iter (fun (duration,reason) ->
