@@ -1,7 +1,8 @@
 # Explaining an answer in Term Logibra
 
-Give `why` the question you want to trace. It uses the current premises,
-including successful edits in the REPL. It remembers no earlier answer.
+Give `why` the question you want to trace. Use `why-not` with the
+same question to see what prevents a conclusion. Both use the current premises,
+including successful edits in the REPL. Neither relies on an earlier answer.
 A JSON reply contains the same evidence as the human display. For a
 durable, independently checkable record use [saved evidence](evidence.md).
 
@@ -26,6 +27,30 @@ becomes an extra named binding.
 Cal unchecked. The reply distinguishes a completed list of named
 bindings from a partial list and gives the stop reason. A completed
 list can still have open rows.
+
+## Why is Cal's answer open?
+
+```sh
+opam exec -- dune exec tfl -- why-not examples/readers.tfl '±?who+Reader'
+```
+
+Look at Cal's row. In one model Cal is Staff and outside Reader.
+In the other Cal belongs to both. Both models satisfy every premise.
+A model describes one possible interpretation. An omitted membership
+is false **in that model**. The program can leave it open.
+
+| Outcome | What `why-not` shows |
+|---|---|
+| Established | The conclusion already follows. The trace gives its proof. |
+| Contrary | Ben's exclusion follows from line 2. His proof closes the question. A countermodel shows the question false. |
+| Open | Both possible interpretations for a classical question. Named support with neither sign has no derivation for either side. |
+| Conflict | Add `±Ada*−Reader` in the REPL. Signed answers show the inconsistent base. Named support retains both derivations when it has both signs. |
+| Unsupported | For `±?who+(Read+Book)` the signed method reports `outside_fragment` at the predicate. |
+| Exhausted | A refusal before any result returns the original error. A partial named enumeration lists the remaining names as unchecked. |
+
+Suggestions about missing links appear only on open answers. They
+never enter a proof, become facts or edit the program. Use `reload`
+to discard session edits and restore the on-disk premises.
 
 ## Which rule and which parents?
 
@@ -58,11 +83,33 @@ goal the two verbs occur in the reverse order. The proof still closes.
 The only name, Ada, remains open as a candidate book. The assertion
 that some such book exists has its own proof. Change the request to
 [separate books](../examples/separate-books.json) and the existential
-question itself becomes open.
+question itself becomes open. This command exits with status 1.
+
+```sh
+opam exec -- dune exec tfl -- why-not examples/shared-reader.tfl "$(cat examples/separate-books.json)"
+```
+
+The countermodel gives Ada point 0. `Chose(0,1)` and `Kept(0,2)`
+use two different books. Nothing requires a common book. A second
+model satisfies both predicates at the same pair. To check what
+identifying one book adds, enter the following line in the REPL,
+then repeat the original shared-book query.
+
+```text
+add ±Blue*+(+Book+(Kept₂₁±Ada*)+(Chose₂₁±Ada*))
+```
+
+Blue now appears as a supported candidate. To check the conditional
+alone, use `scoped` with the `each` object as the goal and an empty
+program. The shared rule as a premise proves it. The separate
+existentials leave it open. With Ada also in the program, asking the
+solver to prove the entire shared rule from itself reaches the
+8,000,000 work limit. The grounded and projected questions above
+finish within the limit.
 
 ## Request and reply fields
 
-In the REPL type `why` followed by a question or one JSON object on
+In the REPL type `why` or `why-not` followed by a question or one JSON object on
 the same line. The file command takes that same argument after the
 file name. In the engine send it as `query` alongside `cmd` and
 `program`. A string asks a signed class question or, for a subject
@@ -91,7 +138,11 @@ fixed budget bounds traversal and display across the entire response.
 A display refusal cannot produce a truncated proof.
 
 The `explanation` object carries schema `logibra-explanation-1`, method,
-profile and limit. Classical answers give `verdict`, `reason` and
+profile and limit. The profile identifies the proof method. For
+`signed-find` this is `signed-terms-0.1` for the consistency check
+and each ground answer. The native [binding record](runtime-api.md#named-query-records)
+uses `named-unary-0.1` for the enumeration around those checks.
+Classical answers give `verdict`, `reason` and
 `proof`. A proof under `positive` closes the denial, `negative` closes
 the question, and `base` closes inconsistent premises. Signed proofs
 use the [signed record encoding](runtime-api.md#signed-answer-records)
@@ -101,3 +152,14 @@ parent IDs, zero for the root, and child counts for splits. A clash
 closes a branch. Projection separates `answer`, `rows` and
 `named_witness`. Named support gives `state`, `support` and
 `opposition`. A null root means there was no derivation for that sign.
+
+For `why-not`, `countermodel` satisfies the premises and the denial.
+`model_for_question` satisfies the premises and the question. Signed
+models list one array of one-based vocabulary IDs per point. Scoped
+models give `size`, the point assigned to each name in `owners`, and
+the true class and directed relation `facts`. Points start at zero.
+Named support reports only recorded derivations. Open answers can
+include a `suggestions` array with `kind` set to `suggestion`.
+Runtime refusals retain the diagnostic in `errors` and omit
+`explanation`. The engine uses its usual `error` field for a
+malformed request envelope.

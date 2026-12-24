@@ -5,17 +5,12 @@ open Rule_syntax
 module V = Support_view
 module Trace = Explain_trace
 
-let bad message = reject ~kind:Syntactic "explanation" "" message
-let fields allowed = function
-  | `Assoc pairs ->
-      List.fold_left (fun acc (k,v) ->
-          if not (List.mem k allowed) || List.mem_assoc k acc then
-            bad "Unexpected or duplicate explanation field";
-          (k,v)::acc) [] pairs
-  | _ -> bad "Expected an explanation object"
-let text k p = V.string (V.field k p)
+module Fields = V.Decode (struct let label = "explanation" end)
+open Fields
+
+let text k p = string (field k p)
 let optional_array f key p = match List.assoc_opt key p with
-  | None -> [] | Some v -> V.array f v
+  | None -> [] | Some v -> array f v
 
 let shared json : Scoped.shared =
   let p=fields ["binder";"target";"body"] json in
@@ -27,7 +22,7 @@ let scoped_input : Yojson.Safe.t -> Scoped.t = function
       let p=fields ["each";"guard";"same";"test"] obj in
       let effect=match List.assoc_opt "same" p,List.assoc_opt "test" p with
         | Some s,None -> Scoped.Same (shared s)
-        | None,Some s -> Test (V.string s)
+        | None,Some s -> Test (string s)
         | _ -> bad "Each requires exactly one same or test field" in
       Each {binder=text "each" p;guard=text "guard" p;effect}
   | `Assoc ["shared",s] -> Shared (shared s)
@@ -35,10 +30,23 @@ let scoped_input : Yojson.Safe.t -> Scoped.t = function
       let p=fields ["self";"body"] obj in
       Self {binder=text "self" p;body=text "body" p}
 
+(* Recognize just the subject position. Let the selected method report
+   the actual predicate error even if the question is outside its fragment. *)
+let named_subject s =
+  String.contains s '?' && String.length s <= Safe.max_source_bytes &&
+  let open Notation in
+  try
+    let cps=decode s in
+    let first=first_token ~start:0 cps in
+    let rec variable i =
+      i<Array.length cps &&
+      (if is_whitespace cps.(i) then variable (i+1) else cps.(i)=0x3F) in
+    first.kind=Tok_wild && variable first.end_pos
+  with Parse_error _ -> false
+
 let input = function
   | `String s ->
-      let method_name=if String.contains s '?' && Result.is_ok (Named_query.parse s)
-        then "signed-find" else "signed-ask" in
+      let method_name=if named_subject s then "signed-find" else "signed-ask" in
       method_name,["goal",`String s]
   | `Assoc pairs as obj ->
       let method_name=text "method" pairs in
@@ -50,7 +58,7 @@ let input = function
       method_name,fields ("goal"::"method"::"max_work"::extras) obj
   | _ -> bad "Expected a question or explanation object"
 
-let request ?limit program json =
+let request ?limit mode program json =
   run (fun budget ->
       let method_name,p=input json in
       let max_work=match limit,List.assoc_opt "max_work" p with
@@ -58,14 +66,14 @@ let request ?limit program json =
         | Some n,None -> n
         | None,Some (`Int n) when n>0 && n<=Derive.default_max_work -> n
         | _ -> bad "Supply max_work once, between 1 and 8000000" in
-      let t=Trace.{budget;rev=[]} in
+      let t=Trace.{mode;budget;rev=[]} in
       let status,fields=match method_name with
         | "signed-ask" ->
             Trace.signed t (get (Runtime.Signed.ask ~max_work program (text "goal" p)))
         | "signed-find" ->
             Trace.find t (get (Runtime.Signed.find ~max_work program (text "goal" p)))
         | "support" ->
-            let rules=optional_array V.rule "rules" p in
+            let rules=optional_array rule "rules" p in
             Explain_support.explain t (get (Support.ask ~max_work ~rules program (text "goal" p)))
         | "scoped" | "scoped-project" ->
             if Runtime.declarations program<>[] then
@@ -73,7 +81,7 @@ let request ?limit program json =
             let origins=List.map fst (Runtime.premises program) in
             let premises=List.map (fun (o:Runtime.occurrence) -> Scoped.Plain o.text) origins
                          @ optional_array scoped_input "premises" p in
-            let goal=scoped_input (V.field "goal" p) in
+            let goal=scoped_input (field "goal" p) in
             (match method_name,goal with
              | "scoped",_ -> Trace.scoped t origins (get (Scoped.ask ~limit:max_work ~premises ~goal ()))
              | _,Shared pattern ->
@@ -84,11 +92,11 @@ let request ?limit program json =
                           "method",`String method_name;"max_work",`Int max_work] @ fields) in
       {V.status;lines=List.rev t.rev;fields=["explanation",detail]})
 
-let from_text ?limit program source =
+let from_text ?limit mode program source =
   if String.length source>Safe.max_argument_bytes then
     Error (Safe.resource_failure "Explanation input exceeds one MiB")
   else if String.starts_with ~prefix:"{" (String.trim source) then
     match Yojson.Safe.from_string source with
-    | json -> request ?limit program json
+    | json -> request ?limit mode program json
     | exception _ -> run (fun _ -> bad "Expected a JSON explanation request")
-  else request ?limit program (`String source)
+  else request ?limit mode program (`String source)

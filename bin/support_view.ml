@@ -123,28 +123,33 @@ let integrity (r:I.report) =
      "complete",`Bool (r.coverage=Complete);"checked",`Int r.checked;"total",`Int r.total;
      "next",next;"violations",list violation r.violations] r.evidence r.work
 
-let bad message = reject ~kind:Syntactic "support request" "" message
-let fields allowed = function
-  | `Assoc pairs ->
-      List.fold_left (fun found (k,v) ->
-          if not (List.mem k allowed) || List.mem_assoc k found then
-            bad "Unexpected or duplicate support field";
-          (k,v)::found) [] pairs
-  | _ -> bad "Expected a support request object"
-let string = function `String s -> s | _ -> bad "Expected a string"
-let array f = function
-  | `List xs when List.length xs <= Safe.max_argument_premises -> List.map f xs
-  | `List _ -> Safe.refuse_limit "Too many support fields"
-  | _ -> bad "Expected an array"
-let field k pairs = match List.assoc_opt k pairs with
-  | Some v -> v | None -> bad ("Missing "^k)
-let rule value =
-  let p = fields ["head";"body"] value in
-  {body=array string (field "body" p);head=string (field "head" p)}
+module Decode (Input : sig val label : string end) = struct
+  let bad message = reject ~kind:Syntactic (Input.label ^ " request") "" message
+  let fields allowed = function
+    | `Assoc pairs ->
+        List.fold_left (fun found (k,v) ->
+            if not (List.mem k allowed) || List.mem_assoc k found then
+              bad ("Unexpected or duplicate " ^ Input.label ^ " field");
+            (k,v)::found) [] pairs
+    | _ -> bad ("Expected a " ^ Input.label ^ " request object")
+  let string = function `String s -> s | _ -> bad "Expected a string"
+  let array f = function
+    | `List xs when List.length xs <= Safe.max_argument_premises -> List.map f xs
+    | `List _ -> Safe.refuse_limit ("Too many " ^ Input.label ^ " fields")
+    | _ -> bad "Expected an array"
+  let field k pairs = match List.assoc_opt k pairs with
+    | Some v -> v | None -> bad ("Missing "^k)
+  let rule value =
+    let p = fields ["head";"body"] value in
+    {body=array string (field "body" p);head=string (field "head" p)}
+end
+
+module Support_fields = Decode (struct let label = "support" end)
 
 type input = Program of Runtime.program | Session of Session.t
 
 let request input (json:Yojson.Safe.t) =
+  let open Support_fields in
   let program = match input with Program p -> p | Session s -> Session.runtime s in
   run (fun _ ->
       let p = match json with

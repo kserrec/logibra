@@ -631,9 +631,13 @@ and the [worked application](../examples/reading_list.ml).
 
 ```json
 {"cmd":"why","program":"±Ada*+(+Reader−Staff)","query":"±?who+Reader"}
+{"cmd":"why-not","program":"±Cal*+Staff\n@term Reader","query":"±Cal*+Reader"}
 ```
 
-The response includes an `explanation` record. See [methods, evidence
+Both commands accept the same inputs, including optional `max_work`.
+A successful request returns an `explanation` record. An open classical
+answer to `why-not` includes models for both possibilities. Refusals
+retain the original failure class and location. See [methods, evidence
 and limits](explanations.md#request-and-reply-fields) for rule and
 scoped requests and the correspondence with the REPL.
 

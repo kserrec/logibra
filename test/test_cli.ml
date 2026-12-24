@@ -150,6 +150,121 @@ let explanation_commands () =
                  (to_int_option (member "children" node))) 1 nodes = List.length nodes)
   | _ -> failwith "explanation stream"
 
+let why_not_commands () =
+  let open Yojson.Safe.Util in
+  let replies=run [
+      {|{"cmd":"signed-ask","program":"±Cal*+Staff\n@term Reader","query":"±Cal*+Reader"}|};
+      {|{"cmd":"why-not","program":"±Cal*+Staff\n@term Reader","query":"±Cal*+Reader"}|};
+      {|{"cmd":"why-not","program":"±Ben*−Reader","query":"±Ben*+Reader"}|};
+      {|{"cmd":"why-not","program":"±Ada*+Reader\n±Ada*−Reader","query":"±Ada*+Reader"}|};
+      {|{"cmd":"why-not","program":"±Ada*+Reader\n±Ada*−Reader","query":{"method":"support","goal":"±Ada*+Reader"}}|};
+      {|{"cmd":"why-not","program":"±Cal*+Staff\n@term Reader","query":{"method":"support","goal":"±Cal*+Reader"}}|};
+      {|{"cmd":"why-not","program":"±Cal*+Staff","query":"±Cal*+(Read+Book)"}|};
+      {|{"cmd":"why-not","program":"±Ada*+Reader","query":"±Ada*+Reader","max_work":1}|};
+      {|{"cmd":"why-not","program":"±Ada*+Reader","query":"±Ada*+Reader"}|}
+    ] |> List.map Yojson.Safe.from_string in
+  let detail=member "explanation" in
+  let answer r=member "answer" (detail r) in
+  let suggested a=(member "suggestions" a |> index 0 |> member "kind")=`String "suggestion" in
+  (match replies with
+   | [native;cal;ben;conflict;both;neither;unsupported;limited;ada] ->
+       let model side=member "answer" native |> member side |> member "model" in
+       let a=answer cal in
+       check "open shows the native models in the correct directions"
+         (member "operation" cal=`String "why-not" && member "reason" a=`String "open"
+          && suggested a && member "countermodel" a=model "positive"
+          && member "model_for_question" a=model "negative" && model "positive"<>model "negative");
+       let a=answer ben in
+       check "contrary evidence includes a refutation and only the countermodel"
+         (member "reason" a=`String "contrary" && member "countermodel" a<>`Null
+          && member "model_for_question" a=`Null && member "suggestions" a=`Null
+          && (member "proof" a |> member "negative")<>`Null);
+       let c=answer conflict and b=detail both in
+       check "inconsistent base vs independent support for both signs"
+         (member "reason" c=`String "conflict" && member "countermodel" c=`Null
+          && (member "proof" c |> member "base")<>`Null && member "state" b=`String "both"
+          && (member "support" b |> member "root")=`Int 1
+          && (member "opposition" b |> member "root")=`Int 2 && member "suggestions" b=`Null);
+       check "no invented countermodel for absent support"
+         (member "state" (detail neither)=`String "neither" && suggested (detail neither)
+          && member "countermodel" (detail neither)=`Null);
+       List.iter (fun (r,kind) -> check ("refused "^kind^" without a verdict")
+           (member "ok" r=`Bool false && detail r=`Null
+            && (member "errors" r |> index 0 |> member "class")=`String kind))
+         [unsupported,"outside_fragment"; limited,"resource_limit"];
+       check "positive recovery does not invent missing premises"
+         (member "reason" (answer ada)=`String "established"
+          && member "countermodel" (answer ada)=`Null && member "suggestions" (answer ada)=`Null)
+   | _ -> failwith "why-not stream");
+  let scoped=run [
+      {|{"cmd":"why-not","program":"±Ada*+(+Reader−Staff)","query":{"method":"scoped-project","premises":["−(+Reader−Staff)+(+(Chose+Book)+(Kept+Book))"],"goal":{"shared":{"binder":"b","target":"+Book","body":"±Ada*+(+(Kept±b')+(Chose±b'))"}}}}|};
+      {|{"cmd":"why-not","program":"-Barber-Barber","query":{"method":"scoped","goal":{"self":"s","body":"+Barber+(Shaves±s')"}}}|};
+      {|{"cmd":"why-not","program":"-Barber-Barber","query":{"method":"scoped","goal":{"self":"s","body":"+Barber+(Shaves±x')"}}}|};
+      {|{"cmd":"why-not","program":"−(+Student+Cheats)+Found","query":{"method":"scoped","goal":{"each":"s","guard":"+Student+Cheats","test":"±s'+Found"}}}|}
+    ] |> List.map Yojson.Safe.from_string in
+  match scoped with
+  | [weak;empty;capture;conditional] ->
+      let a=answer weak in
+      let validate model same =
+        let ada=member "owners" model |> index 0 |> member "point" in
+        let facts=member "facts" model |> to_list in
+        let objects verb=List.filter_map (fun f ->
+            if member "relation" f=`String verb && member "from" f=ada
+            then Some (member "to" f) else None) facts in
+        let members name=List.filter_map (fun f ->
+            if member "class" f<>`Null && (member "class" f |> member "name")=`String name
+            then Some (member "point" f) else None) facts in
+        let books=members "Book" in
+        let choices verb=List.filter (fun p -> List.mem p books) (objects verb) in
+        let chosen=choices "Chose" and kept=choices "Kept" in
+        List.mem ada (members "Reader") && not (List.mem ada (members "Staff"))
+        && chosen<>[] && kept<>[] && List.exists (fun p -> List.mem p kept) chosen=same in
+      check "weak rule admits separate books and also a common book"
+        (member "verdict" a=`String "open" && validate (member "countermodel" a) false
+         && validate (member "model_for_question" a) true && suggested a);
+      check "empty countermodel survives encoding"
+        ((member "countermodel" (answer empty) |> member "size")=`Int 0);
+      check "unbound local refused before distributed conditional succeeds"
+        (member "ok" capture=`Bool false && member "verdict" (answer conditional)=`String "yes")
+  | _ -> failwith "scoped explanation stream"
+
+let explanation_diagnostics () =
+  let open Yojson.Safe.Util in
+  (* The repeated verb fits the source limit but its many occurrences
+     across the checked tree exceed the independent display budget. *)
+  let verb=String.make 61000 'K' in
+  let crowded=Printf.sprintf
+      {|{"cmd":"why","program":"±Ada*+(+Reader−Staff)\n±Ben*+Staff","query":{"method":"scoped-project","premises":[{"each":"r","guard":"+Reader-Staff","same":{"binder":"b","target":"+Book","body":"±r'+(+(Chose±b')+(%s±b'))"}}],"goal":{"shared":{"binder":"b","target":"+Book","body":"±Ada*+(+(%s±b')+(Chose±b'))"}}}}|}
+      verb verb in
+  let replies=run [
+      {|{"cmd":"why-not","program":"±Ada*+Reader","query":"±?who+(Read+Book)"}|};
+      {|{"cmd":"why","program":"±Ada*+Reader","query":"+-  ?x+(Read+Book)"}|};
+      {|{"cmd":"why-not","program":"±Ada*+Reader","max_work":null,"query":"±Ada*+Reader"}|};
+      {|{"cmd":"why","program":"±Ada*+Reader","max_work":null,"query":{"method":"signed-ask","max_work":10000,"goal":"±Ada*+Reader"}}|};
+      {|{"cmd":"why","program":"","query":{"method":"signed-find"}}|};
+      {|{"cmd":"why","program":"","query":{"method":"scoped","goal":{"shared":{}}}}|};
+      crowded;
+      {|{"cmd":"why-not","program":"±\"?who\"*+Reader","query":"±\"?who\"*+Reader"}|}
+    ] |> List.map Yojson.Safe.from_string in
+  let failure r=member "errors" r |> index 0 in
+  match replies with
+  | [named;alias;limit;twice;missing;bad;large;quoted] ->
+      List.iter (fun (r,column) ->
+          check "unsupported named predicate keeps the predicate location"
+            (member "class" (failure r)=`String "outside_fragment" &&
+             (failure r |> member "span" |> member "start" |> member "column")=`Int column))
+        [named,6;alias,7];
+      List.iter (fun r -> check "null work limit must be refused"
+          (member "error" r<>`Null && member "explanation" r=`Null)) [limit;twice];
+      List.iter (fun r -> check "malformed explanation retains its own source"
+          (member "where" (failure r)=`String "explanation request")) [missing;bad];
+      check "display refusal never truncates an explanation"
+        (member "class" (failure large)=`String "resource_limit"
+         && member "where" (failure large)=`String "explanation" && member "explanation" large=`Null);
+      check "quoted question mark stays ground"
+        ((quoted |> member "explanation" |> member "method")=`String "signed-ask")
+  | _ -> failwith "diagnostic reply count"
+
 let signed_commands () =
   let open Yojson.Safe.Util in
   let cmd name fields = Yojson.Safe.to_string (`Assoc (("cmd", `String name) :: fields)) in
@@ -425,6 +540,8 @@ let () =
   named_bindings ();
   declarations ();
   explanation_commands ();
+  why_not_commands ();
+  explanation_diagnostics ();
   signed_commands ();
   (match
      run

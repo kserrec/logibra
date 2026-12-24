@@ -3976,3 +3976,37 @@ OCaml 4.14.5. No runtime or test code changed.
   live edits, terminal escaping and recovery after a refused request.
   Inference and saved evidence formats are behaviorally unchanged.
   Next is [Step 30.2](PLAN.md#phase-30--explanations).
+
+### Step 30.2
+
+- [`why-not`](docs/explanations.md) shows the checked countermodel
+  when the question fails and both models when it is open. It keeps
+  signed inconsistency separate from two independent named derivations.
+  Suggestions have their own field. Refusals and unchecked names carry
+  no invented proof. No solver or saved evidence format changed.
+- The [shared-book example](docs/explanations.md#did-ada-choose-and-keep-the-same-book)
+  proved the goal with no supported name. The weaker rule allowed
+  Ada at 0 to choose book 1 and keep book 2. A separate model used a
+  common book. Adding the explicit Blue premise identified it by name.
+- Independent review found four issues. Dispatch now recognizes the
+  subject variable before checking its predicate. A null limit is
+  rejected, the decoder reports the right request, and only the marked
+  predicate relations are described as sharing an object. Tests also
+  cover recovery after the display budget runs out.
+- On OCaml 4.14.5 the build, 161 engine checks, 51 command groups,
+  forced Dune suite and temporary installation passed. All 201 JavaScript
+  tests passed. For each command 21 cases agreed across the installed
+  file command, REPL and engine, including 20 equal explanation records
+  and one work refusal. The same comparisons passed from the checkout.
+- Fresh review after the fixes compared 384 signed binding rows and
+  256 named support results with native evidence and found no blocker.
+  The guide explains how the proof profile for a signed row relates
+  to the enumeration profile of the native binding record.
+- An additional conditional check exposed an existing limit. Given
+  the shared rule alone, the solver closed its denial in 688 work units.
+  With Ada's premise included, the denial of the entire rule exhausted
+  8,000,000 units in the binary tableau itself. Checking the premises
+  alone took 368 units and adding the rule as a question took 481.
+  The ordinary ground and
+  projection examples finish within the limit. The interface preserves
+  this refusal. Next is [Step 31.1](PLAN.md#phase-31--testable-programs).

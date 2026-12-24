@@ -1816,6 +1816,62 @@ let () =
           let code,out=run_from (Filename.dirname path) ["why";path;q] in
           check (code=0 && contains out "\\u{200B}" && not (contains out "\u{200B}"))
             "raw control in explanation"));
+  test "why-not keeps refusals, partial replies and conflicts distinct in one session" (fun () ->
+      let open Yojson.Safe.Util in
+      with_temp "±Ada*+(+Reader−Staff)\n±Ben*−Reader\n±Cal*+Staff\n+Reader+Staff\n" (fun path ->
+          let dir=Filename.dirname path in
+          let q="±?who+Reader" in
+          let code,out=run_from dir ["why-not";path;"±Cal*+Reader"] in
+          check (code=1 && contains out "Countermodel" && contains out "Another model"
+                 && contains out "Suggestion only") "missing models or guess presented as evidence";
+          List.iter (fun (args,label) ->
+              let code,out=run_from dir ("why-not"::args) in
+              check (code=2 && contains out label && contains out "No conclusion"
+                     && not (contains out "Suggestion")) "refusal appeared conclusive")
+            [([path;"±Cal*+(Read+Book)"],"outside_fragment");
+             (["--max-work";"1";path;q],"resource_limit")];
+          let command="why-not "^q^"\n" in
+          let code,out,err=run_from_input_streams dir ["repl";"--json";path]
+              (command^"why-not ±?who+(+Reader−Staff)\nwhy-not --max-work 20000 "^q^
+               "\nadd ±Ada*−Reader\n"^command^"reload\n"^command^"quit\n") in
+          match json_records out with
+          | [_;original;nonstaff;partial;_;conflict;_;again;_] ->
+              let detail=member "explanation" in
+              let reasons r=member "rows" (detail r) |> to_list
+                |> List.map (fun row -> row |> member "answer" |> member "reason" |> to_string) in
+              check (code=0 && err="" && detail original=detail again
+                     && reasons original=["established";"contrary";"open"]
+                     && reasons nonstaff=["established";"contrary";"contrary"]
+                     && int_field "command_exit_status" partial=3 && reasons partial=["established"]
+                     && int_field "command_exit_status" conflict=5
+                     && reasons conflict=["conflict";"conflict";"conflict"]) "stale or partial answer"
+          | _ -> failwith "why-not session"));
+  test "scoped REPL separates the existential answer from its candidate names" (fun () ->
+      let open Yojson.Safe.Util in
+      with_temp "±Ada*+(+Reader−Staff)\n" (fun path ->
+          let strong={|{"method":"scoped-project","premises":[{"each":"r","guard":"+Reader-Staff","same":{"binder":"b","target":"+Book","body":"±r'+(+(Chose±b')+(Kept±b'))"}}],"goal":{"shared":{"binder":"b","target":"+Book","body":"±Ada*+(+(Kept±b')+(Chose±b'))"}}}|} in
+          let weak={|{"method":"scoped-project","premises":["−(+Reader−Staff)+(+(Chose+Book)+(Kept+Book))"],"goal":{"shared":{"binder":"b","target":"+Book","body":"±Ada*+(+(Kept±b')+(Chose±b'))"}}}|} in
+          let dir=Filename.dirname path in
+          let code,human=run_from dir ["why";path;strong] in
+          check (code=0 && contains human "same object" && contains human "No individual name"
+                 && contains human "Candidate for b  Ada*") "lost distinction between existence and name";
+          let subject={|{"method":"scoped","premises":["−City−Book"],"goal":{"shared":{"binder":"b","target":"+Book","body":"+(Lives+City)+(+(Kept±b')+(Chose±b'))"}}}|} in
+          let code,human=run_from dir ["why-not";path;subject] in
+          check (code=1 && contains human "predicate relations marked b'" &&
+                 contains human "Lives(" && contains human "Kept(" && contains human "Chose(" &&
+                 not (contains human "Every relation in the body")) "subject relation is independent";
+          let code,out,err=run_from_input_streams dir ["repl";"--json";path]
+              ("why "^strong^"\nwhy-not "^weak^"\nadd ±Blue*+(+Book+(Kept₂₁±Ada*)+(Chose₂₁±Ada*))\nwhy "^strong^"\nquit\n") in
+          match json_records out with
+          | [_;first;second;_;third;_] ->
+              let detail=member "explanation" in
+              let named r=member "named_witness" (detail r) in
+              let verdict r=r |> member "answer" |> member "verdict" in
+              check (code=0 && err="" && named first=`Bool false && verdict (detail first)=`String "yes"
+                     && verdict (detail second)=`String "open" && named third=`Bool true
+                     && List.exists (fun r -> (r |> member "value" |> member "name")=`String "Blue"
+                         && verdict r=`String "yes") (member "rows" (detail third) |> to_list)) "projection"
+          | _ -> failwith "scoped stream"));
   test "edits use current physical lines and preserve the file and prior answers" (fun () ->
       let open Yojson.Safe.Util in
       let text = "-- notes\n\n±a*+Reader\n" in

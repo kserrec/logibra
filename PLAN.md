@@ -81,8 +81,12 @@ can check a record against an independent request or its embedded sources.
 The [follow-up review](docs/test-audit-evidence.md) adds frozen examples,
 independent input and proof edits for all 52 operations, and precise
 checks of replay limits and diagnostics.
-**Next is [Step 30.2](#phase-30--explanations)**, explaining why a
-question did not follow or could not be decided.
+
+**Phase 30 is complete.** [Explanations](docs/explanations.md) trace
+premises, bindings, rule parents and countermodels in the REPL, file
+command and JSON engine. [Checks and limits](LOG.md#step-302).
+**Next is [Step 31.1](#phase-31--testable-programs)**, specifying
+assertions and separating test declarations from facts.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1314,10 +1318,12 @@ witness the specified failure of entailment. Unresolved work has no fabricated p
 bindings and rule parents in the REPL and JSON. It selects the smallest
 recorded derivation for each sign. [Checks](LOG.md#step-301).
 
-**30.2** Add `why-not` for contrary evidence, conflict, a countermodel, open-world
-absence, unsupported input and exhausted work. Mark possible missing links as suggestions.
+**30.2 ✅ COMPLETE.** [`why-not`](docs/explanations.md#why-is-cals-answer-open)
+separates contrary evidence, conflict, countermodels, open-world
+absence, unsupported input and exhausted work. It labels possible
+missing links as suggestions. [Checks and limits](LOG.md#step-302).
 
-**Acceptance.** A user can trace the Phase 19 and 7E examples and their near misses
+**Acceptance. ✅ COMPLETE.** A user can trace the Phase 19 and 7E examples and their near misses
 from the same formal evidence in both interfaces.
 
 ### Phase 31 — Testable programs

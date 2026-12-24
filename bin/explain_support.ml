@@ -84,5 +84,17 @@ let explain t (r:report) =
   let status=match a.state with
     | Supported_only -> Command_status.Success | Both -> Conflict
     | Opposed_only | Neither -> Non_entailment in
+  let extra=match t.mode with
+    | Why -> []
+    | Why_not ->
+        let reason,detail=match a.state with
+          | Supported_only -> "established","Only the requested sign has support."
+          | Opposed_only -> "contrary","Only the opposite sign has support."
+          | Both -> "conflict","Both signs have support. Both derivations are retained."
+          | Neither -> "open","Neither sign is derivable. Absence leaves the question open." in
+        emit t detail;
+        let suggestions=if a.state<>Neither then [] else
+            suggestion t "Check for a missing fact or an applicable rule with this conclusion." in
+        ("reason",`String reason)::suggestions in
   status,["profile",`String e.profile;"query",`String r.query;"question",V.key a.question;
-          "state",`String (name a.state);"support",support;"opposition",opposition;"work",`Int r.work]
+          "state",`String (name a.state);"support",support;"opposition",opposition;"work",`Int r.work] @ extra

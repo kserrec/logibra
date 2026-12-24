@@ -168,8 +168,13 @@ is open. The existential statement supplies no fourth name. The
 [walkthrough](docs/command-line.md#named-query-example) shows how
 to check non-Staff Readers, inspect each proof or countermodel and
 tell which names remain unchecked after a limit.
-Use [`why`](docs/explanations.md) to follow each binding back to its
-premises, inspect rule applications or trace a shared book through a proof.
+Use [`why` and `why-not`](docs/explanations.md) to follow each binding
+back to its premises, inspect rule applications or see how choosing
+one book and keeping another changes the answer.
+
+```bash
+opam exec -- dune exec tfl -- why-not examples/readers.tfl '±?who+Reader'
+```
 
 ## Which non-staff readers read a named book?
 

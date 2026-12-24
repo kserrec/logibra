@@ -83,6 +83,7 @@ tfl ask [--json] FILE.tfl PROPOSITION
 tfl signed-ask [--json] FILE.tfl PROPOSITION
 tfl support [--json] FILE.tfl QUESTION-OR-JSON
 tfl why [--json] [--max-work N] FILE.tfl QUESTION-OR-JSON
+tfl why-not [--json] [--max-work N] FILE.tfl QUESTION-OR-JSON
 tfl signed-find [--json] [--max-work N] FILE.tfl QUERY
 tfl signed-consistency [--json] FILE.tfl
 tfl signed-equivalence [--json] LEFT RIGHT
@@ -242,10 +243,12 @@ Input or resource failure before enumeration exits 2 without rows.
 See the [grammar and scope](query-variables.md) for the meaning of
 the placeholder and the distinction from existential assertions.
 
-### `why`
+### `why` and `why-not`
 
 Trace a signed question or binding list, a named rule derivation or a
-scoped argument. Use `why ±?who+Reader` inside the reader REPL. See
+scoped argument. Use `why ±?who+Reader` inside the reader REPL.
+`why-not ±Cal*+Reader` shows the two models that leave Cal's status
+open. A missing link is labeled as a suggestion. See
 [examples and request fields](explanations.md). The status follows
 the underlying question, or the main argument for scoped projection.
 
@@ -339,6 +342,7 @@ ask PROPOSITION
 signed-ask PROPOSITION
 support QUESTION-OR-JSON
 why [--max-work N] QUESTION-OR-JSON
+why-not [--max-work N] QUESTION-OR-JSON
 signed-find [--max-work N] QUERY
 signed-consistency
 signed-equivalence LEFT <=> RIGHT

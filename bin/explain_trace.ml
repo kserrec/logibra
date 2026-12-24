@@ -8,7 +8,9 @@ module S = Runtime.Signed
 module B = Binary_form
 module T = Binary_tableau
 
-type t = { budget:Derive.work_budget; mutable rev:string list }
+type mode = Why | Why_not
+let command = function Why -> "why" | Why_not -> "why-not"
+type t = { mode:mode; budget:Derive.work_budget; mutable rev:string list }
 
 let charge t n =
   if n>t.budget.remaining then
@@ -55,7 +57,13 @@ let signed_proof t names proof =
   visit proof;
   signed_proof_json proof
 
-let question t proof answer =
+let suggestion t text =
+  say t "Suggestion only. %s" text;
+  ["suggestions",`List [`Assoc ["kind",`String "suggestion";"text",`String text]]]
+
+(* The positive check adds the denial, so a model on that side is
+   a countermodel. The other check witnesses that the question is possible. *)
+let question t proof model hint answer =
   let result=verdict answer in
   let verdict=Runtime.answer_verdict_name result in
   let reason,detail,fields = match answer with
@@ -78,12 +86,37 @@ let question t proof answer =
             a @ closed "negative" negative) in
   say t "%s  %s" verdict detail;
   let evidence=fields () in
-  ["verdict",`String verdict;"reason",`String reason;"proof",`Assoc evidence]
+  let extra=match t.mode,answer with
+    | Why_not,Compared {positive=Model against;negative;_} ->
+        emit t "Countermodel. The premises hold and the question is false.";
+        let counter=model against in
+        let other=match negative with
+          | Closed _ -> []
+          | Model possible ->
+              emit t "Another model. The premises hold and the question is true.";
+              let example=model possible in
+              ("model_for_question",example)::suggestion t hint in
+        ("countermodel",counter)::other
+    | _ -> [] in
+  ["verdict",`String verdict;"reason",`String reason;"proof",`Assoc evidence] @ extra
+
+let signed_model t names rows =
+  say t "  %d points. Each row lists all true memberships in this model." (List.length rows);
+  let index=ref 0 in
+  list (fun row ->
+      let labels=map (fun id ->
+          let a=atom names.(id-1) in
+          charge t (16 + String.length a); a) row in
+      say t "  Point %d  %s" !index (if labels=[] then "(none)" else String.concat ", " labels);
+      incr index;
+      ids_json row) rows
 
 let signed_answer t vocabulary (q:S.question) =
   say t "Question %s  Denial %s" q.question.tfl q.denial.tfl;
+  let fields=question t (signed_proof t vocabulary) (signed_model t vocabulary)
+      "Check for a premise linking the subject and the requested class." q.answer in
   `Assoc (["query",proposition_json q.question;"denial",proposition_json q.denial;
-           "goal",occurrence_json q.goal] @ question t (signed_proof t vocabulary) q.answer)
+           "goal",occurrence_json q.goal] @ fields)
 
 let signed_base t (r:_ S.report) =
   let premises=list (premise t) r.inputs in
@@ -122,6 +155,11 @@ let find t (r:S.bindings) =
         Some (match reason with Work_limit -> "work_limit" | Ground_size -> "ground_size"),unchecked in
   say t "%d bindings checked  %s" (List.length r.rows)
     (match stop with None -> "complete" | Some s -> "partial, " ^ s);
+  (match t.mode,stop with
+   | Why_not,Some _ -> emit t "The limit left these bindings undecided."
+   | Why_not,None when r.rows=[] && not !conflict ->
+       emit t "There are no named candidates. Enumeration checks only named objects."
+   | _ -> ());
   let remaining=list (fun (c:Object_catalog.entry) ->
       say t "Unchecked %s = %s" variable (atom c.key); candidate c) unchecked in
   let status=if !conflict then Command_status.Conflict
@@ -131,7 +169,8 @@ let find t (r:S.bindings) =
                  "stop",option_json (fun s -> `String s) stop;"unchecked",remaining;
                  "work",`Int r.spent;"limit",`Int r.limit]
 
-let verb (v:B.verb) = if v.reverse then "inverse " ^ v.base else v.base
+let verb (v:B.verb) =
+  let base=atom (v.base,false) in if v.reverse then "inverse " ^ base else base
 let rec term t value =
   charge t 32;
   let show text = charge t (String.length text); text in
@@ -148,8 +187,17 @@ let fact = function
   | B.Class (a,i) ->
       Printf.sprintf "%s(%d)" (atom a) i,`Assoc ["class",atom_json a;"point",`Int i]
   | Edge (v,i,j) ->
-      Printf.sprintf "%s(%d,%d)" v i j,
+      Printf.sprintf "%s(%d,%d)" (atom (v,false)) i j,
       `Assoc ["relation",`String v;"from",`Int i;"to",`Int j]
+
+let scoped_model t (m:B.model) =
+  say t "  %d points, numbered from zero. Only the listed facts hold in this model." m.size;
+  let owners=list (fun (name,i) ->
+      say t "  %s names point %d" (atom name) i;
+      `Assoc ["name",atom_json name;"point",`Int i]) m.owners in
+  let facts=list (fun f ->
+      let description,value=fact f in say t "  %s" description; value) m.facts in
+  `Assoc ["size",`Int m.size;"owners",owners;"facts",facts]
 
 (* The preorder plus child counts recovers the branching topology without
    nesting the JSON stream as deeply as the tableau. *)
@@ -190,7 +238,7 @@ let scoped_source t label (s:Scoped.source) =
     (String.concat "  " (map (fun (k,v) -> k ^ " " ^ v) fields));
   (match s.written with
    | Each {effect=Same obj;_} | Shared obj ->
-       say t "  Every relation in the body uses the same object %s'." obj.binder
+       say t "  The predicate relations marked %s' use the same object." obj.binder
    | _ -> ());
   `Assoc ["kind",`String kind;"fields",`Assoc (map (fun (k,v) -> k,`String v) fields);
           "spans",`Assoc (map (fun (k,v) -> k,source_span_json v) s.spans)]
@@ -207,7 +255,10 @@ let scoped t origins (r:Scoped.report) =
       let input=scoped_source t label source in
       `Assoc ["id",`Int !index;"origin",option_json occurrence_json occurrence;"input",input]) r.premises in
   let goal=scoped_source t "Goal" r.goal in
-  let answer=question t (tableau t) r.answer in
+  let hint=match r.goal.written with
+    | Shared _ -> "Check whether the premises require the marked predicate relations to share an object."
+    | _ -> "Check which premise would constrain the differing facts in these models." in
+  let answer=question t (tableau t) (scoped_model t) hint r.answer in
   status (verdict r.answer),
   ["profile",`String r.profile;"premises",premises;"goal",goal;"answer",`Assoc answer]
 
@@ -216,7 +267,8 @@ let projection t origins (p:Scoped.projection) =
   let binder=match p.argument.goal.written with Shared s -> s.binder | _ -> assert false in
   let rows=list (fun (r:Scoped.row) ->
       say t "Candidate for %s  %s" binder (atom r.key);
-      let answer=question t (tableau t) r.evidence in
+      let answer=question t (tableau t) (scoped_model t)
+          "Check for a premise tying this name to the shared object." r.evidence in
       `Assoc ["value",atom_json r.key;"answer",`Assoc answer]) p.rows in
   let named=List.exists (fun (r:Scoped.row) -> verdict r.evidence=Yes) p.rows in
   if status=Success && not named then
