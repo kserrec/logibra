@@ -4684,3 +4684,11 @@ OCaml 4.14.5. No runtime or test code changed.
   completing the 64-name catalog are concrete future targets.
 - Both isolated attempts also supplied separate revisions for a fourth
   flag and a restricted change search. Freeze revisions before scoring.
+
+### Step 37.10
+
+- [Independent implementations](bench/compare/effort.md) and their
+  undisclosed change passed all 536 implementation and table pairs.
+  The separate scorer checked every witness. Both approaches chose the
+  same finite bitset technique. Measured code, edits and limitations.
+  This is evidence about a restricted problem, not developer productivity.

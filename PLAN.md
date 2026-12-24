@@ -133,7 +133,7 @@ revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
 
-**Next is [Step 37.10](#phase-37--comparative-trials)**. Hold Phase 38 until
+**Next is [Step 37.11](#phase-37--comparative-trials)**. Hold Phase 38 until
 all extended trials and their independent review are recorded.
 
 Phases 1–5 shipped
@@ -1560,7 +1560,7 @@ separately. Identify what each checker trusts and what it can establish.
 counts geometrically under process and solver budgets. Retain all trials
 including refusals. Separate cold, warm, edit, export and replay costs.
 
-**37.10 · Effort.** Account for code, dependency and edit costs. Attempt
+**37.10 · Effort. ✅ COMPLETE.** [Results](LOG.md#step-3710). Account for code, dependency and edit costs. Attempt
 independent implementations from a shared specification with withheld
 fixtures. Explain what a developer can reproduce with existing tools.
 
