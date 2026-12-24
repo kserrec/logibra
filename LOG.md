@@ -4732,3 +4732,13 @@ OCaml 4.14.5. No runtime or test code changed.
   CI runs the offline checks on `next`. Live competitors remain optional.
   No changes to inference, package dependencies, or `bench/trials`.
   Phase 38 remains unstarted.
+
+### Step 37.12 design
+
+- At `14e1806`, the assessment identified disputed multi-step decisions
+  as an untested hypothesis. The [protocol](bench/compare/dispute_protocol.md)
+  fixes a two-revision, eight-observation approval chain before evaluation.
+  Support.fire selects one parent per condition. Test whether following
+  only those parents recovers all sufficient reasons. A toy ZEN probe
+  confirmed that two collect nodes can share the first node's output.
+  Keep all earlier scores and inference behavior unchanged.
