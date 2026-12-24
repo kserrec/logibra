@@ -191,8 +191,8 @@ witness requirement. An oversized presentation is rejected even if the
 extra individuals would be harmless. The checker verifies that the
 reported search cost is within the public range without reconstructing
 the original execution time or cost. It does not authenticate who
-produced the evidence. Saved-record loading and a stable cross-profile
-format remain [Phase 29](../PLAN.md#phase-29--stable-proofs-and-provenance).
+produced the evidence. The [versioned evidence format](evidence.md#replay)
+loads saved records and replays these checks without a live session.
 
 ## Cost and limits
 

@@ -36,6 +36,10 @@ type certificate = {
 type report = { certificate:certificate; work:int }
 
 val profile : policy -> string
+
+(** Compare source occurrences exactly and relation sets by membership. *)
+val same_argument : argument -> argument -> bool
+
 val compile : ?max_work:int -> policy:policy -> premises:statement list ->
   goal:statement -> unit -> (argument,Safe.failure) result
 

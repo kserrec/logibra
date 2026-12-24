@@ -3886,3 +3886,19 @@ OCaml 4.14.5. No runtime or test code changed.
 - Four evidence groups, 24 module groups and 17 project groups passed.
   The evidence tests include a cyclic value, a changed model, altered
   premises, rejected closure and a project removed before verification.
+
+### Step 29.2
+
+- Added typed, bounded decoding and offline replay with an optional
+  independent request. Included the separate Safe.check argument operation.
+  The test suite freezes the [version 1 declarations](docs/evidence-v1.txt).
+- All 52 operations passed byte-for-byte round trips. The 18 groups
+  include every strict prefix of an atomic record, changed source identity,
+  a self-reference, an escaped witness, changed scope and world, malformed
+  strings and an incompatible schema.
+- An existence argument with Z before R exposed a structural comparison
+  of OCaml set trees. Sorted decoding preserved membership but changed
+  the tree. Compare relation sets by membership and every other field
+  exactly. Both decisions and evaluations passed the regression. The
+  separate free-term, restricted and explicit-import suites passed 23 groups.
+  No inference behavior changed.

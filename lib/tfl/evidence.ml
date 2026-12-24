@@ -56,3 +56,27 @@ let export t =
       C.write_Evidence_data_evidence s t.evidence;
       J.put s "}";
       Ok (Buffer.contents b))
+
+let replay ?(max_work=Derive.default_max_work) ?expected text =
+  guard (fun () ->
+      if max_work<1 then raise J.Limit;
+      let s=J.input text in
+      J.expect s "{\"schema\":";
+      if J.read_string s <> schema then Error Incompatible else (
+        J.expect s ",\"source_id\":";
+        let id=J.read_string s in
+        J.expect s source_field;
+        let request=C.read_Evidence_data_request s in
+        let differs=match expected with
+          | None -> false
+          | Some q ->
+              C.write_Evidence_data_request (J.output max_bytes ignore) q;
+              q<>request in
+        if differs then Error Different_request else (
+          J.expect s evidence_field;
+          let evidence=C.read_Evidence_data_evidence s in
+          J.expect s "}";
+          if s.pos<>String.length text then raise J.Invalid;
+          match check ~max_work request evidence with
+          | Ok t when t.source_id<>id -> Error Invalid
+          | result -> result)))

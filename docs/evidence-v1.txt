@@ -1,0 +1,623 @@
+Answer_policy.answer<'model, 'proof> = ["Inconsistent", 'proof]
+  | ["Compared", {base: 'model, positive: Answer_policy.check<'model, 'proof>, negative: Answer_policy.check<'model, 'proof>}]
+Answer_policy.check<'model, 'proof> = ["Model", 'model]
+  | ["Closed", 'proof]
+Answer_policy.verdict = ["Yes"]
+  | ["No"]
+  | ["Open"]
+  | ["Conflict"]
+Ast.prop = {subject: Ast.signed_term, predicate: Ast.signed_term}
+Ast.propterm_inner = ["Inner_prop", Ast.prop]
+  | ["Inner_term", Ast.term]
+Ast.sign = ["Plus"]
+  | ["Minus"]
+  | ["Wild"]
+Ast.signed_term = {sign: Ast.sign, term: Ast.term, level: int}
+Ast.term = ["Atom", {name: string, singular: bool}]
+  | ["Neg", Ast.term]
+  | ["Compound", list<Ast.signed_term>]
+  | ["Rel", {head: Ast.term, objects: list<Ast.signed_term>}]
+  | ["PropTerm", Ast.propterm_inner]
+Atomic.atom = [string, bool]
+Atomic.model = list<list<int>>
+Binary.report = {profile: string, premises: list<Binary.source>, goal: Binary.source, answer: Answer_policy.answer<Binary_form.model, Binary_tableau.proof>}
+Binary.source = {text: string, span: Source.span, prop: Ast.prop, claim: Binary_form.claim}
+Binary_form.claim = {every: bool, subject: Binary_form.term, predicate: Binary_form.term}
+Binary_form.fact = ["Class", Atomic.atom, int]
+  | ["Edge", [string, int, int]]
+Binary_form.model = {size: int, owners: list<[Atomic.atom, int]>, facts: list<Binary_form.fact>}
+Binary_form.term = ["Member", Atomic.atom]
+  | ["Not", Binary_form.term]
+  | ["All", list<Binary_form.term>]
+  | ["Diagonal", Binary_form.verb]
+  | ["Related", list<Binary_form.verb>, bool, Binary_form.term]
+Binary_form.verb = {base: string, reverse: bool}
+Binary_query.binding = list<[string, Atomic.atom]>
+Binary_query.report = {profile: string, premises: list<Binary.source>, query: Relation_query.t, result: Binary_query.result}
+Binary_query.result = ["Conflict", Binary_tableau.proof]
+  | ["Rows", Binary_form.model, list<Binary_query.row>]
+Binary_query.row = {values: Binary_query.binding, goal: Binary.source, answer: Answer_policy.answer<Binary_form.model, Binary_tableau.proof>}
+Binary_tableau.conflict = ["Literal_clash", Binary_form.fact]
+  | ["Opposed", int, Binary_form.term]
+Binary_tableau.proof = ["Clash", Binary_tableau.conflict]
+  | ["Split", Binary_tableau.rule, list<Binary_tableau.proof>]
+Binary_tableau.rule = ["Name", Atomic.atom]
+  | ["Witness"]
+  | ["Universal", int]
+  | ["Complement", int]
+Class_terms.cls = ["Class", string]
+  | ["Both", list<Class_terms.literal>]
+Class_terms.literal = {cls: Class_terms.cls, positive: bool}
+Class_terms.region = {classes: list<string>, size: int}
+Counted.argument = {profile: string, premises: list<Counted.source>, goal: Counted.source}
+Counted.claim = {subject: Counted.slot, positive: bool, predicate: Counted.predicate}
+Counted.predicate = ["Class", Ast.term]
+  | ["Relation", string, list<Counted.slot>]
+Counted.quantity = ["At_least", int]
+  | ["All_but", int]
+  | ["Exactly", int]
+Counted.slot = {role: int, quantity: Counted.quantity, restriction: Ast.term}
+Counted.source = {id: int, written: string, span: Source.span, binders: list<Source.span>, claim: Counted.claim}
+Counted_finite.evaluation = {profile: string, structure: Finite_structure.t, argument: Counted.argument, premises_hold: list<bool>, goal_holds: bool, work: int}
+Counted_finite.report = {profile: string, size: int, argument: Counted.argument, count: int, answer: Answer_policy.answer<Finite.witness, Finite.proof>, work: int}
+Counted_general.certificate = {profile: string, argument: Counted.argument, answer: Answer_policy.answer<Counted_general.model, Counted_general.proof>}
+Counted_general.model = ["Edge", bool]
+  | ["Members", list<Counted_general.model>]
+Counted_general.proof = {layers: list<list<list<int>>>}
+Counted_rules.certificate = {profile: string, argument: Counted.argument, outcome: Counted_rules.outcome}
+Counted_rules.outcome = ["Derived", {first: int, steps: list<Counted_rules.step>}]
+  | ["Not_derived"]
+Counted_rules.rule = ["Population", int]
+  | ["Transfer", int]
+  | ["Weaken"]
+Counted_rules.step = {number: int, parent: int, role: int, rule: Counted_rules.rule, conclusion: string}
+Counts.argument<'w> = {profile: string, premises: list<Counts.source<'w>>, goal: Counts.source<'w>}
+Counts.certificate<'w> = {argument: Counts.argument<'w>, lines: list<Counts.line>, outcome: Counts.outcome}
+Counts.claim = {side: Counts.side, value: int, left: Class_terms.literal, right: Class_terms.literal}
+Counts.evaluation<'w> = {argument: Counts.argument<'w>, premises_hold: list<bool>, goal_holds: bool}
+Counts.line = {number: int, claim: Counts.claim, rule: Counts.rule}
+Counts.outcome = ["Derived", list<int>]
+  | ["Denied", int]
+  | ["Conflict", int, int]
+  | ["Not_derived"]
+Counts.rule = ["Source", int]
+  | ["Identity"]
+  | ["Simplify"]
+  | ["Universal", int, int]
+  | ["Particular", int, int]
+  | ["Remainder", int, int]
+  | ["Members", int]
+  | ["Within", int]
+  | ["Include", option<int>, option<int>]
+  | ["Raise", int, option<int>]
+  | ["Lower", int, int]
+  | ["Compose", int, int]
+  | ["Separate", option<int>, int]
+Counts.side = ["At_least"]
+  | ["At_most"]
+  | ["Above", Class_terms.literal, Class_terms.literal]
+Counts.source<'w> = {id: int, written: 'w, span: Source.span, claims: list<Counts.claim>}
+Decide.cancellation = {particular: Ast.prop, universals: list<[Ast.prop, int]>}
+Decide.certificate = {point: list<string>, clash: option<[string, string]>, cancellation: option<Decide.cancellation>, branches: option<Decide.singleton_refutation>}
+Decide.meth = ["PZ"]
+  | ["Derivation"]
+  | ["Indirect"]
+  | ["Numerical"]
+Decide.numerical_decision = {n_valid: bool, sum: bool, n_particular: bool, level_ok: bool, carried_level: int, conclusion_level: int, particular_premises: int, particular_conclusions: int}
+Decide.result = {verdict: Decide.verdict, meth: Decide.meth, certificate: option<Decide.certificate>, proof: option<Derive.proof>, decision: option<Decide.numerical_decision>}
+Decide.singleton_refutation = ["Closed", int]
+  | ["Split", int, list<[int, Decide.singleton_refutation]>]
+Decide.verdict = ["Valid"]
+  | ["Invalid"]
+  | ["Contradicted"]
+  | ["Unknown"]
+Declarations.declaration = {kind: Declarations.kind, key: Atomic.atom, text: string, span: Source.span, name_span: Source.span, arity_span: option<Source.span>, statement_id: option<int>}
+Declarations.kind = ["Object"]
+  | ["Term"]
+  | ["Relation", int]
+Derive.line = {n: int, l_prop: option<Ast.prop>, text: string, rule: string, parents: list<int>}
+Derive.proof = {found: bool, lines: list<Derive.line>}
+Evidence_data.argument<'a> = {premises: list<'a>, goal: 'a}
+Evidence_data.evidence = ["Atomic_answer", Runtime.ask_result]
+  | ["Signed_answer", Runtime.Signed.report<Runtime.Signed.question>]
+  | ["Derivation", Runtime.Signed.report<Runtime.Signed.question>, list<[Signed_derivation.rule, string]>]
+  | ["Signed_check", Runtime.Signed.report<Signed_terms.check>]
+  | ["Comparison", Runtime.Signed.report<Runtime.Signed.comparison>]
+  | ["Signed_rows", Runtime.Signed.bindings]
+  | ["Ground_answer", Runtime.Ground.report<Runtime.Ground.question>]
+  | ["Ground_check", Runtime.Ground.report<Ground_terms.check>]
+  | ["Ground_rows", Runtime.Ground.bindings]
+  | ["Join", Runtime.Ground.joined]
+  | ["Projection", Runtime.Ground.selection]
+  | ["Statement_table", Statements.report<Statements.domain, Signed_terms.proof>]
+  | ["Binary_answer", Binary.report]
+  | ["Binary_table", Statements.report<Binary_form.model, Binary_tableau.proof>]
+  | ["Binary_rows", Binary_query.report]
+  | ["Scoped_answer", Scoped.report]
+  | ["Scoped_rows", Scoped.projection]
+  | ["Tuple_answer", Poly_ground.report]
+  | ["Tuple_rows", Poly_ground.search]
+  | ["Finite_answer", Finite.report]
+  | ["Finite_rows", Finite.projection]
+  | ["Finite_values", Finite_structure.evaluation]
+  | ["Existence_answer", Existence.certificate]
+  | ["Existence_values", Existence.evaluation]
+  | ["Numerical_lines", Counts.certificate<Numerical.statement>]
+  | ["Numerical_decision", Exact_counting.certificate<Numerical.statement>]
+  | ["Numerical_values", Counts.evaluation<Numerical.statement>]
+  | ["Szabolcsi_lines", Counts.certificate<Szabolcsi.statement>]
+  | ["Szabolcsi_decision", Exact_counting.certificate<Szabolcsi.statement>]
+  | ["Szabolcsi_values", Counts.evaluation<Szabolcsi.statement>]
+  | ["Proportion_lines", Proportions.certificate]
+  | ["Proportion_decision", Exact_counting.certificate<Proportions.statement>]
+  | ["Proportion_values", Proportions.evaluation]
+  | ["Counted_lines", Counted_rules.certificate]
+  | ["Counted_decision", Counted_general.certificate]
+  | ["Counted_carrier", Counted_finite.report]
+  | ["Counted_values", Counted_finite.evaluation]
+  | ["Modal_tableau", Modal_tableau.certificate]
+  | ["Modal_values", Modal_model.evaluation]
+  | ["Relevance_report", Relevance.report]
+  | ["Synthetic_report", Synthetic.report]
+  | ["Translation", Moss.report]
+  | ["Rule_rounds", Rule_engine.certificate]
+  | ["Linked_rounds", Modules.evidence]
+  | ["Support_report", Support.report]
+  | ["Groups", Support_query.selection]
+  | ["Violations", Integrity.report]
+  | ["Argument_result", Decide.result]
+  | ["Query_result", Runtime.query_result]
+  | ["Description", Runtime.term_result]
+  | ["Consistency", Runtime.consistency_result]
+  | ["Equivalence", Runtime.equivalence_result]
+Evidence_data.modules = {entry: string, files: list<[string, string]>, goal: string}
+Evidence_data.question = {source: string, query: string}
+Evidence_data.request = ["Ask", Evidence_data.question]
+  | ["Signed_ask", Evidence_data.question]
+  | ["Signed_derivation", Evidence_data.question]
+  | ["Signed_consistency", string]
+  | ["Signed_equivalence", string, string]
+  | ["Signed_find", Evidence_data.scan<string>]
+  | ["Ground_ask", Evidence_data.question]
+  | ["Ground_consistency", string]
+  | ["Ground_find", Evidence_data.scan<string>]
+  | ["Ground_join", Evidence_data.scan<list<Query_plan.condition>>]
+  | ["Ground_select", Evidence_data.scan<list<Query_plan.condition>>, list<string>]
+  | ["Statements", Evidence_data.argument<string>]
+  | ["Binary", Evidence_data.argument<string>]
+  | ["Binary_statements", Evidence_data.argument<string>]
+  | ["Binary_find", list<string>, string]
+  | ["Scoped", Evidence_data.argument<Scoped.t>]
+  | ["Scoped_projection", list<Scoped.t>, Scoped.shared]
+  | ["Polyadic", Evidence_data.argument<string>]
+  | ["Polyadic_find", list<string>, string]
+  | ["Finite", int, Evidence_data.argument<Scoped.t>]
+  | ["Finite_find", int, list<Scoped.t>, string, list<string>]
+  | ["Finite_evaluate", Finite_structure.t, Evidence_data.argument<Scoped.t>]
+  | ["Existence", Existence.policy, Evidence_data.argument<Existence.statement>]
+  | ["Existence_evaluate", Existence.policy, Finite_structure.t, Evidence_data.argument<Existence.statement>]
+  | ["Numerical", Evidence_data.argument<Numerical.statement>]
+  | ["Numerical_exact", Evidence_data.argument<Numerical.statement>]
+  | ["Numerical_evaluate", list<Class_terms.region>, Evidence_data.argument<Numerical.statement>]
+  | ["Szabolcsi", Evidence_data.argument<Szabolcsi.statement>]
+  | ["Szabolcsi_exact", Exact_counting.domain, Evidence_data.argument<Szabolcsi.statement>]
+  | ["Szabolcsi_evaluate", list<Class_terms.region>, Evidence_data.argument<Szabolcsi.statement>]
+  | ["Proportions", Proportions.system, Evidence_data.argument<Proportions.statement>]
+  | ["Proportions_exact", Proportions.system, Exact_counting.domain, Evidence_data.argument<Proportions.statement>]
+  | ["Proportions_evaluate", Proportions.system, list<Class_terms.region>, Evidence_data.argument<Proportions.statement>]
+  | ["Counted_rules", Evidence_data.argument<string>]
+  | ["Counted_general", Evidence_data.argument<string>]
+  | ["Counted_finite", int, Evidence_data.argument<string>]
+  | ["Counted_evaluate", Finite_structure.t, Evidence_data.argument<string>]
+  | ["Modal", Evidence_data.argument<string>]
+  | ["Modal_evaluate", Modal_model.t, Evidence_data.argument<string>]
+  | ["Relevance", int, Evidence_data.argument<string>]
+  | ["Synthetic", Synthetic.profile, Evidence_data.argument<string>]
+  | ["Moss", Moss.fragment, Moss.domain, list<string>, Evidence_data.argument<string>]
+  | ["Rules", Rule_engine.mode, Evidence_data.rules]
+  | ["Modules", Evidence_data.modules]
+  | ["Support", Evidence_data.rules]
+  | ["Selection", string, list<Rule_syntax.source>, list<string>, list<string>]
+  | ["Integrity", list<Rule_syntax.source>, Evidence_data.scan<list<list<string>>>]
+  | ["Legacy_argument", Evidence_data.argument<string>]
+  | ["Legacy_query", Evidence_data.question]
+  | ["Legacy_describe", Evidence_data.question]
+  | ["Legacy_consistency", string]
+  | ["Legacy_equivalence", string, string]
+Evidence_data.rules = {source: string, rules: list<Rule_syntax.source>, goal: string}
+Evidence_data.scan<'a> = {source: string, query: 'a, limit: int}
+Exact_counting.certificate<'w> = {procedure: string, profile: string, domain: Exact_counting.domain, many: option<[int, int]>, premises: list<Exact_counting.source<'w>>, goal: Exact_counting.source<'w>, answer: Answer_policy.answer<Exact_counting.model, Exact_counting.proof>}
+Exact_counting.domain = ["Unrestricted"]
+  | ["Finite"]
+Exact_counting.model = list<Class_terms.region>
+Exact_counting.proof = list<Exact_counting.refutation>
+Exact_counting.refutation = list<list<int>>
+Exact_counting.source<'w> = {id: int, written: 'w, span: Source.span, second_span: option<Source.span>}
+Existence.argument = {profile: string, policy: Existence.policy, premises: list<Existence.source>, goal: Existence.source, restrictions: list<Existence.restriction>, names: list<Atomic.atom>, classes: list<Atomic.atom>, relations: Ground_terms.Relations.t}
+Existence.branch<'a> = {lines: list<Existence.line>, evidence: 'a}
+Existence.certificate = {argument: Existence.argument, atoms: list<Atomic.atom>, answer: Answer_policy.answer<Existence.branch<Ground_terms.model>, list<Existence.branch<Ground_terms.proof>>>}
+Existence.commitment = ["Unspecified"]
+  | ["Inhabited"]
+  | ["Empty"]
+  | ["Complement_inhabited"]
+  | ["Complement_empty"]
+Existence.evaluation = {argument: Existence.argument, structure: Finite_structure.t, premises_hold: list<bool>, goal_holds: bool}
+Existence.line = {origin: Existence.origin, claim: Ground_terms.claim}
+Existence.origin = ["Vocabulary", Atomic.atom]
+  | ["Carrier"]
+  | ["Required", int]
+  | ["Source", int]
+  | ["Subject_import", int]
+  | ["Predicate_import", int]
+Existence.policy = ["Free"]
+  | ["Model_adaptive", list<string>]
+  | ["Language_adaptive"]
+Existence.restriction = {number: int, field: string, location: Source.span, term: Ast.term}
+Existence.source = {id: int, written: Existence.statement, span: Source.span, prop: Ast.prop}
+Existence.statement = ["Plain", string]
+  | ["Imported", {body: string, subject_import: Existence.commitment, predicate_import: Existence.commitment, denied: bool}]
+Finite.binding = list<[string, Atomic.atom]>
+Finite.projection = {query: Relation_query.t, columns: list<string>, carrier: int, sources: list<Finite_structure.source>, base: Answer_policy.check<Finite.witness, Finite.proof>, rows: list<Finite.row>, supported: list<[Finite.binding, list<Finite.row>]>}
+Finite.proof = {exhausted: int}
+Finite.report = {profile: string, size: int, argument: Finite_structure.problem, count: int, answer: Answer_policy.answer<Finite.witness, Finite.proof>}
+Finite.row = {values: Finite.binding, report: Finite.report}
+Finite.witness = {rank: int, structure: Finite_structure.t}
+Finite_structure.evaluation = {profile: string, structure: Finite_structure.t, argument: Finite_structure.problem, premises_hold: list<bool>, goal_holds: bool}
+Finite_structure.formula = ["Dyad", Binary_form.claim]
+  | ["Block", Ground_terms.relation, bool, list<Finite_structure.slot>]
+Finite_structure.problem = {premises: list<Finite_structure.source>, goal: Finite_structure.source, names: list<Atomic.atom>, classes: list<Atomic.atom>, relations: Ground_terms.Relations.t}
+Finite_structure.slot = {role: int, all: bool, test: Binary_form.term}
+Finite_structure.source = {written: Scoped.t, spans: list<[string, Source.span]>, formula: Finite_structure.formula}
+Finite_structure.t = {size: int, owners: list<[Atomic.atom, int]>, members: list<[Atomic.atom, int]>, tuples: list<[Ground_terms.relation, list<int>]>}
+Ground_source.position = {participant: Ground_terms.participant, span: Source.span}
+Ground_source.t = {id: int, relation: Ground_terms.relation, head: Source.span, positions: list<Ground_source.position>, present: bool, converted: bool}
+Ground_terms.answer = Answer_policy.answer<Ground_terms.model, Ground_terms.proof>
+Ground_terms.check = Answer_policy.check<Ground_terms.model, Ground_terms.proof>
+Ground_terms.claim = ["Unary", Ast.prop]
+  | ["Tuple", Ground_terms.literal]
+Ground_terms.literal = {relation: Ground_terms.relation, participants: list<Ground_terms.participant>, converted: bool, present: bool}
+Ground_terms.model = {rows: Atomic.model, tuples: list<[Ground_terms.relation, list<int>]>}
+Ground_terms.participant = {key: Atomic.atom, role: int}
+Ground_terms.proof = ["Classes", Signed_terms.proof]
+  | ["Separate", int, int, list<[int, Ground_terms.proof]>]
+Ground_terms.relation = [string, int]
+Infer.occ_step = ["Occ_neg"]
+  | ["Occ_at", int]
+Infer.side = ["On_subject"]
+  | ["On_predicate"]
+Integrity.coverage = ["Complete"]
+  | ["Incomplete", Integrity.stop]
+Integrity.report = {constraints: list<list<string>>, evidence: Support.evidence, violations: list<Integrity.violation>, checked: int, total: int, coverage: Integrity.coverage, work: int}
+Integrity.stop = {constraint_id: int, assignment: int, reason: Safe.failure}
+Integrity.violation = {constraint_id: int, row: Support_query.row}
+Modal.argument = {profile: string, premises: list<Modal.source>, goal: Modal.source}
+Modal.claim = {every: bool, subject: string, scope: Modal.scope, positive: bool, predicate: string}
+Modal.power = ["Necessary"]
+  | ["Possible"]
+Modal.scope = ["Plain"]
+  | ["De_dicto", Modal.power]
+  | ["De_re", Modal.power]
+Modal.source = {id: int, written: string, span: Source.span, operator: option<Source.span>, claim: Modal.claim, canonical: string, reading: string}
+Modal_model.evaluation = {profile: string, argument: Modal.argument, model: Modal_model.t, premises_hold: list<bool>, goal_holds: bool, work: int}
+Modal_model.t = {worlds: int, size: int, members: list<[string, int, int]>}
+Modal_tableau.certificate = {calculus: string, argument: Modal.argument, family: Modal_tableau.family, roots: list<Modal_tableau.line>, outcome: Modal_tableau.outcome}
+Modal_tableau.entry = ["Dyad", Modal.claim]
+  | ["Property", {individual: int, name: string, positive: bool, power: option<Modal.power>}]
+Modal_tableau.family = ["Strength", Modal_tableau.source_case]
+  | ["Barbara", {major: int, minor: int, reference: Modal_tableau.source_case, fifth: Modal_tableau.fifth}]
+  | ["Assertoric", {major: int, minor: int, diagram: int}]
+Modal_tableau.fifth = {possible_premises: int, possible_conclusion: int, englebretsen_1988: bool, castro_manzano_2020: bool}
+Modal_tableau.line = {number: int, world: int, entry: Modal_tableau.entry}
+Modal_tableau.outcome = ["Derived", Modal_tableau.proof]
+  | ["Countermodel", Modal_model.t]
+Modal_tableau.proof = ["Close", int, int]
+  | ["Extend", Modal_tableau.step, Modal_tableau.proof]
+  | ["Split", Modal_tableau.step, Modal_tableau.proof, Modal_tableau.proof]
+Modal_tableau.rule = ["Universal", int]
+  | ["Particular", int]
+  | ["Box", int]
+  | ["Diamond", int]
+Modal_tableau.source_case = ["Ax1"]
+  | ["Ax2"]
+  | ["Ax3"]
+  | ["Ax4"]
+  | ["Strength_comparison"]
+  | ["Table5", int]
+  | ["Table6", int]
+  | ["Both_tables", int, int]
+  | ["Footnote7"]
+  | ["Diagram", int]
+  | ["Barbara_comparison"]
+Modal_tableau.step = {parent: int, rule: Modal_tableau.rule, conclusions: list<Modal_tableau.line>}
+Modules.declaration = {site: Modules.origin, name: Modules.origin, kind: Declarations.kind, key: Atomic.atom, exported: bool, premise_id: option<int>}
+Modules.evidence = {provenance: Modules.provenance, proof: Rule_engine.certificate}
+Modules.grounding = {round: int, rule_id: int, assignment: int, bindings: list<[string, int]>, premise_id: option<int>}
+Modules.origin = {owner: string, path: string, span: Source.span, text: string}
+Modules.provenance = {sources: list<Modules.source>, premises: list<Modules.origin>, tuples: list<int>, declarations: list<Modules.declaration>, rules: list<Modules.rule>, question: Modules.origin, groundings: list<Modules.grounding>}
+Modules.rule = {site: Modules.origin, conditions: list<Modules.origin>, head: Modules.origin}
+Modules.source = {header: Modules.origin, contents: string}
+Moss.argument = {fragment: Moss.fragment, domain: Moss.domain, transitive: list<string>, premises: list<Moss.source>, goal: Moss.source}
+Moss.domain = ["Allow_empty"]
+  | ["Nonempty"]
+Moss.fragment = ["A"]
+  | ["S"]
+  | ["S_dagger"]
+  | ["R"]
+  | ["R_dagger"]
+  | ["RC"]
+  | ["RC_dagger"]
+  | ["RC_tr"]
+  | ["RC_tr_dagger"]
+  | ["RC_tr_opp"]
+  | ["RC_tr_opp_dagger"]
+Moss.report = {argument: Moss.argument, answer: Answer_policy.answer<Binary_form.model, Binary_tableau.proof>}
+Moss.source = {written: string, span: Source.span, tfl: string}
+Named_query.t = {source: string, span: Source.span, variable: string, variable_span: Source.span, predicate: Ast.signed_term}
+Numerical.statement = ["Count", {value: int, body: string, denied: bool}]
+  | ["Exactly", {value: int, body: string}]
+Object_catalog.entry = {key: Atomic.atom, first: Object_catalog.mention, later: list<Object_catalog.mention>}
+Object_catalog.mention = {statement_id: int, span: Source.span}
+Poly_ground.report = {profile: string, premises: list<Poly_ground.source>, goal: Poly_ground.source, atoms: list<Atomic.atom>, answer: Ground_terms.answer}
+Poly_ground.row = {bindings: list<[string, Atomic.atom]>, report: Poly_ground.report}
+Poly_ground.search = {query: Relation_query.t, rows: list<Poly_ground.row>, base: Ground_terms.check, sources: list<Poly_ground.source>}
+Poly_ground.source = {text: string, span: Source.span, claim: Ground_terms.claim}
+Projection.group = {values: list<Atomic.atom>, witnesses: list<int>}
+Proportions.argument = {profile: string, system: Proportions.system, premises: list<Proportions.source>, goal: Proportions.source}
+Proportions.certificate = {argument: Proportions.argument, lines: list<Proportions.line>, outcome: Proportions.outcome}
+Proportions.evaluation = {argument: Proportions.argument, premises_hold: list<bool>, goal_holds: bool}
+Proportions.fraction = [int, int]
+Proportions.line = {number: int, claim: Proportions.share, rule: Proportions.rule}
+Proportions.outcome = ["Derived", Proportions.support]
+  | ["Denied", Proportions.support]
+  | ["Conflict", int]
+  | ["Not_derived"]
+Proportions.quantity = ["At_least", Proportions.fraction]
+  | ["More_than", Proportions.fraction]
+  | ["At_most", Proportions.fraction]
+  | ["Fewer_than", Proportions.fraction]
+  | ["Every"]
+  | ["Almost_all"]
+  | ["Most"]
+  | ["Many"]
+  | ["Few"]
+  | ["Some_of"]
+Proportions.rule = ["Source", int]
+  | ["Identity"]
+  | ["Simplify"]
+  | ["Import"]
+  | ["Chain", int, int]
+  | ["Contrapose", int]
+  | ["Overlap", int, int, int]
+Proportions.share = {subject: Class_terms.literal, predicate: Class_terms.literal, numerator: int, denominator: int, strict: bool}
+Proportions.source = {id: int, written: Proportions.statement, span: Source.span, claim: Proportions.share}
+Proportions.statement = {quantity: Proportions.quantity, body: string}
+Proportions.support = {line: int, witness: option<int>}
+Proportions.system = ["Szabolcsi"]
+  | ["Peterson", {many: option<Proportions.fraction>}]
+Query_plan.condition = ["Class", string]
+  | ["Relation", string]
+  | ["Equal", string, string]
+  | ["Different", string, string]
+Relation_query.slot = {value: Relation_query.value, span: Source.span, role: int}
+Relation_query.t = {source: string, head: string, relation: Ground_terms.relation, head_span: Source.span, positive: bool, slots: list<Relation_query.slot>, variables: list<string>}
+Relation_query.value = ["Fixed", Atomic.atom]
+  | ["Variable", string]
+Relevance.argument = {profile: string, language: Relevance.language, premises: list<Relevance.source>, goal: Relevance.source, denial: Relevance.claim}
+Relevance.claim = ["Unit", Relevance.literal]
+  | ["Pair", Relevance.literal, Relevance.literal]
+Relevance.coverage = ["Complete"]
+  | ["Partial"]
+Relevance.defect = ["Petition", list<int>]
+  | ["Too_few_premises"]
+  | ["Explosion"]
+  | ["Verum_ad"]
+  | ["Missing", list<int>]
+  | ["Same_origin"]
+  | ["Unbalanced_terms"]
+  | ["Particular_count"]
+Relevance.flag = ["Premise", int]
+  | ["Conclusion"]
+Relevance.judgment = ["Relevant", int]
+  | ["Irrelevant"]
+  | ["Unresolved"]
+  | ["Non_sequitur"]
+Relevance.language = ["Classes"]
+  | ["Statements"]
+Relevance.literal = {name: string, positive: bool}
+Relevance.origin = [Relevance.flag, Relevance.side]
+Relevance.point = ["Witness", Relevance.flag]
+  | ["Valuation"]
+Relevance.proof = {point: Relevance.point, tips: list<Relevance.tip>, flags: list<Relevance.flag>, defects: list<Relevance.defect>}
+Relevance.report = {argument: Relevance.argument, validity: Relevance.validity, alternatives: list<Relevance.proof>, coverage: Relevance.coverage, usage: list<[Relevance.flag, Relevance.use]>, relevance: Relevance.judgment, max_proofs: int, work: int}
+Relevance.side = ["Left"]
+  | ["Right"]
+Relevance.source = {flag: Relevance.flag, written: string, span: Source.span, canonical: string, claim: Relevance.claim}
+Relevance.tip = [Relevance.origin, Relevance.origin]
+Relevance.use = ["Used_in", int]
+  | ["Unused"]
+  | ["Unknown"]
+Relevance.validity = ["Valid", Relevance.proof]
+  | ["Countermodel", list<list<string>>]
+Rule_engine.application = {rule_id: int, assignment: int, binding: list<[string, Atomic.atom]>, parents: list<Rule_syntax.key>, conclusion: Rule_syntax.key}
+Rule_engine.certificate = {profile: string, source: string, rules: list<Rule_syntax.source>, goal: string, rounds: list<Rule_engine.round>, answer: Ground_terms.answer}
+Rule_engine.mode = ["Acyclic"]
+  | ["Recursive"]
+  | ["Incremental"]
+Rule_engine.round = {consistency: Ground_terms.check, answers: list<[Rule_syntax.key, Ground_terms.answer]>, additions: list<Rule_engine.application>, alternatives: list<Rule_engine.application>}
+Rule_syntax.key = {symbol: Rule_syntax.symbol, positive: bool, names: list<Atomic.atom>}
+Rule_syntax.source = {body: list<string>, head: string}
+Rule_syntax.symbol = ["Class", string]
+  | ["Edge", string]
+  | ["Identity"]
+Runtime.Ground.assignment = list<[string, Object_catalog.entry]>
+Runtime.Ground.bindings = {template: Relation_query.t, catalog: list<Object_catalog.entry>, base: Runtime.Ground.report<Ground_terms.check>, rows: list<Runtime.Ground.row>, total: int, coverage: Runtime.Ground.coverage, limit: int, spent: int}
+Runtime.Ground.combined = {assignment: Runtime.Ground.assignment, verdict: Answer_policy.verdict, checks: list<Runtime.Ground.report<Runtime.Ground.question>>}
+Runtime.Ground.condition = ["Class", string]
+  | ["Relation", string]
+  | ["Equal", string, string]
+  | ["Different", string, string]
+Runtime.Ground.coverage = ["Complete"]
+  | ["Partial", {next: int, reason: Runtime.Signed.stop}]
+Runtime.Ground.joined = {conditions: list<Runtime.Ground.condition>, variables: list<string>, catalog: list<Object_catalog.entry>, base: Runtime.Ground.report<Ground_terms.check>, rows: list<Runtime.Ground.combined>, total: int, coverage: Runtime.Ground.coverage, limit: int, spent: int}
+Runtime.Ground.question = {goal: Runtime.occurrence, question: string, denial: string, answer: Ground_terms.answer}
+Runtime.Ground.report<'a> = {profile: string, inputs: list<Runtime.occurrence>, declarations: list<Declarations.declaration>, vocabulary: list<Atomic.atom>, relations: list<Ground_terms.relation>, occurrences: list<Ground_source.t>, result: 'a, work: int}
+Runtime.Ground.row = {binding: Runtime.Ground.assignment, evidence: Runtime.Ground.report<Runtime.Ground.question>}
+Runtime.Ground.selection = {columns: list<string>, checked: Runtime.Ground.joined, groups: list<Projection.group>, conflicts: list<int>, inconsistent: bool}
+Runtime.Signed.binding = {candidate: Object_catalog.entry, evidence: Runtime.Signed.report<Runtime.Signed.question>}
+Runtime.Signed.bindings = {template: Named_query.t, base: Runtime.Signed.report<Signed_terms.check>, rows: list<Runtime.Signed.binding>, coverage: Runtime.Signed.coverage, limit: int, spent: int}
+Runtime.Signed.comparison = {forward: Signed_terms.check, reverse: Signed_terms.check}
+Runtime.Signed.coverage = ["Complete"]
+  | ["Partial", {reason: Runtime.Signed.stop, unchecked: list<Object_catalog.entry>}]
+Runtime.Signed.question = {goal: Runtime.occurrence, question: Runtime.proposition, denial: Runtime.proposition, answer: Signed_terms.answer}
+Runtime.Signed.report<'a> = {profile: string, inputs: list<Runtime.occurrence>, vocabulary: list<Atomic.atom>, result: 'a, work: int}
+Runtime.Signed.stop = ["Work_limit"]
+  | ["Ground_size"]
+Runtime.ask_result = {premises: list<Runtime.occurrence>, goal: Runtime.occurrence, vocabulary: list<Atomic.atom>, question: Runtime.proposition, denial: Runtime.proposition, answer: Answer_policy.answer<Atomic.model, Runtime.singleton_refutation>, work: int}
+Runtime.cancellation = {particular: Runtime.proposition, universals: list<[Runtime.proposition, int]>}
+Runtime.certificate = {point: list<string>, clash: option<[string, string]>, cancellation: option<Runtime.cancellation>}
+Runtime.completeness = {complete: bool, reason: option<Runtime.incompleteness>}
+Runtime.consistency_result = {status: Runtime.consistency_status, method_: Runtime.operation_method, completeness: Runtime.completeness, evidence: list<Runtime.evidence>}
+Runtime.consistency_status = ["Consistent"]
+  | ["Inconsistent"]
+  | ["Undetermined"]
+Runtime.equivalence_result = {left: Runtime.proposition, right: Runtime.proposition, equivalent: bool, method_: Runtime.operation_method, completeness: Runtime.completeness, evidence: list<Runtime.evidence>}
+Runtime.evidence = ["Proof", Runtime.proof]
+  | ["Closure_certificate", Runtime.certificate]
+  | ["Singleton_refutation", Runtime.singleton_refutation]
+  | ["Numerical_decision", Runtime.numerical_decision]
+  | ["Rewrite_path", list<string>]
+  | ["Truth_table", {atoms: list<string>, rows: list<string>}]
+Runtime.incompleteness = ["Singleton_choices"]
+  | ["Bounded_search"]
+  | ["Numerical_rule_set"]
+  | ["Bounded_term_saturation"]
+  | ["Bounded_refutation"]
+  | ["Numerical_consistency_unavailable"]
+  | ["Bounded_rewrite"]
+Runtime.numerical_decision = {valid: bool, sum: bool, particular: bool, level: bool, carried_level: int, conclusion_level: int, particular_premises: int, particular_conclusions: int}
+Runtime.occurrence = {id: int, text: string, span: Source.span}
+Runtime.operation_method = ["PZ"]
+  | ["Derivation"]
+  | ["Indirect"]
+  | ["Numerical"]
+  | ["Bounded_saturation"]
+  | ["Refutation_search"]
+  | ["DNF"]
+  | ["Rewrite"]
+Runtime.proof = {lines: list<Runtime.proof_line>, explanation: option<string>}
+Runtime.proof_line = {number: int, tfl: string, english: string, rule: string, parents: list<int>}
+Runtime.proposition = {tfl: string, canonical: string, english: string}
+Runtime.query_result = {query: Runtime.proposition, verdict: Runtime.query_verdict, method_: Runtime.operation_method, completeness: Runtime.completeness, support: option<Runtime.query_support>}
+Runtime.query_support = {proposition: Runtime.proposition, evidence: list<Runtime.evidence>}
+Runtime.query_verdict = ["Yes"]
+  | ["No"]
+  | ["Unknown"]
+Runtime.singleton_refutation = ["Closed", int]
+  | ["Split", int, list<[int, Runtime.singleton_refutation]>]
+Runtime.term = {tfl: string, canonical: string, english: string}
+Runtime.term_answer = {proposition: Runtime.proposition, support: Runtime.proof}
+Runtime.term_result = {term: Runtime.term, answers: list<Runtime.term_answer>, method_: Runtime.operation_method, completeness: Runtime.completeness}
+Safe.failure = {kind: Safe.failure_kind, message: string, pos: option<int>, end_pos: option<int>, where: option<string>, span: option<Source.span>, source_line: option<string>}
+Safe.failure_kind = ["Lexical"]
+  | ["Syntactic"]
+  | ["Name_resolution"]
+  | ["Outside_fragment"]
+  | ["Incomplete_search"]
+  | ["Resource_limit"]
+  | ["Internal"]
+Scoped.effect = ["Test", string]
+  | ["Same", Scoped.shared]
+Scoped.projection = {argument: Scoped.report, rows: list<Scoped.row>}
+Scoped.report = {profile: string, premises: list<Scoped.source>, goal: Scoped.source, answer: Answer_policy.answer<Binary_form.model, Binary_tableau.proof>}
+Scoped.row = {key: Atomic.atom, instance: Binary_form.claim, evidence: Answer_policy.answer<Binary_form.model, Binary_tableau.proof>}
+Scoped.shared = {binder: string, target: string, body: string}
+Scoped.source = {written: Scoped.t, spans: list<[string, Source.span]>, claim: Binary_form.claim}
+Scoped.t = ["Plain", string]
+  | ["Shared", Scoped.shared]
+  | ["Self", {binder: string, body: string}]
+  | ["Each", {binder: string, guard: string, effect: Scoped.effect}]
+Signed_derivation.parent = ["Premise", int]
+  | ["Line", int]
+Signed_derivation.position = [Infer.side, list<Infer.occ_step>]
+Signed_derivation.rule = ["Add", Signed_derivation.parent, Signed_derivation.parent]
+  | ["Simp", Signed_derivation.parent, Signed_derivation.position, int]
+  | ["IN", Signed_derivation.parent]
+  | ["Identity", Signed_derivation.parent, Signed_derivation.parent, Signed_derivation.position]
+Signed_terms.answer = Answer_policy.answer<Atomic.model, Signed_terms.proof>
+Signed_terms.check = Answer_policy.check<Atomic.model, Signed_terms.proof>
+Signed_terms.local = ["Fails", int]
+  | ["Cases", int, Signed_terms.local, Signed_terms.local]
+Signed_terms.proof = ["Impossible", int, Signed_terms.local]
+  | ["Join", int, Signed_terms.local, list<[int, Signed_terms.proof]>]
+Source.position = {codepoint_offset: int, line: int, column: int}
+Source.span = {start_pos: Source.position, end_pos: Source.position}
+Statement.component = ["Label", string]
+  | ["Claim", Ast.prop]
+Statement.formula<'a> = ["Leaf", 'a]
+  | ["Not", Statement.formula<'a>]
+  | ["And", Statement.formula<'a>, Statement.formula<'a>]
+  | ["If", Statement.formula<'a>, Statement.formula<'a>]
+  | ["Or", Statement.formula<'a>, Statement.formula<'a>]
+Statement.syntax = ["One", Ast.signed_term]
+  | ["Pair", Ast.prop]
+Statement.t = {source: string, span: Source.span, written: Statement.syntax, formula: Statement.formula<Statement.component>, canonical: string, reading: string}
+Statements.domain = {atoms: list<Atomic.atom>, rows: Atomic.model}
+Statements.model<'a> = {mask: int, domain: 'a}
+Statements.proof<'a> = {covered: int, excluded: list<[int, 'a]>}
+Statements.report<'a, 'p> = {profile: string, sources: list<Statement.t>, query: Statement.t, components: list<Statement.component>, answer: Answer_policy.answer<Statements.model<'a>, Statements.proof<'p>>}
+Support.answer = {question: Rule_syntax.key, support: list<int>, opposition: list<int>, state: Support.state}
+Support.application = {round: int, rule_id: int, assignment: int, binding: list<[string, Atomic.atom]>, parents: list<[Rule_syntax.key, int]>}
+Support.evidence = {profile: string, inputs: list<Runtime.occurrence>, declarations: list<Declarations.declaration>, rules: list<Rule_syntax.source>, steps: list<Support.step>, identities: list<[Atomic.atom, Support_identity.link]>}
+Support.reason = ["Written", Runtime.occurrence]
+  | ["Reflexive", Atomic.atom]
+  | ["Applied", Support.application]
+Support.report = {evidence: Support.evidence, query: string, result: Support.answer, work: int}
+Support.state = ["Supported_only"]
+  | ["Opposed_only"]
+  | ["Both"]
+  | ["Neither"]
+Support.step = {id: int, conclusion: Rule_syntax.key, reason: Support.reason}
+Support_identity.link = {root: Atomic.atom, via: option<[Atomic.atom, int]>}
+Support_query.group = {values: list<Atomic.atom>, members: list<int>, witnesses: list<int>, opponents: list<int>, state: Support.state}
+Support_query.row = {index: int, binding: list<[string, Atomic.atom]>, checks: list<Support.answer>, state: Support.state}
+Support_query.selection = {evidence: Support.evidence, conditions: list<string>, columns: list<string>, rows: list<Support_query.row>, groups: list<Support_query.group>, work: int}
+Synthetic.argument = {profile: Synthetic.profile, premises: list<Synthetic.source>, goal: Synthetic.source, denial: Synthetic.claim}
+Synthetic.charge = {origin: Synthetic.origin, value: int}
+Synthetic.claim = {every: bool, count: int, subject: string, scope: Modal.scope, positive: bool, predicate: Synthetic.predicate}
+Synthetic.indices = {subject_world: Synthetic.world, middle_world: Synthetic.world, predicate_world: Synthetic.world, strength: Synthetic.strength, possible_premises: int, possible_conclusion: int}
+Synthetic.individual = ["Member", Relevance.flag]
+  | ["Object_at", Relevance.flag, int]
+  | ["Tuple", Relevance.flag, Relevance.flag]
+Synthetic.origin = [Relevance.flag, Synthetic.position]
+Synthetic.outcome = ["Derived", Synthetic.proof]
+  | ["Not_derived"]
+Synthetic.participation = ["Untracked"]
+  | ["Relevant"]
+  | ["Irrelevant", {unused: list<int>, repeated: list<int>}]
+Synthetic.position = ["Subject"]
+  | ["Predicate"]
+  | ["First_object"]
+  | ["Second_object"]
+Synthetic.predicate = ["Class", string]
+  | ["Relation", Synthetic.relation]
+Synthetic.profile = ["Alpha"]
+  | ["Nu"]
+  | ["Rho"]
+  | ["Nu_rho"]
+  | ["Mu"]
+  | ["Mu_rho"]
+  | ["Nu_mu"]
+  | ["Nu_mu_rho"]
+Synthetic.proof = {major: int, minor: int, substitution: option<int>, indices: option<Synthetic.indices>, tips: list<Synthetic.tip>, vector: list<Synthetic.charge>, flags: list<Relevance.flag>, participation: Synthetic.participation}
+Synthetic.relation = {head: string, minimum: int, first: string, second: string, possible_second: bool}
+Synthetic.report = {argument: Synthetic.argument, outcome: Synthetic.outcome, work: int}
+Synthetic.source = {flag: Relevance.flag, written: string, span: Source.span, claim: Synthetic.claim, canonical: string, operators: list<Source.span>}
+Synthetic.strength = ["Ordered"]
+  | ["Table_3"]
+Synthetic.tip = {name: string, individual: Synthetic.individual, world: Synthetic.world, left: Synthetic.origin, right: Synthetic.origin}
+Synthetic.world = ["Actual"]
+  | ["Common", Relevance.flag]
+  | ["For_member", Relevance.flag]
+Szabolcsi.statement = ["Quantified", {value: int, starred: bool, body: string, denied: bool}]
+  | ["Exactly", {value: int, body: string}]
+  | ["More", {left: string, right: string, denied: bool}]

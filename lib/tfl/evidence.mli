@@ -15,3 +15,9 @@ val source_id : t -> string
 
 (** Full JSON contains all source text, including private modules. *)
 val export : t -> (string,error) result
+
+(** Decode and recheck the entire saved record. Supply [expected] to
+    require an exact match to an independently held request. Otherwise
+    this establishes only what follows from the embedded inputs. *)
+val replay : ?max_work:int -> ?expected:Evidence_data.request -> string ->
+  (t,error) result

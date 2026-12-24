@@ -143,6 +143,11 @@ let solve b a side =
 
 let atoms a = List.sort compare (a.names @ a.classes)
 
+(* A saved set has a canonical order, independent of insertion history. *)
+let same_argument a other =
+  G.Relations.equal a.relations other.relations &&
+  a={other with relations=a.relations}
+
 let replay b a c =
   let check side value =
     let verify lines = G.verify_consistency b (problem b a lines) in
@@ -158,7 +163,7 @@ let replay b a c =
                 remaining:=rest; None
             | _ -> Some ()) in
         failed=None && !remaining=[] in
-  a=c.argument && atoms a=c.atoms &&
+  same_argument a c.argument && atoms a=c.atoms &&
   match c.answer with
   | Inconsistent p -> check Base (Closed p)
   | Compared {base;positive;negative} ->

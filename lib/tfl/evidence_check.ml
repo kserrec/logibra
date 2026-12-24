@@ -66,7 +66,9 @@ let check ~max_work request proof =
   | Existence (policy,{premises;goal}),Existence_answer r ->
       Existence.verify ~max_work ~policy ~premises ~goal r
   | Existence_evaluate (policy,structure,{premises;goal}),Existence_values r ->
-      same r (Existence.evaluate ~max_work ~policy ~structure ~premises ~goal ())
+      Existence.evaluate ~max_work ~policy ~structure ~premises ~goal ()
+      |> Result.map (fun (v:Existence.evaluation) ->
+          Existence.same_argument r.argument v.argument && r={v with argument=r.argument})
   | Numerical {premises;goal},Numerical_lines r ->
       Numerical.verify ~max_work ~premises ~goal r
   | Numerical_exact {premises;goal},Numerical_decision r ->
@@ -118,6 +120,8 @@ let check ~max_work request proof =
       program source (fun p -> Support_query.verify ~max_work ~rules p conditions ~columns r)
   | Integrity (rules,q),Violations r ->
       scan q (fun max_work p constraints -> Integrity.verify ~max_work ~rules p constraints r)
+  | Legacy_argument {premises;goal},Argument_result r ->
+      legacy (fun () -> same r (Safe.check ~premises ~conclusion:goal))
   | Legacy_query {source;query},Query_result r ->
       legacy (fun () -> program source (fun p -> same r (R.query p query)))
   | Legacy_describe {source;query},Description r ->

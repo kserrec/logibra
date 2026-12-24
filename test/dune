@@ -629,3 +629,7 @@
  (name test_evidence)
  (modules test_evidence)
  (libraries tfl test_support unix yojson digestif))
+
+(rule
+ (alias runtest)
+ (action (diff ../docs/evidence-v1.txt ../lib/tfl/evidence_schema.txt)))

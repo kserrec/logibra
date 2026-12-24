@@ -53,3 +53,29 @@ the documented operation. In particular a legacy bounded miss, partial
 enumeration or exhausted local rule set supplies no negative proof.
 The cost recorded in a report is telemetry where a native verifier
 checks only its range. The verifier uses its own work allowance.
+
+## Replay
+
+`Evidence.replay ~expected:request bytes` requires the original operation
+and inputs, reads the saved result as typed data and rechecks it from
+scratch. Without `expected` the record is self-contained. That mode
+checks only the embedded argument. Someone who controls the entire file
+can substitute a different valid argument and its identifier. Keep an
+independent request when provenance matters.
+
+The [version 1 declarations](evidence-v1.txt) describe the 52 request
+and evidence alternatives, including the five legacy operations. Refer
+to `Evidence_data.request` and `Evidence_data.evidence` as the roots.
+The build derives typed readers and writers using the OCaml compiler
+libraries. The test suite compares all reachable declarations with the
+frozen file. A wire change requires reviewing compatibility and versioning.
+A changed implementation with the same types still needs semantic tests.
+
+The reader expects exactly one canonical record. It rejects duplicate
+or unknown fields, trailing data, invalid UTF-8, noncanonical numbers,
+malformed strings and incompatible versions. There is no general OCaml
+object loader. The returned value is available only after verification.
+Unknown schemas return `Incompatible`, an unexpected input returns
+`Different_request`, malformed records or rejected evidence return
+`Invalid`, and an operation diagnostic is retained in `Failure`.
+`Limit` means checking did not finish. It decides nothing about the claim.

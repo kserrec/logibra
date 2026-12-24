@@ -55,6 +55,7 @@ type request =
   | Support of rules
   | Selection of string * Rule_syntax.source list * string list * string list
   | Integrity of Rule_syntax.source list * string list list scan
+  | Legacy_argument of string argument
   | Legacy_query of question
   | Legacy_describe of question
   | Legacy_consistency of string
@@ -110,6 +111,7 @@ type evidence =
   | Support_report of Support.report
   | Groups of Support_query.selection
   | Violations of Integrity.report
+  | Argument_result of Decide.result
   | Query_result of Runtime.query_result
   | Description of Runtime.term_result
   | Consistency of Runtime.consistency_result

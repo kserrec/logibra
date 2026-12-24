@@ -222,9 +222,8 @@ A proposition view always contains three distinct fields:
 
 Proof lines contain a one-based number, canonical TFL (or `⊥`), English reading, rule name,
 and one-based parent numbers. Other evidence variants retain P/Z closure certificates,
-numerical-condition records, equivalence rewrite paths, or truth-table rows. These are
-stable runtime records; the fully versioned, replayable cross-extension proof schema remains
-the separate Phase 29 deliverable.
+numerical-condition records, equivalence rewrite paths, or truth-table rows. The [versioned evidence format](evidence.md)
+checks and saves these runtime records alongside the explicit profiles.
 
 A proof requiring joint assignments adds the `Singleton_refutation`
 evidence variant, encoded as `{"kind":"singleton-refutation","tree":…}`.
