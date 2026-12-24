@@ -18,6 +18,12 @@ The `tfl` executable handles single-file commands, interactive sessions and
 operations with the long-lived [JSON-lines process](runtime-api.md).
 Project commands use `Tfl.Modules`.
 
+Prefix any command with `--timeout-ms N` immediately after `tfl` for
+[supervised execution](operational-safety.md#time-limits-and-cancellation).
+For example, `tfl --timeout-ms 5000 repl --json examples/readers.tfl`
+allows five seconds for loading and another five per submitted command.
+Ctrl+C during supervised execution cancels the pending operation.
+
 The public command name is exactly `tfl`. During source development, `opam exec --` selects
 an opam environment and `dune exec` launches a build-tree target; neither prefix is part of
 the installed command. The current prerelease source-install and environment-activation
@@ -446,7 +452,7 @@ failure record, and exits with status `2` or `4`.
 | `1` | `logical-non-entailment` | A complete query method established the contradictory or found support for neither side, or the compared propositions disagree. |
 | `1` | `test-failed` | A suite ran and at least one assertion or snapshot comparison failed. |
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, proposition, suite or snapshot input failed, or the test runner exceeded a limit. |
-| `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |
+| `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. This also covers `timeout` and `cancelled` without a logical result. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
 | `5` | `conflict` | `ask`, `signed-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. A direct `support` question found both signs and returns both proofs. A completed integrity scan found one or more violations. |
 

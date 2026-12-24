@@ -109,7 +109,10 @@ let session () =
   let open Session in
   let start = Result.get_ok (compile "@object a*\n@term Reader") in
   let goal = "±a*+Reader" in
-  let yes = Result.get_ok (apply start (Add goal)) in
+  let yes = Result.get_ok (Result.get_ok
+      (Operation.run ~timeout_ms:5000 (fun () -> apply start (Add goal)))) in
+  expect "cancellation" (Operation.run ~timeout_ms:5000 ~cancelled:(fun () -> true)
+      (fun () -> apply start (Add goal)) = Error Cancelled);
   let no = Result.get_ok (apply yes (Replace (3,"±a*−Reader"))) in
   let cleared = Result.get_ok (apply no (Retract 3)) in
   let verdict s = Answer_policy.verdict (get (S.ask (runtime s) goal)).result.answer in

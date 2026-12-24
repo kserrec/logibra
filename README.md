@@ -304,6 +304,9 @@ environment activation, `tfl` and `logibra-engine` are the actual installed comm
 `opam exec --` and `dune exec` are development-environment launchers, not parts of either
 public command name. Other tools also install a command called `tfl`. If multiple
 paths appear, use `"$(opam var bin)/tfl"` to select this switch's command directly.
+[Operational safety](docs/operational-safety.md) lists resource limits
+and how to set a deadline or cancel a command, engine request or OCaml call.
+
 For clients of the previous engine, see the [runtime migration](docs/runtime-api.md#upgrading-the-engine).
 
 Save a program such as this as `knowledge.tfl`:

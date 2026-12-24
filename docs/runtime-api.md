@@ -22,6 +22,13 @@ After installation and environment activation, the process command is exactly `l
 public command name. The current prerelease source installation uses opam; Phase 38 requires
 precompiled end-user artifacts that do not require OCaml, opam, or Dune.
 
+## Time limits
+
+Use `Tfl.Operation.run ~timeout_ms ~cancelled` around a long OCaml call,
+or include one top-level integer `timeout_ms` in an engine request.
+A `timeout` or `cancelled` protocol error has no logical answer. The next
+request can use the same process. See [execution conditions and examples](operational-safety.md#time-limits-and-cancellation).
+
 ## Upgrading the engine
 
 As of 2026-12-19, launch `logibra-engine` and expect `logibra-runtime-0.1` in

@@ -104,8 +104,8 @@ three [recursive workloads](docs/database-planning.md#replaying-a-rule-round).
 See [the checks and review](LOG.md#step-323).
 The [follow-up review](docs/test-audit-indexes.md) covers altered
 proofs, verification limits, assignment counts and allocation costs.
-**Next is [Step 33.2](#phase-33--operational-safety)**, adding cancellation
-and enforceable time limits.
+**Next is [Step 33.3](#phase-33--operational-safety)**, fuzzing boundaries
+and checking the next request.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1389,7 +1389,9 @@ identical allowances. See [the checks](LOG.md#step-323).
 bytes, nesting, facts, search, grounding, recursion, proof size and output.
 [Focused checks](LOG.md#step-331) distinguish exhausted resources.
 
-**33.2** Add cancellation and enforceable time limits to long embedding and process calls.
+**33.2 ✅ COMPLETE.** [Supervised calls](docs/operational-safety.md#time-limits-and-cancellation)
+accept cancellation and enforce deadlines across embedding and process
+interfaces. See the [checks](LOG.md#step-332).
 
 **33.3** Fuzz source, project, query and session boundaries with a successful
 follow-up request.

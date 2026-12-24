@@ -29,3 +29,69 @@ These are independent limits. A reply cap guards the serialized payload.
 Producing intermediate values and encoding a single string may use more
 memory. A host handling untrusted input should also limit process memory,
 concurrency, transport buffering and time spent waiting for peers.
+
+## Time limits and cancellation
+
+On POSIX, opt into a deadline of 1 to 86,400,000 milliseconds. Untimed
+calls keep their previous resource controls. A stop withholds the entire
+result, even when one side of a comparison has already finished.
+
+- Prefix a command with `tfl --timeout-ms 5000`, for example
+  `tfl --timeout-ms 5000 check --json examples/readers.tfl`. The limit
+  includes opening inputs, reading replay evidence, execution and rendering.
+  For `repl`, loading and each submitted command get separate deadlines.
+  Idle time and editing are outside the deadline. A stopped command keeps the
+  last published session. A stopped initial load ends the process.
+- Supply a single top-level integer `timeout_ms` in a `logibra-engine`
+  request. For example, send
+  `{"cmd":"parse","tfl":"-A+B","timeout_ms":5000}`. The limit starts after
+  bounded line reading, JSON decoding and extraction of the option. It
+  covers dispatch through serialization. Wait for the reply before sending
+  another request.
+- During supervised execution, Ctrl+C or SIGINT to the parent requests
+  cancellation. The ordinary signal behavior resumes outside that interval.
+  Timed-out and cancelled commands have status 3 and diagnostic class
+  `timeout` or `cancelled`. The REPL reports the command status in its
+  stream. The engine returns a protocol error with that class and no
+  verdict. Invalid options are usage errors. A worker failure is internal.
+- Wrap long OCaml operations with `Tfl.Operation.run`. It returns an outer
+  result distinguishing an operational stop from the computation's own
+  outcome. The cancellation predicate runs in the parent. Keep it quick
+  and nonblocking. Existing rule-specific cooperative polling is separate.
+
+```ocaml
+let add_fact ~cancelled session fact =
+  match Tfl.Operation.run ~timeout_ms:5000 ~cancelled
+          (fun () -> Tfl.Session.apply session (Add fact)) with
+  | Ok (Ok next) -> next, `Updated
+  | Ok (Error errors) -> session, `Rejected errors
+  | Error stop -> session, `Stopped (Tfl.Operation.class_name stop)
+```
+
+### Execution conditions
+
+Use a single-threaded POSIX process with normal child ownership, fork,
+pipes, SIGKILL and a monotonic clock. Do not ignore SIGCHLD or install
+another child reaper. The parent checks a monotonic deadline and polls
+cancellation while draining a private pipe at intervals of up to 10 ms.
+It checks again after decoding. On a stop it discards the response and
+kills and reaps any live worker. The result must fit 64 MiB including
+transfer framing. A smaller `max_bytes` can lower that limit.
+
+Only trusted callbacks returning plain serializable data may run in the
+worker. The private pipe carries OCaml values from the same program via
+Marshal. Never supply externally encoded values to that decoder. Do not
+return functions, descriptors, exceptions or objects with external
+resources. Memory changes in the child do not update the parent. Return a
+new version explicitly. External effects cannot be undone. Do not spawn
+children, mutate files or publish from a callback. Reading an inherited
+descriptor can advance its offset. Replay consumes standard input even
+if interrupted.
+
+The deadline controls worker execution and result acceptance. It assumes
+the OS schedules the parent and can terminate the worker. Scheduling,
+decoding a bounded result, cleanup and an uninterruptible kernel wait
+can delay return. Waiting for request bytes in a persistent stream or
+writing a completed reply to a slow peer requires separate transport
+deadlines. This mechanism does not isolate malicious code or enforce
+a process memory quota.

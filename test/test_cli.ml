@@ -424,6 +424,20 @@ let signed_commands () =
     in
     String.concat "\n" (("−(" ^ names ^ ")+(+A−A)") :: List.init (n + 1) witness)
   in
+  let timed = cmd "signed-consistency" ["program",`String (crowded 5); "timeout_ms",`Int 1] in
+  let valid = {|{"cmd":"parse","tfl":"-A+B","timeout_ms":5000}|} in
+  let bad = List.map (fun n ->
+      Printf.sprintf {|{"cmd":"parse","tfl":"-A+B","timeout_ms":%s}|} n)
+      ["0"; "-1"; "86400001"; "1.5"; "null"; "\"100\""; "1,\"timeout_ms\":5000"] in
+  let results = run (bad @ [timed;valid;{|{"cmd":"parse","tfl":"-A+B"}|}]) in
+  List.iteri (fun i _ -> check "invalid or duplicate timeout"
+                 (field "class" (List.nth results i)="usage")) bad;
+  (match List.rev results with
+   | normal::success::expired::_ ->
+       check "deadline returned a protocol stop, followed by a successful request"
+         (field "class" expired="timeout" && field "ok" expired="<absent>" &&
+          field "error" expired<>"<absent>" && success=normal && field "ok" success="true")
+   | _ -> failwith "short supervised transcript");
   let refusals =
     [ (ask "−A+(+B+(R+C))" "−A+B", "outside_fragment");
       (consistent "−A+(+B+[+Y+Z])", "outside_fragment");

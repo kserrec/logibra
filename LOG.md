@@ -4177,3 +4177,21 @@ OCaml 4.14.5. No runtime or test code changed.
   distinct. No search budget, inference rule or proof format changed.
 - All 17 focused suites passed, including 205 stream checks, 79 evidence
   cases and 67 command tests. Next is [Step 33.2](PLAN.md#phase-33--operational-safety).
+
+### Step 33.2
+
+- [Time limits and cancellation](docs/operational-safety.md#time-limits-and-cancellation)
+  are opt-in for single-threaded POSIX callers. A fork lets the parent
+  stop work even in a blocking read. Only a complete result can replace
+  an interactive session. The parent owns output and child reaping.
+  The OCaml 4.14 build uses a small monotonic clock binding.
+- Six supervision tests cover invalid controls, blocked and busy workers,
+  cancellation after preparing an edit, transfer boundaries, worker
+  failures and reaping. The 214 engine checks and 69 command cases
+  include a stopped replay with stdin still open and a successful
+  follow-up after an expired search. A Linux probe sent SIGINT during
+  five separate requests each to the REPL and engine. All ten follow-ups
+  succeeded in the same two parent processes.
+- The installed consumer, project build, seven snapshot tests and engine
+  compile passed outside the checkout. No new dependency or inference
+  change. Next is [Step 33.3](PLAN.md#phase-33--operational-safety).

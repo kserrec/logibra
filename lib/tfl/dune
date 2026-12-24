@@ -4,7 +4,7 @@
  (private_modules region_automaton counting_decision module_graph module_link
   project_manifest project_build compiler_id session_rules
   evidence_codec evidence_json evidence_check evidence_display)
- (foreign_stubs (language c) (names module_open))
+ (foreign_stubs (language c) (names module_open monotonic))
  (libraries unix yojson digestif))
 
 ; Only declared compiler sources participate. Keep this list in sync with
@@ -23,9 +23,9 @@
    existence.ml existence.mli existence_syntax.ml finite.ml finite_structure.ml limits.ml
    ground_source.ml ground_terms.ml ground_terms.mli infer.ml integrity.ml modal.ml
    modal.mli modal_model.ml modal_model.mli modal_tableau.ml modal_tableau.mli
-   module_graph.ml module_link.ml module_open.c modules.ml modules.mli moss.ml
+   module_graph.ml module_link.ml module_open.c monotonic.c modules.ml modules.mli moss.ml
    moss.mli named_query.ml named_query.mli notation.ml numerical.ml numerical.mli
-   object_catalog.ml object_catalog.mli poly_ground.ml polyadic.ml program.ml
+   object_catalog.ml object_catalog.mli operation.ml operation.mli poly_ground.ml polyadic.ml program.ml
    project_build.ml project_manifest.ml projection.ml proportions.ml proportions.mli
    query_plan.ml region_automaton.ml relation_query.ml relational.ml relevance.ml
    relevance.mli render.ml rule_engine.ml rule_schedule.ml rule_syntax.ml rules.ml

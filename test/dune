@@ -10,6 +10,11 @@
  (libraries tfl qcheck-core yojson unix))
 
 (test
+ (name test_operation)
+ (modules test_operation)
+ (libraries tfl test_support unix))
+
+(test
  (name test_tfl)
  (modules test_tfl)
  (libraries tfl test_support qcheck-core qcheck-core.runner))

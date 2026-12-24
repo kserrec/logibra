@@ -167,10 +167,12 @@ rerunning the dependency audit and full test gates.
 - Rewrite equivalence is intentionally incomplete. Exceeding a truth-table
   resource budget can therefore turn a complete comparison into a documented
   rewrite result, never into a false claim of completeness.
-- A regular file can still wait on an unavailable network filesystem. Phase 33
-  owns enforceable wall-time and cancellation controls; the Phase 3 hardening
-  closes the immediately exploitable local FIFO/device case without claiming a
-  portable filesystem deadline that OCaml 4.14 cannot enforce safely here.
+- A regular file can wait on an unavailable network filesystem.
+  [Opt-in supervision](docs/operational-safety.md#execution-conditions)
+  enforces deadlines on worker results. Use trusted, single-threaded POSIX
+  callers with exclusive child ownership. An uninterruptible kernel wait
+  can delay reaping. Marshal is confined to the trusted fork's private
+  result pipe. Apply independent transport and host resource limits.
 
 ## Audit history
 

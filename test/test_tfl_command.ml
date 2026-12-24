@@ -383,6 +383,44 @@ let count_char text wanted =
     0 text
 
 let () =
+  test "timeout and interrupt stop a blocked replay before EOF" (fun () ->
+      let open Yojson.Safe.Util in
+      List.iter (fun (duration,reason) ->
+          let session=start_session "." ["--timeout-ms";duration;"replay";"--json"] in
+          Fun.protect ~finally:(fun () -> ignore (stop_session session)) (fun () ->
+              if reason="cancelled" then (
+                (* More than a pipe buffer. Completion proves the worker is
+                   consuming stdin before SIGINT is sent to its parent. *)
+                send session (String.make 1_048_576 ' ');
+                Unix.kill session.pid Sys.sigint);
+              check (let readable,_,_=Unix.select [session.output] [] [] 3. in readable<>[])
+                "replay waited for EOF";
+              let reply=event session in
+              let status,err=stop_session session in
+              check (status=3 && err="" && member "ok" reply=`Bool false &&
+                     member "status" reply=`String "incomplete-search" &&
+                     member "outcome" reply=`Null &&
+                     (member "errors" reply |> index 0 |> member "class")=`String reason)
+                ("unexpected stop: "^Yojson.Safe.to_string reply)))
+        ["50","timeout";"10000","cancelled"]);
+  test "supervised replies and sessions preserve framing, status and edits" (fun () ->
+      with_temp "@object a*\n@term Reader" (fun path ->
+          let prefix=["--timeout-ms";"5000"] in
+          let compare args =
+            let direct=run_from_streams "." args in
+            check (direct=run_from_streams "." (prefix@args)) "different command streams" in
+          compare ["check";"--json";path];
+          compare ["render";"±a*+"];
+          compare ["evidence";"signed-ask";path;"±a*+Reader"];
+          compare ["bad-command"];
+          let args=["repl";"--json";path] in
+          let run options=run_from_input_streams "." (options@args)
+              "add ±a*+Reader\nreplace 3 ±a*+\nlines\nsigned-ask ±a*+Reader\nquit\n" in
+          check (run prefix=run []) "changed interactive session";
+          List.iter (fun n ->
+              let code,out,err=run_from_streams "." ["--timeout-ms";n;"check";"--json";path] in
+              check (code=2 && err="" && string_field "status" (json out)="input-failure")
+                "invalid timeout accepted") ["0";"-1";"1.2";"86400001"]));
   test "test runs both published suites and reports all checked outcomes" (fun () ->
       let open Yojson.Safe.Util in
       List.iter (fun (base,count) ->

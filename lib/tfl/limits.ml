@@ -29,6 +29,8 @@ let evidence_bytes = 16 * 1_024 * 1_024
 let evidence_nodes = 1_000_000
 let evidence_depth = 4_096
 
+let timeout_ms = 86_400_000
+let worker_bytes = 64 * 1_024 * 1_024
 let request_bytes = 1_048_576
 let request_depth = 64
 let reply_bytes = 32 * 1_024 * 1_024

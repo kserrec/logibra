@@ -16,10 +16,12 @@
    distinguish "the engine says no" from "the engine fell over". A non-zero
    exit is reserved for the process being unable to run at all. *)
 
-let out (j : Yojson.Safe.t) =
-  let reply = try Runtime_json.to_string j with Runtime_json.Output_limit ->
+let render (j : Yojson.Safe.t) =
+  try Runtime_json.to_string j with Runtime_json.Output_limit ->
     Runtime_json.to_string (`Assoc ["error",`String Runtime_json.output_message;
-                                   "class",`String "resource_limit"]) in
+                                   "class",`String "resource_limit"])
+
+let out reply =
   print_string reply;
   print_newline ();
   flush stdout
@@ -260,35 +262,36 @@ let commands =
     ("signed-equivalence", cmd_signed_equivalence);
   ]
 
-let handle (line : string) : Yojson.Safe.t =
+let dispatch json =
+  let available =
+    [ "commands", `List (List.map (fun (name,_) -> `String name) commands) ] in
+  match string_field "cmd" json with
+  | Error message -> error message ~fields:available
+  | Ok name ->
+      match List.assoc_opt name commands with
+      | None -> error (Printf.sprintf "unknown cmd %S" name) ~fields:available
+      | Some f ->
+          (* Keep later requests usable even if a command raises. *)
+          try f json with e -> error ("internal: " ^ Printexc.to_string e)
+
+let handle line =
+  let stopped reason =
+    render (error ~fields:["class",`String (Tfl.Operation.class_name reason)]
+              (Tfl.Operation.message reason)) in
   match Runtime_json.parse line with
   | exception Runtime_json.Too_deep ->
-      error ~fields:["class",`String "resource_limit"] Runtime_json.depth_message
-  | exception _ -> error "line is not valid JSON"
-  | `Assoc _ as json -> (
-      match string_field "cmd" json with
-      | Error m ->
-          error m
-            ~fields:
-              [
-                ("commands", `List (List.map (fun (n, _) -> `String n) commands));
-              ]
-      | Ok name -> (
-          match List.assoc_opt name commands with
-          | Some f -> (
-              (* Belt and braces over Tfl.Safe's own totality: an unexpected
-                 exception here would kill the stream and take every queued
-                 request with it, so it becomes one error line instead. *)
-              try f json with e -> error ("internal: " ^ Printexc.to_string e))
-          | None ->
-              error
-                (Printf.sprintf "unknown cmd %S" name)
-                ~fields:
-                  [
-                    ( "commands",
-                      `List (List.map (fun (n, _) -> `String n) commands) );
-                  ]))
-  | _ -> error "request must be a JSON object"
+      render (error ~fields:["class",`String "resource_limit"] Runtime_json.depth_message)
+  | exception _ -> render (error "line is not valid JSON")
+  | `Assoc fields as json ->
+      let options, request = List.partition (fun (name,_) -> name = "timeout_ms") fields in
+      (match options with
+       | [] -> render (dispatch json)
+       | [_,`Int timeout_ms] ->
+           (match Process_control.run ~timeout_ms (fun () -> render (dispatch (`Assoc request))) with
+            | Ok reply -> reply
+            | Error reason -> stopped reason)
+       | _ -> stopped Invalid_limit)
+  | _ -> render (error "request must be a JSON object")
 
 let usage program_name =
   program_name
@@ -310,6 +313,8 @@ let usage program_name =
   {"cmd":"signed-consistency","program":"±Ada*+(+Reader−Staff)"}
   {"cmd":"signed-equivalence","left":"+a+a","right":"−(−a)+a"}
 
+Add "timeout_ms":5000 to any request to supervise execution and rendering.
+Timeout and SIGINT return "error" with class "timeout" or "cancelled".
 Every reply is one JSON object. Protocol failures carry an "error" field.
 Runtime compile or operation failures carry "ok":false, schema
 "|}
@@ -334,7 +339,7 @@ let () =
     match read_request_line stdin with
     | End_of_input -> ()
     | Request_too_large ->
-        out (request_too_large_json ());
+        out (render (request_too_large_json ()));
         loop ()
     | Request line ->
         if String.trim line <> "" then out (handle line);

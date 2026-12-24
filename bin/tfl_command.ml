@@ -52,6 +52,10 @@ let usage =
   tfl repl [--json] FILE.tfl
   tfl [--json] --help
 
+Prefix any command with --timeout-ms N to set a wall-time limit. In a
+REPL the limit applies to loading and to each submitted command. Ctrl+C
+during supervised work cancels it.
+
 FILE.tfl must name a regular UTF-8 file. PROPOSITION, TERM and QUERY are
 single command-line arguments; quote them in the shell when they contain spaces or
 special characters.
@@ -67,7 +71,7 @@ Exit statuses:
   0  success
   1  logical non-entailment or a failed test or snapshot comparison
   2  input, file, usage, or compile failure
-  3  incomplete search
+  3  incomplete search, timeout or cancellation
   4  internal failure
   5  conflict in a checked answer or a completed scan with violations
 |}
@@ -112,15 +116,48 @@ let repl_help =
       End the session.
 |}
 
+type destination = Standard | Diagnostic
+
+let publish (destination,text) =
+  let channel = match destination with Standard -> stdout | Diagnostic -> stderr in
+  output_string channel text;
+  flush channel
+
+(* Only a forked worker changes this slot. A command has at most one reply,
+   including raw evidence and snapshots with no extra line framing. *)
+let staged = ref None
+exception Finished of int
+
+let send destination text =
+  match !staged with
+  | None -> publish (destination,text)
+  | Some slot ->
+      if Option.is_some !slot then failwith "multiple command replies";
+      slot := Some (destination,text)
+
+let finish code =
+  if Option.is_some !staged then raise (Finished code) else exit code
+
+let controlled timeout_ms compute =
+  match timeout_ms with
+  | None -> Ok (compute ())
+  | Some timeout_ms ->
+      match Process_control.run ~timeout_ms (fun () ->
+          let reply = ref None in
+          staged := Some reply;
+          let value = try Ok (compute ()) with Finished code -> Error code in
+          value, !reply) with
+      | Error reason -> Error reason
+      | Ok (value,reply) ->
+          Option.iter publish reply;
+          (match value with Ok result -> Ok result | Error code -> exit code)
+
 let output_json json =
-  print_endline (Runtime_json.to_string json);
-  flush stdout
+  send Standard (Runtime_json.to_string json ^ "\n")
 
 let output_human text =
   if String.length text > Tfl.Limits.reply_bytes then raise Runtime_json.Output_limit;
-  print_string text;
-  if text = "" || text.[String.length text - 1] <> '\n' then print_newline ();
-  flush stdout
+  send Standard (if String.ends_with ~suffix:"\n" text then text else text ^ "\n")
 
 let outcome_json ~ok ~schema ~status_field ~exit_status_field operation status
     fields =
@@ -239,7 +276,7 @@ let human_diagnostic ?operation diagnostic =
 let emit_result ~json operation status human fields =
   if json then output_json (success_json operation status fields)
   else output_human human;
-  exit (Command_status.exit_code status)
+  finish (Command_status.exit_code status)
 
 let emit_failure ~json operation status diagnostics =
   if json then output_json (failure_json operation status diagnostics)
@@ -247,9 +284,8 @@ let emit_failure ~json operation status diagnostics =
     let lines=List.map (human_diagnostic ~operation) diagnostics in
     let bytes=List.fold_left (fun n s -> n+String.length s+1) 0 lines in
     if bytes>Tfl.Limits.reply_bytes then raise Runtime_json.Output_limit;
-    List.iter prerr_endline lines;
-    flush stderr);
-  exit (Command_status.exit_code status)
+    send Diagnostic (String.concat "\n" lines ^ "\n"));
+  finish (Command_status.exit_code status)
 
 let emit_repl_result ~json operation status human fields =
   if json then output_json (repl_success_json operation status fields)
@@ -1059,11 +1095,27 @@ let repl_step ~json path session line =
       run_repl_equivalence ~json loaded left right;
       Some session
 
-let run_repl ~json path =
-  let loaded = load_or_fail ~json "repl" path in
+let stopped reason =
+  unlocated_diagnostic ~class_name:(Tfl.Operation.class_name reason)
+    ~message:(Tfl.Operation.message reason) ~source:"operation"
+
+let require_completion ~json operation = function
+  | Ok value -> value
+  | Error reason ->
+      emit_failure ~json operation (Process_control.status reason) [stopped reason]
+
+let output_failure () =
+  unlocated_diagnostic ~class_name:"resource_limit" ~source:"output"
+    ~message:Runtime_json.output_message
+
+let run_repl ~timeout_ms ~json path =
+  let initial = controlled timeout_ms (fun () ->
+      let loaded = load_or_fail ~json "repl" path in
+      emit_snapshot ~json "ready" loaded;
+      Session.of_loaded loaded)
+    |> require_completion ~json "repl" in
   let history = Repl_input.create_history () in
   let input_mode = Repl_input.input_mode ~json in
-  emit_snapshot ~json "ready" loaded;
   let rec loop session =
     match
       Repl_input.read_line history ~mode:input_mode ~prompt:"tfl> "
@@ -1100,16 +1152,17 @@ let run_repl ~json path =
           [ diagnostic ];
         loop session
     | Repl_input.Line line ->
-        match repl_step ~json path session line with
-        | None -> ()
-        | Some next -> loop next
-        | exception Runtime_json.Output_limit ->
-            emit_repl_failure ~json "command" Command_status.Input_failure
-              [unlocated_diagnostic ~class_name:"resource_limit" ~source:"output"
-                 ~message:Runtime_json.output_message];
+        match controlled timeout_ms (fun () ->
+            try repl_step ~json path session line with Runtime_json.Output_limit ->
+              emit_repl_failure ~json "command" Command_status.Input_failure [output_failure ()];
+              Some session) with
+        | Ok None -> ()
+        | Ok (Some next) -> loop next
+        | Error reason ->
+            emit_repl_failure ~json "command" (Process_control.status reason) [stopped reason];
             loop session
   in
-  match loop (Session.of_loaded loaded) with
+  match loop initial with
   | () -> ()
   | exception error ->
       let unexpected = Command_status.unexpected_failure error in
@@ -1127,11 +1180,8 @@ let usage_failure ~json message =
   if json then
     emit_failure ~json "command" Command_status.Input_failure [ diagnostic ]
   else (
-    prerr_endline (human_diagnostic diagnostic);
-    prerr_endline "";
-    prerr_string usage;
-    flush stderr;
-    exit (Command_status.exit_code Command_status.Input_failure))
+    send Diagnostic (human_diagnostic diagnostic ^ "\n\n" ^ usage);
+    finish (Command_status.exit_code Command_status.Input_failure))
 
 let extract_json arguments =
   let rec collect json kept = function
@@ -1174,8 +1224,7 @@ let run_evidence max_bytes method_name path query =
   let proof=safe_or_fail ~json ~operation ~input_label:"query" result in
   let checked=evidence_or_fail ~json operation (Evidence.check_detailed request proof) in
   let text=evidence_or_fail ~json operation (Evidence.export_detailed ~max_bytes checked) in
-  output_string stdout text;
-  flush stdout
+  send Standard text
 
 let read_record () =
   let b=Buffer.create 4096 and chunk=Bytes.create 8192 in
@@ -1209,11 +1258,10 @@ let run_tests ~json mode path suite =
   let loaded=load_or_fail ~json operation path in
   match Program_test.run mode loaded suite with
   | Some buffer,Command_status.Success,_,_ ->
-      Buffer.output_buffer stdout buffer;
-      flush stdout
+      send Standard (Buffer.contents buffer)
   | Some _,status,human,_ ->
-      prerr_endline human;
-      exit (Command_status.exit_code status)
+      send Diagnostic (human ^ "\n");
+      finish (Command_status.exit_code status)
   | None,status,human,fields ->
       emit_result ~json operation status human (file_field loaded :: fields)
   | exception Program_suite.Problem e ->
@@ -1223,10 +1271,7 @@ let limit_option flag = function
   | name::n::rest when name=flag -> Some n,rest
   | rest -> None,rest
 
-let main () =
-  let arguments = Array.to_list Sys.argv |> List.tl in
-  let initial_json = List.exists (( = ) "--json") arguments in
-  match extract_json arguments with
+let dispatch ~initial_json = function
   | Error message -> usage_failure ~json:initial_json message
   | Ok (json, ([ "--help" ] | [ "-h" ])) ->
       emit_result ~json "help" Command_status.Success usage
@@ -1302,21 +1347,32 @@ let main () =
       emit_result ~json operation status human fields
   | Ok (json, [ "describe"; path; source ]) -> run_request ~json path (Describe source)
   | Ok (json, [ "render"; proposition ]) -> run_render ~json proposition
-  | Ok (json, [ "repl"; path ]) -> run_repl ~json path
   | Ok (json, []) -> usage_failure ~json "a command is required"
   | Ok (json, command :: _) ->
       usage_failure ~json (Printf.sprintf "invalid arguments for %S" command)
 
+let main ~json arguments =
+  let timeout_ms, arguments = match arguments with
+    | "--timeout-ms" :: n :: rest when String.for_all (function '0'..'9' -> true | _ -> false) n ->
+        Some (Option.value (int_of_string_opt n) ~default:0),rest
+    | "--timeout-ms" :: _ -> Some 0,[]
+    | _ -> None,arguments in
+  match extract_json arguments with
+  | Ok (json, ["repl";path]) -> run_repl ~timeout_ms ~json path
+  | request ->
+      controlled timeout_ms (fun () ->
+          try dispatch ~initial_json:json request with Runtime_json.Output_limit ->
+            emit_failure ~json "command" Command_status.Input_failure [output_failure ()])
+      |> require_completion ~json "command"
+
 let () =
-  let run () = try main () with Runtime_json.Output_limit ->
-    let json = Array.to_list Sys.argv |> List.mem "--json" in
-    emit_failure ~json "command" Command_status.Input_failure
-      [unlocated_diagnostic ~class_name:"resource_limit" ~source:"output"
-         ~message:Runtime_json.output_message] in
+  let arguments = Array.to_list Sys.argv |> List.tl in
+  let json = List.mem "--json" arguments in
+  let run () = try main ~json arguments with Runtime_json.Output_limit ->
+    emit_failure ~json "command" Command_status.Input_failure [output_failure ()] in
   match Command_status.protect run with
   | Ok () -> ()
   | Error unexpected ->
-      let json = Array.to_list Sys.argv |> List.exists (( = ) "--json") in
       let diagnostic =
         unlocated_diagnostic ~class_name:"internal" ~message:unexpected.message
           ~source:"tfl"
