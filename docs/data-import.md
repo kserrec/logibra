@@ -45,7 +45,9 @@ Use UTF-8, comma separators, a required header and LF or CRLF record
 ends. An optional final record end adds no row. Double quotes enclose
 fields, doubled quotes encode a quote and quoted fields can contain
 commas and line breaks. Reject bare quotes, trailing junk after a quote,
-bare CR outside quotes and ragged rows. The header must list each mapped
+bare CR outside quotes and ragged rows. For a long row the diagnostic
+points to the first extra cell. For a short row it names the first
+missing field on the line where the record ended. The header must list each mapped
 field and the key exactly once. An empty cell is missing. Flags take
 only the exact strings `true` and `false`.
 

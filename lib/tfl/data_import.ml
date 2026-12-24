@@ -62,11 +62,12 @@ let resolve base (mapping:mapping) =
 let csv_rows fields text emit =
   let i=ref 0 and line=ref 1 and size=String.length text in
   let peek c = !i<size && text.[!i]=c in
-  let row number =
+  let row header number =
     let record=if number=0 then None else Some number in
     let rec loop column acc =
       let start= !line in
-      let bad kind=fail ?record ~line:start ~column kind in
+      let bad kind=fail ?record ?field:(List.nth_opt header (column-1))
+          ~line:start ~column kind in
       if column>Limits.import_fields then bad Resource_limit "Too many CSV fields";
       let b=Buffer.create 32 in
       let copy () =
@@ -86,28 +87,34 @@ let csv_rows fields text emit =
       let acc=(Buffer.contents b,start,column)::acc in
       if peek ',' then (incr i; loop (column+1) acc)
       else (
+        let last_line= !line in
         if peek '\r' then (
           incr i;
           if not (peek '\n') then bad Syntactic "Expected LF after CR");
         if peek '\n' then (incr i; incr line)
         else if !i<>size then bad Syntactic "Expected CSV separator";
-        List.rev acc) in
+        List.rev acc,last_line) in
     loop 1 [] in
   let seen=ref Names.empty in
   let header=List.map (fun (name,line,column) ->
       if not (Names.mem name fields) || Names.mem name !seen then
         fail ~line ~column Syntactic "Unexpected or duplicate CSV header";
-      seen:=Names.add name () !seen; name) (row 0) in
+      seen:=Names.add name () !seen; name) (fst (row [] 0)) in
   let width=List.length header in
   if width<>Names.cardinal fields then fail ~line:1 Syntactic "Missing CSV header field";
   let number=ref 0 in
   while !i<size do
     incr number;
     if !number>Limits.import_records then fail ~record:!number Resource_limit "Too many records";
-    let start= !line in
-    let values=row !number in
-    if List.length values<>width then
-      fail ~record:!number ~line:start Syntactic "CSV row has the wrong field count";
+    let values,last_line=row header !number in
+    let actual=List.length values in
+    if actual<>width then (
+      (* A quoted field may span several physical lines. Point at the
+         first extra cell, or where the shorter record ended. *)
+      let line,column,field=match List.nth_opt values width with
+        | Some (_,line,column) -> line,column,None
+        | None -> last_line,actual+1,List.nth_opt header actual in
+      fail ~record:!number ~line ~column ?field Syntactic "CSV row has the wrong field count");
     emit !number (List.fold_left2 (fun cells field (value,line,column) ->
         let loc={field;line=Some line;column=Some column} in
         Names.add field (loc,if value="" then `Missing else `Csv value) cells)
@@ -148,7 +155,11 @@ let load rows ~label (mapping:mapping) base text =
     valid_name Limits.path_bytes label;
     let objects,fields,columns=resolve base mapping in
     let source=Buffer.create 256 in
-    Buffer.add_string source (Session.source base);
+    let original=Session.source base in
+    Buffer.add_string source original;
+    (* The program counts a final empty segment. The first generated
+       fact can occupy it without introducing another separator. *)
+    let lines=ref (String.fold_left (fun n c -> if c='\n' then n+1 else n) 1 original) in
     let program=Session.runtime base in
     let count=ref (List.length (Runtime.premises program)) in
     (* Relations count as entries, but have no logical premise ID. *)
@@ -174,10 +185,15 @@ let load rows ~label (mapping:mapping) base text =
         let sep=n>0 && Buffer.nth source (n-1)<>'\n' in
         if String.length line>Limits.source_bytes then
           at record value Resource_limit "Generated fact exceeds the source line limit";
-        if !count+relations>=Limits.program_entries ||
-           String.length line > Limits.program_bytes-n-Bool.to_int sep then
-          at record value Resource_limit "Imported facts exceed the program limits";
-        if sep then Buffer.add_char source '\n';
+        if !count+relations>=Limits.program_entries then
+          at record value Resource_limit "Imported facts exceed the 1024-entry limit";
+        if String.length line > Limits.program_bytes-n-Bool.to_int sep then
+          at record value Resource_limit "Imported facts exceed the 1048576-byte program limit";
+        if sep then (
+          if !lines>=Limits.program_lines then
+            at record value Resource_limit "Imported facts exceed the 10000-line limit";
+          incr lines;
+          Buffer.add_char source '\n');
         Buffer.add_string source line;
         incr count;
         generated:=({premise= !count;label;record;key;subject;value},fact)::!generated in

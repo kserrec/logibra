@@ -144,9 +144,16 @@ let imported_records () =
   let goal="±Ada*+Member" in
   let run (format,contents) =
     let loaded=accept (E.load base {format;label="roster";mapping;contents}) in
+    let duplicate=match format with
+      | E.Csv -> "person,reads,friend\nAda*,false,\nAda*,true,\n"
+      | E.Json -> {|[{"person":"Ada*","reads":false},{"person":"Ada*"}]|} in
+    expect "transactional duplicate" (match E.load loaded
+        {format;label="roster";mapping;contents=duplicate} with
+      | Error (Import {kind=Syntactic;field=Some "person";_})->true | _->false);
     let report=accept (E.ask ~rules loaded goal) in
     let ask q=(accept (E.ask ~rules loaded q)).result.state in
     expect "record questions" (report.result.state=Supported_only &&
+        ask "±Ada*+Reader"=Supported_only &&
         ask "±Ben*+Member"=Neither && ask "±Ben*+Reader"=Opposed_only &&
         ask "±Ada*+(Knows±Ben*)"=Supported_only);
     let step id=List.find (fun (s:Support.step) -> s.id=id) report.evidence.steps in

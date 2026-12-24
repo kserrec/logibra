@@ -3,10 +3,11 @@
 Use a single private `logibra-engine` process or an immutable
 [`Tfl.Embedding.V1`](../lib/tfl/embedding.mli) value. Both accept a
 declared base, one replaceable [typed dataset](data-import.md) and
-repeated [named support](support.md) questions. This profile keeps
-positive and negative derivations separate. It accepts explicitly
-signed ground facts and optional rules. An unsupported program returns
-a diagnostic. No fallback solver runs.
+repeated [named support](support.md) questions. Compilation and edits
+accept general TFL programs. At query time the named support profile
+requires explicitly signed ground facts and accepts optional rules.
+It keeps positive and negative derivations separate. An unsupported
+program returns a diagnostic at this point. No fallback solver runs.
 
 ## Try the client
 

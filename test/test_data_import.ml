@@ -87,6 +87,37 @@ let () =
       ignore (accepted (csv ~base:(full 1016) csv_text));
       let error=refused Resource_limit (csv ~base:(full 1017) csv_text) in
       check (error.record=Some 2 && error.field=Some "reads") "lost overflow location");
+  test "CSV syntax failures name the correct header after column reordering" (fun () ->
+      List.iter (fun bad ->
+          let failure=refused Syntactic (csv
+              ("friend,person,reads\nBen*,Ada*,true\n,Ben*,"^bad)) in
+          check (failure.record=Some 2 && failure.field=Some "reads" &&
+                 failure.line=Some 3 && failure.column=Some 3) "lost CSV field")
+        ["tr\"ue";"\"false";"\"false\"X";"true\rX"]);
+  test "ragged multiline records point to the first extra or missing cell" (fun () ->
+      let location text field line column =
+        let e=refused Syntactic (csv text) in
+        check (e.record=Some 1 && e.line=Some line && e.column=Some column && e.field=field)
+          "ragged cell coordinates" in
+      List.iter (fun ending ->
+        location ("person,reads,friend\nAda*,true,\"Ben*\n\",extra"^ending) None 3 4;
+        location ("person,reads,friend\nAda*,true,Ben*,\"extra\n\",more"^ending) None 2 4;
+        location ("person,reads,friend\nAda*,\"true\n\""^ending) (Some "friend") 3 3;
+        location ("friend,person,reads\n\"Ben*\r\n\",Ada*"^ending) (Some "reads") 3 3)
+        ["";"\n";"\r\n"]);
+  test "expanded line counts include the separator and identify the overflowing field" (fun () ->
+      let base n suffix=compile (String.make n '\n'^base_text^suffix) in
+      let load base text=csv ~base ("person,reads,friend\n"^text) in
+      let check_limit expected result =
+        let e=refused Resource_limit result in
+        check (e.record=Some 1 && e.field=Some expected &&
+               e.message="Imported facts exceed the 10000-line limit") "line diagnostic" in
+      List.iter (fun suffix ->
+          ignore (accepted (load (base 9994 suffix) "Ada*,true,"));
+          check_limit "friend" (load (base 9994 suffix) "Ada*,true,Ben*")) ["";"\n"];
+      check_limit "reads" (load (base 9995 "") "Ada*,true,");
+      check_limit "reads" (Data_import.json ~label:"json" mapping (base 9995 "")
+          {|[{"person":"Ada*","reads":true}]|}));
   let json ?(spec=mapping) text=json ~label:"json" spec base text in
   test "JSON field order and explicit null reproduce CSV facts and premise numbers" (fun () ->
       let data=accepted (json {|[{"friend":"Ben*","person":"Ada*","reads":true},

@@ -111,9 +111,12 @@ and recovery after rejected input. See [the review](LOG.md#phase-33-review).
 The [follow-up review](docs/test-audit-operations.md) covers worker
 lifetime after supervisor loss, transfer costs, the resource limits
 and repeated cancellation.
-[Typed CSV and JSON imports](docs/data-import.md) preserve record and field origins.
-[Versioned embedding](docs/embedding.md) supports repeated queries and proof replay.
-Phase 34 acceptance review is in progress.
+
+**Phase 34 is complete.** [Typed CSV and JSON imports](docs/data-import.md)
+preserve record and field origins. [Versioned embedding](docs/embedding.md)
+supports repeated queries and proof replay. See the [review](LOG.md#phase-34-review).
+**Next is [Step 35.1](#phase-35--formatter-and-editor)**, preserving
+semantics, comments, binding and scope through formatting.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1428,8 +1431,10 @@ version selection, compilation, sessions, named support, checked evidence,
 replay and structured diagnostics. [Installed clients](LOG.md#step-344)
 exercise the OCaml and JSON contracts.
 
-**Acceptance.** An external client loads the data, makes repeated queries and traces a
-conclusion to the original record. Field names alone create no facts.
+**Acceptance. ✅ COMPLETE.** The [external client](examples/import_roster.py)
+loads both formats and traces a derived membership through its checked
+proof to record 1, field `reads`. Empty cells create no signed claim.
+Field names alone create no facts. See the [checks](LOG.md#phase-34-review).
 
 ### Phase 35 — Formatter and editor
 

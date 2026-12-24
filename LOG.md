@@ -4310,3 +4310,23 @@ OCaml 4.14.5. No runtime or test code changed.
   In a separate run 120 alternating loads and 120 late rejections
   preserved all 240 expected answers. Eight interrupted replacements
   left the prior snapshot accessible. Review findings follow separately.
+
+### Phase 34 review
+
+- The CSV scanner knew the cell number but lost its header name when
+  rejecting a malformed quote. Expansion deferred the line count to
+  final compilation and lost the overflowing field. Both regressions
+  failed before the repairs and now pass. Record length diagnostics
+  distinguish the first extra cell from a missing field at the record
+  end, including when quoted cells span lines.
+- All thirteen import tests and four embedding tests passed. Independent
+  review also led to stronger checks for rollback. The rejected prefix
+  asserts the opposite of an existing fact. Both clients check that the
+  old positive fact remains unopposed alongside the derived membership,
+  link and Ben's answers. The protocol documents that named support
+  eligibility is checked at query time.
+- New runtime dependencies total zero. Project data stays opaque unless
+  a client explicitly supplies bytes to the separate import operation.
+  As with other library source changes, the compiler stamp and project
+  fingerprints change. The frozen evidence format remains version 1.
+- Next is [Step 35.1](PLAN.md#phase-35--formatter-and-editor).

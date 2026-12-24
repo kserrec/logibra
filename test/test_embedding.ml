@@ -113,31 +113,42 @@ let protocol send =
     check (member "rule" top=`Int 1 && input=`Int 5 && field "key" origin="Ada*" &&
            member "record" origin=`Int 1 && field "field" cell="reads" && member "line" cell=line)
       "unsupported origin" in
-  check_trace (ask first) (`Int 2);
+  let workload current line =
+    check_trace (ask current) line;
+    List.iter (fun (q,expected) ->
+        let fields=("goal",s q)::List.remove_assoc "goal" question in
+        let r=success (call "ask" (snap current @ fields)) in
+        check (field "state" r=expected) q)
+      ["±Ada*+Reader","supported-only";"±Ben*+Member","neither";"±Ben*+Reader","opposed-only";
+       "±Ada*+(Knows±Ben*)","supported-only"] in
+  workload first (`Int 2);
   let saved=success (call "evidence" (snap first @ question)) |> member "proof" in
   let replay current=call "replay" (snap current @ question @ ["proof",saved]) in
   check_trace (success (replay first)) (`Int 2);
-  let rejected=load first "csv" (csv^"Ada*,true,") in
+  let rejected=load first "csv" "person,reads,friend\nAda*,false,\nAda*,true," in
   denied "syntactic" rejected;
-  check (member "record" rejected=`Int 3 && field "field" rejected="person") "lost data location";
+  check (member "record" rejected=`Int 2 && field "field" rejected="person") "lost data location";
   denied "stale_snapshot" (call "inspect" (snap start));
   denied "resource_limit" (call "ask" (snap first @ question @ ["max_work",`Int 1]));
   denied "name_resolution" (call "edit" (snap first @
         ["edit",`Assoc ["action",s "retract";"line",`Int 3];"timeout_ms",`Int 5000]));
-  check_trace (ask first) (`Int 2);
+  workload first (`Int 2);
   let large=String.concat "\n" (List.init 15 (fun _->"--"^String.make 62000 'x')) in
   denied "timeout" (call "compile" ["timeout_ms",`Int 1;"program",s large]);
   check_trace (ask first) (`Int 2);
   let legacy=send (`Assoc ["cmd",s "compile";"program",s ""]) in
   check (field "schema" legacy="logibra-runtime-0.1") "legacy operation changed";
   let second=success (load first "json" json) in
-  check_trace (ask second) `Null;
+  denied "syntactic" (load second "json" {|[{"person":"Ada*","reads":false},{"person":"Ada*"}]|});
+  workload second `Null;
   denied "stale_snapshot" (replay second);
   let changed=success (call "edit" (snap second @
         ["edit",`Assoc ["action",s "add";"text",s "±Ada*−Member"]; "timeout_ms",`Int 5000])) in
   check (field "state" (ask changed)="both") "edit failed to publish";
   ignore (success (call "close" (snap changed)));
   denied "no_session" (call "inspect" (snap changed));
+  let general=success (call "compile" ["program",s (base^"\n+Reader+Reader")]) in
+  denied "outside_fragment" (call "ask" (snap general @ question));
   (* A quoted byte is escaped in the original request and again when
      the evidence record is sent back as a JSON string. *)
   let comments=List.init 14 (fun _ -> "--" ^ String.make 30000 '"') in
