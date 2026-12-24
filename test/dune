@@ -671,3 +671,9 @@
  (name test_data_import)
  (modules test_data_import)
  (libraries tfl test_support))
+
+(test
+ (name test_embedding)
+ (modules test_embedding)
+ (libraries tfl test_support yojson unix)
+ (deps ../bin/tfl_cli.exe))

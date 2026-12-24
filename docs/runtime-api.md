@@ -68,10 +68,11 @@ construct a partially validated runtime program by filling a public record itsel
 
 Embedding clients and `tfl repl` share [`Tfl.Session`](sessions.md).
 Pass `Session.runtime session` to any compiled-program operation.
-Each successful edit supplies a new immutable version. The
-`logibra-engine` request format still takes a complete program per
-operation. For a long-lived editable process use the
-[REPL stream](command-line.md#repl).
+Each successful edit supplies a new immutable version. The original
+`logibra-engine` commands take a complete program per operation.
+Use [versioned embedding](embedding.md) for repeated JSON questions
+over one session with mapped CSV or JSON facts. Interactive clients
+can also use the [REPL stream](command-line.md#repl).
 
 ### Declarations
 
@@ -271,7 +272,8 @@ gets its own budget even on the same compiled value.
 The record also includes the ordered premise occurrences and goal.
 Use `Tfl.Runtime.verify_answer program source result` for [independent
 replay](database-answers.md#replaying-an-atomic-answer). It checks the
-typed OCaml evidence. There is no JSON input command for replay yet.
+typed OCaml evidence. The [embedding replay command](embedding.md#answers-and-evidence)
+accepts named support records only. Atomic answer replay here uses OCaml.
 
 ## Signed class operations
 

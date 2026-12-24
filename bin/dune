@@ -25,7 +25,7 @@
 (executable
  (name tfl_cli)
  (public_name logibra-engine)
- (modules tfl_cli)
+ (modules tfl_cli embedding_json)
  (libraries tfl tfl_verify tfl_cli_support yojson))
 
 (executable

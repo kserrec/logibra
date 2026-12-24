@@ -264,7 +264,7 @@ let commands =
 
 let dispatch json =
   let available =
-    [ "commands", `List (List.map (fun (name,_) -> `String name) commands) ] in
+    [ "commands", `List (List.map (fun (name,_) -> `String name) commands @ [`String "embed"]) ] in
   match string_field "cmd" json with
   | Error message -> error message ~fields:available
   | Ok name ->
@@ -274,6 +274,8 @@ let dispatch json =
           (* Keep later requests usable even if a command raises. *)
           try f json with e -> error ("internal: " ^ Printexc.to_string e)
 
+let embedding = ref None
+
 let handle line =
   let stopped reason =
     render (error ~fields:["class",`String (Tfl.Operation.class_name reason)]
@@ -282,6 +284,10 @@ let handle line =
   | exception Runtime_json.Too_deep ->
       render (error ~fields:["class",`String "resource_limit"] Runtime_json.depth_message)
   | exception _ -> render (error "line is not valid JSON")
+  | `Assoc fields when List.exists (function "cmd",`String "embed" -> true | _ -> false) fields ->
+      let reply,change=Embedding_json.handle !embedding line fields in
+      (match change with Keep -> () | Replace state -> embedding:=state);
+      reply
   | `Assoc fields as json ->
       let options, request = List.partition (fun (name,_) -> name = "timeout_ms") fields in
       (match options with
@@ -313,6 +319,9 @@ let usage program_name =
   {"cmd":"signed-consistency","program":"±Ada*+(+Reader−Staff)"}
   {"cmd":"signed-equivalence","left":"+a+a","right":"−(−a)+a"}
 
+  {"cmd":"embed","op":"negotiate","versions":["logibra-embed-1"]}
+
+Use embed for a versioned session with typed CSV or JSON imports.
 Add "timeout_ms":5000 to any request to supervise execution and rendering.
 Timeout and SIGINT return "error" with class "timeout" or "cancelled".
 Every reply is one JSON object. Protocol failures carry an "error" field.

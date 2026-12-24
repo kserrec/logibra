@@ -23,6 +23,11 @@ compiled statements, file-backed entries, and query failures now carry half-open
 code-point spans; human diagnostics show the offending source and caret range, while JSON
 retains the same structured span and failure class.
 
+[Import typed CSV or JSON records](docs/data-import.md) and keep a
+compiled session in OCaml or over the [versioned JSON protocol](docs/embedding.md).
+The [roster example](examples/import_roster.py) follows a verified
+membership proof back to the original row and field.
+
 Phase 6 addressed [known inference errors](PLAN.md#findings-at-the-review-commit).
 The [source and capability table](docs/ordinary-tfl.md) records the
 meaning and limits of each operation. The level-zero categorical checker now

@@ -1,0 +1,4 @@
+[
+  {"person":"Ada*","reads":true,"friend":"Ben*"},
+  {"person":"Ben*","reads":false,"friend":null}
+]

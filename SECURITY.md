@@ -39,6 +39,15 @@ grounding, recursion, proof size and output. The guarded input limits follow.
 | Parser nesting | 64 open parentheses or brackets | `syntactic` refusal before recursive descent |
 | Complete truth-table equivalence | 16 atoms, at most 8,388,608 estimated DNF bytes, and at most 8,388,608 estimated AST-node visits | Falls back to bounded, incomplete rewrite equivalence |
 
+[Versioned embedding](docs/embedding.md) retains a base and one optional
+batch per engine. Use a separate process for each trust domain. Imports
+resolve canonical object, term and relation names against explicit
+declarations. No import opens a path. Reports disclose record identifiers
+and facts. Proofs contain the expanded program. Snapshot IDs can detect
+stale inputs but cannot authenticate a file, sender or mapping.
+[Import limits](docs/data-import.md#provenance-and-limits) apply before
+publishing a candidate. A refusal retains the previous session.
+
 The opt-in module reader requires a directory at root open time. Callers
 select the trusted root, which may itself be a symlink to a directory.
 Below the root, each directory and file opens relative to an already

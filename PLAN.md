@@ -112,7 +112,8 @@ The [follow-up review](docs/test-audit-operations.md) covers worker
 lifetime after supervisor loss, transfer costs, the resource limits
 and repeated cancellation.
 [Typed CSV and JSON imports](docs/data-import.md) preserve record and field origins.
-**Next is [Step 34.4](#phase-34--data-and-embedding)**, versioned embedding.
+[Versioned embedding](docs/embedding.md) supports repeated queries and proof replay.
+Phase 34 acceptance review is in progress.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1422,8 +1423,10 @@ compiled premise to its cells. See the [checks](LOG.md#step-342).
 **34.3 ✅ COMPLETE.** [JSON arrays](docs/data-import.md#ocaml-json-client)
 share the mapping and expansion. [Tests](LOG.md#step-343) compare both formats.
 
-**34.4** Stabilize versioned OCaml and JSON operations for compilation, sessions,
-queries, evidence and diagnostics. Negotiate compatibility and reject unknown versions.
+**34.4 ✅ COMPLETE.** [Embedding version 1](docs/embedding.md) covers
+version selection, compilation, sessions, named support, checked evidence,
+replay and structured diagnostics. [Installed clients](LOG.md#step-344)
+exercise the OCaml and JSON contracts.
 
 **Acceptance.** An external client loads the data, makes repeated queries and traces a
 conclusion to the original record. Field names alone create no facts.

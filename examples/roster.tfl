@@ -1,0 +1,5 @@
+@object Ada*
+@object Ben*
+@term Reader
+@term Member
+@relation Knows 2

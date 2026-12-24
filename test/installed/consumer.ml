@@ -132,7 +132,37 @@ let planned_rules () =
   expect "same rule report" (get (R.ask_reference ~source ~rules ~goal ())=result);
   expect "direct replay" (get (R.verify_reference ~source ~rules ~goal result.evidence))
 
+let imported_records () =
+  let module E=Embedding.V1 in
+  let open Data_import in
+  let accept=Result.get_ok in
+  expect "embedding version" (Embedding.negotiate ["logibra-embed-1"]=Ok V1);
+  let base=accept (E.compile
+      "@object Ada*\n@object Ben*\n@term Reader\n@term Member\n@relation Knows 2") in
+  let mapping={key="person";columns=["reads",Flag "Reader";"friend",Link ("Knows",Positive)]} in
+  let rules=Rule_syntax.[{body=["±?x+Reader"];head="±?x+Member"}] in
+  let goal="±Ada*+Member" in
+  let run (format,contents) =
+    let loaded=accept (E.load base {format;label="roster";mapping;contents}) in
+    let report=accept (E.ask ~rules loaded goal) in
+    let ask q=(accept (E.ask ~rules loaded q)).result.state in
+    expect "record questions" (report.result.state=Supported_only &&
+        ask "±Ben*+Member"=Neither && ask "±Ben*+Reader"=Opposed_only &&
+        ask "±Ada*+(Knows±Ben*)"=Supported_only);
+    let step id=List.find (fun (s:Support.step) -> s.id=id) report.evidence.steps in
+    let premise=match (step (List.hd report.result.support)).reason with
+      | Applied {parents=[_,parent];_} ->
+          (match (step parent).reason with Written o->o.id | _->failwith "expected written fact")
+      | _ -> failwith "expected membership rule" in
+    let from=List.find (fun (o:origin)->o.premise=premise) (E.origins loaded) in
+    expect "imported field" (from.key="Ada*" && from.record=1 && from.value.field="reads");
+    let proof=accept (E.evidence ~rules loaded goal) in
+    expect "record replay" (E.replay ~rules loaded goal proof=Ok report) in
+  List.iter run [
+    E.Csv,"person,reads,friend\nAda*,true,Ben*\nBen*,false,\n";
+    E.Json,{|[{"person":"Ada*","reads":true,"friend":"Ben*"},{"person":"Ben*","reads":false}]|}]
+
 let () =
-  session (); planned_rules ();
+  imported_records (); session (); planned_rules ();
   signed (); named (); statements (); relations (); tuples (); finite ();
   print_endline "Installed Logibra library checks passed"

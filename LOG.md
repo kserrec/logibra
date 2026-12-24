@@ -4288,3 +4288,25 @@ OCaml 4.14.5. No runtime or test code changed.
   for 162 two-subject combinations of flags, missing values, links and
   polarity. The comparison includes both positive and negative links.
   The reference expansion remains an independent check for both formats.
+
+### Step 34.4
+
+- Added [version 1](docs/embedding.md) over OCaml and the existing
+  JSON-lines engine. The caller negotiates a compatible protocol and
+  uses immutable snapshot identities. Edits revalidate the original
+  batch. Timed calls return a new session to the parent only after
+  successful serialization. Named support keeps both signs and replay
+  checks the caller's question, rules and expanded program.
+- The installed consumer and a separate Python client loaded both
+  formats outside the checkout. All eight questions completed, with no
+  refusals. The work counts in example order were 14,116, 14,085,
+  14,116 and 14,152 per format. Local timed round trips took 1.24–2.48
+  ms. Each 5,075-byte membership proof replayed and traced to the first
+  record's `reads` field. These are example measurements.
+- The four embedding tests passed five consecutive runs, including
+  timeout recovery. A later assertion also confirmed that a proof too
+  large for a replay request is withheld while the question still works.
+  The forced suite passed in 217.00 seconds. No inference code changed.
+  In a separate run 120 alternating loads and 120 late rejections
+  preserved all 240 expected answers. Eight interrupted replacements
+  left the prior snapshot accessible. Review findings follow separately.
