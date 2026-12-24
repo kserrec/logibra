@@ -17,7 +17,9 @@ The [Language Server Protocol](https://microsoft.github.io/language-server-proto
 connection uses UTF-8 JSON-RPC with byte-counted `Content-Length`
 headers and full document synchronization. After initialization, send
 `textDocument/didOpen`, then complete replacements in `didChange` with
-increasing versions. Each accepted version publishes its compiler
+increasing versions. If one notification contains several replacements,
+the last supplies the current text after the server validates every edit.
+Each accepted version publishes its compiler
 diagnostics, including an empty list on success. A newer malformed
 replacement invalidates previous answers. `didClose` clears diagnostics
 and discards the text. End the session with `shutdown` and `exit`.
@@ -34,7 +36,8 @@ already formatted text or no edit for invalid source. The client decides
 whether to apply the edit. Comments and source may contain private data.
 
 Compiler limits apply to each file. Up to 64 open documents can retain
-16 MiB of text in total. URI labels are limited to 4,096 bytes. The
+16 MiB of text in total. URIs and string request IDs are each limited
+to 4,096 bytes. Numeric IDs use signed 32-bit integers. The
 stdio reader accepts at most 8 KiB of headers and 8 MiB per body,
 with 64 levels of JSON nesting. Invalid framing ends the connection.
 A correctly framed JSON parse error leaves the server available.
@@ -63,8 +66,12 @@ document fails compilation.
 ## Completion
 
 `textDocument/completion` offers declaration keywords at the beginning
-of a line, relations just after `(`, and terms and objects after signs.
-It replaces a whole name token, including its quotes or star. For example,
+of a physical line, relations just after `(`, and terms and objects after signs.
+As in `tfl check`, LF starts a new physical line, including within CRLF.
+A lone carriage return is whitespace within the same compiler line.
+After `±` or its `+-` alias, only fixed names are offered. Bare statement
+symbols inside brackets occupy a separate role and get no unary names.
+Completion replaces the whole token, including quotes or a star. For example,
 type `±Ada*+Re` below `@term Reader` to complete `Reader`. While the active
 line is unfinished the server checks the other lines together. A name
 must occur in that checked text, in the same role, to be suggested.

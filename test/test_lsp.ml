@@ -198,4 +198,79 @@ let () =
                  = [`String "Ada*";`String "Book";`String "Reader"]
                  && result b = `List []) "wrong name scope"
       | _ -> failwith "wrong completion responses");
+  test "completion respects fixed references and the separate statement-symbol role" (fun () ->
+      let source = "@object Ada*\n@object Al'\n@term Alpha\n" in
+      let labels r = List.map (member "label") (result r |> to_list) in
+      let complete = at "completion" 3 in
+      match session [opened (source ^ "±A+Alpha");complete 2;
+                     changed 2 (source ^ "+-A");complete 3;
+                     changed 3 (source ^ "+[A]+Alpha");complete 3;
+                     changed 4 (source ^ "+[+A+Alpha]+B");complete 4] with
+      | [_;a;_;b;_;c;_;d] ->
+          let fixed = [`String "Ada*";`String "Al'"] in
+          check (labels a = fixed && labels b = fixed && labels c = []
+                 && labels d = fixed @ [`String "Alpha"]) "wrong completion role"
+      | _ -> failwith "missing responses");
+  test "unfinished quoted names work with LF and CRLF" (fun () ->
+      List.iter (fun eol ->
+          let source = "@object \"A--😀\"*" ^ eol ^ "+\"A--" ^ eol ^ eol in
+          match session [opened source;at "completion" 1 5;at "completion" 2 0] with
+          | [_;reply;blank] ->
+              check (List.length (result blank |> to_list) = 3) "empty line";
+              let edit = match result reply |> to_list with
+                | [item] -> member "textEdit" item | _ -> failwith "no quoted completion" in
+              check (member "range" edit = range (point 1 1) (point 1 5)
+                     && member "newText" edit = `String "\"A--😀\"*") "quoted name"
+          | _ -> failwith "missing responses") ["\n";"\r\n"]);
+  test "completion uses the compiler's raw UTF-8 byte limit" (fun () ->
+      let padding = String.concat "" (List.init 21843 (fun _ -> "　")) in
+      let source = "@term Reader\n" ^ padding ^ "  +R+B" in
+      let complete = at "completion" 1 21847 in
+      match session [opened (source ^ "\r\n");complete;
+                     changed 2 (source ^ " \r\n");complete] with
+      | [a;b;c;d] ->
+          check (diagnostics (`Int 1) a = [] && diagnostics (`Int 2) c <> []) "bad fixture";
+          check (result b <> `List [] && result d = `List []) "byte budget"
+      | _ -> failwith "missing responses");
+  test "validate all full replacements in order and publish only the final snapshot" (fun () ->
+      let edit text = `Assoc ["text",`String text] in
+      match session [opened "+A+B";change 2 [edit "+A";edit "+A+Z"];at "hover" 0 3;
+                     change 3 [`Assoc [];edit "+A+Z"];format;changed 4 "+A+Z"] with
+      | [_;a;b;c;d;e] ->
+          check (diagnostics (`Int 2) a = [] && diagnostics (`Int 3) c <> []
+                 && result d = `Null && diagnostics (`Int 4) e = []) "invalid batch";
+          let value = result b |> member "contents" |> member "value" |> to_string in
+          check (String.starts_with ~prefix:"+A+Z" value) "wrong snapshot"
+      | _ -> failwith "intermediate diagnostic");
+  test "reject nonstandard JSON before dispatch while allowing client decimal values" (fun () ->
+      let bad = [ {|{jsonrpc:"2.0",id:7,method:"unknown"}|};
+                  "{\"jsonrpc\":\"2.0\",\"id\":8,\"method\":\"raw\nnewline\"}";
+                  {|{"jsonrpc":"2.0","id":9,"method":"other","params":{"n":NaN}}|} ] in
+      let decimal = frame {|{"jsonrpc":"2.0","id":7,"method":"other","params":{"n":1.5e+2}}|} in
+      let replies = session (List.map frame bad @ [decimal]) in
+      check (List.map error_code replies = [-32700;-32700;-32700;-32601]) "extended JSON");
+  test "reject oversized request IDs without echoing them or ending the session" (fun () ->
+      let oversized = frame ("{\"jsonrpc\":\"2.0\",\"method\":\"unknown\",\"id\":\"" ^
+                             String.make 4097 'x' ^ "\"}") in
+      match session [oversized;opened "+A+B"] with
+      | [a;b] -> check (member "id" a = `Null && error_code a = -32600
+                       && diagnostics (`Int 1) b = []) "unsafe request ID"
+      | _ -> failwith "no follow-up");
+  test "line ending variants expose the same empty final editor line" (fun () ->
+      List.iter (fun ending ->
+          match session [opened ending;at "completion" 1 0] with
+          | [_;reply] -> check (List.length (result reply |> to_list) = 3) "no keywords"
+          | _ -> failwith "missing responses") ["\r";"\n";"\r\n"]);
+  test "reject invalid headers even when a correct length follows" (fun () ->
+      List.iter (fun header ->
+          check (run ~status:1 [header ^ "\r\n" ^ init] = []) "malformed header accepted")
+        [":";"Bad Header: value";"X-\xff: Y";"X: \x00";"Content-Length : 0"]);
+  test "an invalid decoded ID cannot alias a literal escaped string ID" (fun () ->
+      let request id = frame ({|{"jsonrpc":"2.0","method":"unknown","id":|} ^ id ^ "}") in
+      match session [request {|"\udfff"|};request {|"\\xED\\xBF\\xBF"|}] with
+      | [bad;valid] ->
+          check (member "id" bad = `Null && error_code bad = -32600
+                 && member "id" valid = `String {|\xED\xBF\xBF|} && error_code valid = -32601)
+            "request alias"
+      | _ -> failwith "missing responses");
   finish "editor protocol"

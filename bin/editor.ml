@@ -166,7 +166,12 @@ let context idx offset =
   let rest () =
     let before = Array.sub cps 0 a and after = Array.sub cps b (n-b) in
     Program.cps_to_string before ^ Program.cps_to_string after in
-  a,Array.sub cps a (b-a),rest
+  (* The physical compiler line includes CR. The completion cursor at
+     the end of a CRLF line sits before both line-ending characters. *)
+  let raw = Array.sub cps a (b-a) in
+  let bytes = String.length (Program.cps_to_string raw) in
+  let body = if offset < b && cps.(b-1) = 13 then Array.sub raw 0 (b-a-1) else raw in
+  a,body,bytes,rest
 
 let completion_site raw pos =
   let code = Program.strip_comment raw in
@@ -180,8 +185,8 @@ let completion_site raw pos =
     let site stop =
       match previous with
       | Some Notation.Tok_lparen -> Some (`Head, min pos start, stop)
-      | Some (Tok_plus | Tok_minus | Tok_wild | Tok_lbracket) ->
-          Some (`Term, min pos start, stop)
+      | Some Tok_wild -> Some (`Fixed, min pos start, stop)
+      | Some (Tok_plus | Tok_minus) -> Some (`Term, min pos start, stop)
       | _ -> None in
     if start > pos || start = n then site pos else
     match Notation.first_token ~start code with
@@ -209,7 +214,7 @@ let suggestions ~uri ~rest site prefix =
     match site,kind with
     | `Head,Declarations.Relation n ->
         add (Tfl_format.name key) 3 (Printf.sprintf "Relation with %d participants" n)
-    | `Term,Object -> add (Tfl_format.name key) 6 "Fixed individual"
+    | (`Term | `Fixed),Object -> add (Tfl_format.name key) 6 "Fixed individual"
     | `Term,Term -> add (Tfl_format.name key) 7 "General term"
     | _ -> () in
   let atom role name singular =
@@ -222,7 +227,7 @@ let suggestions ~uri ~rest site prefix =
       | Other -> () in
   (match site with
    | `Keyword -> List.iter (fun s -> add s 14 "Declaration") ["@object";"@term";"@relation"]
-   | `Term | `Head ->
+   | `Term | `Fixed | `Head ->
        match Source_file.compile ~path:uri (rest ()) with
        | Error _ -> ()
        | Ok loaded ->
@@ -237,8 +242,8 @@ let completion ~uri ~line ~character text =
   match cursor idx ~line ~character with
   | None -> `List []
   | Some offset ->
-      let base,raw,rest = context idx offset in
-      if Array.length raw > Limits.source_bytes || Array.length idx.starts > Limits.program_lines
+      let base,raw,bytes,rest = context idx offset in
+      if bytes > Limits.source_bytes || Array.length idx.starts > Limits.program_lines
       then `List [] else
       match completion_site raw (offset-base) with
       | None -> `List []

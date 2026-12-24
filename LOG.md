@@ -4382,3 +4382,30 @@ OCaml 4.14.5. No runtime or test code changed.
   examples and 96 varied Unicode documents matched `tfl check` on all
   127 inputs. It compared 84 hover readings, formatted all 75 valid
   inputs twice and withheld edits on all 52 rejections.
+
+### Phase 35 review
+
+- The completion scanner confused carriage returns with content, compared
+  a code-point count to a byte limit, and grouped fixed and statement
+  positions with general terms. Tests now cover LF and CRLF, an empty
+  line after a carriage return, exact UTF-8 limits, fixed names after
+  both forms of the wild sign and separate bare statement symbols.
+  The compiler treats a lone CR within a statement as whitespace.
+- The protocol had accepted nonstandard JSON and malformed headers,
+  rejected batches of replacements and could alias invalid Unicode
+  IDs or exceed the reply budget while echoing an ID. Each regression
+  failed before repair. The installed server rejected a 5,592,406-byte
+  ID made of DEL characters and served the next request. The engine
+  retains its previous JSON settings. No inference or dependency change.
+- The forced suite's only failure was the existing one-second CPU check
+  for a compound comparison at 1.112 seconds. All 20 direct probes
+  returned the expected work refusal in 0.104–0.820 CPU seconds. The
+  byte-identical safety executable passed three reruns. The subsequent
+  `dune build` and `dune runtest -j 1` passed, rerunning the failed and
+  affected suites including 19 editor protocol tests, 74 command tests
+  and 409 engine boundary checks. The threshold stays at one second.
+- Fresh independent review found no remaining material issues. Repeated
+  the 127-input comparison and both Neovim checks on the final clean
+  installation. The server needs no workspace access or running editor
+  to serve a client over stdio.
+- Next is [Step 36.1](PLAN.md#phase-36--examples-and-standard-library).

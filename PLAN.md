@@ -115,6 +115,12 @@ and repeated cancellation.
 **Phase 34 is complete.** [Typed CSV and JSON imports](docs/data-import.md)
 preserve record and field origins. [Versioned embedding](docs/embedding.md)
 supports repeated queries and proof replay. See the [review](LOG.md#phase-34-review).
+
+**Phase 35 is complete.** The [formatter](docs/command-line.md#format)
+checks each changed result. The optional [language server](docs/editor.md)
+provides single-file diagnostics, readings, navigation, completion and formatting.
+See the [checks and independent review](LOG.md#phase-35-review).
+
 **Next is [Step 36.1](#phase-36--examples-and-standard-library)**, collecting
 tested examples across the supported features.
 
@@ -1453,8 +1459,10 @@ use compiler readings and original token positions, including role permutations.
 from the rest of the document. A [Neovim configuration](docs/editor.md#neovim)
 and headless smoke exercise the installed server.
 
-**Acceptance.** Editor results match `tfl check`. Formatting twice produces identical
-source. Neither editor nor language server is required at runtime.
+**Acceptance. ✅ COMPLETE.** [Installed checks](LOG.md#step-354)
+matched single-file `tfl check` and preserved identical output on
+the second pass. The command and engine run without an editor or
+language server. See the [review](LOG.md#phase-35-review).
 
 ## Milestone X — Application evidence and release
 

@@ -29,14 +29,26 @@ exception Output_limit
 
 (* Enforce nesting before recursive JSON decoding. Strings may contain
    arbitrary delimiters. Do not let extended JSON comments mask brackets. *)
-let parse text =
+let parse ?(standard=false) text =
   let depth = ref 0 and quoted = ref false and escaped = ref false in
+  let previous = ref ' ' in
+  let invalid () = raise (Yojson.Json_error "Expected standard JSON") in
   String.iter (fun c ->
       if !quoted then (
-        if !escaped then escaped := false
+        if standard && Char.code c < 32 then invalid ();
+        if !escaped then (
+          if standard && not (String.contains "\"\\/bfnrtu" c) then invalid ();
+          escaped := false)
         else if c='\\' then escaped := true
-        else if c='"' then quoted := false)
-      else match c with
+        else if c='"' then (quoted := false; previous := '"'))
+      else (
+        (* Yojson also accepts unquoted keys and non-finite numbers.
+           LSP uses JSON, including ordinary decimal/exponent numbers. *)
+        if standard && not (String.contains " \n\r\t" c) then (
+          if (c = ':' && !previous <> '"')
+             || not (String.contains "\"{}[]:,0123456789truefalsn.+-E" c) then invalid ();
+          previous := c);
+        match c with
         | '"' -> quoted := true
         | '[' | '{' | '(' | '<' ->
             incr depth;
@@ -45,7 +57,7 @@ let parse text =
             decr depth;
             if !depth<0 then raise (Yojson.Json_error "Unexpected closing delimiter")
         | '/' -> raise (Yojson.Json_error "Expected JSON without comments")
-        | _ -> ()) text;
+        | _ -> ())) text;
   Yojson.Safe.from_string text
 
 let depth_message = Printf.sprintf "JSON request exceeds %d levels of nesting" Tfl.Limits.request_depth

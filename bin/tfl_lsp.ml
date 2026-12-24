@@ -2,6 +2,10 @@
 exception Bad_frame
 exception Invalid_params
 
+let header_char = function
+  | 'A'..'Z' | 'a'..'z' | '0'..'9' -> true
+  | c -> String.contains "!#$%&'*+-.^_`|~" c
+
 let read_frame () =
   let budget = ref 8192 in
   let byte () =
@@ -22,9 +26,13 @@ let read_frame () =
     | "",None -> raise Bad_frame
     | field,_ ->
         let i = match String.index_opt field ':' with Some i -> i | None -> raise Bad_frame in
-        let key = String.lowercase_ascii (String.trim (String.sub field 0 i)) in
-        if key <> "content-length" then headers size else
-        let value = String.sub field (i+1) (String.length field-i-1) |> String.trim in
+        let key = String.sub field 0 i in
+        let raw = String.sub field (i+1) (String.length field-i-1) in
+        if key = "" || not (String.for_all header_char key)
+           || not (String.for_all (function '\t' | ' '..'~' -> true | _ -> false) raw)
+        then raise Bad_frame;
+        if String.lowercase_ascii key <> "content-length" then headers size else
+        let value = String.trim raw in
         if size <> None || not (String.for_all (function '0'..'9' -> true | _ -> false) value)
         then raise Bad_frame;
         match int_of_string_opt value with
@@ -97,8 +105,12 @@ let notify method_ params =
       (match Hashtbl.find_opt buffers uri with
        | Some prior when version > prior.version ->
            let replacement () =
+             let full change =
+               if field "range" change <> None then raise Invalid_params;
+               string "text" change in
              match get "contentChanges" params with
-             | `List [change] when field "range" change = None -> string "text" change
+             | `List (first::rest) ->
+                 List.fold_left (fun _ change -> full change) (full first) rest
              | _ -> raise Invalid_params in
            (match replacement () with
             | text -> update uri version text
@@ -163,6 +175,9 @@ let dispatch message =
     | None ->
         if !state = Ready then
           (try notify method_ (params ()) with Invalid_params -> ())
+    | Some (`String s) when String.length s > Tfl.Limits.path_bytes
+                            || not (String.is_valid_utf_8 s) -> invalid ()
+    | Some (`Int n) when n < -2147483648 || n > 2147483647 -> invalid ()
     | Some ((`Int _ | `String _) as id) ->
         (try request id method_ (params ()) with
          | Invalid_params -> error id (-32602) "Invalid parameters"
@@ -176,7 +191,7 @@ let () =
   try
     while true do
       let text = read_frame () in
-      match if String.is_valid_utf_8 text then Some (Runtime_json.parse text) else None with
+      match if String.is_valid_utf_8 text then Some (Runtime_json.parse ~standard:true text) else None with
       | Some message -> dispatch message
       | None | exception (Runtime_json.Too_deep | Yojson.Json_error _) ->
           error `Null (-32700) "Parse error"
