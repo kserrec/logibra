@@ -4267,3 +4267,14 @@ OCaml 4.14.5. No runtime or test code changed.
   support engine on the expected expansion. Ada's derived membership and
   link had support only. Ben's reader claim had opposition only. Ben's
   membership had neither. No new language syntax or inference rule.
+
+### Step 34.2
+
+- Added the in-memory CSV reader and shared typed admission path.
+  The seven [import tests](test/test_data_import.ml) checked hand-written
+  premises, quoted line and column positions, explicit opposition,
+  repetitions, wrong declarations, late rejection and resource limits.
+  Relations consume entries without taking premise IDs.
+- All five session, eight declaration, ten support fact and rule, and
+  seventeen project tests passed. The restricted CSV grammar requires
+  one forward scan and no new runtime dependency.

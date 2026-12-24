@@ -111,8 +111,8 @@ and recovery after rejected input. See [the review](LOG.md#phase-33-review).
 The [follow-up review](docs/test-audit-operations.md) covers worker
 lifetime after supervisor loss, transfer costs, the resource limits
 and repeated cancellation.
-[Step 34.1](docs/data-import.md) defines typed imports.
-**Next is [Step 34.2](#phase-34--data-and-embedding)**, implementing CSV.
+[Typed CSV imports](docs/data-import.md) preserve record and field origins.
+**Next is [Step 34.3](#phase-34--data-and-embedding)**, adding JSON.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1415,7 +1415,9 @@ are distinct from logical failure. See the [review](LOG.md#phase-33-review).
 explicit declarations, missing values, duplicate keys, signed facts and
 transactional failure. See the [acceptance workload](docs/data-import.md#acceptance-example).
 
-**34.2** Implement CSV with row and field provenance.
+**34.2 ✅ COMPLETE.** [CSV import](docs/data-import.md#ocaml-csv-client)
+resolves declared names, validates the complete batch and links each
+compiled premise to its cells. See the [checks](LOG.md#step-342).
 
 **34.3** Add JSON against the same examples.
 

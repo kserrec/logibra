@@ -12,6 +12,9 @@ let imports = 1_024
 let path_bytes = 4_096
 let path_components = 128
 let data_files = 128
+let import_records = 1_024
+let import_fields = 128
+let import_name_bytes = 256
 
 let work = 8_000_000
 (* Tested between batches. Initialization and the last batch may cross them. *)

@@ -110,3 +110,25 @@ through the rule to the first record's `reads` field. Changing the last
 record to a duplicate key must fail without changing any prior answer.
 Measure query work, proof bytes and elapsed time separately. Check the
 same sequence through an installed client and the JSON engine.
+
+## OCaml CSV client
+
+```ocaml
+open Tfl
+open Data_import
+
+let mapping = {key="person"; columns=[
+  "reads", Flag "Reader";
+  "friend", Link ("Knows", Positive)
+]}
+
+let import_roster base csv_text =
+  match csv ~label:"roster.csv" mapping base csv_text with
+  | Error diagnostic -> Error diagnostic
+  | Ok data -> Ok (session data, origins data)
+```
+
+Supply a `Tfl.Session.t` base. `records data` counts rows, including
+those that make no assertions. `origins data` contains one entry for
+each new premise. The key and value coordinates are in `subject` and
+`value`. Keep the base to replace the batch later.
