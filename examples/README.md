@@ -52,6 +52,37 @@ have different input languages.
 | `synthetic` | What survives combining counts, necessity and premise use? All eight profiles replay a six-branch proof. | [Profile combinations](tour_profiles.ml) |
 | `moss` | Does the conclusion about giraffes follow? Open until transitivity is supplied. See translations from all eleven fragments. | [Source profiles](tour_profiles.ml) |
 
+## Reuse the path rules
+
+The version 1 standard library contains one [module](stdlib/v1/paths.tfl).
+Both [family](family.tfl) and [organization](organization.tfl) use the
+two relations and two rules. The example root is `examples/`. Each
+entry loads its own theory.
+
+```text
+@import PathsV1 "stdlib/v1/paths.tfl"
+```
+
+With the `positive-rules-0.1` profile, put this line after the module
+header and before the first declaration. Supply directed
+`PathsV1.Direct` facts and ask about `PathsV1.Reach`. A path uses at
+least one link. One rule copies a direct link and the second extends
+a path by one link. A cycle can establish a path back to its start.
+Without evidence, a path question can stay open.
+
+In a new project, keep the [file](stdlib/v1/paths.tfl) under the
+project root and use the correct relative import from your entry.
+There is no implicit search path. The version is explicit in both
+the module identity and the directory. One linked project shares
+one pair of relations across all imports of that file. Keep unrelated
+graphs in separate projects. The application facts and the on-call
+policy belong to their callers. See [module resolution](../docs/modules.md).
+
+```sh
+opam exec -- dune exec examples/tour.exe -- family
+opam exec -- dune exec examples/tour.exe -- organization
+```
+
 ## Read the evidence
 
 Each answer passes the [checker](tour_check.ml), export and replay

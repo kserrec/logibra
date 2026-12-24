@@ -1,11 +1,8 @@
 @module Family positive-rules-0.1
-@export relation Direct 2
-@export relation Reach 2
-@rule ±?x+(Direct±?y) => ±?x+(Reach±?y)
-@rule ±?x+(Reach±?m) & ±?m+(Direct±?y) => ±?x+(Reach±?y)
+@import PathsV1 "stdlib/v1/paths.tfl"
 -- Direct goes from parent to child. Reach goes from ancestor to descendant.
 @object Mei*
 @object Leo*
 @object Eve*
-±Mei*+(Direct±Leo*)
-±Leo*+(Direct±Eve*)
+±Mei*+(PathsV1.Direct±Leo*)
+±Leo*+(PathsV1.Direct±Eve*)

@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798140987.4778056,
-    "seen": 1798144173.9030576,
-    "ast_hash": "059f80ceb1b01aaa699449a6f3061488",
+    "mtime": 1798144241.9082994,
+    "seen": 1798144302.2474012,
+    "ast_hash": "b5afbafc1594f93aa515ddec276c9f39",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,15 +529,15 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798140633.2408,
-    "seen": 1798140984.0657508,
-    "ast_hash": "ce311b09804224c4222507613e3d6714",
+    "mtime": 1798144241.7779672,
+    "seen": 1798144302.2474768,
+    "ast_hash": "6214560592b7672ee4a8554096a797d0",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798132980.240748,
-    "seen": 1798133011.2237206,
-    "ast_hash": "f52a989d85586436f962e9dd3b7b996a",
+    "mtime": 1798144241.5523446,
+    "seen": 1798144302.2474804,
+    "ast_hash": "a8f0a3fb4e57c9fdcf21fe3f6e7a1de8",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -2407,9 +2407,9 @@
     "semantic_hash": ""
   },
   "examples/tour_database.ml": {
-    "mtime": 1798144147.2404308,
-    "seen": 1798144173.8824794,
-    "ast_hash": "23aec3e97f3a25f0a2e4d9e14c383c45",
+    "mtime": 1798144265.1946046,
+    "seen": 1798144302.2169027,
+    "ast_hash": "f576a6e010da499f88eb2559ad1180cd",
     "semantic_hash": ""
   },
   "examples/tour_logic.ml": {
@@ -2428,6 +2428,12 @@
     "mtime": 1798144140.532321,
     "seen": 1798144173.8824875,
     "ast_hash": "beb9906355e2352cdb35532d5b1f1d5d",
+    "semantic_hash": ""
+  },
+  "examples/README.md": {
+    "mtime": 1798144241.5525613,
+    "seen": 1798144302.2550473,
+    "ast_hash": "0f67eb9f58a5b27b2e02e9e5bd12f7db",
     "semantic_hash": ""
   }
 }

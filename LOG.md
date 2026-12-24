@@ -4452,3 +4452,18 @@ OCaml 4.14.5. No runtime or test code changed.
 - Ran the existing reading list, club, Moss and roster examples. Both
   imports traced the proof to record 1, field `reads`. No language,
   compiler, installed executable or dependency changes.
+
+### Step 36.2
+
+- Extracted the identical direct-link and path relations and two
+  recursive rules from the family and organization programs into
+  [PathsV1](examples/stdlib/v1/paths.tfl). Both use explicit versioned
+  imports. No application facts or policies moved into the library.
+- Replayed all 96 records again. All tour text matched after accounting
+  for the new qualifier. Exactly the five affected records changed.
+  All four module records include the exact same dependency bytes and
+  identify PathsV1 as the owner of the two rules.
+- Loaded three additional temporary clients and verified nine answers
+  against their snapshots. An empty graph left all three queries open.
+  A single directed edge supported only the forward query. A two-edge
+  cycle supported both directions and a path back to the start.

@@ -123,8 +123,8 @@ See the [checks and independent review](LOG.md#phase-35-review).
 The [editor follow-up](docs/test-audit-editor.md) covers relation roles,
 message limits, repeated edits, cached readings and two-buffer Neovim use.
 
-**Next is [Step 36.2](#phase-36--examples-and-standard-library)**, extracting
-only definitions shared by two working programs.
+**Next is [Step 36.3](#phase-36--examples-and-standard-library)**, checking the
+examples and their limits offline in CI.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1476,8 +1476,10 @@ runs the classification, relations, scoped references, compound statements,
 disputed answers. The [roster](examples/import_roster.py) replays imports
 from CSV and JSON. See the [checks](LOG.md#step-361).
 
-**36.2** Extract a versioned library only
-for definitions reused in at least two real examples.
+**36.2 ✅ COMPLETE.** [PathsV1](examples/README.md#reuse-the-path-rules)
+exports only direct links and reachability by one or more links.
+The family and organization programs import the same module.
+[Before and after](LOG.md#step-362).
 
 **36.3** Exercise source, query,
 answers, evidence and documented limits offline in CI without an account or live model.

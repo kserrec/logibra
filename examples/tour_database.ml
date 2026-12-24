@@ -128,10 +128,10 @@ let load entry = loaded (Modules.load ~root:(Filename.concat (Sys.getcwd ()) "ex
 let family () =
   let snapshot = load "family.tfl" in
   say "Mei is Leo's parent. Leo is Eve's parent.";
-  linked snapshot "±Mei*+(Reach±Eve*)" "yes";
-  linked snapshot "±Mei*+(Direct±Eve*)" "open";
+  linked snapshot "±Mei*+(PathsV1.Reach±Eve*)" "yes";
+  linked snapshot "±Mei*+(PathsV1.Direct±Eve*)" "open";
   let source,rules = Modules.program snapshot in
-  let goal = "±\"Family.Mei\"*+(\"Family.Reach\"±\"Family.Eve\"*)" in
+  let goal = "±\"Family.Mei\"*+(\"PathsV1.Reach\"±\"Family.Eve\"*)" in
   let mode = Rule_engine.Incremental in
   let plan = ok (Rule_engine.plan ~mode ~source ~rules ~goal ()) in
   require (plan.catalog_size = 3 && plan.total_assignments = 9 + 27) "Unexpected plan";

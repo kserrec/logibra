@@ -1,0 +1,6 @@
+@module PathsV1 positive-rules-0.1
+-- A path uses at least one directed link. Supply Direct facts in the caller.
+@export relation Direct 2
+@export relation Reach 2
+@rule ±?x+(Direct±?y) => ±?x+(Reach±?y)
+@rule ±?x+(Reach±?m) & ±?m+(Direct±?y) => ±?x+(Reach±?y)
