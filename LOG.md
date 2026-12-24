@@ -4577,3 +4577,24 @@ OCaml 4.14.5. No runtime or test code changed.
   to copies of the recordings were rejected. Further probes rejected
   four malformed solver messages, eight invalid optima or statuses,
   two bad path lists and a substituted model.
+
+### Phase 37 review
+
+- All twelve live pairs matched the predeclared targets and independent
+  checks. They covered 16 classifications, 64 route states and four
+  numerical decisions. All twelve Logibra records passed replay and
+  the checks rejected truncated records and insufficient work budgets.
+- Independent review checked the protocol against commit `dd943fd`,
+  verified the timing summaries, byte counts and numerical bounds,
+  and reran all twelve cases with recorded comparison outputs. The
+  reviewer found no material issues.
+- The build and forced single-worker suite passed in 253.57 seconds
+  of test time, including 16 safety tests, 79 evidence tests and 409
+  engine checks. The isolated CI target passed in a fresh build and
+  the checkout. It reruns Logibra and checks recorded alternatives.
+  Live runs used Racket Datalog and lp_solve locally.
+- The [report](bench/trials/README.md) distinguishes startup, host work
+  and evidence from solver performance. The measurements support no
+  general speed or scaling claim. The drivers are private to the trials.
+  Inference, installed commands and package dependencies are unchanged.
+- Next is [Step 38.1](PLAN.md#phase-38--documentation-packaging-and-version-1).

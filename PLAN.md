@@ -127,8 +127,12 @@ message limits, repeated edits, cached readings and two-buffer Neovim use.
 include a versioned path module and replay all 52 evidence operations.
 See the [checks and independent review](LOG.md#phase-36-review).
 
-**Next is [Phase 37 acceptance](#phase-37--comparative-trials)**, finishing
-the independent review and checking CI on `next`.
+**Phase 37 is complete.** The [comparative trials](bench/trials/README.md)
+cover eligibility, recursive routes and missing credentials across twelve
+revisions. See the [checks and independent review](LOG.md#phase-37-review).
+
+**Next is [Step 38.1](#phase-38--documentation-packaging-and-version-1)**.
+Set a literature cutoff, refresh primary sources and apply the admission test.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1515,9 +1519,12 @@ compare Murphree exact counting with two integer optimization calls.
 The [report](bench/trials/README.md) covers every snapshot and the
 limits of the measurements. [Checks](LOG.md#step-374).
 
-**Acceptance.** Reproducible programs and a report compare expressiveness, source size,
-query clarity, explanations, correctness, maintenance and runtime. State where TFL wins,
-ties or loses, including a finding of no demonstrated advantage.
+**Acceptance. ✅ COMPLETE.** The [report](bench/trials/README.md) compares
+expressiveness, source size, query clarity, explanations, correctness,
+maintenance and runtime. Logibra provides replayable evidence. The route
+and optimization alternatives used fewer bytes. The trials show no
+advantage for TFL in expressing reachability or editing the links.
+See the [checks and review](LOG.md#phase-37-review).
 
 ### Phase 38 — Documentation, packaging and version 1
 
