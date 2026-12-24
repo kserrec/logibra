@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798152176.9914243,
-    "seen": 1798152394.1466591,
-    "ast_hash": "24e31e6ffa0471e1654a8c34a0aa79c4",
+    "mtime": 1798153780.5621908,
+    "seen": 1798154171.5028977,
+    "ast_hash": "903f2f91a199edd198daf4da6b9b1e00",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798151718.9976695,
-    "seen": 1798152394.1467304,
-    "ast_hash": "aa0ed7e1113d9e4258a80ebbf50ec5d7",
+    "mtime": 1798154134.8989682,
+    "seen": 1798154171.502976,
+    "ast_hash": "f43a5d57a6ab67ce64a8c5dc458507b1",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2701,9 +2701,9 @@
     "semantic_hash": ""
   },
   "bench/compare/README.md": {
-    "mtime": 1798152338.62081,
-    "seen": 1798152394.1468043,
-    "ast_hash": "993af86b816ef2ca543de4e10e5f5ca6",
+    "mtime": 1798154134.8986268,
+    "seen": 1798154171.5031316,
+    "ast_hash": "47432a034e9768f5d10956e79e3bc890",
     "semantic_hash": ""
   },
   "bench/compare/audit.md": {
@@ -2776,6 +2776,60 @@
     "mtime": 1798152338.6206262,
     "seen": 1798152394.1468363,
     "ast_hash": "7f881b45fd485166be2363facb92e40c",
+    "semantic_hash": ""
+  },
+  "bench/compare/dispute.py": {
+    "mtime": 1798153938.8874986,
+    "seen": 1798154171.4708507,
+    "ast_hash": "9a47220b9bfcc6ac684a035172695636",
+    "semantic_hash": ""
+  },
+  "bench/compare/payment.py": {
+    "mtime": 1798153835.9726467,
+    "seen": 1798154171.471222,
+    "ast_hash": "97abca57bc8c34205d2cac9b7d3461fb",
+    "semantic_hash": ""
+  },
+  "bench/compare/payment_check.py": {
+    "mtime": 1798153894.1156447,
+    "seen": 1798154171.4712262,
+    "ast_hash": "ed9045d4756aaabb99abc9dec088a807",
+    "semantic_hash": ""
+  },
+  "bench/compare/results/dispute.json": {
+    "mtime": 1798153957.110314,
+    "seen": 1798154171.4718325,
+    "ast_hash": "f81cf2e91a6f1484bf6b6fa45dcb7860",
+    "semantic_hash": ""
+  },
+  "bench/compare/results/dispute_summary.json": {
+    "mtime": 1798153957.1104162,
+    "seen": 1798154171.4718366,
+    "ast_hash": "d8a16868eed5867ed1a1fd0de298253c",
+    "semantic_hash": ""
+  },
+  "bench/compare/test_dispute.py": {
+    "mtime": 1798153995.986019,
+    "seen": 1798154171.473054,
+    "ast_hash": "71f38458f1a39f409f1dff4b7d8b943e",
+    "semantic_hash": ""
+  },
+  "bench/compare/dispute.md": {
+    "mtime": 1798154134.8991659,
+    "seen": 1798154171.5035298,
+    "ast_hash": "65ccb83a70e63f33b7ebcc03e9401630",
+    "semantic_hash": ""
+  },
+  "bench/compare/dispute_protocol.md": {
+    "mtime": 1798153780.2752044,
+    "seen": 1798154171.5035343,
+    "ast_hash": "e42bd448721b478e5fa7e807316adc4d",
+    "semantic_hash": ""
+  },
+  "bench/compare/payment_review.md": {
+    "mtime": 1798154035.7115302,
+    "seen": 1798154171.503631,
+    "ast_hash": "f6c77166738db71943f637f72aead4fe",
     "semantic_hash": ""
   }
 }

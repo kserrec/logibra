@@ -7,6 +7,14 @@ cannot handle. Do not choose Logibra for this application on the current
 evidence. Its most interesting remaining candidate is review of disputed
 derivations across several rule steps. No commercial demand has been tested.
 
+**Follow-up on disputed approvals.** In the [payment experiment](dispute.md)
+a rule amendment changed the decision in four cases and the reasons alone
+in another twelve. Following a single proof path sometimes suggested
+withdrawals that did nothing. All three implementations recovered the
+complete reasons using every applicable rule. The [reviewer exercise](payment_review.md)
+can test whether a human reviewer can do the same. The technical result
+provides no evidence yet of a preference for one artifact.
+
 This is a separate extension to the [original trials](../trials/README.md).
 It preserves their raw results and [re-audits their scope](audit.md).
 The [protocol](protocol.md), [policy design](policy_protocol.md),
@@ -99,9 +107,11 @@ external replay on the six policy records. It checks baseline outputs,
 source row signs and witness effects. It runs all four implementations
 on the hidden cases, checks the scale grid and reconciles the summary.
 The grid check validates sample structure and coverage. Only the live
-scale run compares actual answer sets to expectations. The offline check
-neither reproduces the timings nor executes optional engines. The recorded
-times describe one shared host. Environment details and observations are in
+scale run compares actual answer sets to expectations. The [payment check](dispute.md#reproduce)
+also reruns all 512 native decisions and verifies the saved explanations.
+New timings and live runs of optional engines require the separate commands
+below. The recorded times describe one shared host. Environment details
+and observations are in
 [baselines](results/baselines.json), [policies](results/policies.json),
 [trust](results/trust.json), [scale](results/scale.json) and
 [attempts](results/attempts.json). The review added [setup times and
@@ -134,6 +144,7 @@ python3 -ESB bench/compare/audit.py _build/default/bench/compare/native.exe _bui
 "$py" -EB bench/compare/inventory.py "$trial_dir"
 "$py" -EB bench/compare/preparation.py "$trial_dir"
 "$py" -EB bench/compare/holdout.py "$trial_dir"
+timeout 180s "$py" -EB bench/compare/dispute.py "$trial_dir"
 printf '%s\n' "$trial_dir"
 ```
 

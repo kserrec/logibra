@@ -4742,3 +4742,26 @@ OCaml 4.14.5. No runtime or test code changed.
   only those parents recovers all sufficient reasons. A toy ZEN probe
   confirmed that two collect nodes can share the first node's output.
   Keep all earlier scores and inference behavior unchanged.
+
+### Step 37.12
+
+- [Disputed payment](bench/compare/dispute.md) after the protocol in
+  `50140cc`. Native support, GoRules ZEN and Python matched independent
+  expectations for both revisions across all 512 cases. Four decisions
+  changed. Another twelve changed reasons without changing state.
+  Following only final parent links recovered 172 of 184 reasons and
+  suggested 16 ineffective withdrawals. The full records plus source rows
+  recovered all 184 reasons and 440 minimal withdrawals for each approach.
+  This is a distinction between a proof and all sufficient reasons, with
+  no evidence of an inference defect or exclusive advantage.
+- Added an offline independent domain check, five regression groups and
+  the [reviewer exercise](bench/compare/payment_review.md). A fresh reviewer
+  independently reproduced the population and counts, checked costs and
+  found no material issues. No users participated. Replay of the general
+  proof format still depends on the original implementation.
+- Ran the focused copy-sandbox dispute alias. A clean export plus pending
+  sources passed the comparative, original and example aliases, then a
+  second live run matched all 512 sets of observations, aggregate scores,
+  six native wires, six receipts and six ZEN traces excluding timings.
+  The existing CI comparison target includes this test. No package,
+  inference or historical recording changes. Phase 38 remains unstarted.

@@ -12,8 +12,18 @@
    (diff results/audit.json audit.actual))))
 
 (rule
+ (alias dispute)
+ (deps dispute.py payment.py payment_check.py common.py test_dispute.py results/dispute.json)
+ (action
+  (progn
+   (run python3 -ESB test_dispute.py %{exe:native.exe})
+   (with-stdout-to dispute.actual
+    (run python3 -ESB dispute.py --verify %{exe:native.exe}))
+   (diff results/dispute_summary.json dispute.actual))))
+
+(rule
  (alias verify)
- (deps (alias audit)
+ (deps (alias audit) (alias dispute)
        verify.py receipts.py test_recordings.py holdout.py common.py rules.py fixtures.py scale.py baselines.py withheld.py
        attempts/A.py attempts/B.py attempts/A_change.py attempts/B_change.py
        ../trials/checks.py ../trials/expected.json results/policies.json

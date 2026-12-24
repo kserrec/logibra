@@ -127,16 +127,18 @@ message limits, repeated edits, cached readings and two-buffer Neovim use.
 include a versioned path module and replay all 52 evidence operations.
 See the [checks and independent review](LOG.md#phase-36-review).
 
-**Phase 37 has one remaining review experiment.** The [comparative trials](bench/trials/README.md)
+**Phase 37 is complete after extended validation.** The [comparative trials](bench/trials/README.md)
 cover eligibility, recursive routes and missing credentials across twelve
 revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
 The [extended assessment](bench/compare/README.md) covers policy changes,
 explanation checks, scale, engineering effort and the remaining adoption hypotheses.
+The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
+proof from all sufficient reasons for a decision.
 
-**Next is [Step 37.12](#phase-37--comparative-trials)**. Complete the disputed
-payment experiment and independent review before Phase 38.
+**Next is [Step 38.1](#phase-38--documentation-packaging-and-version-1)**.
+Set a literature cutoff, refresh primary sources and apply the admission test.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1578,11 +1580,14 @@ alternatives suffice for these tables. Checked provenance merits testing
 with reviewers of disputed multi-step decisions. No adoption or demand
 claim. [Validation and independent review](LOG.md#step-3711).
 
-**37.12 · Disputed approval history.** Follow the [frozen protocol](bench/compare/dispute_protocol.md).
+**37.12 · Disputed approval history. ✅ COMPLETE.** Follow the [frozen protocol](bench/compare/dispute_protocol.md).
 Compare native parent links, all applicable rules, ZEN traces and a simple
 Python receipt. Check both signs, all minimal reasons and withdrawals,
 version changes and replay with separately held evidence. Keep the older
 experiments intact. Include a reviewer exercise, limitations and offline CI.
+[Results](bench/compare/dispute.md) and [review](LOG.md#step-3712). All
+three implementations supplied enough evidence to reconstruct all minimal
+reasons. Following one selected proof did not suffice.
 
 ### Phase 38 — Documentation, packaging and version 1
 
