@@ -4278,3 +4278,13 @@ OCaml 4.14.5. No runtime or test code changed.
 - All five session, eight declaration, ten support fact and rule, and
   seventeen project tests passed. The restricted CSV grammar requires
   one forward scan and no new runtime dependency.
+
+### Step 34.3
+
+- Added object-array JSON using the existing Yojson dependency. The
+  shape check bounds nesting before decoding. Reject duplicate decoded
+  members, extra fields, coercions and malformed strings.
+- All ten import tests passed. Both loaders compiled the same program
+  for 162 two-subject combinations of flags, missing values, links and
+  polarity. The comparison includes both positive and negative links.
+  The reference expansion remains an independent check for both formats.

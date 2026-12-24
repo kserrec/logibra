@@ -14,6 +14,7 @@ type error = {
 type t
 
 val csv : label:string -> mapping -> Session.t -> string -> (t,error) result
+val json : label:string -> mapping -> Session.t -> string -> (t,error) result
 
 (** The fully compiled candidate, with all generated premises appended.
     The base remains usable on every outcome. *)

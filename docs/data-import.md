@@ -132,3 +132,13 @@ Supply a `Tfl.Session.t` base. `records data` counts rows, including
 those that make no assertions. `origins data` contains one entry for
 each new premise. The key and value coordinates are in `subject` and
 `value`. Keep the base to replace the batch later.
+
+## OCaml JSON client
+
+Pass the original array text to
+`Tfl.Data_import.json ~label:"roster.json" mapping base json_text`.
+It returns the same result and origin types. Both coordinate options
+are empty for JSON. Map `origin.record - 1` to the array element and
+use `origin.value.field` as its member key. Two container levels suffice
+for an array of flat records. The decoder checks that bound before
+calling Yojson, preserving duplicate keys for rejection.

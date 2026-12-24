@@ -114,6 +114,32 @@ let csv_rows fields text emit =
         Names.empty header values)
   done
 
+let json_rows fields text emit =
+  let invalid ()=fail Syntactic "Expected a JSON array of records" in
+  (match Json_input.check ~depth:2 text with
+   | Error Resource_limit -> fail Resource_limit "JSON import exceeds two levels"
+   | Error _ -> invalid ()
+   | Ok () -> ());
+  let records=match Yojson.Safe.from_string text with
+    | `List xs -> xs
+    | _ | exception Yojson.Json_error _ -> invalid () in
+  List.iteri (fun i row ->
+      let record=i+1 in
+      if record>Limits.import_records then fail ~record Resource_limit "Too many records";
+      let member cells (field,value) =
+        if not (Names.mem field fields) then fail ~record Syntactic "Unexpected JSON field";
+        if Names.mem field cells then fail ~record ~field Syntactic "Duplicate JSON field";
+        let loc={field;line=None;column=None} in
+        let v=match value with
+          | `Null -> `Missing
+          | `String s when String.is_valid_utf_8 s -> `Text s
+          | `Bool b -> `Bool b
+          | _ -> at record loc Syntactic "Expected a string, boolean or null" in
+        Names.add field (loc,v) cells in
+      match row with
+      | `Assoc members -> emit record (List.fold_left member Names.empty members)
+      | _ -> fail ~record Syntactic "Expected a record object") records
+
 let load rows ~label (mapping:mapping) base text =
   try
     if String.length text > Limits.program_bytes then
@@ -136,9 +162,9 @@ let load rows ~label (mapping:mapping) base text =
         | Some key -> key
         | None -> at record loc Name_resolution "Expected an explicitly declared object" in
       let subject,key=match Names.find_opt mapping.key cells with
-        | Some (loc,`Csv name) -> loc,name
-        | Some (loc,`Missing) -> at record loc Syntactic "Expected an object key"
-        | _ -> fail ~record ~field:mapping.key Syntactic "Expected an object key" in
+        | Some (loc,(`Csv name | `Text name)) -> loc,name
+        | Some (loc,_) -> at record loc Syntactic "Expected an object key"
+        | None -> fail ~record ~field:mapping.key Syntactic "Expected an object key" in
       let left=object_key subject key in
       if Names.mem key !seen then at record subject Syntactic "Duplicate record key";
       seen:=Names.add key () !seen;
@@ -162,7 +188,8 @@ let load rows ~label (mapping:mapping) base text =
               match target,x with
               | Flag name,`Csv ("true"|"false" as flag) ->
                   append value {symbol=Class name;positive=flag="true";names=[left]}
-              | Link (name,sign),`Csv right ->
+              | Flag name,`Bool positive -> append value {symbol=Class name;positive;names=[left]}
+              | Link (name,sign),(`Csv right | `Text right) ->
                   append value {symbol=Edge name;positive=sign=Positive;
                                 names=[left;object_key value right]}
               | _ -> at record value Syntactic "Expected a boolean flag or object link")
@@ -193,3 +220,4 @@ let load rows ~label (mapping:mapping) base text =
   | _ -> Error {kind=Internal;message="Import failed";record=None;field=None;line=None;column=None}
 
 let csv ~label mapping base text = load csv_rows ~label mapping base text
+let json ~label mapping base text = load json_rows ~label mapping base text

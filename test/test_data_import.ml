@@ -87,4 +87,44 @@ let () =
       ignore (accepted (csv ~base:(full 1016) csv_text));
       let error=refused Resource_limit (csv ~base:(full 1017) csv_text) in
       check (error.record=Some 2 && error.field=Some "reads") "lost overflow location");
+  let json ?(spec=mapping) text=json ~label:"json" spec base text in
+  test "JSON field order and explicit null reproduce CSV facts and premise numbers" (fun () ->
+      let data=accepted (json {|[{"friend":"Ben*","person":"Ada*","reads":true},
+        {"person":"Ben*","reads":false,"friend":null}]|}) in
+      check_eq (source data) expected;
+      check (List.map (fun (o:origin) -> o.premise,o.label,o.record,o.key,o.value.field,
+                 o.value.column,o.value.line) (origins data)=
+          [5,"json",1,"Ada*","reads",None,None;6,"json",1,"Ada*","friend",None,None;
+           7,"json",2,"Ben*","reads",None,None]) "JSON origin";
+      let data=accepted (json {|[{"person":"Ada*"}]|}) in
+      check (records data=1 && origins data=[] && source data=base_text) "fabricated fact");
+  test "equivalent sign, link and missing combinations give identical programs" (fun () ->
+      let flags=["","null";"true","true";"false","false"] in
+      let links=["","null";"Ada*",{| "Ada*" |};"Ben*",{|"Ben*"|}] in
+      let rows k=List.concat_map (fun (f,j) ->
+          List.map (fun (l,s) -> k^","^f^","^l,
+              Printf.sprintf {|{"reads":%s,"friend":%s,"person":"%s"}|} j s k) links) flags in
+      List.iter (fun polarity ->
+        let spec={mapping with columns=["friend",Link ("Knows",polarity);"reads",Flag "Reader"]} in
+        List.iter (fun (a,x) -> List.iter (fun (b,y) ->
+            let one=accepted (csv ~spec ("person,reads,friend\n"^a^"\n"^b)) in
+            let two=accepted (json ~spec ("["^x^","^y^"]")) in
+            check_eq (source one) (source two)) (rows "Ben*")) (rows "Ada*"))
+        [Positive;Negative]);
+  test "JSON rejects duplicate decoded keys, coercions and extensions atomically" (fun () ->
+      List.iter (fun s->reject Syntactic (json s)) [
+        ""; "{}"; "[null]"; {|[{"person":"Ada*","per\u0073on":"Ben*"}]|};
+        {|[{"person":"Ada*"},{"person":"\u0041da*"}]|};
+        {|[{person:"Ada*"}]|}; {|[{"person":"Ada*","Reader":true}]|};
+        {|[{"person":"Ada*","reads":"true"}]|}; {|[{"person":"Ada*","friend":false}]|};
+        {|[{"person":null}]|}; {|[{"person":"Ada*","reads":1}]|};
+        {|[{"person":"Ada*","reads":true},/*comment*/{}]|};
+        {|[{"person":"Ada*","reads":true},]|}; {|[{"person":"\uD800"}]|} ];
+      reject Name_resolution (json {|[{"person":"Ada*","friend":""}]|});
+      reject Resource_limit (json {|[{"person":["Ada*"]}]|});
+      reject Resource_limit (json (String.make 20000 '['));
+      let boundary n="[]"^String.make (n-2) ' ' in
+      List.iter (fun n->ignore (accepted (json (boundary n)))) [1048575;1048576];
+      reject Resource_limit (json (boundary 1048577));
+      check_eq (source (accepted (json "[]"))) base_text);
   finish "data imports"
