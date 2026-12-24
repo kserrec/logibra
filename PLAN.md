@@ -133,7 +133,7 @@ revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
 
-**Next is [Step 37.7](#phase-37--comparative-trials)**. Hold Phase 38 until
+**Next is [Step 37.10](#phase-37--comparative-trials)**. Hold Phase 38 until
 all extended trials and their independent review are recorded.
 
 Phases 1–5 shipped
@@ -1556,7 +1556,7 @@ false alarms separately from inconclusive results.
 source through a witness and saved artifacts. Time generation and checking
 separately. Identify what each checker trusts and what it can establish.
 
-**37.7 · Scaling.** Increase named data, rules, hierarchy, recursion and
+**37.7 · Scaling. ✅ COMPLETE.** [Results](LOG.md#step-377). Increase named data, rules, hierarchy, recursion and
 counts geometrically under process and solver budgets. Retain all trials
 including refusals. Separate cold, warm, edit, export and replay costs.
 

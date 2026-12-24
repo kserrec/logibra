@@ -95,6 +95,14 @@ let solve req program =
       r.work, Numerical_decision r.certificate
   | _ -> invalid_arg "benchmark request"
 
+let peak_kib () =
+  let channel = open_in "/proc/self/status" in
+  let rec scan () =
+    let line = input_line channel in
+    if String.starts_with ~prefix:"VmHWM:" line then Scanf.sscanf line "VmHWM: %d kB" Fun.id
+    else scan () in
+  Fun.protect ~finally:(fun () -> close_in channel) scan
+
 let benchmark j =
   let fields = ref [] in
   let add k v = fields := (k,v) :: !fields in
@@ -159,6 +167,7 @@ let benchmark j =
     add "status" (`String status) in
   (try measure () with Refused (kind,message) ->
      add "status" (`String kind); add "phase" (`String !phase); add "reason" (`String message));
+  if member "peak" j = `Bool true then add "peak_kib" (`Int (peak_kib ()));
   `Assoc !fields
 
 let () =

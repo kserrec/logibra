@@ -4674,3 +4674,13 @@ OCaml 4.14.5. No runtime or test code changed.
   reran all six. No external solver proof verification claimed.
 - The native timer also records preparation, repeated query, session
   edits and replay for the scale experiments.
+
+### Step 37.7
+
+- [339 measured processes](bench/compare/scale.md) across ten
+  families. Retained 12 partial scans, 30 work refusals and three SQL
+  timeouts. All other outcomes agreed with expected results. No engine
+  optimization. Reaching 16 nodes with checked recursive answers and
+  completing the 64-name catalog are concrete future targets.
+- Both isolated attempts also supplied separate revisions for a fourth
+  flag and a restricted change search. Freeze revisions before scoring.
