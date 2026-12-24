@@ -96,8 +96,14 @@ See the [checks and review](LOG.md#step-313).
 The [follow-up review](docs/test-audit-programs.md) covers malformed
 snapshots, exact limits and the distinction between refused queries
 and negative answers.
-**Next is [Step 32.3](#phase-32--indexes-and-planning)**, exposing
-the deterministic plan and comparing generated programs.
+
+**Phase 32 is complete.** [Rule plans](docs/rules.md#inspecting-a-rule-plan)
+show which rules run together and how many assignments each can try.
+Indexing atomic operands reduced median time by 30.9–36.4% on the
+three [recursive workloads](docs/database-planning.md#replaying-a-rule-round).
+See [the checks and review](LOG.md#step-323).
+**Next is [Step 33.1](#phase-33--operational-safety)**, consolidating
+limits and identifying which one stopped an operation.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1366,11 +1372,14 @@ See [the baseline](LOG.md#step-321).
 **32.2 ✅ COMPLETE.** A [round-local symbol index](docs/database-planning.md#replaying-a-rule-round)
 reduces repeated lookups during model replay. [Comparisons](LOG.md#step-322).
 
-**32.3** Expose a deterministic plan and compare indexed and reference evaluation
+**32.3 ✅ COMPLETE.** [Exposed the deterministic plan](docs/rules.md#inspecting-a-rule-plan)
+and [compared indexed and reference evaluation](docs/database-planning.md#comparisons-at-the-same-budget)
 on generated programs.
 
-**Acceptance.** At least one workload improves. Logical results and proof claims match
-byte for byte for completed runs. Report completeness under identical budgets too.
+**Acceptance. ✅ COMPLETE.** All three recursive workloads improved.
+Completed results and saved proofs matched byte for byte. Indexed and
+direct evaluation both completed 192 cases and refused 288 under
+identical allowances. See [the checks](LOG.md#step-323).
 
 ### Phase 33 — Operational safety
 

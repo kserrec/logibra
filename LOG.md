@@ -4122,3 +4122,26 @@ OCaml 4.14.5. No runtime or test code changed.
   suites passed. The [model comparison](test/test_model_index.ml)
   checked 1,017 valid and malformed inputs at exact work boundaries.
   Next is [Step 32.3](PLAN.md#phase-32--indexes-and-planning).
+
+### Step 32.3
+
+- [Rule plans](docs/rules.md#inspecting-a-rule-plan) expose ordered
+  components, binding order, assignment counts, stable conditions
+  and replay strategy. Planning shares request validation with
+  execution and verification. The cycle example describes 80 initial
+  assignments in 16,949 work units without enumerating them.
+- [Same-budget comparisons](docs/database-planning.md#comparisons-at-the-same-budget)
+  covered 96 generated requests at five allowances. Indexed and
+  direct evaluation agreed on all 192 completed and 288 refused
+  pairs. A separate comparison of installed Phase 31 and Phase 32
+  libraries matched on 189 completions and 195 refusals.
+- Independent review found that the one-unit benchmark could accept
+  a successful answer and the plan guide implied every failure had
+  a location. The benchmark now requires a work refusal. A temporary
+  copy with the limit raised passed the old check and failed the new
+  one. A zero-budget test confirms that parsing has no location to
+  report yet. Dune compares both benchmark record streams.
+- The build, forced suite (192.11 seconds), installed consumer and
+  seven reader snapshot cases passed. The final benchmark and plan
+  checks passed after review. No new dependency, inference rule or
+  evidence format. Next is [Step 33.1](PLAN.md#phase-33--operational-safety).

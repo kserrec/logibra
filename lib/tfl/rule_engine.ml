@@ -56,14 +56,62 @@ let each budget plan groups poll visit =
       scan rest in
   scan groups
 
-let evaluate_using ~indexed mode cancelled budget supplied ~source ~rules ~goal =
-  let profile = profile mode in
+(* Planning, evaluation and verification must agree about admission, the
+   order of components and which predicates may change across rounds. *)
+let prepare_evaluation mode budget ~source ~rules ~goal =
   let initial = context budget (program budget source) in
   let plan = prepare budget initial rules in
   (match mode with Acyclic -> check_order initial plan.rules | Recursive | Incremental -> ());
   let schedule = Rule_schedule.create budget ~incremental:(mode=Incremental)
       initial plan.rules in
   let question = query budget initial goal in
+  plan, schedule, question
+
+type replay_strategy = Indexed_atoms | Source_terms
+type planned_rule = {
+  definition : Rule_syntax.rule;
+  assignments : int;
+  stable_conditions : int list;
+}
+type execution_plan = {
+  rule_profile : string;
+  replay_strategy : replay_strategy;
+  isolated_outputs : bool;
+  catalog_size : int;
+  total_assignments : int;
+  components : planned_rule list list;
+  planning_work : int;
+}
+
+(* Return data only. Neither the scheduling closure nor a caller-supplied
+   plan can enter evaluation. Materialize no individual assignments. *)
+let plan ?(mode=Acyclic) ?(indexed=true) ?max_work ~source ~rules ~goal () =
+  run ?max_work (fun budget ->
+      let prepared,schedule,_ = prepare_evaluation mode budget ~source ~rules ~goal in
+      let catalog = prepared.context.catalog in
+      let catalog_size = List.length catalog in
+      let describe definition =
+        pay budget (64 + catalog_size + List.length definition.variables
+                    + List.length definition.conditions);
+        let assignments,_ = get (Binding_space.product ~where:definition.output.where
+            catalog definition.variables) in
+        let stable_conditions = List.filter_map Fun.id
+            (List.mapi (fun i p ->
+                 if schedule.stable p.predicate then Some (i+1) else None)
+               definition.conditions) in
+        {definition; assignments; stable_conditions}
+      in
+      let components = List.map (List.map describe) schedule.groups in
+      {rule_profile=profile mode;
+       replay_strategy=(if indexed then Indexed_atoms else Source_terms);
+       isolated_outputs=schedule.isolated; catalog_size;
+       total_assignments=prepared.instances; components;
+       planning_work=budget.limit-budget.remaining})
+
+let evaluate_using ~indexed mode cancelled budget supplied ~source ~rules ~goal =
+  let profile = profile mode in
+  let plan,schedule,question = prepare_evaluation mode budget ~source ~rules ~goal in
+  let initial = plan.context in
   let pending = ref [] in
   Option.iter (fun proof ->
       require (proof.profile=profile && proof.source=source && proof.rules=rules &&
@@ -164,7 +212,10 @@ let ask_using ~indexed ?(mode=Acyclic) ?(cancelled=fun () -> false) ?max_work ~s
 let ask = ask_using ~indexed:true
 let ask_reference = ask_using ~indexed:false
 
-let verify ?(mode=Acyclic) ?(cancelled=fun () -> false) ?max_work ~source ~rules ~goal proof =
+let verify_using ~indexed ?(mode=Acyclic) ?(cancelled=fun () -> false) ?max_work ~source ~rules ~goal proof =
   run ?max_work (fun budget ->
-      try ignore (evaluate mode cancelled budget (Some proof) ~source ~rules ~goal); true
+      try ignore (evaluate_using ~indexed mode cancelled budget (Some proof) ~source ~rules ~goal); true
       with Invalid -> false)
+
+let verify = verify_using ~indexed:true
+let verify_reference = verify_using ~indexed:false

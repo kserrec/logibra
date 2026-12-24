@@ -91,16 +91,20 @@ let rules = Rule_syntax.[
   {body=["±?x+(Path±?m)";"±?m+(Edge±?y)"]; head="±?x+(Path±?y)"}
 ]
 
-let paths label edges goal expected limit =
-  let source = String.concat "\n" (["@relation Edge 2";"@relation Path 2";
+let graph edges =
+  String.concat "\n" (["@relation Edge 2";"@relation Path 2";
         "@object a*";"@object b*";"@object c*";"@object d*"] @
-      List.map (fun (x,y) -> "±"^x^"*+(Edge±"^y^"*)") edges) in
+      List.map (fun (x,y) -> "±"^x^"*+(Edge±"^y^"*)") edges)
+
+let paths label edges goal expected limit =
+  let source = graph edges in
   let mode = R.Incremental in
   let ask = if !reference then R.ask_reference else R.ask in
   sample label source 1 (fun () -> ask ~mode ~max_work:limit ~source ~rules ~goal ())
-    (function
-      | Error {Safe.kind=Resource_limit;_} when limit=1 -> "resource_limit","-",""
-      | r ->
+    (fun result -> match expected,result with
+      | None,Error {Safe.kind=Resource_limit;_} -> "resource_limit","-",""
+      | None,_ -> failwith (label ^ " expected a work refusal")
+      | Some expected,r ->
           let r : R.report = get r in
           let rounds = r.evidence.rounds in
           let count = List.fold_left (fun n (s:R.round) -> n+List.length s.additions) 0 rounds in
@@ -108,16 +112,39 @@ let paths label edges goal expected limit =
           record (Printf.sprintf "%d paths" count) r.work
             (D.Rules (mode,{source;rules;goal})) (D.Rule_rounds r.evidence))
 
-let () =
-  Arg.parse ["--records", Arg.Set records, "write stable evidence instead of timings";
-             "--reference", Arg.Set reference, "use direct source replay for rule evaluation"]
-    (fun _ -> raise (Arg.Bad "unexpected argument")) "database [--reference] [--records]";
+let chain = ["a","b";"b","c";"c","d"]
+let cycle = chain @ ["d","a"]
+let cycle_goal = "±d*+(Path±d*)"
+
+let show_plan () =
+  let p = get (R.plan ~mode:Incremental ~indexed:(not !reference)
+                 ~source:(graph cycle) ~rules ~goal:cycle_goal ()) in
+  let replay = match p.replay_strategy with
+    | Indexed_atoms -> "indexed atoms" | Source_terms -> "source terms" in
+  Printf.printf "%s, %s, %d names, %d initial assignments, %d planning units\n"
+    p.rule_profile replay p.catalog_size p.total_assignments p.planning_work;
+  List.iteri (fun i group ->
+      List.iter (fun (r:R.planned_rule) ->
+          Printf.printf "Component %d  rule %d  order %s  assignments %d  stable inputs %s\n"
+            (i+1) r.definition.id (String.concat " " r.definition.variables) r.assignments
+            (String.concat "," (List.map string_of_int r.stable_conditions))) group)
+    p.components
+
+let measure () =
   if not !records then print_endline "workload             source status                work    bytes  median-ms";
   library (read "examples/library.tfl");
   readers (read "examples/readers.tfl");
   relations ();
-  let chain = ["a","b";"b","c";"c","d"] in
-  paths "chain" chain "±a*+(Path±d*)" 6 ceiling;
-  paths "diamond" ["a","b";"a","c";"b","d";"c","d"] "±a*+(Path±d*)" 5 ceiling;
-  paths "cycle" (chain @ ["d","a"]) "±d*+(Path±d*)" 16 ceiling;
-  paths "chain-limit" chain "±a*+(Path±d*)" 6 1
+  paths "chain" chain "±a*+(Path±d*)" (Some 6) ceiling;
+  paths "diamond" ["a","b";"a","c";"b","d";"c","d"] "±a*+(Path±d*)" (Some 5) ceiling;
+  paths "cycle" cycle cycle_goal (Some 16) ceiling;
+  paths "chain-limit" chain "±a*+(Path±d*)" None 1
+
+let () =
+  let plan = ref false in
+  Arg.parse ["--records", Arg.Set records, "write stable evidence instead of timings";
+             "--plan", Arg.Set plan, "show the four-cycle schedule";
+             "--reference", Arg.Set reference, "use direct source replay for rule evaluation"]
+    (fun _ -> raise (Arg.Bad "unexpected argument")) "database [--reference] [--records | --plan]";
+  if !plan && !records then (prerr_endline "Choose either --plan or --records"; exit 2);
+  if !plan then show_plan () else measure ()

@@ -219,6 +219,8 @@ reports the premise conflict even for the unrelated book question.
 
 The [named rule API](docs/rules.md) also supports recursive rules,
 including reachability through cycles. Rules are separate inputs.
+Inspect [the rule plan](docs/rules.md#inspecting-a-rule-plan) to see
+which rules run together and how many assignments each can try.
 Use [the support profile](docs/support.md) when you need to retain
 independent proofs for disputed facts.
 

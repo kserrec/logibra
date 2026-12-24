@@ -42,3 +42,20 @@
  (name database)
  (modules database)
  (libraries tfl unix))
+
+; Compare canonical records in tests. Elapsed time never decides a pass.
+(rule
+ (target indexed.tsv)
+ (deps ../examples/readers.tfl ../examples/library.tfl)
+ (action (with-stdout-to %{target}
+  (chdir .. (run %{exe:database.exe} --records)))))
+
+(rule
+ (target reference.tsv)
+ (deps ../examples/readers.tfl ../examples/library.tfl)
+ (action (with-stdout-to %{target}
+  (chdir .. (run %{exe:database.exe} --reference --records)))))
+
+(rule
+ (alias runtest)
+ (action (diff indexed.tsv reference.tsv)))

@@ -128,3 +128,35 @@ and before publication. A single bounded ground decision may finish
 before cancellation is observed. An `Incomplete_search` failure identifies
 the round and pending components by their one-based rule numbers, or the
 final check. No partial answer is published.
+
+## Inspecting a rule plan
+
+Use `Tfl.Rule_engine.plan ~source ~rules ~goal ()` before running a
+question. The default mode is `Acyclic`. Supply the same `~mode` as for
+`ask`. The planner validates the inputs and computes the initial
+schedule without enumerating assignments or drawing conclusions.
+It returns a typed record or a diagnostic under the same `~max_work`
+ceiling. The separate call has its own budget. A zero allowance
+fails before parsing, without a source location.
+
+- `rule_profile` identifies the selected semantics. `replay_strategy`
+  is `Indexed_atoms` by default. Use `~indexed:false` for the plan
+  corresponding to `ask_reference` and `verify_reference`. These
+  traverse source terms directly and preserve the selected rule mode.
+- `catalog_size` counts named candidates. `total_assignments` sums
+  each rule's possible bindings in one full scan. This count can
+  exceed the work budget. A successful plan makes no guarantee that
+  evaluation will finish.
+- `components` gives the ordered rule groups. Each entry contains the
+  compiled `definition`, including its original number, signed patterns,
+  relation orientations and variables in binding order. The last
+  variable varies fastest. `assignments` gives that rule's product size.
+- When `isolated_outputs` is true, `stable_conditions` lists one-based
+  positions whose predicates are unaffected by new heads. Otherwise
+  the schedule retains a full group. Later rounds can skip work
+  according to the [incremental rules](#incremental-evaluation).
+- `planning_work` counts preparation and constructing this description.
+  The record describes a schedule. It cannot be supplied as evidence
+  or used to override the checks made by the evaluator.
+
+See the [four-node example and measurements](database-planning.md#reading-the-plan).

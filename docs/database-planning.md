@@ -15,9 +15,9 @@ cycle. Check that a limited reader scan leaves an unchecked suffix
 and a tiny rule allowance withholds the result. Replay every completed
 or partial record. Keep the original evaluator as a control under the
 same work allowances. Require identical saved evidence, including
-proof order, names and work. At least one workload must improve on
-repeated paired runs. Timing is a local observation, never a test
-threshold.
+proof order and names. Compare reported work separately. At least
+one workload must improve on repeated paired runs. Timing is a local
+observation, never a test threshold.
 
 ## Baseline
 
@@ -53,7 +53,11 @@ Compilation exposes no inference work count. A refused request has
 no successful report or record. All other budgets default to 8,000,000.
 The rule calls use the existing incremental schedule with two path
 rules. The driver checks the verdict and the number of derived keys.
-Use `--records` to compare the output bytes across builds.
+Use `--records` to compare the output bytes across builds. Each line
+contains the workload, its status and the saved evidence when present.
+The rule report's total work appears in the timing table, outside
+the saved proof. Run `opam exec -- dune runtest bench` to compare
+the indexed and direct records without a timing threshold.
 
 The cycle was slowest. In a separate instrumented copy, 100 cycle
 requests took 2.135 seconds. Ground verification accounted for 1.129
@@ -104,3 +108,66 @@ The complete `--records` streams for the original build, the new
 (354,635 bytes each). The eight saved records, partial coverage,
 work counts and one refusal were unchanged. No general speed claim
 follows for other machines, rule shapes or ordinary ground calls.
+
+## Reading the plan
+
+```sh
+opam exec -- dune exec bench/database.exe -- --plan
+```
+
+```text
+incremental-rules-0.1, indexed atoms, 4 names, 80 initial assignments, 16949 planning units
+Component 1  rule 1  order ?x ?y  assignments 16  stable inputs 1
+Component 2  rule 2  order ?x ?m ?y  assignments 64  stable inputs 2
+```
+
+The first rule copies each edge into Path. Four choices for each
+endpoint give 16 possible assignments. The second rule extends a path
+through a middle point. Its three variables give 64 assignments.
+Neither rule writes Edge. An unsuccessful Edge check at input 1 of
+the first rule or input 2 of the second stays unsuccessful. A Path
+check can change after another round. Use `--plan --reference` to see
+the same schedule with source replay. The [OCaml API](rules.md#inspecting-a-rule-plan)
+returns the full typed plan for a caller's own program.
+
+## Comparisons at the same budget
+
+The [generated tests](../test/test_rule_plan.ml) enumerate the 16
+directed graphs on two names, including loops, and the 16 combinations
+of positive and negative membership for two names. Each runs under
+the acyclic, recursive and incremental modes. The acyclic graph case
+uses just the edge-copying rule. Recursive cases also extend paths.
+An independent endpoint calculation checks reachability. The membership
+cases check whether a contradiction anywhere withholds the answer.
+
+| Allowance per evaluator | Both completed | Both refused for work |
+|---|---:|---:|
+| Default 8,000,000 | 96 | 0 |
+| Exact completed cost | 96 | 0 |
+| One short | 0 | 96 |
+| Half the completed cost | 0 | 96 |
+| One unit | 0 | 96 |
+
+For the default allowance the two paths generated identical canonical
+evidence bytes and work counts. At the exact allowance the whole report
+equaled the default report. Refusals matched including their diagnostics.
+
+A separate installation check compared Phase 31 to Phase 32 on all
+64 directed graphs without loops on three names. Each used a converse
+seed rule and one extra set of premises chosen by the graph number
+modulo four (equality, inequality, a negative edge, or a compound
+predicate with an inclusion). Both recursive modes ran at three limits.
+
+| Work allowance | Both completed | Both refused for work |
+|---|---:|---:|
+| 100,000 | 16 | 112 |
+| 400,000 | 45 | 83 |
+| 8,000,000 | 128 | 0 |
+
+The two 3,574,402-byte outputs matched, including work and canonical
+proofs on success and diagnostic locations and messages on refusal.
+These tests cover the stated finite families. Larger graphs and arbitrary
+rule mixtures have no exhaustive comparison here. The separate
+[model tests](../test/test_model_index.ml) compare the checkers directly
+on valid and malformed models, including compound predicates, Unicode,
+negative facts and missing or duplicated owners.

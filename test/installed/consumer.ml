@@ -117,7 +117,19 @@ let session () =
     (Result.is_error (apply yes (Replace (3,"±a*+"))) &&
      verdict start = Open && verdict yes = Yes && verdict no = No && verdict cleared = Open)
 
+let planned_rules () =
+  let module R = Rule_engine in
+  let source="@relation Path 2\n±a*+(Edge±b*)\n±b*+(Edge±c*)" in
+  let rules=Rule_syntax.[{body=["±?x+(Edge±?m)";"±?m+(Edge±?y)"];head="±?x+(Path±?y)"}] in
+  let goal="±a*+(Path±c*)" in
+  let plan=get (R.plan ~source ~rules ~goal ()) in
+  expect "rule plan" (plan.replay_strategy=Indexed_atoms && plan.total_assignments=27);
+  let result=get (R.ask ~source ~rules ~goal ()) in
+  yes "planned rule" result.evidence.answer;
+  expect "same rule report" (get (R.ask_reference ~source ~rules ~goal ())=result);
+  expect "direct replay" (get (R.verify_reference ~source ~rules ~goal result.evidence))
+
 let () =
-  session ();
+  session (); planned_rules ();
   signed (); named (); statements (); relations (); tuples (); finite ();
   print_endline "Installed Logibra library checks passed"
