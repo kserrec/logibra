@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798089540.4659684,
-    "seen": 1798089583.9456382,
-    "ast_hash": "7b3d5c8201ff07a1636377d11efb4782",
+    "mtime": 1798099005.3242037,
+    "seen": 1798099025.6702309,
+    "ast_hash": "03732cd4797ab3d048011d85e0aabbc9",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798089554.9384158,
-    "seen": 1798089583.9457939,
-    "ast_hash": "e749ab6b8080c28774df234145ea22a7",
+    "mtime": 1798092913.0025506,
+    "seen": 1798098581.6111286,
+    "ast_hash": "ce2c427333faa01172b1e4103e9b0b91",
     "semantic_hash": ""
   },
   "README.md": {
@@ -541,9 +541,9 @@
     "semantic_hash": ""
   },
   "SECURITY.md": {
-    "mtime": 1798087157.3968635,
-    "seen": 1798087450.6106443,
-    "ast_hash": "98fd48dac6933860cd6e586d0452b397",
+    "mtime": 1798092912.8995507,
+    "seen": 1798098581.611199,
+    "ast_hash": "dd8e944c1ba59afd2e3cfe1b543c6b30",
     "semantic_hash": ""
   },
   "data/README.md": {
@@ -889,9 +889,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/signed_replay.ml": {
-    "mtime": 1798088756.3897855,
-    "seen": 1798088965.0642707,
-    "ast_hash": "02226f65636724eb0a95281441ea3eec",
+    "mtime": 1798092267.3804471,
+    "seen": 1798098581.6002905,
+    "ast_hash": "7fc31747f6adb80b31ecef25b696d38e",
     "semantic_hash": ""
   },
   "lib/tfl/signed_replay.mli": {
@@ -2179,15 +2179,21 @@
     "semantic_hash": ""
   },
   "test/test_model_index.ml": {
-    "mtime": 1798088874.1325362,
-    "seen": 1798088965.07151,
-    "ast_hash": "5dab978ca7f2fde6da92da9f3fafb226",
+    "mtime": 1798098680.559032,
+    "seen": 1798099025.6640463,
+    "ast_hash": "3341ab4ee719af06a13b337b1dfdcd23",
     "semantic_hash": ""
   },
   "test/test_rule_plan.ml": {
-    "mtime": 1798089325.2720673,
-    "seen": 1798089583.9374723,
-    "ast_hash": "1fec0abd3166e2224b79f05aaf5feb43",
+    "mtime": 1798095072.2268517,
+    "seen": 1798098581.607798,
+    "ast_hash": "ffcbbe207055c3e8f45656f7e5f7c46a",
+    "semantic_hash": ""
+  },
+  "docs/test-audit-indexes.md": {
+    "mtime": 1798099005.2602026,
+    "seen": 1798099025.6757228,
+    "ast_hash": "ec0c5b2112219313ad57acbdd246e86b",
     "semantic_hash": ""
   }
 }

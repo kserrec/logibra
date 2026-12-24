@@ -45,7 +45,76 @@ let compare_request mode source rules goal expected =
     [1;full.work/2;full.work-1;full.work];
   full.evidence
 
+(* Compare the public checkers, including their work limits. Search the
+   verification boundary independently of the cost of producing a proof. *)
+let review_proof mode source rules goal =
+  let query = D.Rules (mode,{source;rules;goal}) in
+  let proof = (ok (R.ask ~mode ~source ~rules ~goal ())).evidence in
+  let indexed = R.verify ~mode ~source ~rules ~goal in
+  let direct = R.verify_reference ~mode ~source ~rules ~goal in
+  let accepted max_work =
+    let actual = indexed ~max_work proof in
+    check (actual=direct ~max_work proof) "different verification allowance or diagnostic";
+    match actual with
+    | Ok true -> true
+    | Error {kind=Resource_limit;_} -> false
+    | _ -> failwith "valid proof rejected during verification" in
+  let rec search lo hi =
+    if hi-lo=1 then hi else
+    let mid=lo+(hi-lo)/2 in
+    if accepted mid then search lo mid else search mid hi in
+  let limit=search 0 Derive.default_max_work in
+  check (limit>1 && not (accepted (limit-1)) && accepted limit) "verification cutoff";
+  let reject label candidate =
+    check (candidate<>proof) ("ineffective change to "^label);
+    check (indexed candidate=Ok false) ("indexed verifier accepted "^label);
+    check (direct candidate=Ok false) ("source verifier accepted "^label);
+    check (Evidence.check query (D.Rule_rounds candidate)=Error Evidence.Invalid)
+      ("saved evidence accepted "^label) in
+  let first=List.hd proof.rounds in
+  reject "trailing round" {proof with rounds=proof.rounds @ [first]};
+  let replace i x = List.mapi (fun j orig -> if i=j then x else orig) in
+  let invalid = Ground_terms.Classes (Signed_terms.Impossible (-1,Fails 0)) in
+  let corrupt submit (answer:Ground_terms.answer) = match answer with
+    | Inconsistent _ -> submit "false conflict" (Inconsistent invalid)
+    | Compared c ->
+        (* Each direction must fail on its own. A two-way swap alone
+           could stop on the first error and hide an unchecked side. *)
+        submit "wrong denial evidence" (Compared {c with positive=c.negative});
+        submit "wrong query evidence" (Compared {c with negative=c.positive});
+        submit "false positive proof" (Compared {c with positive=Closed invalid});
+        submit "false negative proof" (Compared {c with negative=Closed invalid});
+        submit "reversed evidence" (Compared {c with positive=c.negative;negative=c.positive});
+        submit "missing owners" (Compared {c with base={c.base with rows=[]}}) in
+  corrupt (fun label answer -> reject label {proof with answer}) proof.answer;
+  List.iteri (fun i (round:R.round) ->
+      let submit label r = reject label {proof with rounds=replace i r proof.rounds} in
+      if round.alternatives<>[] then
+        submit "missing alternative" {round with alternatives=[]};
+      (match round.consistency with
+       | Model m when m.tuples<>[] ->
+           submit "missing tuples" {round with consistency=Model {m with tuples=[]}}
+       | _ -> ());
+      List.iteri (fun j (key,a) ->
+          corrupt (fun label altered ->
+              submit label {round with answers=replace j (key,altered) round.answers}) a)
+        round.answers)
+    proof.rounds;
+  check (accepted limit) "altered proof changed later verification"
+
 let () =
+  test "both verifiers reject changed evidence and recover at the same work limit" (fun () ->
+      let source="@term B\n@term C\n±a*+A\n±a*−D\n±a*+b*" in
+      let steps=Rule_syntax.[{body=["±?x+A"];head="±?x+B"};
+                             {body=["±?x+B"];head="±?x+C"};
+                             {body=["±?x+A";"±?x−D"];head="±?x+B"}] in
+      List.iter (fun mode ->
+          review_proof mode source steps "±b*+C";
+          review_proof mode (source^"\n±b*−A") steps "±b*+C";
+          review_proof mode (graph^"\n±a*+(Edge±b*)\n±b*−a*\n±b*+(+A−B)")
+            [List.hd rules] "±b*+(Path±a*)";
+          review_proof mode "@term A\n@object a*" [] "±a*+A")
+        R.[Acyclic;Recursive;Incremental]);
   test "ordered dependencies, roles, stable positions and assignment counts" (fun () ->
       let reversed = Rule_syntax.{body=["±?y+(Edge₂₁±?x)"];head="±?x+(Path±?y)"} in
       let source = graph^"\n±a*+(Edge±b*)" in
@@ -68,6 +137,29 @@ let () =
       (match plan ~max_work:(p.planning_work-1) () with
        | Error {kind=Resource_limit;_} -> ()
        | _ -> failwith "short allowance published a plan"));
+  test "empty, fixed and large assignment spaces keep counts and input order" (fun () ->
+      let source="@term A\n@term B" and goal="−A+A" in
+      let plan source rules = ok (R.plan ~mode:Incremental ~source ~rules ~goal ()) in
+      let single p = match p.R.components with
+        | [[r]] -> r | _ -> failwith "expected a single planned rule" in
+      let copy=Rule_syntax.{body=["±?x+A"];head="±?x+B"} in
+      let empty=plan source [copy] in
+      check (empty.catalog_size=0 && empty.total_assignments=0 && (single empty).assignments=0)
+        "an empty catalog cannot supply a variable";
+      let source=source^"\n±a*+A\n±a*−b*" in
+      let fixed=Rule_syntax.{body=["±a*+A";"±a*−b*"];head="±a*+B"} in
+      let p=plan source [fixed] in
+      check (p.total_assignments=1 && (single p).assignments=1 &&
+             (single p).stable_conditions=[1;2]) "fixed assignment or stable input order";
+      let n=Sys.int_size-2 in
+      let body=List.init n (fun i -> Printf.sprintf "±?x%d+A" i) in
+      let wide=Rule_syntax.{body;head="±a*+B"} in
+      let p=plan source [wide] in
+      check (p.total_assignments=1 lsl n && (single p).assignments=p.total_assignments)
+        "planning truncated a representable product";
+      match R.plan ~mode:Incremental ~source ~rules:[wide;wide] ~goal () with
+      | Error {kind=Resource_limit;_} -> ()
+      | _ -> failwith "overflowing sum of products");
   test "planning validates the same request and conservatively groups feedback" (fun () ->
       let refusal mode goal =
         match R.plan ~mode ~source:graph ~rules ~goal (), R.ask ~mode ~source:graph ~rules ~goal () with

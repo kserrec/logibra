@@ -87,6 +87,10 @@ let fixed_names (vocabulary : Atomic.vocabulary) width =
       fixed.(i + 1) <- Infer.is_fixed_ref (Atom { name; singular })) vocabulary.atoms;
   fixed
 
+(* Both replay paths reserve one requirement slot for the optional
+   assumption. Reusing an index still incurs the full preparation cost. *)
+let preparation_cost width premise_count = 3 * width + premise_count + 1
+
 (* A rule round can check many different models of exactly the same
    premises. Resolve atomic operands once, retaining source order, polarity
    and the cost of visiting both terms. Compound terms use the tree checker. *)
@@ -116,7 +120,7 @@ let indexed_points budget index rows =
 
 let index_model budget (vocabulary : Atomic.vocabulary) premises rows =
   let width = List.length vocabulary.atoms in
-  let preparation = 3 * width + List.length premises + 1 in
+  let preparation = preparation_cost width (List.length premises) in
   pay budget preparation;
   let fixed = fixed_names vocabulary width in
   let resolve key = Atomic.Atoms.find key vocabulary.indices in
@@ -129,7 +133,7 @@ let index_model budget (vocabulary : Atomic.vocabulary) premises rows =
               cost=2 + String.length a.name + String.length b.name}
     | _ -> Tree r
   in
-  let tests = Array.of_list (List.map index premises) in
+  let tests = Array.map index (Array.of_list premises) in
   let indexed = {vocabulary; fixed; tests; preparation} in
   if indexed_points budget indexed rows then Some indexed else None
 
@@ -210,10 +214,10 @@ let refutation budget vocabulary fixed requirements proof =
   follow !points proof
 
 let check budget (vocabulary : Atomic.vocabulary) premises assumption evidence =
-  let width = List.length vocabulary.atoms in
-  pay budget ((3 * width) + List.length premises + 1);
+  let width = List.length vocabulary.atoms and premise_count = List.length premises in
+  pay budget (preparation_cost width premise_count);
   let fixed = fixed_names vocabulary width in
-  let requirements = Array.make (List.length premises + 1) None in
+  let requirements = Array.make (premise_count + 1) None in
   requirements.(0) <- Option.map (fun (p, truth) -> requirement p truth) assumption;
   List.iteri (fun i p -> requirements.(i + 1) <- Some (requirement p true)) premises;
   match evidence with

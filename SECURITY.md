@@ -173,6 +173,17 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-23**. The [Phase 32 replay review](docs/test-audit-indexes.md)
+  checked round-local reuse and altered proofs. Both verification
+  paths rejected 1,262 changed certificates. Saved-record replay
+  rejected 837 changes with the original request intact. No change
+  to dependencies, lock or workflow permissions. Both manifests
+  passed lint. All 74 locked versions matched the switch and the
+  [previously checked advisory revision](https://github.com/ocaml/security-advisories/commit/46477496ea1e86f086371ce1a61ac67398a01b1b)
+  was still current. A pattern scan of the Phase 32 commit diffs
+  found no credential markers among the checked patterns. It cannot
+  exclude every kind of secret.
+
 - **2026-12-23**. The [Phase 31 review](docs/test-audit-programs.md)
   checked file types, input and output limits, terminal escaping,
   malformed records and proof substitution. A scan of 5,430 added

@@ -102,6 +102,8 @@ show which rules run together and how many assignments each can try.
 Indexing atomic operands reduced median time by 30.9–36.4% on the
 three [recursive workloads](docs/database-planning.md#replaying-a-rule-round).
 See [the checks and review](LOG.md#step-323).
+The [follow-up review](docs/test-audit-indexes.md) covers altered
+proofs, verification limits, assignment counts and allocation costs.
 **Next is [Step 33.1](#phase-33--operational-safety)**, consolidating
 limits and identifying which one stopped an operation.
 

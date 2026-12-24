@@ -4145,3 +4145,21 @@ OCaml 4.14.5. No runtime or test code changed.
   seven reader snapshot cases passed. The final benchmark and plan
   checks passed after review. No new dependency, inference rule or
   evidence format. Next is [Step 33.1](PLAN.md#phase-33--operational-safety).
+
+### Phase 32 follow-up review
+
+- The [review](docs/test-audit-indexes.md) checked 1,262 altered rule
+  certificates and 837 changes to saved records. All were rejected.
+  Both verification paths agreed on exact and insufficient budgets.
+  Independent review exposed a gap when only one direction of a
+  comparison was altered. Separate checks now catch that case and
+  the focused tests detect all 32 deliberate implementation changes.
+- Signed replay shares the preparation charge and builds the index
+  without an intermediate mapped list. The original benchmark output
+  and public interfaces matched. A single compound check still has
+  setup costs. Project builds identify the changed compiler source.
+- The final forced suite (118.17 seconds), both extended OCaml checks,
+  the frozen JavaScript checks and the installed package passed.
+  The [existing comparison deadline](docs/test-audit-indexes.md#existing-comparison-deadline)
+  was exceeded under load and passed on three lighter reruns with
+  the same executable. Next is [Step 33.1](PLAN.md#phase-33--operational-safety).
