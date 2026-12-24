@@ -88,8 +88,13 @@ command and JSON engine. [Checks and limits](LOG.md#step-302).
 The [follow-up review](docs/test-audit-explanations.md) covers proof
 selection through identities, scoped source locations and the tests
 that compare displayed evidence to native results.
-**Next is [Step 31.3](#phase-31--testable-programs)**, saving
-and checking answer and evidence snapshots.
+
+**Phase 31 is complete.** [Program tests](docs/program-tests.md)
+keep assertions separate from facts and compare answers and checked
+proofs against [versioned snapshots](docs/program-tests.md#answer-and-evidence-snapshots).
+See the [checks and review](LOG.md#step-313).
+**Next is [Step 32.1](#phase-32--indexes-and-planning)**, measuring
+compilation, grounding, enumeration, joins and recursion.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1340,9 +1345,11 @@ exact answer sets. [Checks](LOG.md#step-311).
 isolated assertions with located failures and machine results.
 [Checks](LOG.md#step-312).
 
-**31.3** Add versioned answer and evidence snapshots.
+**31.3 ✅ COMPLETE.** [Versioned answer and evidence snapshots](docs/program-tests.md#answer-and-evidence-snapshots)
+record passing suites and replay proofs against the live program and
+questions. [Checks and review](LOG.md#step-313).
 
-**Acceptance.** A test cannot support itself. A wrong claim, lost binding, changed
+**Acceptance. ✅ COMPLETE.** A test cannot support itself. A wrong claim, lost binding, changed
 completeness or invalid proof fails a fixture for the intended reason.
 
 ## Milestone IX — Scale, integrations and tools

@@ -4050,3 +4050,35 @@ OCaml 4.14.5. No runtime or test code changed.
   reordered unchecked names, a different refusal and malformed suites.
   All 56 command groups, 12 source-file groups and 203 engine checks
   passed. Next is [Step 31.3](PLAN.md#phase-31--testable-programs).
+
+### Step 31.3
+
+- Added [versioned snapshots](docs/program-tests.md#answer-and-evidence-snapshots)
+  and a [saved reader suite](examples/readers.snapshot.jsonl).
+  Recording buffers the whole output until every assertion passes.
+  Replay checks the current source and case, the observed answer and
+  the proof against the exact live request. A refusal has no proof.
+- Changing the saved verdict, exchanging proofs between queries,
+  changing a premise reference and changing only a checked record's
+  work count produced four distinct failures. A failed assertion and
+  an oversized snapshot each produced zero bytes on standard output.
+- Review found that the UTF-8 reader attached a private source line
+  to suite errors, general string trimming accepted form feeds and
+  the help omitted test failures from exit 1. The runner now keeps
+  just the diagnostic and location, recognizes JSON whitespace and
+  documents both uses of exit 1. Sorting object keys also exposed
+  two spurious answer failures. Answer objects compare by key,
+  unchecked names in order and checked proofs byte for byte.
+- A temporary installation matched the native engine on all 13 cases.
+  The readers returned five complete results, one partial scan and one
+  expected refusal. Their six reports used 95,403 work units and saved
+  15,214 evidence bytes in an 18,674-byte snapshot. All six disputed
+  cases completed in 27,256 units with 12,510 evidence bytes in a
+  15,374-byte snapshot. Median times over ten installed JSON comparisons
+  including process startup and proof replay were 10.60 ms and 7.61 ms
+  respectively. Each suite emitted identical reports across the ten runs.
+- Fresh independent review found no blocker. The build and final forced
+  Dune run passed in the local switch. The run took 154.50 seconds and
+  included 59 command groups, 203 engine checks, 79 evidence checks,
+  12 source-file groups and 16 safety checks. No inference rule changed.
+  Next is [Step 32.1](PLAN.md#phase-32--indexes-and-planning).

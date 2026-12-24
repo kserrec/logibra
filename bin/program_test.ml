@@ -78,38 +78,50 @@ let outcome_json : outcome -> Yojson.Safe.t = function
               "answers",`Assoc (List.map (fun (k,v) -> k,`String v) (Names.bindings r.answers));
               "unchecked",Support_view.strings r.unchecked]
 
-let render c observation reason =
+let render c entry observation reason =
   let line=c.at.span.start_pos.line and column=c.at.span.start_pos.column in
   let expected=outcome_json c.expected and actual=outcome_json observation.actual in
-  let json=`Assoc ["name",`String c.name;"method",`String (method_name c.operation);
+  let snapshot=match entry with
+    | Program_snapshot.Verify {at;_} -> ["snapshot_span",Runtime_json.source_span_json at.span]
+    | _ -> [] in
+  let json=`Assoc (["name",`String c.name;"method",`String (method_name c.operation);
                    "line",`Int line;"column",`Int column;"span",Runtime_json.source_span_json c.at.span;
                    "passed",`Bool (reason=None);
                    "reason",Runtime_json.option_json (fun s -> `String s) reason;
                    "expected",expected;"actual",actual;
-                   "work",Runtime_json.option_json (fun n -> `Int n) observation.work] in
-  let msg=match reason with
-    | None -> "PASS " ^ c.name
-    | Some why ->
+                   "work",Runtime_json.option_json (fun n -> `Int n) observation.work] @ snapshot) in
+  let msg=match reason,entry with
+    | None,_ -> "PASS " ^ c.name
+    | Some why,Verify {at;_} when expected=actual ->
+        Printf.sprintf "FAIL %s  %s  %s:%d  current %s" c.name why
+          at.path at.span.start_pos.line (Yojson.Safe.to_string actual)
+    | Some why,_ ->
         Printf.sprintf "FAIL %s  %s  expected %s  got %s" c.name why
           (Yojson.Safe.to_string expected) (Yojson.Safe.to_string actual) in
   let escape=Terminal_field.escape_terminal_field in
   let human=Printf.sprintf "%s:%d:%d  %s" (escape c.at.path) line column (escape msg) in
   human,json
 
-let run loaded path =
+let run mode loaded path =
   let cases=load path in
+  let entries,buffer=Program_snapshot.prepare mode loaded cases in
   let failed=ref 0 and remaining=ref (8 * Safe.max_program_bytes) in
-  let lines,results=List.split (List.map (fun c ->
+  let lines,results=List.split (List.map2 (fun c entry ->
       let observation=evaluate loaded c in
-      let reason=mismatch c observation.actual in
+      let reason=match mismatch c observation.actual with
+        | Some _ as mismatch -> mismatch
+        | None -> Program_snapshot.compare entry c (outcome_json observation.actual) observation.checked in
       if reason<>None then incr failed;
-      let human,json=render c observation reason in
+      let human,json=render c entry observation reason in
       remaining:= !remaining - String.length human - String.length (Yojson.Safe.to_string json);
       if !remaining<0 then limit c.at "Test report exceeds the display limit";
-      human,json) cases) in
+      human,json) cases entries) in
   let passed=List.length cases - !failed in
   let status=if !failed=0 then Command_status.Success else Test_failed in
   let summary=Printf.sprintf "%d passed, %d failed" passed !failed in
-  status,String.concat "\n" (lines @ [summary]),
+  let snapshot=match mode with
+    | Program_snapshot.Compare file -> ["snapshot",`String file;"snapshot_schema",`String Program_snapshot.schema]
+    | Plain | Record -> [] in
+  buffer,status,String.concat "\n" (lines @ [summary]),
   ["suite",`String path;"test_schema",`String schema;"passed",`Int passed;
-   "failed",`Int !failed;"tests",`List results]
+   "failed",`Int !failed;"tests",`List results] @ snapshot

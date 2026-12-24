@@ -74,7 +74,8 @@ Other commands default to human-readable output.
 
 ```text
 tfl check [--json] FILE.tfl
-tfl test [--json] FILE.tfl SUITE.jsonl
+tfl test [--json] [--snapshot SAVED.jsonl] FILE.tfl SUITE.jsonl
+tfl test --record FILE.tfl SUITE.jsonl
 tfl check [--json] [--max-work N] [--project] PATH/logibra.json
 tfl build [--json] [--max-work N] [--project] PATH/logibra.json
 tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
@@ -113,6 +114,12 @@ Run a [separate assertion suite](program-tests.md) against a single
 compiled program. The runner reports the assertion's location and the
 specific comparison that failed. It never compiles the expectations
 as facts. A completed suite returns a `tests` array in JSON mode.
+
+Use `--record` to write [answers and checked evidence](program-tests.md#answer-and-evidence-snapshots)
+to standard output after all assertions pass. The snapshot contains
+the full program including comments. Redirect only to a new file.
+Use `--snapshot` to compare a later run and replay its saved evidence.
+A failed assertion or snapshot comparison exits 1.
 
 ### Saving and replaying evidence
 
@@ -435,10 +442,10 @@ failure record, and exits with status `2` or `4`.
 
 | Status | Name | Meaning |
 |---:|---|---|
-| `0` | `success` | The file checked, a project checked or built, rendering succeeded, a query received positive support or a named enumeration completed without conflict. A support selection finished or a complete integrity scan found no violations. |
+| `0` | `success` | The file checked, all tests passed, a project checked or built, rendering succeeded, a query received positive support or a named enumeration completed without conflict. A support selection finished or a complete integrity scan found no violations. |
 | `1` | `logical-non-entailment` | A complete query method established the contradictory or found support for neither side, or the compared propositions disagree. |
-| `1` | `test-failed` | A suite ran and at least one assertion failed. |
-| `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, or proposition input failed. |
+| `1` | `test-failed` | A suite ran and at least one assertion or snapshot comparison failed. |
+| `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, proposition, suite or snapshot input failed, or the test runner exceeded a limit. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
 | `5` | `conflict` | `ask`, `signed-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. A direct `support` question found both signs and returns both proofs. A completed integrity scan found one or more violations. |

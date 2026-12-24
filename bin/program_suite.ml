@@ -33,7 +33,9 @@ let limit at = fail at File.Resource_limit
 let read path =
   if not (Filename.check_suffix path ".jsonl") then
     problem path File.File "Expected a .jsonl file";
-  match File.read_text path with Ok s -> s | Error e -> raise (Problem e)
+  match File.read_text path with
+  | Ok s -> s
+  | Error e -> raise (Problem {e with source_line=None})
 
 (* Keep offsets in the whole file. Ignore empty lines and leading JSON
    whitespace while locating a record. Never echo a possibly private line. *)
@@ -48,11 +50,15 @@ let records path =
       let last = Option.value ~default:n (String.index_from_opt text first '\n') in
       let raw = String.sub text first (last-first) in
       let width = Source.codepoint_length raw in
-      let line_text = String.trim raw in
+      let whitespace = function ' ' | '\t' | '\r' -> true | _ -> false in
+      let rec start i = if i<last && whitespace text.[i] then start (i+1) else i in
+      let left = start first in
+      let rec stop i = if i>left && whitespace text.[i-1] then stop (i-1) else i in
       let acc =
-        if line_text="" then acc
+        if left=last then acc
         else
-          let indent = String.index raw line_text.[0] in
+          let line_text = String.sub text left (stop last-left) in
+          let indent = left-first in
           let span = Source.span_on_line ~line ~line_offset:offset ~column_offset:indent
               (Source.range ~start_offset:0 ~end_offset:(Source.codepoint_length line_text)) in
           ({path;span},line_text)::acc in
@@ -72,6 +78,7 @@ let parse at text : Yojson.Safe.t =
       else if not (List.mem ch [' ';'\t';'\r']) then (
         (match ch with
          | '"' -> quoted:=true
+         | c when Char.code c<32 -> bad at "Unexpected control character in JSON"
          | '/' -> bad at "Comments are not part of JSON"
          | ':' when !previous<>'"' -> bad at "Expected a quoted JSON key"
          | '{' | '[' -> incr depth; if !depth>8 then limit at "JSON input is too deep"

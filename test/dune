@@ -362,7 +362,8 @@
  (modules test_tfl_command)
  (libraries tfl_cli_support tfl_repl_support test_support yojson unix)
  (deps ../bin/tfl_command.exe ../examples/readers.tfl
-  ../examples/readers.test.jsonl ../examples/disputed.tfl ../examples/disputed.test.jsonl
+  ../examples/readers.test.jsonl ../examples/readers.snapshot.jsonl
+  ../examples/disputed.tfl ../examples/disputed.test.jsonl
   ../examples/reading_club/logibra.json ../examples/reading_club/people.tfl
   ../examples/reading_club/club/main.tfl ../examples/reading_club/club/members.tfl))
 

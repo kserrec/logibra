@@ -32,7 +32,8 @@ module Session = Tfl.Session
 let usage =
   {|Usage:
   tfl check [--json] FILE.tfl
-  tfl test [--json] FILE.tfl SUITE.jsonl
+  tfl test [--json] [--snapshot SAVED.jsonl] FILE.tfl SUITE.jsonl
+  tfl test --record FILE.tfl SUITE.jsonl
   tfl check [--json] [--max-work N] [--project] PATH/logibra.json
   tfl build [--json] [--max-work N] [--project] PATH/logibra.json
   tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
@@ -57,13 +58,14 @@ special characters.
 
 Evidence writes the entire source and proof as JSON. Replay reads one
 record on standard input. Success means the evidence checked.
+Test --record writes the entire source, answers and proofs to stdout.
 
 Projects require an explicit logibra.json path. Build --json emits the
 linked program, including private declarations and rules, on stdout.
 
 Exit statuses:
   0  success
-  1  logical non-entailment
+  1  logical non-entailment or a failed test or snapshot comparison
   2  input, file, usage, or compile failure
   3  incomplete search
   4  internal failure
@@ -1189,11 +1191,17 @@ let run_replay ~json max_work expected =
      "inputs",`String scope;"method",`String s.operation;"outcome",`String s.outcome;
      "bytes",`Int s.bytes]
 
-let run_tests ~json path suite =
+let run_tests ~json mode path suite =
   let operation="test" in
   let loaded=load_or_fail ~json operation path in
-  match Program_test.run loaded suite with
-  | status,human,fields ->
+  match Program_test.run mode loaded suite with
+  | Some buffer,Command_status.Success,_,_ ->
+      Buffer.output_buffer stdout buffer;
+      flush stdout
+  | Some _,status,human,_ ->
+      prerr_endline human;
+      exit (Command_status.exit_code status)
+  | None,status,human,fields ->
       emit_result ~json operation status human (file_field loaded :: fields)
   | exception Program_suite.Problem e ->
       emit_failure ~json operation (status_of_source_failures [e]) [source_diagnostic e]
@@ -1210,8 +1218,14 @@ let main () =
   | Ok (json, ([ "--help" ] | [ "-h" ])) ->
       emit_result ~json "help" Command_status.Success usage
         [ ("usage", `String usage) ]
-  | Ok (json, ["test";path;suite]) -> run_tests ~json path suite
-  | Ok (json, "test"::_) -> usage_failure ~json "expected test [--json] FILE.tfl SUITE.jsonl"
+  | Ok (false, ["test";"--record";path;suite]) ->
+      run_tests ~json:false Program_snapshot.Record path suite
+  | Ok (json, ["test";"--snapshot";saved;path;suite]) ->
+      run_tests ~json (Program_snapshot.Compare saved) path suite
+  | Ok (json, ["test";path;suite]) when path<>"--record" && path<>"--snapshot" ->
+      run_tests ~json Program_snapshot.Plain path suite
+  | Ok (json, "test"::_) ->
+      usage_failure ~json "expected test [--json] [--snapshot SAVED.jsonl] FILE.tfl SUITE.jsonl or test --record FILE.tfl SUITE.jsonl"
   | Ok (json, [ "check"; path ])
     when Filename.basename path <> "logibra.json" && path <> "--project" && path <> "--max-work" ->
       run_check ~json path

@@ -186,6 +186,9 @@ an unsupported question and a deliberately limited search.
 opam exec -- dune exec tfl -- test examples/readers.tfl examples/readers.test.jsonl
 ```
 
+The [saved reader example](docs/program-tests.md#answer-and-evidence-snapshots)
+also checks that each answer still has the same verifiable evidence.
+
 ## Which non-staff readers read a named book?
 
 Run the [reading-list example](docs/filters.md#run-the-example) from the checkout.

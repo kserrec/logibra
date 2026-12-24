@@ -275,6 +275,15 @@ let with_temp contents run = with_extension ".tfl" contents run
 let with_jsonl contents run = with_extension ".jsonl" contents run
 let suite cases = String.concat "\n" ({|{"schema":"logibra-tests-1"}|}::cases) ^ "\n"
 
+let example_file name =
+  let examples=if Sys.file_exists "../examples/readers.tfl" then "../examples" else "examples" in
+  Filename.concat examples name
+
+let read_text path =
+  let file=open_in_bin path in
+  Fun.protect ~finally:(fun () -> close_in file)
+    (fun () -> really_input_string file (in_channel_length file))
+
 let json output = Yojson.Safe.from_string output
 
 let json_records output =
@@ -376,9 +385,8 @@ let count_char text wanted =
 let () =
   test "test runs both published suites and reports all checked outcomes" (fun () ->
       let open Yojson.Safe.Util in
-      let examples=if Sys.file_exists "../examples/readers.tfl" then "../examples" else "examples" in
       List.iter (fun (base,count) ->
-          let path=Filename.concat examples base in
+          let path=example_file base in
           let args=[path^".tfl";path^".test.jsonl"] in
           let code,out,err=run_from_streams "." ("test"::"--json"::args) in
           let r=json out in
@@ -391,6 +399,85 @@ let () =
           let code,human=run_from "." ("test"::args) in
           check (code=0 && contains human (string_of_int count^" passed, 0 failed")) "summary")
         ["readers",7;"disputed",6]);
+  test "test snapshots pin checked evidence separately from answers" (fun () ->
+      let open Yojson.Safe.Util in
+      let source=example_file "readers.tfl" and tests=example_file "readers.test.jsonl" in
+      let code,raw,err=run_from_streams "." ["test";"--record";source;tests] in
+      check (code=0 && err="" && raw=read_text (example_file "readers.snapshot.jsonl"))
+        "versioned reader record changed";
+      let run saved=run_from_streams "." ["test";"--json";"--snapshot";saved;source;tests] in
+      with_jsonl raw (fun saved ->
+          let code,out,err=run saved in
+          check (code=0 && err="" && int_field "passed" (json out)=7) "snapshot replay";
+          let original=json_records raw in
+          let change row key value =
+            let records=List.mapi (fun i r ->
+                if row=i then `Assoc (List.map (fun (k,v) -> k,(if k=key then value else v)) (to_assoc r))
+                else r) original in
+            replace_file saved (String.concat "\n" (List.map Yojson.Safe.to_string records)^"\n") in
+          let assert_failure row key value reason =
+            change row key value;
+            let code,out,err=run saved in
+            let result=json out in
+            let item=member "tests" result |> index (row-1) in
+            check (code=1 && err="" && int_field "failed" result=1 &&
+                   member "reason" item=`String reason &&
+                   (member "snapshot_span" item |> member "start" |> member "line")=`Int (row+1))
+              ("snapshot mutation missed "^reason) in
+          let proof i=List.nth original i |> member "evidence" in
+          let original_proof=proof 2 |> to_string in
+          let altered_proof before after =
+            let rec change : Yojson.Safe.t -> Yojson.Safe.t = function
+              | x when x=before -> after
+              | `List xs -> `List (List.map change xs)
+              | `Assoc xs -> `Assoc (List.map (fun (k,v) -> k,change v) xs)
+              | x -> x in
+            let edited=json original_proof |> change |> Yojson.Safe.to_string in
+            check (edited<>original_proof) "proof editing missed its target";
+            edited in
+          let forged=altered_proof (`List [`String "Fails";`Int 1]) (`List [`String "Fails";`Int 99]) in
+          assert_failure 2 "evidence" (`String forged) "invalid_evidence";
+          let code,human=run_from "." ["test";"--snapshot";saved;source;tests] in
+          check (code=1 && contains human (saved^":3") && contains human "invalid_evidence"
+                 && not (contains human forged)) "unlocated or exposed proof";
+          assert_failure 2 "answer" (`String "no") "snapshot_answer_changed";
+          assert_failure 2 "query" (`String "±Ben*+Reader") "snapshot_case_changed";
+          assert_failure 2 "evidence" (proof 3) "evidence_request_changed";
+          assert_failure 2 "evidence" (`String (altered_proof (`Int 9600) (`Int 9601))) "evidence_changed";
+          assert_failure 2 "evidence" (`String (altered_proof (`String "logibra-evidence-1")
+                                                (`String "future"))) "incompatible_evidence";
+          assert_failure 2 "evidence" `Null "invalid_evidence";
+          assert_failure 7 "evidence" (proof 2) "invalid_evidence";
+          let answer i=List.nth original i |> member "answer" |> to_assoc in
+          let reorder (k,v) = if k="answers" then k,`Assoc (List.rev (to_assoc v)) else k,v in
+          change 5 "answer" (`Assoc (List.rev_map reorder (answer 5)));
+          let code,_,_=run saved in
+          check (code=0) "object field order changed a saved answer";
+          let reverse (k,v) = if k="unchecked" then k,`List (List.rev (to_list v)) else k,v in
+          assert_failure 6 "answer" (`Assoc (List.map reverse (answer 6))) "snapshot_answer_changed";
+          change 0 "source" (`String "-- different program");
+          let code,out,_=run saved in
+          check (code=1 && List.for_all (fun t -> member "reason" t=`String "snapshot_source_changed")
+                   (json out |> member "tests" |> to_list)) "accepted stale source";
+          change 0 "schema" (`String "unknown");
+          let code,out,_=run saved in
+          check (code=2 && member "tests" (json out)=`Null) "accepted incompatible snapshot";
+          replace_file saved (raw^"{}\n");
+          let code,out,_=run saved in
+          check (code=2 && member "tests" (json out)=`Null) "ignored extra snapshot row"));
+  test "record emits no prefix after a failed assertion or size limit" (fun () ->
+      let cases=suite [
+          {|{"name":"ok","method":"signed-consistency","expect":"consistent"}|};
+          {|{"name":"bad","method":"signed-ask","query":"±a*+A","expect":"no"}|}] in
+      with_jsonl cases (fun path -> with_temp "±a*+A" (fun source ->
+          let code,out,err=run_from_streams "." ["test";"--record";source;path] in
+          check (code=1 && out="" && contains err "wrong_verdict") "published failed fixture"));
+      let cases=suite [{|{"name":"valid","method":"signed-consistency","expect":"consistent"}|}] in
+      let source=String.concat "\n" (List.init 11 (fun _ -> "-- "^String.make 50000 'a')) in
+      with_jsonl cases (fun path -> with_temp source (fun program ->
+          let code,out,err=run_from_streams "." ["test";"--record";program;path] in
+          check (code=2 && out="" && contains err "snapshot exceeds" &&
+                 not (contains err "aaaaaaaaaa")) "oversized or leaked snapshot")));
   test "assertions cannot supply premises, introduce names or change subsequent tests" (fun () ->
       let open Yojson.Safe.Util in
       let cases=suite [
@@ -433,6 +520,20 @@ let () =
                      [`Null;`String "unexpected_binding";`String "missing_binding";`String "wrong_binding";
                       `String "wrong_coverage";`String "wrong_unchecked";`String "wrong_consistency"])
                 "collapsed set failure")) );
+  test "malformed suite and snapshot bytes retain locations without printing the line" (fun () ->
+      let open Yojson.Safe.Util in
+      let source=example_file "readers.tfl" and tests=example_file "readers.test.jsonl" in
+      with_jsonl " \nprivate line\255\n" (fun path ->
+          List.iter (fun args ->
+              let code,out,err=run_from_streams "." ("test"::"--json"::args) in
+              let e=json out |> member "errors" |> index 0 in
+              check (code=2 && err="" && member "source_line" e=`Null && member "line" e=`Int 2
+                     && member "source" e=`String path && not (contains out "private line"))
+                "machine diagnostic exposed input or lost location";
+              let code,human=run_from "." ("test"::args) in
+              check (code=2 && contains human (path^":2:") && not (contains human "private line"))
+                "human diagnostic exposed input or lost location")
+            [[source;path];["--snapshot";path;source;tests]]));
   test "test rejects invalid declarations and limits atomically" (fun () ->
       let open Yojson.Safe.Util in
       let valid={|{"name":"ok","method":"signed-consistency","expect":"consistent"}|} in
@@ -453,6 +554,8 @@ let () =
             {|{"name":"x","method":"signed-find","query":"±?x+A","expect":{"coverage":"work_limit","answers":{"a*":"yes"},"unchecked":["a*"]}}|};
             {|{"name":"x","method":"signed-find","query":"±?x+A","expect":{"coverage":"complete","answers":{"a*":"yes","a*":"no"}}}|}];
           invalid (suite []); invalid {|{"schema":"future"}|};
+          invalid ("\012" ^ suite [valid]); invalid (suite [valid ^ "\012"]);
+          invalid (suite ["\012";valid]);
           invalid (suite (List.init 17 (fun i -> Printf.sprintf
               {|{"name":"%d","method":"signed-consistency","expect":"consistent"}|} i)));
           invalid (String.make 1048577 ' ')));
@@ -1698,7 +1801,7 @@ let () =
           check (contains output fragment) ("help has " ^ fragment))
         [
           "0  success";
-          "1  logical non-entailment";
+          "1  logical non-entailment or a failed test or snapshot comparison";
           "2  input, file, usage, or compile failure";
           "3  incomplete search";
           "4  internal failure";

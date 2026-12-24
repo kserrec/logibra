@@ -92,6 +92,56 @@ for an unlocated failure. Acceptable classes are `lexical`, `syntactic`,
 Bad suite syntax, program compilation errors, runner limits, failed
 proof checks and internal failures cannot satisfy a refusal assertion.
 
+## Answer and evidence snapshots
+
+Check today's results against the [saved reader example](../examples/readers.snapshot.jsonl).
+
+```sh
+opam exec -- dune exec tfl -- test --snapshot examples/readers.snapshot.jsonl examples/readers.tfl examples/readers.test.jsonl
+```
+
+To save a new reference, use `test --record` with a **new destination**.
+The shell opens and truncates a redirected file before the command runs.
+Keep snapshots private. They contain the entire program, including
+comments, along with test names, queries, answers and proofs.
+
+```sh
+opam exec -- dune exec tfl -- test --record examples/readers.tfl examples/readers.test.jsonl > readers.new.jsonl
+```
+
+Recording writes a complete JSON Lines file to standard output only
+when every test passes. Failures go to standard error. Review the new
+file before replacing an existing reference. Use `--json` with a
+comparison to get a machine report. Recording has its own format.
+
+The first record contains `schema` set to `logibra-test-snapshots-1`
+and the exact program `source`. Each following record saves the case
+in suite order, with its `name`, `method`, `query` (null for consistency),
+effective `max_work`, `answer` and `evidence`. Evidence is the canonical
+[`logibra-evidence-1` record](evidence.md) encoded as a string. A refusal
+has a class and input label in its answer and null evidence.
+
+Comparison runs the live assertions first for each case. When a case
+passes, the runner checks the source, case inputs and recorded answer.
+Object field order is immaterial. The unchecked names must stay in
+order. The runner replays the saved proof against the live request
+and compares the proof bytes with the newly checked proof.
+
+| Reported reason | What changed |
+|---|---|
+| `snapshot_source_changed` | Program text, including comments or line endings |
+| `snapshot_case_changed` | Name, method, query, case order or work allowance |
+| `snapshot_answer_changed` | The saved observation, including coverage and bindings |
+| `evidence_request_changed` | The saved proof belongs to a different request |
+| `invalid_evidence` | A required proof is absent, fails verification or accompanies a refusal |
+| `incompatible_evidence` | The proof uses a different evidence version |
+| `evidence_changed` | The saved proof checks but its bytes differ from the current proof |
+
+A snapshot mismatch exits 1. The report identifies the assertion
+and its saved row. JSON adds `snapshot`, `snapshot_schema` and each
+test's `snapshot_span`. An unsupported snapshot version, malformed
+record structure, wrong row count or exhausted replay limit exits 2.
+
 ## Acceptance checks
 
 Run both supplied suites offline. Change Cal's expectation to `yes`
@@ -115,6 +165,8 @@ eight levels of JSON nesting and at most 32,768 entries in each list
 of expected or unchecked names. The sum of the case allowances cannot
 exceed 128,000,000 units, enough for 16 default cases. Set smaller
 limits for larger suites. An operation and its independent evidence
-check each use the case allowance. The combined human and JSON case
-displays have a separate eight MiB limit. Limits on the suite or its
-display produce an input error before any result is emitted.
+check each use the case allowance, as does replay of a saved proof.
+The complete snapshot is limited to one MiB. The combined human and
+JSON case displays have a separate eight MiB limit. Limits on the
+suite, snapshot or display produce an input error before any result
+is emitted.
