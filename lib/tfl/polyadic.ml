@@ -36,8 +36,8 @@ let round_trip ?where text span p result =
   let* written=Safe.guard ?where (fun () -> Notation.print_proposition p) in
   match Safe.parse ?where written with
   | Ok q when Ast.prop_eq p q -> Ok result
-  | Error {kind=(Resource_limit|Syntactic);_} ->
-      Error {(Safe.resource_failure ?where "Generated expression exceeds core byte or depth limits")
+  | Error {kind=(Resource_limit|Syntactic);message;_} ->
+      Error {(Safe.resource_failure ?where ("Generated expression: " ^ message))
              with span=Some span;source_line=Some text}
   | Error e -> Error e
   | Ok _ -> Error (Safe.unexpected ?where (Failure "Expression changed on printing"))

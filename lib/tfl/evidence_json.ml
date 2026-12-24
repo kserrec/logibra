@@ -1,15 +1,17 @@
 (* Structural limits apply to both in-memory certificates and the wire.
    In particular, a cyclic OCaml list must hit a limit before any verifier
    attempts structural equality. *)
-let maximum = 16 * 1024 * 1024
-let max_nodes = 1_000_000
-let max_depth = 4096
-exception Limit
+let maximum = Limits.evidence_bytes
+let max_nodes = Limits.evidence_nodes
+let max_depth = Limits.evidence_depth
+exception Limit of string
+let byte_limit () = raise (Limit "Evidence byte limit exceeded")
+let depth_limit () = raise (Limit "Evidence nesting limit exceeded")
 exception Invalid
 type limits = { mutable depth:int; mutable nodes:int }
 let limits () = {depth=0; nodes=max_nodes}
 let count l =
-  if l.nodes = 0 then raise Limit;
+  if l.nodes = 0 then raise (Limit "Evidence node limit exceeded");
   l.nodes <- l.nodes - 1
 
 type output = { budget:limits; mutable left:int; sink:string -> unit }
@@ -17,18 +19,18 @@ type 'a writer = output -> 'a -> unit
 let output left sink = {budget=limits ();left=min maximum left;sink}
 let enter s =
   count s.budget;
-  if s.budget.depth >= max_depth then raise Limit;
+  if s.budget.depth >= max_depth then depth_limit ();
   s.budget.depth <- s.budget.depth + 1
 let leave s = s.budget.depth <- s.budget.depth - 1
 let put s text =
   let n=String.length text in
-  if n>s.left then raise Limit;
+  if n>s.left then byte_limit ();
   s.left <- s.left-n;
   s.sink text
 let write_int s n = put s (string_of_int n)
 let write_bool s x = put s (string_of_bool x)
 let write_string s text =
-  if String.length text > s.left-2 then raise Limit;
+  if String.length text > s.left-2 then byte_limit ();
   if not (String.is_valid_utf_8 text) then raise Invalid;
   put s (Yojson.Basic.to_string (`String text))
 let write_tuple2 a b s (x,y) =
@@ -59,11 +61,11 @@ let write_Ground_terms_Relations_t s set =
 type input = { text:string; mutable pos:int; remaining:limits }
 type 'a reader = input -> 'a
 let input text =
-  if String.length text > maximum then raise Limit;
+  if String.length text > maximum then byte_limit ();
   {text;pos=0;remaining=limits ()}
 let start s =
   count s.remaining;
-  if s.remaining.depth >= max_depth then raise Limit;
+  if s.remaining.depth >= max_depth then depth_limit ();
   s.remaining.depth <- s.remaining.depth + 1
 let stop s = s.remaining.depth <- s.remaining.depth - 1
 let peek s =

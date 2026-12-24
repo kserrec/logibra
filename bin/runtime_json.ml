@@ -24,19 +24,57 @@ let escape_invalid_utf8 text =
   copy 0;
   Buffer.contents escaped
 
-let rec json_with_valid_utf8 (json : Yojson.Safe.t) : Yojson.Safe.t =
-  match json with
-  | `String text -> `String (escape_invalid_utf8 text)
-  | `Assoc fields ->
-      `Assoc
-        (List.map
-           (fun (name, value) ->
-             (escape_invalid_utf8 name, json_with_valid_utf8 value))
-           fields)
-  | `List values -> `List (List.map json_with_valid_utf8 values)
-  | (`Null | `Bool _ | `Int _ | `Intlit _ | `Float _) as scalar -> scalar
+exception Too_deep
+exception Output_limit
 
-let to_string json = Yojson.Safe.to_string (json_with_valid_utf8 json)
+(* Enforce nesting before recursive JSON decoding. Strings may contain
+   arbitrary delimiters. Do not let extended JSON comments mask brackets. *)
+let parse text =
+  let depth = ref 0 and quoted = ref false and escaped = ref false in
+  String.iter (fun c ->
+      if !quoted then (
+        if !escaped then escaped := false
+        else if c='\\' then escaped := true
+        else if c='"' then quoted := false)
+      else match c with
+        | '"' -> quoted := true
+        | '[' | '{' | '(' | '<' ->
+            incr depth;
+            if !depth > Tfl.Limits.request_depth then raise Too_deep
+        | ']' | '}' | ')' | '>' ->
+            decr depth;
+            if !depth<0 then raise (Yojson.Json_error "Unexpected closing delimiter")
+        | '/' -> raise (Yojson.Json_error "Expected JSON without comments")
+        | _ -> ()) text;
+  Yojson.Safe.from_string text
+
+let depth_message = Printf.sprintf "JSON request exceeds %d levels of nesting" Tfl.Limits.request_depth
+let output_message = Printf.sprintf "Reply exceeds the %d-byte output limit" Tfl.Limits.reply_bytes
+
+(* Bound the accumulated wire representation before publication, including
+   field names, separators and escapes. Yojson still encodes every scalar. *)
+let to_string ?(max_bytes=Tfl.Limits.reply_bytes) json =
+  let limit = min max_bytes Tfl.Limits.reply_bytes in
+  let buffer = Buffer.create 256 in
+  let reserve n = if n > limit - Buffer.length buffer then raise Output_limit in
+  let put text = reserve (String.length text); Buffer.add_string buffer text in
+  let string text =
+    reserve (String.length text);
+    put (Yojson.Safe.to_string (`String (escape_invalid_utf8 text))) in
+  let items write xs =
+    List.iteri (fun i v -> if i>0 then put ","; write v) xs in
+  let rec emit (value:Yojson.Safe.t) = match value with
+    | `String text -> string text
+    | `Assoc fields ->
+        put "{";
+        items (fun (name,v) -> string name; put ":"; emit v) fields;
+        put "}"
+    | `List values -> put "["; items emit values; put "]"
+    | (`Null | `Bool _ | `Int _ | `Intlit _ | `Float _) as scalar ->
+        put (Yojson.Safe.to_string scalar)
+  in
+  emit json;
+  Buffer.contents buffer
 let option_json convert = function Some value -> convert value | None -> `Null
 
 let source_position_json (position : Tfl.Source.position) =

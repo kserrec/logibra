@@ -24,11 +24,12 @@ They must not use the low-level parser and inference modules directly. Those low
 remain available to trusted OCaml callers and do not independently promise
 hostile-input resource isolation.
 
-The guarded boundaries enforce these limits:
+The [operational limits](docs/operational-safety.md) also cover search,
+grounding, recursion, proof size and output. The guarded input limits follow.
 
 | Boundary | Limit | Refusal |
 |---|---:|---|
-| One JSON-lines request | 1,048,576 bytes | Protocol error with class `resource_limit`; the rest of the line is drained so later requests remain synchronized |
+| One JSON-lines request | 1,048,576 bytes and 64 levels | Protocol error with class `resource_limit`; the rest of the line is drained so later requests remain synchronized |
 | One proposition source | 65,536 bytes | `resource_limit` |
 | One argument | 1,024 premises and 1,048,576 combined source bytes | `resource_limit` attributed to `argument` |
 | One program | 1,048,576 bytes total, 65,536 bytes per line, 10,000 physical lines, and 1,024 parsed entries including declarations | `resource_limit` |

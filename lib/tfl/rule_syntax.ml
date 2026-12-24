@@ -242,8 +242,8 @@ let validate_fields iter =
   let count = ref 0 and left = ref Safe.max_argument_bytes in
   let field s =
     incr count;
-    if !count > Safe.max_argument_premises || String.length s > !left then
-      Safe.refuse_limit "Rule fields exceed the argument limits";
+    if !count > Safe.max_argument_premises then Safe.refuse_limit "Rule field count exceeds the premise limit";
+    if String.length s > !left then Safe.refuse_limit "Rule fields exceed the argument byte limit";
     left := !left - String.length s in
   iter field
 
@@ -256,7 +256,7 @@ let prepare budget ctx sources =
   let rules = List.mapi (parse_rule budget ctx) sources in
   let instances = List.fold_left (fun total rule ->
       let count,_ = get (Binding_space.product ~where:rule.output.where ctx.catalog rule.variables) in
-      if count > max_int-total then Safe.refuse_limit "Too many rule instances";
+      if count > Limits.assignments-total then Safe.refuse_limit "Too many rule instances";
       total + count) 0 rules in
   {context=ctx;rules;instances}
 

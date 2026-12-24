@@ -49,8 +49,8 @@ type vocabulary = {
   names : Atomic.atom list;
   bound : int;
 }
-let point_limit = 32
-let term_limit = 4096
+let point_limit = Limits.binary_points
+let term_limit = Limits.binary_terms
 let count_term b count =
   incr count;
   if !count > term_limit then

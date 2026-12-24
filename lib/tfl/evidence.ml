@@ -13,9 +13,12 @@ let summary t =
   let operation,outcome=Evidence_display.describe t.evidence in
   {operation;outcome;source_id=t.source_id;bytes=t.bytes}
 
+let exhausted message = Error (Failure (Safe.resource_failure ~where:"evidence" message))
+
 let guard f =
   try f () with
-  | J.Limit | Stack_overflow -> Error Limit
+  | J.Limit message -> exhausted message
+  | Stack_overflow -> exhausted "Evidence traversal exhausted the stack"
   | J.Invalid -> Error Invalid
   | e -> Error (Failure (Safe.unexpected ~where:"evidence" e))
 
@@ -45,18 +48,17 @@ let verify ~max_work request evidence source_id bytes =
   match Evidence_check.check ~max_work request evidence with
   | Ok true -> Ok {request;evidence;source_id;bytes}
   | Ok false -> Error Invalid
-  | Error {kind=Resource_limit;_} -> Error Limit
   | Error f -> Error (Failure f)
 
-let check ?(max_work=Derive.default_max_work) request evidence =
+let check_detailed ?(max_work=Derive.default_max_work) request evidence =
   guard (fun () ->
-      if max_work < 1 then Error Limit else
+      if max_work < 1 then exhausted "No verification work available" else
       let source_id,bytes=inspect request evidence in
       verify ~max_work request evidence source_id bytes)
 
-let export ?(max_bytes=J.maximum) (t:t) =
+let export_detailed ?(max_bytes=J.maximum) (t:t) =
   guard (fun () ->
-      if t.bytes>max_bytes then raise J.Limit;
+      if t.bytes>max_bytes then J.byte_limit ();
       let b=Buffer.create t.bytes in
       let s=J.output max_bytes (Buffer.add_string b) in
       J.put s prefix;
@@ -68,9 +70,10 @@ let export ?(max_bytes=J.maximum) (t:t) =
       J.put s "}";
       Ok (Buffer.contents b))
 
-let replay ?(max_work=Derive.default_max_work) ?(max_bytes=J.maximum) ?expected text =
+let replay_detailed ?(max_work=Derive.default_max_work) ?(max_bytes=J.maximum) ?expected text =
   guard (fun () ->
-      if max_work<1 || String.length text>max_bytes then raise J.Limit;
+      if max_work<1 then raise (J.Limit "No verification work available");
+      if String.length text>max_bytes then J.byte_limit ();
       let s=J.input text in
       J.expect s "{\"schema\":";
       if J.read_string s <> schema then Error Incompatible else (
@@ -95,3 +98,13 @@ let replay ?(max_work=Derive.default_max_work) ?(max_bytes=J.maximum) ?expected 
           J.expect s "}";
           if s.pos<>String.length text then raise J.Invalid;
           verify ~max_work request evidence id s.pos)))
+
+(* Keep the original error type and behavior for existing callers. *)
+let compact = function
+  | Error (Failure {Safe.kind=Resource_limit;_}) -> Error Limit
+  | result -> result
+
+let check ?max_work request evidence = compact (check_detailed ?max_work request evidence)
+let export ?max_bytes t = compact (export_detailed ?max_bytes t)
+let replay ?max_work ?max_bytes ?expected text =
+  compact (replay_detailed ?max_work ?max_bytes ?expected text)

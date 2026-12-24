@@ -78,17 +78,18 @@ let scan ?limits budget file site cps start =
   let refs = ref [] and body = ref [] and arrow = ref false in
   let first = ref (skip cps ~space:true start) and delta = ref 0 in
   let rule = Option.is_some limits in
-  let too_large () =
+  let too_large reason =
     let at = part site cps !first (min n (!first+1)) in
-    fail at Resource_limit "Linked rule fields exceed the argument limits" in
+    fail at Resource_limit ("Linked rule fields exceed the " ^ reason ^ " limit") in
   let begin_field () = Option.iter (fun left ->
-      if left.fields_left=0 || left.bytes_left=0 then too_large ();
+      if left.fields_left=0 then too_large "count";
+      if left.bytes_left=0 then too_large "byte";
       left.fields_left <- left.fields_left - 1) limits in
   let emit text =
     if Buffer.length buffer + String.length text > Safe.max_source_bytes then
       fail site Resource_limit "Qualified field exceeds 65536 bytes";
     Option.iter (fun left ->
-        if String.length text > left.bytes_left then too_large ();
+        if String.length text > left.bytes_left then too_large "byte";
         left.bytes_left <- left.bytes_left - String.length text) limits;
     Buffer.add_string buffer text in
   let finish stop =
@@ -142,7 +143,7 @@ let scan ?limits budget file site cps start =
       scan !first)
     else (
       if j>i then emit (slice cps i j);
-      Option.iter (fun left -> if left.bytes_left=0 then too_large ()) limits;
+      Option.iter (fun left -> if left.bytes_left=0 then too_large "byte") limits;
       if rule && cps.(j)=0x3f then (
         let rec variable k =
           if k<n && (Notation.is_ascii_letter cps.(k) || Notation.is_ascii_digit cps.(k)
@@ -265,9 +266,10 @@ let link budget files =
   let add line text =
     let at = site_of_line line in
     incr count;
-    if !count>Safe.max_program_propositions || String.length text>Safe.max_source_bytes
-       || Buffer.length source + String.length text + (if !count=1 then 0 else 1)
-          > Safe.max_program_bytes then fail at Resource_limit "Linked program exceeds the limits";
+    if !count>Safe.max_program_propositions then fail at Resource_limit "Linked program entry limit exceeded";
+    if String.length text>Safe.max_source_bytes then fail at Resource_limit "Linked line byte limit exceeded";
+    if Buffer.length source + String.length text + (if !count=1 then 0 else 1)
+          > Safe.max_program_bytes then fail at Resource_limit "Linked program byte limit exceeded";
     remember (Printf.sprintf "line %d" !count) (Written at);
     if !count>1 then Buffer.add_char source '\n';
     Buffer.add_string source text;

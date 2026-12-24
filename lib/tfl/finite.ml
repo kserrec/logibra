@@ -4,7 +4,7 @@ open Finite_structure
 open Answer_policy
 
 let profile="finite-universe-0.1"
-let max_cases=131072
+let max_cases=Limits.finite_cases
 type position = Member of Atomic.atom * int | Edge of Ground_terms.relation * int list
 type space = { size:int; names:Atomic.atom list; bits:position list; count:int }
 type witness = { rank:int; structure:t }
@@ -154,7 +154,7 @@ let find ?(limit=Derive.default_max_work) ~size ~premises ~query ~select () =
         if not (replay b universe context Base base) then failwith "Finite base replay failed";
         let emit values text =
           if source_bytes+String.length text>Safe.max_argument_bytes then
-            raise (Refuse (Safe.resource_failure "Expanded argument too large"));
+            raise (Refuse (Safe.resource_failure "Expanded argument exceeds the argument byte limit"));
           let goal=require (parse ~where:"query" (Scoped.Plain text)) in
           ignore (require (symbols b (goal::ps)));
           let argument={context with goal} in

@@ -180,7 +180,8 @@ let text input source =
   if String.length source > Safe.max_argument_bytes then
     Error (Safe.resource_failure "Support request exceeds one MiB")
   else if String.starts_with ~prefix:"{" (String.trim source) then
-    match Yojson.Safe.from_string source with
+    match Runtime_json.parse source with
+    | exception Runtime_json.Too_deep -> Error (Safe.resource_failure Runtime_json.depth_message)
     | json -> request input json
     | exception _ -> Error {Safe.kind=Syntactic;message="Expected a JSON support request";
           pos=None;end_pos=None;span=None;where=Some "support request";source_line=None}

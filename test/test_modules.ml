@@ -157,25 +157,26 @@ let () =
       let many n = String.concat " & " (List.init n (fun _ -> "±?x+A")) in
       let rule n head = "@rule " ^ many n ^ " => " ^ head in
       let run source = put "main.tfl" source; simple root in
-      let limit result = refused "main.tfl" Resource_limit ~prefix:"Linked rule fields" result in
+      let limit reason result = refused "main.tfl" Resource_limit
+          ~prefix:("Linked rule fields exceed the "^reason^" limit") result in
       let prefix = main ^ "@term A\n" in
       ignore (ok (run (prefix ^ rule 1023 "±?x+A")));
       refused "main.tfl" Lexical (run (prefix ^ rule 1023 "@"));
-      limit (run (prefix ^ rule 1024 "@"));
-      limit (run (prefix ^ rule 1 "±?x+A\n" ^ rule 1022 "@"));
+      limit "count" (run (prefix ^ rule 1024 "@"));
+      limit "count" (run (prefix ^ rule 1 "±?x+A\n" ^ rule 1022 "@"));
       (* The written fields are short. Each A grows by over 2 KiB when linked. *)
       let prefix = header (String.make 2048 'B') ^ "@term A\n" in
       let large n =
         let rows = List.init n (fun _ -> rule 28 "±?x+A\n") in
         run (prefix ^ String.concat "" rows ^ rule 28 "@") in
       refused "main.tfl" Lexical (large 16);
-      limit (large 17);
+      limit "byte" (large 17);
       (* 512 linked fields at exactly 2048 bytes each. *)
       let prefix = header (String.make 2039 'B') ^ "@term A\n" in
       let rows = List.init 256 (fun _ -> rule 1 "±?x+A") in
       let full = prefix ^ String.concat "\n" rows in
       ignore (ok (run full));
-      List.iter (fun extra -> limit (run (full ^ extra))) ["@";" @";"\n@rule @"]));
+      List.iter (fun extra -> limit "byte" (run (full ^ extra))) ["@";" @";"\n@rule @"]));
   test "a shared dependency consumes one file but each written import consumes one edge" (fun () ->
     fixture (fun root put _ ->
       let id i = "N" ^ string_of_int i in

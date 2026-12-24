@@ -80,8 +80,9 @@ let restrictions b policy premises goal =
       let reserve s =
         incr count;
         remaining:= !remaining - String.length s;
-        if !remaining < 0 || !count>Safe.max_argument_premises then
-          Safe.refuse_limit "Required classes and premises exceed the argument limits" in
+        if !count>Safe.max_argument_premises then
+          Safe.refuse_limit "Required classes and premises exceed the premise count limit";
+        if !remaining < 0 then Safe.refuse_limit "Required classes and premises exceed the argument byte limit" in
       List.iter reserve fields;
       List.iter (fun p -> reserve (text p)) premises;
       let module Terms=Set.Make(struct type t=Ast.term let compare=compare end) in

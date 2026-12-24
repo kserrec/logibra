@@ -834,8 +834,10 @@ module Signed = struct
       | [] -> Ok (List.rev acc)
       | (rule, text) :: rest ->
           let where = Printf.sprintf "derivation line %d" n in
-          if n > Safe.max_program_propositions || String.length text > remaining then
-            Error (Safe.resource_failure ~where "Derivation exceeds the program limits")
+          if n > Safe.max_program_propositions then
+            Error (Safe.resource_failure ~where "Derivation exceeds the program entry limit")
+          else if String.length text > remaining then
+            Error (Safe.resource_failure ~where "Derivation exceeds the program byte limit")
           else
             let* () =
               Safe.guard ~where (fun () -> Derive.consume_work b (64 + String.length text))

@@ -28,9 +28,9 @@ let evaluate loaded c =
         {actual=Refusal (Safe.kind_name f.kind,f.where);checked=None;work=None}
     | Ok result ->
         let actual,work,proof=encode result in
-        match Evidence.check ~max_work request proof with
+        match Evidence.check_detailed ~max_work request proof with
         | Ok checked -> {actual;checked=Some checked;work=Some work}
-        | Error Limit -> limit c.at "Evidence verification exceeded its limit"
+        | Error (Failure {kind=Resource_limit;message;_}) -> limit c.at message
         | Error _ -> fail c.at File.Internal "The engine returned unverifiable evidence" in
   match c.operation with
   | Ask query ->
@@ -105,7 +105,7 @@ let render c entry ~actual ~work reason =
 let run mode loaded path =
   let cases=load path in
   let entries,buffer=Program_snapshot.prepare mode loaded cases in
-  let failed=ref 0 and remaining=ref (8 * Safe.max_program_bytes) in
+  let failed=ref 0 and remaining=ref Limits.test_report_bytes in
   let lines,results=List.split (List.map2 (fun c entry ->
       let observation=evaluate loaded c in
       let actual=outcome_json observation.actual in

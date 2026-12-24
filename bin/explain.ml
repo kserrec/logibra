@@ -123,7 +123,8 @@ let from_text ?limit ~program_source mode program source =
   if String.length source>Safe.max_argument_bytes then
     Error (Safe.resource_failure "Explanation input exceeds one MiB")
   else if String.starts_with ~prefix:"{" (String.trim source) then
-    match Yojson.Safe.from_string source with
+    match Runtime_json.parse source with
+    | exception Runtime_json.Too_deep -> Error (Safe.resource_failure Runtime_json.depth_message)
     | json -> request ?limit ~program_source mode program json
     | exception _ -> run (fun _ -> bad "Expected a JSON explanation request")
   else request ?limit ~program_source mode program (`String source)

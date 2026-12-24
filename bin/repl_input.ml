@@ -10,9 +10,9 @@ type read_result =
   | Line_too_long
   | Display_limit
 
-let max_line_bytes = 1_048_576
-let max_history_bytes = 16 * 1_048_576
-let max_editor_output_bytes = 16 * 1_048_576
+let max_line_bytes = Tfl.Limits.request_bytes
+let max_history_bytes = Tfl.Limits.history_bytes
+let max_editor_output_bytes = Tfl.Limits.editor_bytes
 
 type history = {
   capacity : int;

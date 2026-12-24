@@ -120,7 +120,7 @@ let parse ~where written =
 let ( let* ) = Result.bind
 let bytes s=List.fold_left (fun n (_,text) -> n+String.length text) 0 (fields s)
 let inputs_pair parse parse_goal =
-  Statements.read_inputs ~bytes ~overflow:"Scoped argument too large" parse parse_goal
+  Statements.read_inputs ~bytes ~overflow:"Scoped argument exceeds the argument byte limit" parse parse_goal
 
 let inputs_with parse = inputs_pair parse parse
 let inputs = inputs_with parse

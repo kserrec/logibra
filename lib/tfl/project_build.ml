@@ -47,7 +47,7 @@ let reserve_output budget (linked:Module_link.t) data =
   Names.iter (fun path _ -> pay path) data
 
 let load_project budget path =
-  if String.length path>4096 then stop Resource_limit path "Manifest path exceeds 4096 bytes";
+  if String.length path>Limits.path_bytes then stop Resource_limit path "Manifest path exceeds 4096 bytes";
   let filename = Project_manifest.filename in
   if path<>filename && not (String.ends_with ~suffix:("/" ^ filename) path)
   then stop File path "Expected an explicit path to logibra.json";

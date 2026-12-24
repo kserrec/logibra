@@ -1203,4 +1203,14 @@ let () =
      member "integrity" limited=`String "incomplete" && member "checked" limited=`Int 1 &&
      member "total" limited=`Int 2 && member "violations" limited=`List [violation] &&
      (member "next" limited |> member "reason" |> member "class")=`String "resource_limit");
+  let nested n = {|{"cmd":"compile","program":"","unused":|} ^ String.make n '[' ^
+      {|"a\"[[[]]"|} ^ String.make n ']' ^ "}" in
+  let replies=run [nested 63;nested 64;nested 0] |> List.map Yojson.Safe.from_string in
+  (match replies with
+   | [a;b;c] ->
+       check "JSON nesting ignores escaped delimiters and recovers"
+         (member "ok" a=`Bool true && member "class" b=`String "resource_limit" &&
+          member "error" b=`String "JSON request exceeds 64 levels of nesting" &&
+          member "ok" c=`Bool true)
+   | _ -> failwith "lost request after JSON nesting refusal");
   Printf.printf "cli boundary: %d checks passed\n" !checks

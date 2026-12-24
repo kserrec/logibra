@@ -34,7 +34,7 @@ type work_budget = { limit : int; mutable remaining : int }
 
 exception Work_limit_exceeded of int
 
-let default_max_work = 8_000_000
+let default_max_work = Limits.work
 
 (* [prop_nodes] is the retained-tree size. Candidate construction costs more
    for a wide compound: Simp copies the remaining conjuncts once per dropped
@@ -87,7 +87,7 @@ let consume_work budget amount =
    Rules applied: IN, Contrap, Simp, Pass — guarded passives — (unary);
    DON both directions, Add (binary). [rules], when given, restricts to
    those rule names. *)
-let saturate ?(max_lines = 400) ?(max_work = default_max_work) ?work_budget
+let saturate ?(max_lines = Limits.search_lines) ?(max_work = default_max_work) ?work_budget
     ?rules ~size_cap
     (setup : (prop -> string -> int list -> int option) -> unit)
     (on_new_line : int -> sat_line -> (string -> int option) -> 'hit option) :

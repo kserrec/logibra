@@ -114,7 +114,7 @@ let normalize ?(data=false) budget ~at ~base target =
   let too_long limit =
     let kind = if data then "Data" else "Module" in
     fail at Resource_limit (kind ^ " path exceeds " ^ limit) in
-  if String.length target > 4096 then too_long "4096 bytes";
+  if String.length target > Limits.path_bytes then too_long "4096 bytes";
   Derive.consume_work budget (64 + String.length base + String.length target);
   if String.contains target '\\' || (not data && not (Filename.check_suffix target ".tfl"))
   then invalid ();
@@ -130,8 +130,8 @@ let normalize ?(data=false) budget ~at ~base target =
   let parent = if base="" then [] else List.tl (List.rev (String.split_on_char '/' base)) in
   let components = List.fold_left add parent (String.split_on_char '/' target) in
   let path = String.concat "/" (List.rev components) in
-  if String.length path > 4096 || List.length components > 128 then
-    too_long "4096 bytes or 128 components";
+  if String.length path > Limits.path_bytes then too_long "4096 bytes";
+  if List.length components > Limits.path_components then too_long "128 components";
   path
 
 external open_root : string -> Unix.file_descr = "logibra_open_root"
@@ -229,7 +229,7 @@ let parse budget ~lines ~edges path contents =
             | "@import" ->
                 if !body<>[] then fail at Syntactic "Imports must precede the module body";
                 incr edges;
-                if !edges>1024 then fail at Resource_limit "More than 1024 imports";
+                if !edges>Limits.imports then fail at Resource_limit "More than 1024 imports";
                 let name, target = import at cps last in
                 let target = normalize budget ~at ~base:path target in
                 (match Names.find_opt name !imports with
@@ -282,7 +282,7 @@ let traverse budget selection read_source =
         check file;
         if state=Visiting then reject Name_resolution ("Import cycle through " ^ path)
     | None ->
-        if Hashtbl.length files >= 128 then reject Resource_limit "More than 128 modules";
+        if Hashtbl.length files >= Limits.modules then reject Resource_limit "More than 128 modules";
         (* Reject the normalized path before opening it. A source error
            would otherwise quote bytes from a declared data file. *)
         (match Names.find_opt path data with
@@ -331,12 +331,13 @@ let load budget ~root ~entry =
    to a filesystem reader. Also reject duplicate, unreachable or reordered
    files. Their locations are part of the source identity. *)
 let restore budget ~entry sources =
-  if List.compare_length_with sources 128 > 0 then
+  if List.compare_length_with sources Limits.modules > 0 then
     stop Resource_limit entry "More than 128 modules";
   if normalize_entry budget entry <> entry then stop File entry "Noncanonical entry";
   let files = List.fold_left (fun files (path,text) ->
       Derive.consume_work budget (512 + String.length path + 2 * String.length text);
-      if String.length path > 4096 || not (String.is_valid_utf_8 text) then
+      if String.length path > Limits.path_bytes then stop Resource_limit entry "Saved module path exceeds 4096 bytes";
+      if not (String.is_valid_utf_8 text) then
         stop Lexical entry "Invalid saved module";
       Names.add path text files) Names.empty sources in
   let get ~remaining _ path =

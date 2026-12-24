@@ -77,7 +77,7 @@ let apply b sources goal current role rule =
   let text=print claim in
   match prepare b ~premises:[] ~goal:text with
   | Ok a when a.goal.claim=claim -> Some a.goal
-  | Error {kind=Resource_limit;_} -> Safe.refuse_limit "Generated counted line exceeds limits"
+  | Error {kind=Resource_limit;message;_} -> Safe.refuse_limit ("Generated counted line: " ^ message)
   | _ -> failwith "Generated counted line failed round trip"
 
 let aligned b first goal =

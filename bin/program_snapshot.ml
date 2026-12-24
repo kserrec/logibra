@@ -66,11 +66,12 @@ let export c checked =
   | Error _ -> fail c.at File.Internal "Cannot export checked test evidence"
 
 let verify c checked wire =
-  match Evidence.replay ~max_work:c.max_work ~expected:(Evidence.request checked) wire with
+  match Evidence.replay_detailed ~max_work:c.max_work ~expected:(Evidence.request checked) wire with
   | Ok _ -> if wire=export c checked then None else Some "evidence_changed"
   | Error Different_request -> Some "evidence_request_changed"
   | Error Incompatible -> Some "incompatible_evidence"
-  | Error Limit -> limit c.at "Snapshot evidence could not be checked within the limit"
+  | Error (Failure {kind=Resource_limit;message;_}) -> limit c.at message
+  | Error Limit -> limit c.at "Snapshot evidence exceeds the byte limit"
   | Error (Failure {kind=Internal;_}) -> fail c.at File.Internal "Internal evidence replay failure"
   | Error (Invalid | Failure _) -> Some "invalid_evidence"
 

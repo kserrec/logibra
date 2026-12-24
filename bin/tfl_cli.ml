@@ -17,7 +17,10 @@
    exit is reserved for the process being unable to run at all. *)
 
 let out (j : Yojson.Safe.t) =
-  print_string (Runtime_json.to_string j);
+  let reply = try Runtime_json.to_string j with Runtime_json.Output_limit ->
+    Runtime_json.to_string (`Assoc ["error",`String Runtime_json.output_message;
+                                   "class",`String "resource_limit"]) in
+  print_string reply;
   print_newline ();
   flush stdout
 
@@ -29,7 +32,7 @@ let error ?(fields = []) msg = `Assoc (("error", `String msg) :: fields)
    guard is meant to refuse. The reader retains at most [max_request_bytes]
    bytes and drains the remainder of an oversized line so the next request can
    still be processed. *)
-let max_request_bytes = 1_048_576
+let max_request_bytes = Tfl.Limits.request_bytes
 
 type request_line = End_of_input | Request of string | Request_too_large
 
@@ -258,7 +261,9 @@ let commands =
   ]
 
 let handle (line : string) : Yojson.Safe.t =
-  match Yojson.Safe.from_string line with
+  match Runtime_json.parse line with
+  | exception Runtime_json.Too_deep ->
+      error ~fields:["class",`String "resource_limit"] Runtime_json.depth_message
   | exception _ -> error "line is not valid JSON"
   | `Assoc _ as json -> (
       match string_field "cmd" json with

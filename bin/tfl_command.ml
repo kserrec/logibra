@@ -117,6 +117,7 @@ let output_json json =
   flush stdout
 
 let output_human text =
+  if String.length text > Tfl.Limits.reply_bytes then raise Runtime_json.Output_limit;
   print_string text;
   if text = "" || text.[String.length text - 1] <> '\n' then print_newline ();
   flush stdout
@@ -243,9 +244,10 @@ let emit_result ~json operation status human fields =
 let emit_failure ~json operation status diagnostics =
   if json then output_json (failure_json operation status diagnostics)
   else (
-    List.iter
-      (fun diagnostic -> prerr_endline (human_diagnostic ~operation diagnostic))
-      diagnostics;
+    let lines=List.map (human_diagnostic ~operation) diagnostics in
+    let bytes=List.fold_left (fun n s -> n+String.length s+1) 0 lines in
+    if bytes>Tfl.Limits.reply_bytes then raise Runtime_json.Output_limit;
+    List.iter prerr_endline lines;
     flush stderr);
   exit (Command_status.exit_code status)
 
@@ -1017,13 +1019,52 @@ let update_repl ~json session operation result =
         (List.map source_diagnostic failures);
       session
 
+let repl_step ~json path session line =
+  let loaded = Session.snapshot session in
+  match parse_repl_command line with
+  | Error message ->
+      emit_repl_failure ~json "command" Command_status.Input_failure
+        [ repl_usage_diagnostic message ];
+      Some session
+  | Ok Repl_empty -> Some session
+  | Ok Repl_quit ->
+      emit_repl_result ~json "quit" Command_status.Success "Goodbye."
+        [ ("reason", `String "command") ]; None
+  | Ok Repl_help ->
+      emit_repl_result ~json "help" Command_status.Success repl_help
+        [ ("usage", `String repl_help) ];
+      Some session
+  | Ok Repl_lines ->
+      show_lines ~json session;
+      Some session
+  | Ok (Repl_edit edit) ->
+      let operation = match edit with
+        | Add _ -> "add" | Replace _ -> "replace" | Retract _ -> "retract" in
+      Some (update_repl ~json session operation (Session.apply session edit))
+  | Ok Repl_reload ->
+      let result = Result.map Session.of_loaded (Tfl.Source_file.load path) in
+      Some (update_repl ~json session "reload" result)
+  | Ok (Repl_request request) ->
+      let operation, input_label = request_labels request in
+      evaluate (Interactive session) request |> emit_repl_operation ~json ~operation ~input_label;
+      Some session
+  | Ok Repl_consistency ->
+      run_repl_consistency ~json session;
+      Some session
+  | Ok (Repl_signed_equivalence (left, right)) ->
+      signed_equivalence left right
+      |> emit_repl_operation ~json ~operation:"signed-equivalence" ~input_label:"equivalence";
+      Some session
+  | Ok (Repl_equivalence (left, right)) ->
+      run_repl_equivalence ~json loaded left right;
+      Some session
+
 let run_repl ~json path =
   let loaded = load_or_fail ~json "repl" path in
   let history = Repl_input.create_history () in
   let input_mode = Repl_input.input_mode ~json in
   emit_snapshot ~json "ready" loaded;
   let rec loop session =
-    let loaded = Session.snapshot session in
     match
       Repl_input.read_line history ~mode:input_mode ~prompt:"tfl> "
         ~display:escape_terminal_field
@@ -1058,44 +1099,15 @@ let run_repl ~json path =
         emit_repl_failure ~json "command" Command_status.Input_failure
           [ diagnostic ];
         loop session
-    | Repl_input.Line line -> (
-        match parse_repl_command line with
-        | Error message ->
+    | Repl_input.Line line ->
+        match repl_step ~json path session line with
+        | None -> ()
+        | Some next -> loop next
+        | exception Runtime_json.Output_limit ->
             emit_repl_failure ~json "command" Command_status.Input_failure
-              [ repl_usage_diagnostic message ];
+              [unlocated_diagnostic ~class_name:"resource_limit" ~source:"output"
+                 ~message:Runtime_json.output_message];
             loop session
-        | Ok Repl_empty -> loop session
-        | Ok Repl_quit ->
-            emit_repl_result ~json "quit" Command_status.Success "Goodbye."
-              [ ("reason", `String "command") ]
-        | Ok Repl_help ->
-            emit_repl_result ~json "help" Command_status.Success repl_help
-              [ ("usage", `String repl_help) ];
-            loop session
-        | Ok Repl_lines ->
-            show_lines ~json session;
-            loop session
-        | Ok (Repl_edit edit) ->
-            let operation = match edit with
-              | Add _ -> "add" | Replace _ -> "replace" | Retract _ -> "retract" in
-            loop (update_repl ~json session operation (Session.apply session edit))
-        | Ok Repl_reload ->
-            let result = Result.map Session.of_loaded (Tfl.Source_file.load path) in
-            loop (update_repl ~json session "reload" result)
-        | Ok (Repl_request request) ->
-            let operation, input_label = request_labels request in
-            evaluate (Interactive session) request |> emit_repl_operation ~json ~operation ~input_label;
-            loop session
-        | Ok Repl_consistency ->
-            run_repl_consistency ~json session;
-            loop session
-        | Ok (Repl_signed_equivalence (left, right)) ->
-            signed_equivalence left right
-            |> emit_repl_operation ~json ~operation:"signed-equivalence" ~input_label:"equivalence";
-            loop session
-        | Ok (Repl_equivalence (left, right)) ->
-            run_repl_equivalence ~json loaded left right;
-            loop session)
   in
   match loop (Session.of_loaded loaded) with
   | () -> ()
@@ -1142,7 +1154,8 @@ let evidence_or_fail ~json operation = function
         | Evidence.Invalid -> Command_status.Input_failure,"invalid","Evidence did not verify"
         | Incompatible -> Input_failure,"incompatible","Unsupported evidence schema"
         | Different_request -> Input_failure,"different_request","The source or question differs"
-        | Limit -> Input_failure,"resource_limit","Evidence exceeds a byte, traversal or work limit"
+        | Limit -> Input_failure,"resource_limit","Evidence byte limit exceeded"
+        | Failure {kind=Resource_limit;message;_} -> Input_failure,"resource_limit",message
         | Failure f -> status_of_safe_failure f,Tfl.Safe.kind_name f.kind,"Evidence check failed" in
       emit_failure ~json operation status [unlocated_diagnostic ~class_name ~message ~source:operation]
 
@@ -1159,8 +1172,8 @@ let run_evidence max_bytes method_name path query =
       Result.map (fun r -> Data.Atomic_answer r) (Tfl.Runtime.ask p query)
     else Result.map (fun r -> Data.Signed_answer r) (Signed.ask p query) in
   let proof=safe_or_fail ~json ~operation ~input_label:"query" result in
-  let checked=evidence_or_fail ~json operation (Evidence.check request proof) in
-  let text=evidence_or_fail ~json operation (Evidence.export ~max_bytes checked) in
+  let checked=evidence_or_fail ~json operation (Evidence.check_detailed request proof) in
+  let text=evidence_or_fail ~json operation (Evidence.export_detailed ~max_bytes checked) in
   output_string stdout text;
   flush stdout
 
@@ -1181,7 +1194,7 @@ let run_replay ~json max_work expected =
         emit_failure ~json operation Command_status.Input_failure
           [unlocated_diagnostic ~class_name:"file" ~source:operation
              ~message:"Cannot read evidence from standard input"] in
-  let checked=evidence_or_fail ~json operation (Evidence.replay ~max_work ?expected text) in
+  let checked=evidence_or_fail ~json operation (Evidence.replay_detailed ~max_work ?expected text) in
   let s=Evidence.summary checked in
   let scope=if Option.is_some expected then "supplied" else "embedded" in
   let human=Printf.sprintf "Verified %s against %s inputs. Result %s. Record size %d bytes."
@@ -1295,7 +1308,12 @@ let main () =
       usage_failure ~json (Printf.sprintf "invalid arguments for %S" command)
 
 let () =
-  match Command_status.protect main with
+  let run () = try main () with Runtime_json.Output_limit ->
+    let json = Array.to_list Sys.argv |> List.mem "--json" in
+    emit_failure ~json "command" Command_status.Input_failure
+      [unlocated_diagnostic ~class_name:"resource_limit" ~source:"output"
+         ~message:Runtime_json.output_message] in
+  match Command_status.protect run with
   | Ok () -> ()
   | Error unexpected ->
       let json = Array.to_list Sys.argv |> List.exists (( = ) "--json") in

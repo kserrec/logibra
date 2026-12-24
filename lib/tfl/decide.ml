@@ -76,7 +76,7 @@ exception Budget_exhausted
    construction. The budget is shared across the whole call (every wild reading
    and every particular). One traversal for nine universals fits, but
    multiple attempts can exhaust the budget even at that size. *)
-let cancellation_node_budget = 500_000
+let cancellation_node_budget = Limits.cancellation_nodes
 
 let find_cancellation (canon_props : prop list) : cancellation option =
   let budget = ref cancellation_node_budget in

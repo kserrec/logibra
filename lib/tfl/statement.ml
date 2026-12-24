@@ -99,9 +99,11 @@ let parse_with ?where ~validate ~read_claim source =
           let canonical = print written and reading = read read_claim formula in
           {source;span=Source.span_of_range source range;written;formula;canonical;reading})
         |> Result.map_error (Safe.locate source range) in
-      if String.length result.canonical > Safe.max_source_bytes ||
-         String.length result.reading > 4 * Safe.max_source_bytes then
-        Error (Safe.locate source range (Safe.resource_failure ?where "Statement output too large"))
+      let stop message = Error (Safe.locate source range (Safe.resource_failure ?where message)) in
+      if String.length result.canonical > Safe.max_source_bytes then
+        stop "Canonical statement exceeds the source byte limit"
+      else if String.length result.reading > 4 * Safe.max_source_bytes then
+        stop "Statement reading exceeds the display byte limit"
       else Ok result
 
 (* A bracket used in a class is a constant set. Its truth can depend

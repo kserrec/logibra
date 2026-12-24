@@ -6,7 +6,7 @@ open Module_graph
 let filename = "logibra.json"
 let schema = "logibra-project-0.1"
 let language = "core-0.1"
-let max_data_files = 128
+let max_data_files = Limits.data_files
 
 let quoted text = Yojson.Safe.to_string (`String text)
 

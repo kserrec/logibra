@@ -148,10 +148,12 @@ let ground b t bindings =
    own. Compute the allowance once for all substitutions of a template. *)
 let check_expansion premises =
   let available = List.fold_left (fun n text -> n - String.length text)
-      Safe.max_argument_bytes premises |> min Safe.max_source_bytes in
+      Safe.max_argument_bytes premises in
   fun text ->
+    if String.length text > Safe.max_source_bytes then
+      Safe.refuse_limit ~where:"query" "Ground substitution exceeds the source byte limit";
     if String.length text > available then
-      Safe.refuse_limit ~where:"query" "Ground substitution exceeds the source or argument byte limit"
+      Safe.refuse_limit ~where:"query" "Ground substitution exceeds the argument byte limit"
 
 (* Preserve first-variable order and charge each partial assignment
    before visiting its descendants. A repeated slot reuses its key. *)

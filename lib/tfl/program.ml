@@ -466,7 +466,7 @@ let equivalents ?(max_nodes = 64) (p : prop) : equivalent_entry list =
 
 (* ── The one-world statement model ──────────────────────────────────────── *)
 
-let statement_atom_limit = 16
+let statement_atom_limit = Limits.statement_atoms
 
 (* A 16-atom truth table has only 65,536 assignments, but its returned DNF can
    still be made arbitrarily large through long atom names, and a wide formula
@@ -475,8 +475,8 @@ let statement_atom_limit = 16
    process budgets. Crossing either budget falls back to the bounded rewrite
    method below; it never weakens a positive equivalence result into a crash or
    an unbounded allocation. *)
-let max_dnf_bytes = 8 * 1_024 * 1_024
-let max_truth_table_node_visits = 8 * 1_024 * 1_024
+let max_dnf_bytes = Limits.statement_bytes
+let max_truth_table_node_visits = Limits.statement_visits
 
 let truth_table_fits_budget atoms a b =
   let row_count = 1 lsl List.length atoms in

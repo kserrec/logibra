@@ -27,7 +27,7 @@ type proof = Clash of conflict | Split of rule * proof list
 type step =
   | Fail of conflict | Done of model
   | Branch of rule * int * (int -> state)
-let depth_limit = 2048
+let depth_limit = Limits.branch_depth
 
 let body req j =
   match req.body with

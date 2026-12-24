@@ -4163,3 +4163,17 @@ OCaml 4.14.5. No runtime or test code changed.
   The [existing comparison deadline](docs/test-audit-indexes.md#existing-comparison-deadline)
   was exceeded under load and passed on three lighter reruns with
   the same executable. Next is [Step 33.1](PLAN.md#phase-33--operational-safety).
+
+### Step 33.1
+
+- [Operational limits](docs/operational-safety.md) now share named
+  ceilings. The engine previously accepted a request with an ignored
+  128-deep value. The preflight rejects it before decoding and the next
+  line succeeds. Both process adapters bound the rendered reply.
+- A one-byte evidence export and a one-unit replay previously gave the
+  same diagnostic. Detailed entry points and the command now preserve
+  the resource name. Existing evidence callers can still match Limit.
+  Count and byte refusals for generated and linked expressions are
+  distinct. No search budget, inference rule or proof format changed.
+- All 17 focused suites passed, including 205 stream checks, 79 evidence
+  cases and 67 command tests. Next is [Step 33.2](PLAN.md#phase-33--operational-safety).

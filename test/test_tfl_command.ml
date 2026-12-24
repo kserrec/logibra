@@ -2435,4 +2435,13 @@ let () =
                      contains human outcome && not (contains human "private text")) "standalone"))
         ["ask","±a*+A\n±b*+B","±a*+B","open";
          "signed-ask","±Ada*+(+Reader−Staff)","±Ada*+Reader","yes"]);
+  test "reply allowance includes keys, punctuation, escapes and multibyte text" (fun () ->
+      let value=`Assoc ["a\"b",`List [`Int 123;`String "読\n\000";`Bool true;`Null]] in
+      let text=Yojson.Safe.to_string value in
+      let n=String.length text in
+      check_eq (Runtime_json.to_string ~max_bytes:n value) text;
+      (match Runtime_json.to_string ~max_bytes:(n-1) value with
+       | exception Runtime_json.Output_limit -> ()
+       | _ -> failwith "oversized output published");
+      check_eq (Runtime_json.to_string value) text);
   finish "tfl command tests"

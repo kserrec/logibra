@@ -12,7 +12,7 @@ let product ~where catalog variables =
   let rec count total = function
     | [] -> Ok (total, assignment)
     | _::rest ->
-        if width > 0 && total > max_int / width then
+        if width > 0 && total > Limits.assignments / width then
           Error (Safe.resource_failure ~where "Too many possible bindings")
         else count (total * width) rest
   in count 1 variables

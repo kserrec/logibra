@@ -15,6 +15,14 @@ let distinct i =
   "+(" ^ String.concat "" (List.init 6 bit) ^ ")+X"
 
 let () =
+  test "rule field count and total bytes have separate refusals" (fun () ->
+      let plan body = Rule_engine.plan ~source:"±a*+A\n@term B" ~goal:"±a*+B"
+          ~rules:[Rule_syntax.{body;head="±?x+B"}] () in
+      refused ~where:"rules" "Rule field count exceeds the premise limit"
+        (plan (List.init 1024 (fun _ -> "±?x+A")));
+      refused ~where:"rules" "Rule fields exceed the argument byte limit"
+        (plan (List.init 16 (fun _ -> String.make 65536 'x')));
+      accepted (plan ["±?x+A"]));
   test "term limits are shared by open, finite and substituted arguments" (fun () ->
       let many n="-X+(" ^ String.concat "" (List.init n (fun _ -> "+P")) ^ ")" in
       let reason="Argument exceeds the 4096-term limit" in
@@ -47,17 +55,17 @@ let () =
       let query="±?x+(R±?x)" and s="±long*+(R±long*)" in
       let premises=List.init 16 (fun i ->
           s ^ String.make (65536 - String.length s - if i=0 then String.length query else 0) ' ') in
-      let check_size result =
-        refused ~where:"query" "Ground substitution exceeds the source or argument byte limit" result in
-      check_size (Poly_ground.find ~premises ~query ());
-      check_size (Binary_query.find ~premises ~query ());
+      let check_size cap result =
+        refused ~where:"query" ("Ground substitution exceeds the "^cap^" byte limit") result in
+      check_size "argument" (Poly_ground.find ~premises ~query ());
+      check_size "argument" (Binary_query.find ~premises ~query ());
       (* The two slots expand to 2n + 10 bytes, well below the combined
          argument cap but at the single-source boundary. *)
       let inputs n=["±a*+(R±a*)";"±" ^ String.make n 'b' ^ "*+X"] in
       accepted (Poly_ground.find ~premises:(inputs 32763) ~query ());
       accepted (Binary_query.find ~premises:(inputs 32763) ~query ());
-      check_size (Poly_ground.find ~premises:(inputs 32764) ~query ());
-      check_size (Binary_query.find ~premises:(inputs 32764) ~query ()));
+      check_size "source" (Poly_ground.find ~premises:(inputs 32764) ~query ());
+      check_size "source" (Binary_query.find ~premises:(inputs 32764) ~query ()));
   test "large name catalogs do not multiply the cost of every search step" (fun () ->
       let run n =
         let names=String.concat "" (List.init n (Printf.sprintf "+z%d*")) in

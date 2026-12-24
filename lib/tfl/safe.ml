@@ -44,13 +44,13 @@ let kind_name = function
    depth is measurable from the token stream before any recursion happens.
    64 is far past anything a real formula reaches (three or four is typical)
    and far below the stack limit of any tree walk in the engine. *)
-let max_depth = 64
-let max_source_bytes = 65_536
-let max_program_bytes = 1_048_576
-let max_program_lines = 10_000
-let max_program_propositions = 1_024
-let max_argument_bytes = 1_048_576
-let max_argument_premises = 1_024
+let max_depth = Limits.nesting
+let max_source_bytes = Limits.source_bytes
+let max_program_bytes = Limits.program_bytes
+let max_program_lines = Limits.program_lines
+let max_program_propositions = Limits.program_entries
+let max_argument_bytes = Limits.argument_bytes
+let max_argument_premises = Limits.argument_premises
 
 let resource_failure ?where message =
   {

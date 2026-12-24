@@ -20,7 +20,7 @@
  (name tfl_repl_support)
  (wrapped false)
  (modules repl_input)
- (libraries unix))
+ (libraries unix tfl))
 
 (executable
  (name tfl_cli)

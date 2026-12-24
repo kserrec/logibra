@@ -86,7 +86,7 @@ let parse at text : Yojson.Safe.t =
          | c when Char.code c<32 -> bad at "Unexpected control character in JSON"
          | '/' -> bad at "Comments are not part of JSON"
          | ':' when !previous<>'"' -> bad at "Expected a quoted JSON key"
-         | '{' | '[' -> incr depth; if !depth>8 then limit at "JSON input is too deep"
+         | '{' | '[' -> incr depth; if !depth>Limits.test_json_depth then limit at "JSON input is too deep"
          | '}' | ']' -> decr depth
          | _ -> ());
         previous:=ch)) text;
@@ -139,12 +139,12 @@ let read_rows ~saved at value =
     if Names.mem key names then bad at "Duplicate answer name";
     Names.add key (one_of at verdicts v) names in
   let pairs=members at (require at "answers" f) in
-  if List.length pairs>32768 then limit at "Too many expected bindings";
+  if List.length pairs>Limits.test_bindings then limit at "Too many expected bindings";
   let answers = List.fold_left add Names.empty pairs in
   let unchecked = match List.assoc_opt "unchecked" f with
     | None -> []
     | Some (`List items) ->
-        if List.length items>32768 then limit at "Too many unchecked bindings";
+        if List.length items>Limits.test_bindings then limit at "Too many unchecked bindings";
         let _,rev = List.fold_left (fun (seen,rev) v ->
             let key = name at (string at v) in
             if Names.mem key seen then bad at "Repeated or already checked name";
@@ -206,8 +206,8 @@ let load path =
       let header=fields at ["schema"] (parse at line) in
       if text at "schema" header<>schema then bad at "Unsupported test suite schema";
       if body=[] then bad at "Expected at least one assertion";
-      if List.length body>128 then limit at "A suite may have at most 128 cases";
-      let remaining=ref (16 * Derive.default_max_work) and names=ref Names.empty in
+      if List.length body>Limits.test_cases then limit at "A suite may have at most 128 cases";
+      let remaining=ref Limits.test_work and names=ref Names.empty in
       List.map (fun record ->
           let c=declaration record in
           if Names.mem c.name !names then bad c.at "Duplicate test name";

@@ -13,6 +13,9 @@ let reject = function
   | Error Evidence.Invalid -> ()
   | _ -> failwith "expected invalid evidence"
 let limit = function Error Evidence.Limit -> () | _ -> failwith "expected limit"
+let diagnostic message = function
+  | Error (Evidence.Failure {kind=Resource_limit;message=actual;_}) -> check_eq actual message
+  | _ -> failwith ("expected the specific resource failure: " ^ message)
 let replace text old replacement =
   let n=String.length old in
   let rec find i =
@@ -64,8 +67,18 @@ let () =
       | _ -> failwith "base inconsistent");
   test "resource refusal and cycles precede traversal by semantic checkers" (fun () ->
       limit (Evidence.check ~max_work:1 atom (Atomic_answer r));
+      diagnostic (Derive.work_limit_message 1)
+        (Evidence.check_detailed ~max_work:1 atom (Atomic_answer r));
       let rec tree=Runtime.Split (1,[1,tree]) in
       limit (Evidence.check atom (Atomic_answer {r with answer=Inconsistent tree}));
+      diagnostic "Evidence nesting limit exceeded"
+        (Evidence.check_detailed atom (Atomic_answer {r with answer=Inconsistent tree}));
+      let v=checked (Evidence.check_detailed atom (Atomic_answer r)) in
+      let text=checked (Evidence.export_detailed v) in
+      let max_bytes=String.length text-1 in
+      diagnostic "Evidence byte limit exceeded" (Evidence.export_detailed ~max_bytes v);
+      diagnostic "Evidence byte limit exceeded" (Evidence.replay_detailed ~max_bytes text);
+      diagnostic (Derive.work_limit_message 1) (Evidence.replay_detailed ~max_work:1 text);
       ignore (save atom (Atomic_answer r)));
   test "typed reader depth and node quotas distinguish malformed from over-limit proofs" (fun () ->
       let text=checked (Evidence.export (checked (Evidence.check atom (Atomic_answer r)))) in
@@ -79,14 +92,15 @@ let () =
       let row n =
         let values=String.init (2*n-1) (fun i -> if i mod 2=0 then '1' else ',') in
         replace text "[[1,2,3]]" ("[[" ^ values ^ "]]") in
-      let boundary build n =
+      let boundary build n message =
         reject (Evidence.replay (build n));
-        limit (Evidence.replay (build (n+1))) in
-      boundary tree (4096-5);
+        limit (Evidence.replay (build (n+1)));
+        diagnostic message (Evidence.replay_detailed (build (n+1))) in
+      boundary tree (4096-5) "Evidence nesting limit exceeded";
       (* A stale identity must be caught before reading that same
          over-depth proof, even when semantic work is plentiful. *)
       reject (Evidence.replay (replace (tree (4096-4)) "🦉" "🐈"));
-      boundary row (1_000_000-42));
+      boundary row (1_000_000-42) "Evidence node limit exceeded");
   test "offline module source order, location, text and grounding" (fun () ->
       let request,proof=Module_fixture.fixture (fun root put _ ->
           let open Module_fixture in

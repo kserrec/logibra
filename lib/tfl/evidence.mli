@@ -27,3 +27,12 @@ val export : ?max_bytes:int -> t -> (string,error) result
     this establishes only what follows from the embedded inputs. *)
 val replay : ?max_work:int -> ?max_bytes:int -> ?expected:Evidence_data.request -> string ->
   (t,error) result
+
+(** These variants preserve the specific exhausted resource as
+    [Failure {kind=Resource_limit; ...}] instead of reducing it to [Limit].
+    The same byte, traversal and semantic checks apply. *)
+val check_detailed : ?max_work:int -> Evidence_data.request -> Evidence_data.evidence ->
+  (t,error) result
+val export_detailed : ?max_bytes:int -> t -> (string,error) result
+val replay_detailed : ?max_work:int -> ?max_bytes:int -> ?expected:Evidence_data.request ->
+  string -> (t,error) result
