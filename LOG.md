@@ -4082,3 +4082,18 @@ OCaml 4.14.5. No runtime or test code changed.
   included 59 command groups, 203 engine checks, 79 evidence checks,
   12 source-file groups and 16 safety checks. No inference rule changed.
   Next is [Step 32.1](PLAN.md#phase-32--indexes-and-planning).
+
+### Phase 31 follow-up review
+
+- [Program test review](docs/test-audit-programs.md) found that blank
+  Unicode labels could pass validation and malformed snapshot fields
+  could be reported as changed results. The reader now checks names
+  consistently and validates the entire saved input before evaluation.
+- The expanded tests detected all 34 deliberate changes. The installed
+  commands agreed on 1,024 generated observations and work counts.
+  The output refactor preserved stdout, stderr and exit status on 174
+  comparisons. Both one MiB snapshots and eight MiB reports passed
+  at their exact limits and refused one extra byte.
+- The forced suite, installed consumer and fresh independent review
+  passed. No inference change or new dependency. Next is
+  [Step 32.1](PLAN.md#phase-32--indexes-and-planning).

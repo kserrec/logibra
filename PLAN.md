@@ -93,6 +93,9 @@ that compare displayed evidence to native results.
 keep assertions separate from facts and compare answers and checked
 proofs against [versioned snapshots](docs/program-tests.md#answer-and-evidence-snapshots).
 See the [checks and review](LOG.md#step-313).
+The [follow-up review](docs/test-audit-programs.md) covers malformed
+snapshots, exact limits and the distinction between refused queries
+and negative answers.
 **Next is [Step 32.1](#phase-32--indexes-and-planning)**, measuring
 compilation, grounding, enumeration, joins and recursion.
 

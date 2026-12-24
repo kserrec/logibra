@@ -12,10 +12,27 @@ type entry =
 
 let append at buffer value =
   let line=Yojson.Safe.to_string value in
-  if String.length line >= Safe.max_program_bytes - Buffer.length buffer then
-    limit at "The complete test snapshot exceeds one MiB";
+  ignore (remaining_bytes at (Safe.max_program_bytes - Buffer.length buffer)
+            (String.length line + 1) "The complete test snapshot exceeds one MiB");
   Buffer.add_string buffer line;
   Buffer.add_char buffer '\n'
+
+(* Check every row's structure before running the first case. Keep changed
+   inputs and conclusions separate from unreadable fields and bad proofs. *)
+let read_entry same_source (at,line) =
+  let keys=["name";"method";"query";"max_work";"answer";"evidence"] in
+  let f=fields at keys (parse at line) in
+  let field k=require at k f in
+  ignore (case_name at f);
+  ignore (text at "method" f);
+  ignore (optional_text at (field "query"));
+  ignore (allowance at (field "max_work"));
+  ignore (optional_text at (field "evidence"));
+  (match field "answer" with
+   | `Assoc pairs as v when List.mem_assoc "refusal" pairs -> ignore (refusal at v)
+   | `Assoc _ as v -> ignore (read_rows ~saved:true at v)
+   | v -> ignore (string at v));
+  Verify {at;same_source;fields=f}
 
 let prepare mode loaded cases =
   let source=File.source loaded in
@@ -33,11 +50,7 @@ let prepare mode loaded cases =
           if text at "schema" header<>schema then bad at "Unsupported test snapshot schema";
           if List.length body<>List.length cases then bad at "Snapshot case count differs from suite";
           let same_source=text at "source" header=source in
-          List.map (fun (at,line) ->
-              let keys=["name";"method";"query";"max_work";"answer";"evidence"] in
-              let f=fields at keys (parse at line) in
-              List.iter (fun k -> ignore (require at k f)) keys;
-              Verify {at;same_source;fields=f}) body,None
+          List.map (read_entry same_source) body,None
 
 let inputs c =
   let query=match c.operation with

@@ -399,6 +399,31 @@ let () =
           let code,human=run_from "." ("test"::args) in
           check (code=0 && contains human (string_of_int count^" passed, 0 failed")) "summary")
         ["readers",7;"disputed",6]);
+  test "two independent facts distinguish named support from classical conflict" (fun () ->
+      (* Exhaust the four choices of signs on each individual. A conflict
+         affects the whole classical program, but only the disputed name
+         has both signs of named support. *)
+      let states=[[], "neither", "open"; ["+"], "supported-only", "yes";
+                  ["−"], "opposed-only", "no"; ["+";"−"], "both", "conflict"] in
+      let exercise (a,sa,va) (b,sb,vb) =
+        let facts name signs=String.concat "" (List.map (fun sign -> "±"^name^"*"^sign^"A\n") signs) in
+        let program="@object a*\n@object b*\n@term A\n"^facts "a" a^facts "b" b in
+        let conflict=sa="both" || sb="both" in
+        let consistency=if conflict then "inconsistent" else "consistent" in
+        let sign v=if conflict then "conflict" else v in
+        let ask method_name name expected=Printf.sprintf
+            {|{"name":"%s %s","method":"%s","query":"±%s*+A","expect":"%s"}|}
+            method_name name method_name name expected in
+        let cases=suite [
+            ask "support" "a" sa; ask "signed-ask" "a" (sign va);
+            ask "signed-ask" "b" (sign vb); ask "support" "b" sb;
+            Printf.sprintf {|{"name":"base","method":"signed-consistency","expect":"%s"}|} consistency;
+            Printf.sprintf {|{"name":"set","method":"signed-find","query":"±?x+A","expect":{"consistency":"%s","coverage":"complete","answers":{"a*":"%s","b*":"%s"}}}|}
+              consistency (sign va) (sign vb)] in
+        with_temp program (fun source -> with_jsonl cases (fun tests ->
+            let code,out=run_from "." ["test";"--json";source;tests] in
+            check (code=0 && int_field "passed" (json out)=6) ("signs "^sa^", "^sb))) in
+      List.iter (fun a -> List.iter (exercise a) states) states);
   test "test snapshots pin checked evidence separately from answers" (fun () ->
       let open Yojson.Safe.Util in
       let source=example_file "readers.tfl" and tests=example_file "readers.test.jsonl" in
@@ -425,6 +450,21 @@ let () =
                    (member "snapshot_span" item |> member "start" |> member "line")=`Int (row+1))
               ("snapshot mutation missed "^reason) in
           let proof i=List.nth original i |> member "evidence" in
+          List.iter (fun (key,value) ->
+              change 7 key value;
+              let code,out,err=run saved in
+              let result=json out in
+              let problem=match member "errors" result with `List xs -> xs | _ -> [] in
+              check (code=2 && err="" && member "tests" result=`Null &&
+                     (match problem with
+                      | [p] -> member "source" p=`String saved && member "line" p=`Int 8 &&
+                               member "source_line" p=`Null
+                      | _ -> false))
+                ("malformed snapshot field treated as a result: "^key))
+            ["name",`Null; "method",`Bool true; "query",`List []; "max_work",`String "1";
+             "max_work",`Int 0; "answer",`Null; "answer",`Assoc ["refusal",`String "lexical"];
+             "answer",`Assoc ["answers",`Assoc []; "coverage",`String "complete"];
+             "evidence",`Assoc []];
           let original_proof=proof 2 |> to_string in
           let altered_proof before after =
             let rec change : Yojson.Safe.t -> Yojson.Safe.t = function
@@ -441,6 +481,9 @@ let () =
           check (code=1 && contains human (saved^":3") && contains human "invalid_evidence"
                  && not (contains human forged)) "unlocated or exposed proof";
           assert_failure 2 "answer" (`String "no") "snapshot_answer_changed";
+          assert_failure 2 "name" (`String "renamed") "snapshot_case_changed";
+          assert_failure 2 "method" (`String "support") "snapshot_case_changed";
+          assert_failure 2 "max_work" (`Int 7999999) "snapshot_case_changed";
           assert_failure 2 "query" (`String "±Ben*+Reader") "snapshot_case_changed";
           assert_failure 2 "evidence" (proof 3) "evidence_request_changed";
           assert_failure 2 "evidence" (`String (altered_proof (`Int 9600) (`Int 9601))) "evidence_changed";
@@ -501,6 +544,38 @@ let () =
           let status,human=run_from "." ["test";path;tests] in
           check (status=1 && contains human (tests^":3:4") && contains human "wrong_verdict" &&
                  contains human "4 passed, 3 failed") "unlocated failure")));
+  test "refusals require the same class and input, and never substitute for an answer" (fun () ->
+      let open Yojson.Safe.Util in
+      let cases=suite [
+          {|{"name":"valid","method":"signed-ask","query":"±Ada*+Reader","expect":{"refusal":"outside_fragment","where":"query"}}|};
+          {|{"name":"outside","method":"signed-ask","query":"±Ada*+(Read+Book)","expect":"open"}|};
+          {|{"name":"input","method":"signed-ask","query":"±Ada*+(Read+Book)","expect":{"refusal":"outside_fragment","where":"program"}}|};
+          {|{"name":"location","method":"signed-ask","query":"±Ada*+(Read+Book)","expect":{"refusal":"outside_fragment","where":null}}|};
+          {|{"name":"consistency","method":"signed-consistency","expect":"inconsistent"}|}] in
+      with_jsonl cases (fun path ->
+          let code,out,err=run_from_streams "." ["test";"--json";example_file "readers.tfl";path] in
+          let r=json out in
+          let rows=member "tests" r |> to_list in
+          check (code=1 && err="" && int_field "failed" r=5 &&
+                 List.map (member "reason") rows =
+                   List.map (fun s -> `String s) ["expected_refusal";"unexpected_refusal";
+                                                  "wrong_refusal";"wrong_refusal";"wrong_consistency"] &&
+                 member "actual" (List.hd rows)=`String "yes" &&
+                 (List.nth rows 1 |> member "actual" |> member "where")=`String "query")
+            "accepted a refusal in place of an answer or attributed it to the wrong input"));
+  test "test labels remain data in the terminal and preserve exact JSON spelling" (fun () ->
+      let open Yojson.Safe.Util in
+      let name="case\nPASS\027[2J\u{202E}txt" in
+      let cases=suite [Printf.sprintf {|{"name":%s,"method":"signed-consistency","expect":"consistent"}|}
+                         (Yojson.Safe.to_string (`String name))] in
+      with_jsonl cases (fun path ->
+          let args=[example_file "readers.tfl";path] in
+          let code,out,err=run_from_streams "." ("test"::args) in
+          check (code=0 && err="" && count_char out '\n'=2 &&
+                 contains out {|case\x0APASS\x1B[2J\u{202E}txt|}) "unescaped human label";
+          let code,out,_=run_from_streams "." ("test"::"--json"::args) in
+          check (code=0 && (json out |> member "tests" |> index 0 |> member "name")=`String name)
+            "the machine label was rewritten"));
   test "answer sets separate lost names, wrong signs, coverage and unchecked order" (fun () ->
       let open Yojson.Safe.Util in
       let row n tail=Printf.sprintf
@@ -534,6 +609,26 @@ let () =
               check (code=2 && contains human (path^":2:") && not (contains human "private line"))
                 "human diagnostic exposed input or lost location")
             [[source;path];["--snapshot";path;source;tests]]));
+  test "blank names cannot label a test, a checked answer or an unchecked name" (fun () ->
+      let open Yojson.Safe.Util in
+      let run record =
+        with_jsonl (suite [record]) (fun tests ->
+            run_from "." ["test";"--json";example_file "readers.tfl";tests]) in
+      let consistency name=Printf.sprintf
+          {|{"name":"%s","method":"signed-consistency","expect":"consistent"}|} name in
+      List.iter (fun blank ->
+          List.iter (fun line ->
+              let code,out=run line in
+              check (code=2 && member "tests" (json out)=`Null)
+                "a whitespace-only name was accepted")
+            [consistency blank;
+             Printf.sprintf {|{"name":"set","method":"signed-find","query":"±?x+Reader","expect":{"coverage":"complete","answers":{"%s":"yes"}}}|} blank;
+             Printf.sprintf {|{"name":"set","method":"signed-find","query":"±?x+Reader","expect":{"coverage":"work_limit","answers":{},"unchecked":["%s"]}}|} blank])
+        [{|\u000b|};{|\u00a0|};{| \u3000\t\u2028|}];
+      let label=" \u{3000}読者 " in
+      let code,out=run (consistency label) in
+      check (code=0 && (json out |> member "tests" |> index 0 |> member "name")=`String label)
+        "a nonblank label lost its exact spelling");
   test "test rejects invalid declarations and limits atomically" (fun () ->
       let open Yojson.Safe.Util in
       let valid={|{"name":"ok","method":"signed-consistency","expect":"consistent"}|} in
@@ -559,6 +654,80 @@ let () =
           invalid (suite (List.init 17 (fun i -> Printf.sprintf
               {|{"name":"%d","method":"signed-consistency","expect":"consistent"}|} i)));
           invalid (String.make 1048577 ' ')));
+  test "suite limits include the endpoint and fail before reporting any cases" (fun () ->
+      let open Yojson.Safe.Util in
+      let case name work=Printf.sprintf
+          {|{"name":"%s","method":"signed-consistency","max_work":%d,"expect":"consistent"}|} name work in
+      let valid=suite [case "ok" 8000000] in
+      with_temp "±a*+A" (fun source ->
+          let check_input label text expected =
+            with_jsonl text (fun path ->
+                let code,out,err=run_from_streams "." ["test";"--json";source;path] in
+                let result=json out in
+                let observed=match code with
+                  | 0 -> "pass" | 1 -> "mismatch"
+                  | 2 when member "tests" result=`Null ->
+                      member "errors" result |> index 0 |> string_field "class"
+                  | _ -> "unexpected status "^string_of_int code in
+                check (observed=expected && err="") (label^" returned "^observed)) in
+          List.iter (fun delta ->
+              let label name=name^" delta "^string_of_int delta in
+              let limit success=if delta>0 then "resource_limit" else success in
+              check_input (label "bytes") (valid^String.make (1048576+delta-String.length valid) ' ') (limit "pass");
+              check_input (label "lines") (valid^String.make (9998+delta) '\n') (limit "pass");
+              check_input (label "name") (suite [case ("é"^String.make (254+delta) 'a') 8000000]) (limit "pass");
+              check_input (label "cases")
+                (suite (List.init (128+delta) (fun i -> case (string_of_int i) 100000))) (limit "pass");
+              check_input (label "maximum") (suite [case "ceiling" (8000000+delta)])
+                (if delta>0 then "syntactic" else "pass");
+              check_input (label "minimum") (suite [case "floor" (1+delta)])
+                (if delta<0 then "syntactic" else "mismatch");
+              let full=List.init 15 (fun i -> case (string_of_int i) 8000000) in
+              check_input (label "reserved work")
+                (suite (full @ [case "x" 4000000;case "y" (4000000+delta)])) (limit "pass");
+              (* Arrays are never declarations. Only excessive depth should be a resource error. *)
+              check_input (label "depth") (suite [String.make (8+delta) '['^String.make (8+delta) ']'])
+                (limit "syntactic");
+              let names=List.init (32768+delta) (fun i -> Printf.sprintf {|"a%d*"|} i) in
+              let scan fields=suite [Printf.sprintf
+                  {|{"name":"scan","method":"signed-find","query":"±?who+A","expect":{%s}}|} fields] in
+              let checked=String.concat "," (List.map (fun k -> k^{|:"yes"|}) names) in
+              check_input (label "checked") (scan ({|"coverage":"complete","answers":{|}^checked^"}"))
+                (limit "mismatch");
+              check_input (label "unchecked") (scan ({|"coverage":"work_limit","answers":{},"unchecked":[|}^
+                                                    String.concat "," names^"]")) (limit "mismatch"))
+            [-1;0;1]));
+  test "snapshot size counts each newline and never publishes a truncated proof" (fun () ->
+      let source n=String.concat "" (List.init 10 (fun i ->
+          "-- "^String.make (n/10 + if i<n mod 10 then 1 else 0) 'a'^"\n")) in
+      let record name padding =
+        let cases=suite [Printf.sprintf
+            {|{"name":"%s","method":"signed-consistency","expect":"consistent"}|} name] in
+        with_temp (source padding) (fun program -> with_jsonl cases (fun tests ->
+            run_from_streams "." ["test";"--record";program;tests])) in
+      let code,raw,_=record "x" 0 in
+      check (code=0) "empty comments";
+      (* Each added comment byte occurs in both the header and the evidence.
+         The case name occurs only once, so it can fill an odd final byte. *)
+      List.iter (fun size ->
+          let extra=size-String.length raw in
+          let code,out,err=record (if extra mod 2=0 then "x" else "xx") (extra/2) in
+          check (if size<=1048576 then code=0 && String.length out=size && err=""
+                 else code=2 && out="" && contains err "snapshot exceeds")
+            ("record length "^string_of_int size)) [1048575;1048576;1048577]);
+  test "the combined case display cap includes unchecked names and stops the report" (fun () ->
+      (* The long name expands to two bytes per backslash in each of the
+         two displays. Every scan stops before checking that candidate. *)
+      let program="@object \""^String.make 65000 '\\'^"\"*\n@term A\n" in
+      let cases=suite (List.init 33 (fun i -> Printf.sprintf
+          {|{"name":"%d","method":"signed-find","query":"±?x+A","max_work":2000000,"expect":{"coverage":"complete","answers":{}}}|} i)) in
+      with_temp program (fun source -> with_jsonl cases (fun tests ->
+          let code,out,err=run_from_streams "." ["test";"--json";source;tests] in
+          let open Yojson.Safe.Util in
+          let r=json out in
+          check (code=2 && err="" && member "tests" r=`Null &&
+                 (member "errors" r |> index 0 |> member "class")=`String "resource_limit" &&
+                 contains out "display limit") "emitted an over-limit or partial report")));
   test "public outcome classes have stable exit statuses" (fun () ->
       check (Command_status.exit_code Success = 0) "success";
       check (Command_status.exit_code Non_entailment = 1) "non-entailment";

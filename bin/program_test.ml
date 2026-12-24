@@ -78,9 +78,9 @@ let outcome_json : outcome -> Yojson.Safe.t = function
               "answers",`Assoc (List.map (fun (k,v) -> k,`String v) (Names.bindings r.answers));
               "unchecked",Support_view.strings r.unchecked]
 
-let render c entry observation reason =
+let render c entry ~actual ~work reason =
   let line=c.at.span.start_pos.line and column=c.at.span.start_pos.column in
-  let expected=outcome_json c.expected and actual=outcome_json observation.actual in
+  let expected=outcome_json c.expected in
   let snapshot=match entry with
     | Program_snapshot.Verify {at;_} -> ["snapshot_span",Runtime_json.source_span_json at.span]
     | _ -> [] in
@@ -89,7 +89,7 @@ let render c entry observation reason =
                    "passed",`Bool (reason=None);
                    "reason",Runtime_json.option_json (fun s -> `String s) reason;
                    "expected",expected;"actual",actual;
-                   "work",Runtime_json.option_json (fun n -> `Int n) observation.work] @ snapshot) in
+                   "work",Runtime_json.option_json (fun n -> `Int n) work] @ snapshot) in
   let msg=match reason,entry with
     | None,_ -> "PASS " ^ c.name
     | Some why,Verify {at;_} when expected=actual ->
@@ -108,13 +108,14 @@ let run mode loaded path =
   let failed=ref 0 and remaining=ref (8 * Safe.max_program_bytes) in
   let lines,results=List.split (List.map2 (fun c entry ->
       let observation=evaluate loaded c in
+      let actual=outcome_json observation.actual in
       let reason=match mismatch c observation.actual with
         | Some _ as mismatch -> mismatch
-        | None -> Program_snapshot.compare entry c (outcome_json observation.actual) observation.checked in
+        | None -> Program_snapshot.compare entry c actual observation.checked in
       if reason<>None then incr failed;
-      let human,json=render c entry observation reason in
-      remaining:= !remaining - String.length human - String.length (Yojson.Safe.to_string json);
-      if !remaining<0 then limit c.at "Test report exceeds the display limit";
+      let human,json=render c entry ~actual ~work:observation.work reason in
+      let size=String.length human + String.length (Yojson.Safe.to_string json) in
+      remaining:=remaining_bytes c.at !remaining size "Test report exceeds the display limit";
       human,json) cases entries) in
   let passed=List.length cases - !failed in
   let status=if !failed=0 then Command_status.Success else Test_failed in

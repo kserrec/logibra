@@ -48,6 +48,9 @@ optional field is `max_work`, an integer from 1 to 8,000,000. The
 default is 8,000,000. Duplicate and unknown keys, invalid expectations
 and an empty suite are input errors. Validate the suite before running
 any case. Names compare exactly, including case and Unicode spelling.
+A name made entirely of [TFL whitespace](../lib/tfl/notation.ml)
+is blank. This includes nonbreaking and ideographic spaces. Whitespace
+around other characters stays part of the name.
 
 | Method | What the assertion checks | Expected result |
 |---|---|---|
@@ -141,6 +144,10 @@ A snapshot mismatch exits 1. The report identifies the assertion
 and its saved row. JSON adds `snapshot`, `snapshot_schema` and each
 test's `snapshot_span`. An unsupported snapshot version, malformed
 record structure, wrong row count or exhausted replay limit exits 2.
+The runner validates every row before evaluating any case. For example,
+a number in place of the evidence string or null is a file error.
+A string containing an invalid proof is a failed comparison. Input
+diagnostics for suites and snapshots omit the offending line's text.
 
 ## Acceptance checks
 
@@ -166,7 +173,9 @@ of expected or unchecked names. The sum of the case allowances cannot
 exceed 128,000,000 units, enough for 16 default cases. Set smaller
 limits for larger suites. An operation and its independent evidence
 check each use the case allowance, as does replay of a saved proof.
-The complete snapshot is limited to one MiB. The combined human and
-JSON case displays have a separate eight MiB limit. Limits on the
+The complete snapshot is limited to one MiB including newlines. The
+combined human and JSON case displays have a separate eight MiB limit.
+This counts the human text and serialized JSON object for each case
+before the renderer joins the rows and adds the summary. Limits on the
 suite, snapshot or display produce an input error before any result
 is emitted.

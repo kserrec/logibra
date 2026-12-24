@@ -30,6 +30,11 @@ let fail at kind = problem ~span:at.span at.path kind
 let bad at = fail at File.Syntactic
 let limit at = fail at File.Resource_limit
 
+let remaining_bytes at available size message =
+  let remaining=available-size in
+  if remaining<0 then limit at message;
+  remaining
+
 let read path =
   if not (Filename.check_suffix path ".jsonl") then
     problem path File.File "Expected a .jsonl file";
@@ -112,11 +117,20 @@ let one_of at choices value =
 let verdicts = ["yes";"no";"open";"conflict"]
 let consistency_states = ["consistent";"inconsistent"]
 let name at s =
-  if not (String.is_valid_utf_8 s) || String.trim s="" then bad at "Expected a nonblank name";
+  (* Use the language's whitespace set without normalizing the spelling. *)
+  let rec blank byte =
+    if byte=String.length s then true
+    else
+      let ch=String.get_utf_8_uchar s byte in
+      Notation.is_whitespace (Uchar.to_int (Uchar.utf_decode_uchar ch))
+      && blank (byte + Uchar.utf_decode_length ch) in
+  if not (String.is_valid_utf_8 s) || blank 0 then bad at "Expected a nonblank name";
   s
 
-let expected_rows at value =
+let read_rows ~saved at value =
   let f = fields at ["consistency";"coverage";"answers";"unchecked"] value in
+  (* Suites allow defaults. The writer always emits a complete observation. *)
+  if saved then List.iter (fun k -> ignore (require at k f)) ["consistency";"unchecked"];
   let consistency = match List.assoc_opt "consistency" f with
     | None -> "consistent" | Some v -> one_of at consistency_states v in
   let coverage = one_of at ["complete";"work_limit";"ground_size"] (require at "coverage" f) in
@@ -137,28 +151,39 @@ let expected_rows at value =
             Names.add key "" seen,key::rev) (answers,[]) items in
         List.rev rev
     | _ -> bad at "Expected an array of unchecked names" in
-  if (coverage="complete") <> (unchecked=[]) then
+  if not saved && (coverage="complete") <> (unchecked=[]) then
     bad at "Only partial scans require a nonempty unchecked suffix";
   Rows {consistency;coverage;answers;unchecked}
 
+let optional_text at = function `Null -> None | v -> Some (string at v)
+
+let refusal at value =
+  let f=fields at ["refusal";"where"] value in
+  let kind=one_of at ["lexical";"syntactic";"name_resolution";"outside_fragment";
+                      "incomplete_search";"resource_limit"] (require at "refusal" f) in
+  Refusal (kind,optional_text at (require at "where" f))
+
 let expectation at operation = function
-  | `Assoc pairs as value when List.mem_assoc "refusal" pairs ->
-      let f=fields at ["refusal";"where"] value in
-      let kind=one_of at ["lexical";"syntactic";"name_resolution";"outside_fragment";
-                          "incomplete_search";"resource_limit"] (require at "refusal" f) in
-      let where=match require at "where" f with `Null -> None | v -> Some (string at v) in
-      Refusal (kind,where)
+  | `Assoc pairs as value when List.mem_assoc "refusal" pairs -> refusal at value
   | v ->
       match operation with
       | Ask _ -> Answer (one_of at verdicts v)
       | Support _ -> Answer (one_of at ["supported-only";"opposed-only";"both";"neither"] v)
       | Consistency -> Answer (one_of at consistency_states v)
-      | Find _ -> expected_rows at v
+      | Find _ -> read_rows ~saved:false at v
+
+let case_name at f =
+  let name=name at (text at "name" f) in
+  if String.length name>256 then limit at "Test name exceeds 256 bytes";
+  name
+
+let allowance at = function
+  | `Int n when n>=1 && n<=Derive.default_max_work -> n
+  | _ -> bad at "Expected max_work from 1 through 8000000"
 
 let declaration (at,line) =
   let f=fields at ["name";"method";"query";"expect";"max_work"] (parse at line) in
-  let name=name at (text at "name" f) in
-  if String.length name>256 then limit at "Test name exceeds 256 bytes";
+  let name=case_name at f in
   let query ()=text at "query" f in
   let operation=match text at "method" f with
     | "signed-ask" -> Ask (query ())
@@ -170,8 +195,7 @@ let declaration (at,line) =
     | _ -> bad at "Unknown test method" in
   let max_work=match List.assoc_opt "max_work" f with
     | None -> Derive.default_max_work
-    | Some (`Int n) when n>=1 && n<=Derive.default_max_work -> n
-    | _ -> bad at "Expected max_work from 1 through 8000000" in
+    | Some v -> allowance at v in
   let expected=expectation at operation (require at "expect" f) in
   {at;name;operation;max_work;expected}
 

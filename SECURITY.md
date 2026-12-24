@@ -173,6 +173,17 @@ rerunning the dependency audit and full test gates.
 
 ## Audit history
 
+- **2026-12-23**. The [Phase 31 review](docs/test-audit-programs.md)
+  checked file types, input and output limits, terminal escaping,
+  malformed records and proof substitution. A scan of 5,430 added
+  lines from Phases 29–31 outside the graph and excluded files found
+  no matches for the sampled key and credential patterns. The push
+  workflow retains read-only permissions and pinned actions. The two
+  opam manifests passed lint. All 74 locked versions matched the
+  installed switch. The [OCaml advisory database](https://github.com/ocaml/security-advisories)
+  still reported the [previously checked revision](https://github.com/ocaml/security-advisories/commit/46477496ea1e86f086371ce1a61ac67398a01b1b).
+  The lock and runtime dependencies did not change.
+
 - **2026-12-23**. The [Phase 29 review](docs/test-audit-evidence.md)
   checked all 52 saved operations. Replay now verifies the source
   identifier before decoding evidence or spending semantic work. An
