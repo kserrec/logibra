@@ -127,14 +127,14 @@ message limits, repeated edits, cached readings and two-buffer Neovim use.
 include a versioned path module and replay all 52 evidence operations.
 See the [checks and independent review](LOG.md#phase-36-review).
 
-**Phase 37 is complete.** The [comparative trials](bench/trials/README.md)
+**Phase 37 is reopened for comparative validation.** The [comparative trials](bench/trials/README.md)
 cover eligibility, recursive routes and missing credentials across twelve
 revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
 
-**Next is [Step 38.1](#phase-38--documentation-packaging-and-version-1)**.
-Set a literature cutoff, refresh primary sources and apply the admission test.
+**Next is [Step 37.5](#phase-37--comparative-trials)**. Hold Phase 38 until
+all extended trials and their independent review are recorded.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1521,12 +1521,53 @@ compare Murphree exact counting with two integer optimization calls.
 The [report](bench/trials/README.md) covers every snapshot and the
 limits of the measurements. [Checks](LOG.md#step-374).
 
-**Acceptance. ✅ COMPLETE.** The [report](bench/trials/README.md) compares
+**Original acceptance (37.1–37.4). ✅ COMPLETE.** The [report](bench/trials/README.md) compares
 expressiveness, source size, query clarity, explanations, correctness,
 maintenance and runtime. Logibra provides replayable evidence. The route
 and optimization alternatives used fewer bytes. The trials show no
 advantage for TFL in expressing reachability or editing the links.
 See the [checks and review](LOG.md#phase-37-review).
+
+#### Extended comparison before release
+
+Work in the order below. Keep the historical protocol, programs, tables,
+targets and recordings intact. Freeze the [extension protocol](bench/compare/protocol.md)
+before collecting results. Keep optional software and experimental adapters
+outside the package. A negative finding completes a trial. Record failures,
+limits and the scope of each conclusion. No optimization work in this phase.
+
+**37.5 · Audit and bind evidence.** Reproduce the original comparisons
+from an export. Recheck semantics, independence, startup, hidden work and
+selection. Test altered valid structures and substitute a valid record for
+a different source or query. Distinguish embedded and external replay.
+
+**37.6 · Competitive baselines.** Compare indexed and recursive SQLite,
+Python and Z3 on appropriate original tasks. Check models, cores, provenance
+and plan output. Account for host logic, reusable code and weaker answers.
+
+**37.8 · Policy changes.** Define a finite, collect-all subset of GoRules
+decision tables. Compare fixed examples, property generators, enumeration,
+Z3 and Logibra against declared intents. Include bidirectional differences,
+unknowns, unsupported inputs and conflicting decisions. Check translated
+rows and reproduce witnesses in both source versions. Score misses and
+false alarms separately from inconclusive results.
+
+**37.9 · Explanations.** Follow a change, conflict and absence from the
+source through a witness and saved artifacts. Time generation and checking
+separately. Identify what each checker trusts and what it can establish.
+
+**37.7 · Scaling.** Increase named data, rules, hierarchy, recursion and
+counts geometrically under process and solver budgets. Retain all trials
+including refusals. Separate cold, warm, edit, export and replay costs.
+
+**37.10 · Effort.** Account for code, dependency and edit costs. Attempt
+independent implementations from a shared specification with withheld
+fixtures. Explain what a developer can reproduce with existing tools.
+
+**37.11 · Decision.** Rank engineering work using observed gaps and record
+what would overturn each conclusion. Separate adoption hypotheses from
+evidence of demand. Require independent review, local validation and CI
+on `next` before resuming the release roadmap.
 
 ### Phase 38 — Documentation, packaging and version 1
 

@@ -4620,3 +4620,12 @@ OCaml 4.14.5. No runtime or test code changed.
 - Preserved the original protocol, targets, measurements, trial programs
   and inference behavior. No new dependencies.
 - Next is [Step 38.1](PLAN.md#phase-38--documentation-packaging-and-version-1).
+
+### Phase 37 extension design
+
+- Reopened Phase 37 after `6e1cef5`. Preserve the original protocol,
+  trials, measurements and review. The [extension protocol](bench/compare/protocol.md)
+  fixes the comparison questions, independent checks and resource limits.
+  Evaluate policy changes before choosing the scaling cases. The independent
+  programming exercise starts before any of its test cases are exposed.
+- Hold Phase 38 until the comparative work and review are complete.
