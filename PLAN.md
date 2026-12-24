@@ -133,7 +133,7 @@ revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
 
-**Next is [Step 37.6](#phase-37--comparative-trials)**. Hold Phase 38 until
+**Next is [Step 37.8](#phase-37--comparative-trials)**. Hold Phase 38 until
 all extended trials and their independent review are recorded.
 
 Phases 1–5 shipped
@@ -1541,7 +1541,7 @@ from an export. Recheck semantics, independence, startup, hidden work and
 selection. Test altered valid structures and substitute a valid record for
 a different source or query. Distinguish embedded and external replay.
 
-**37.6 · Competitive baselines.** Compare indexed and recursive SQLite,
+**37.6 · Competitive baselines. ✅ COMPLETE.** [Results](LOG.md#step-376). Compare indexed and recursive SQLite,
 Python and Z3 on appropriate original tasks. Check models, cores, provenance
 and plan output. Account for host logic, reusable code and weaker answers.
 

@@ -4637,3 +4637,12 @@ OCaml 4.14.5. No runtime or test code changed.
   including six valid substitutions rejected against external requests.
 - Freeze both independently authored attempts for Step 37.10 before
   disclosing the requirements change or creating hidden tests.
+
+### Step 37.6
+
+- [Five baselines](bench/compare/baselines.md) matched all 20 combinations.
+  The earlier route timing advantage disappears against Python traversal
+  and indexed SQLite on those four-node inputs. Z3 provided exact extrema.
+  The optional tools, costs, native features and omissions are documented.
+- Freeze the [policy protocol](bench/compare/policy_protocol.md) before
+  observing business-rule results.

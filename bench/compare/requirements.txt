@@ -1,0 +1,5 @@
+# CPython 3.12, Linux x86-64. Benchmark environment only.
+z3-solver==5.5.0.0
+zen-engine==2.1.8
+hypothesis==6.178.0
+sortedcontainers==2.4.0
