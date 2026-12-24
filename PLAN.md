@@ -96,8 +96,8 @@ See the [checks and review](LOG.md#step-313).
 The [follow-up review](docs/test-audit-programs.md) covers malformed
 snapshots, exact limits and the distinction between refused queries
 and negative answers.
-**Next is [Step 32.1](#phase-32--indexes-and-planning)**, measuring
-compilation, grounding, enumeration, joins and recursion.
+**Next is [Step 32.2](#phase-32--indexes-and-planning)**, reducing the
+dominant measured cost of replaying models in recursive rule rounds.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1359,8 +1359,9 @@ completeness or invalid proof fails a fixture for the intended reason.
 
 ### Phase 32 — Indexes and planning
 
-**32.1** Measure compile, ground, enumeration, joins and recursion on the earlier
-workloads. Record input sizes, hardware, work counts, resource failures and latency.
+**32.1 ✅ COMPLETE.** [Measured the earlier workloads](docs/database-planning.md)
+for compilation, ground questions, enumeration, joins and recursion.
+See [the baseline](LOG.md#step-321).
 
 **32.2** Add one measured improvement at a time, starting with the dominant cost.
 Consider symbol, shape, relation-position or dependency indexes.

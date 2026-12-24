@@ -36,3 +36,9 @@
  (name coverage_stats)
  (modules coverage_stats)
  (libraries yojson))
+
+; Offline database workloads. No model, translation client or network.
+(executable
+ (name database)
+ (modules database)
+ (libraries tfl unix))

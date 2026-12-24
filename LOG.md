@@ -4097,3 +4097,14 @@ OCaml 4.14.5. No runtime or test code changed.
 - The forced suite, installed consumer and fresh independent review
   passed. No inference change or new dependency. Next is
   [Step 32.1](PLAN.md#phase-32--indexes-and-planning).
+
+### Step 32.1
+
+- [Offline database measurements](docs/database-planning.md) include
+  a partial reader scan and a refused graph request. The driver checked
+  and replayed eight evidence records. The four-node cycle took 20.426
+  ms at the median, with 16 derived paths and 1,471,481 work units.
+  A separate 100-run profile attributed 0.886 of 2.135 seconds to
+  signed replay. Nine focused suites passed, including 1,077 ground
+  questions over 123,892 interpretations and 79 evidence checks.
+  Next is [Step 32.2](PLAN.md#phase-32--indexes-and-planning).

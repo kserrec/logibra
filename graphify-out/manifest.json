@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798087368.0565405,
-    "seen": 1798087450.6105375,
-    "ast_hash": "4e33c2cc3c983b50614d85ccd6c95c1a",
+    "mtime": 1798088663.3192008,
+    "seen": 1798088697.477146,
+    "ast_hash": "bebf23c8daafc186f3e774c795eb4e50",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798087157.5058641,
-    "seen": 1798087450.6106353,
-    "ast_hash": "e8ab7a2d92ca65cdcf0f1090848753a8",
+    "mtime": 1798088663.2052,
+    "seen": 1798088697.4772358,
+    "ast_hash": "94994d71498e69798abde2f01591c5b4",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2164,6 +2164,18 @@
     "mtime": 1798087409.2425585,
     "seen": 1798087450.6172657,
     "ast_hash": "52964783ec1c1eaf86cb9151f3a36cba",
+    "semantic_hash": ""
+  },
+  "bench/database.ml": {
+    "mtime": 1798088538.0896554,
+    "seen": 1798088697.4504166,
+    "ast_hash": "6f4d9f9b757c644bc3e784d62d6fcccc",
+    "semantic_hash": ""
+  },
+  "docs/database-planning.md": {
+    "mtime": 1798088663.1041994,
+    "seen": 1798088697.479066,
+    "ast_hash": "06501344013ea8d37b296fc4f5da1e53",
     "semantic_hash": ""
   }
 }
