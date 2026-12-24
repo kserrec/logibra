@@ -23,6 +23,9 @@ jobs:
       - name: check Logibra trials and recorded comparison results
         run: opam exec -- dune build @bench/trials/recorded --sandbox=copy --force
 
+      - name: replay comparative evidence and check recorded policy witnesses
+        run: opam exec -- dune build @bench/compare/verify --sandbox=copy --force
+
       # Dotenv names are opaque secret containers regardless of where they
       # appear or which suffix they use. Check both the ignore contract and
       # the irreversible tracked-history boundary.

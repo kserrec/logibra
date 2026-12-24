@@ -265,6 +265,10 @@ The report includes input sizes, checks, explanations and timings.
 You can [verify the recorded comparisons](bench/trials/README.md)
 without installing the other tools.
 
+The [extended assessment](bench/compare/README.md) covers business-rule
+changes, explanations, implementation effort and scale. It includes
+stronger alternatives, unsuccessful runs and offline evidence checks.
+
 ## Existing correctness evidence
 
 The [historical comparison](docs/differential-report.md) tested the OCaml kernel

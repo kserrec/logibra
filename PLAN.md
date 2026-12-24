@@ -127,14 +127,16 @@ message limits, repeated edits, cached readings and two-buffer Neovim use.
 include a versioned path module and replay all 52 evidence operations.
 See the [checks and independent review](LOG.md#phase-36-review).
 
-**Phase 37 is reopened for comparative validation.** The [comparative trials](bench/trials/README.md)
+**Phase 37 is complete after extended validation.** The [comparative trials](bench/trials/README.md)
 cover eligibility, recursive routes and missing credentials across twelve
 revisions. See the [checks and independent review](LOG.md#phase-37-review).
 The [follow-up review](docs/test-audit-trials.md) checks reproducibility,
 measurement choices and detection of incomplete or stale results.
+The [extended assessment](bench/compare/README.md) covers policy changes,
+explanation checks, scale, engineering effort and the remaining adoption hypotheses.
 
-**Next is [Step 37.11](#phase-37--comparative-trials)**. Hold Phase 38 until
-all extended trials and their independent review are recorded.
+**Next is [Step 38.1](#phase-38--documentation-packaging-and-version-1)**.
+Set a literature cutoff, refresh primary sources and apply the admission test.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1564,10 +1566,17 @@ including refusals. Separate cold, warm, edit, export and replay costs.
 independent implementations from a shared specification with withheld
 fixtures. Explain what a developer can reproduce with existing tools.
 
-**37.11 · Decision.** Rank engineering work using observed gaps and record
+**37.11 · Decision. ✅ COMPLETE.** [Assessment](bench/compare/README.md).
+Rank engineering work using observed gaps and record
 what would overturn each conclusion. Separate adoption hypotheses from
 evidence of demand. Require independent review, local validation and CI
 on `next` before resuming the release roadmap.
+
+**Extended acceptance (37.5–37.11). ✅ COMPLETE.** The four complete
+methods found all violations in both finite policy sets. The simpler
+alternatives suffice for these tables. Checked provenance merits testing
+with reviewers of disputed multi-step decisions. No adoption or demand
+claim. [Validation and independent review](LOG.md#step-3711).
 
 ### Phase 38 — Documentation, packaging and version 1
 

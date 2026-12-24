@@ -66,3 +66,31 @@ Hypothesis generates points). Median loading of two ZEN graphs took
 took 138.59 ms median. Reexecution and differential tests are separate.
 For these inputs exhaustive interval checking in Python is the simplest
 successful method. Logibra had no detection advantage.
+
+## Fresh cases after review
+
+The main author knew the original mutations and expected outcomes. The
+searches received no known failing input or oracle result. To reduce
+selection effects, the [review protocol](review_protocol.md) froze a
+second generator before drawing 24 new pairs, using the same unchanged
+six searches. Each old table had four signed rows. A separate array
+calculation scored 1,920,192 assignment pairs using the guards before
+translation. Only the four rotations preserved the full state. All
+20 other edits changed behavior. The one-cent edits affected only 2–4
+assignments each. See [all outcomes](results/holdout.json).
+
+| Search | Detected / 20 | Missed faults | Conclusive preservation | Inconclusive | Reexecuted witnesses | Median ms/pair |
+|---|---:|---:|---:|---:|---:|---:|
+| Fixed examples | 11 | 9 | 0 | 13 | 30 | 8.94 |
+| Hypothesis | 16 | 4 | 0 | 8 | 46 | 126.42 |
+| Python cover | 20 | 0 | 4 | 0 | 58 | 0.84 |
+| ZEN cover | 20 | 0 | 4 | 0 | 58 | 46.92 |
+| Z3 | 20 | 0 | 4 | 0 | 58 | 7.22 |
+| Logibra cover | 20 | 0 | 4 | 0 | 58 | 24.63 |
+
+All 308 witness entries were valid in both source documents. No false
+alarms or false declarations of preservation. Both sampled methods missed
+all four cent changes. These cases exercise preservation only. The author
+knew the distribution and the test uses one seed. The original and new
+populations should be interpreted separately. Only the [implementation
+exercise](effort.md) withheld the case design from the programmers.

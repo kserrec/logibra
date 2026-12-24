@@ -4660,8 +4660,8 @@ OCaml 4.14.5. No runtime or test code changed.
 - [38 paired JDM revisions](bench/compare/policy.md). Four complete
   approaches found all 17 violations. The fixed and generated samples
   detected seven and twelve. All 453 returned witnesses ran as claimed.
-  Four test groups passed. No defect specific to Logibra was needed
-  to find these changes. The host contributes the interval cover.
+  Four test groups passed. No violation was found exclusively by
+  Logibra. The host contributes the interval cover.
 - Freeze [cost cases](bench/compare/cost_protocol.md) for explanations
   and scaling.
 
@@ -4702,3 +4702,33 @@ OCaml 4.14.5. No runtime or test code changed.
   the author and the receipt check collapsed individual signs. Keep the
   original results and freeze a separate [review addendum](bench/compare/review_protocol.md)
   before the additional runs. No changes to the six search implementations.
+
+### Step 37.11
+
+- [Assessment and priorities](bench/compare/README.md). For the tested
+  subset, use interval checking and source execution. Logibra added no
+  detection advantage. Its checked multi-step provenance merits a user
+  trial before optimization or integration. Demand remains unknown.
+- The [review protocol](bench/compare/review_protocol.md) at `7e4a1af`
+  preceded 180 additional setup observations and four recorded SQLite
+  plans. All four showed the primary-key join. On 24 fresh pairs the
+  four complete searches each detected 20/20 changes, fixed examples
+  detected 11 and Hypothesis 16. All 308 witness entries ran as claimed.
+  The generator was known. The search implementations were frozen.
+- The timed row check merged the IDs for both effects. A separate
+  [projection](bench/compare/receipts.py) now checks each sign against
+  the source, the trace, model assignments and missing conditions.
+  The initial offline summary also accepted modified detail and sample
+  counts. [Regression tests](bench/compare/test_recordings.py) cover
+  those cases. No historical timings include the extra checks. A fresh
+  final reviewer confirmed the signs and fresh scores with no further
+  findings.
+- A forced local Dune suite passed including 79 evidence tests, 16 safe
+  contract tests and 409 CLI checks. Clean tracked exports with the
+  pending checks copied in passed both copy-sandbox aliases, the four
+  live translation tests and four offline test groups. Repeating both
+  six-way comparisons reproduced all counts, statuses and 761 witness
+  entries. The four plans and the source inventory reproduced as well.
+  CI runs the offline checks on `next`. Live competitors remain optional.
+  No changes to inference, package dependencies, or `bench/trials`.
+  Phase 38 remains unstarted.

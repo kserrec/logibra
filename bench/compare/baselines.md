@@ -54,3 +54,19 @@ its ordered collection dependency. The former two supply native solvers
 and the third supplies property generation. No other required Python
 dependencies here. Advisory status unverified. No change to opam or CI
 installation requirements.
+
+## Separate preparation check
+
+The original runs timed setup in isolation only once per case. The
+[review addendum](review_protocol.md) retains that observation and adds
+[nine setup samples after warm-up and four query plans](results/preparation.json).
+Ranges of medians in ms were 0.00043–0.00113 for Python classes (creating
+a callable), 1.926–2.261 for Z3 classes, 0.0031–0.0039 for Python routes,
+0.160–0.181 for SQLite and 0.949–1.105 for Z3 counts. Query execution and
+checking followed each sample outside the timer. Do not add these numbers
+to the earlier warm observations to reconstruct a cold run.
+
+On SQLite 3.45.1, `EXPLAIN QUERY PLAN` for all four versions showed
+`SCAN link` for the initial links and `SEARCH l USING PRIMARY KEY (a=?)`
+for the recursive join. This establishes an indexed access path on this
+host. It supplies no derivation of an individual reachability result.

@@ -24,14 +24,14 @@ request. None of these files authenticates the business policy.
 | Operation | Bytes | Generate | Check after serialization |
 |---|---|---|---|
 | Python receipt | 94 / 99 / 91 | 0.005 / 0.003 / 0.003 | 0.034 / 0.017 / 0.016 |
-| ZEN native trace | 764 / 1049 / 485 | 0.579 / 0.871 / 0.476 | 0.061 / 0.041 / 0.048 for the projected answer |
+| ZEN native trace | 764 / 1049 / 485 | 0.579 / 0.871 / 0.476 | 0.060 / 0.041 / 0.048 for the projected answer |
 | Logibra support evidence | 4174 / 4458 / 3832 | 0.056 / 0.054 / 0.051 query | 0.149 / 0.165 / 0.134 |
 | Z3 model, core and proof text | 6570 / 6644 / 5312 | 9.419 / 9.833 / 8.750 | model fields inspected, proof unchecked |
 
 Logibra additionally spent 0.143–0.173 ms checking before export and
 0.029–0.036 ms exporting. Query costs include constructing the derivation.
 There is no separately measured proof-free native path. ZEN without trace
-took 0.451–0.643 ms. Python and ZEN serialization times are separate in
+took 0.452–0.643 ms. Python and ZEN serialization times are separate in
 the raw file. Z3 includes construction of constraints, satisfiability,
 proof of impossibility of a different state at this input and formatting
 the proof. This is much more work than extracting a model. Z3's logical
@@ -55,9 +55,10 @@ proof here concerns a concrete state, not a proof of policy equivalence.
 - Logibra replays the full serialized selection under an external typed
   request. The support verifier reconstructs closure with the same library.
   It trusts that implementation, the codec and the translator. A second
-  implementation checks the projected row IDs and effects against the
-  source. Raw amount, source row text and exact original graph are outside
-  this request. Two inputs that yield the same predicate facts can share
+  implementation checks row IDs and the aggregate decision during the
+  trial. An additional offline check verifies the sign of each row.
+  Raw amount, source row text and exact original graph are outside this
+  request. Two inputs that yield the same predicate facts can share
   a translated proof. Keep the original document, point and adapter
   version for a business audit. See [substitution tests](audit.md).
 - The [SQLite planner](https://www.sqlite.org/eqp.html) and a recursive
@@ -68,3 +69,17 @@ For this subset a receipt with an independent cell evaluator supplies the
 necessary source check cheaply. The richer reusable record is interesting
 when the derivation graph actually matters. A user study would have to
 establish that benefit.
+
+## Additional check after review
+
+The timed point checks combined positive and negative row IDs. Swapping
+the two effects in a conflict could preserve both the ID list and state.
+The [offline projection](receipts.py) now compares each positive and
+negative proof step with the corresponding source row, reconstructs
+failed conditions, checks ZEN trace inputs, outputs, references and
+positions, and checks Z3 assignments. The [negative controls](test_recordings.py)
+include the swap even when the aggregate state stays identical. All six
+saved explanations passed. No measurements include this extra work.
+This independent check covers source-cell interpretation and projection.
+The OCaml implementation remains trusted for proof replay. Z3 proof
+text is retained without an independent proof checker.

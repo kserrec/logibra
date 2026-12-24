@@ -31,6 +31,8 @@ not parse JDM, authenticate source files, check certificates or implement
 general recursion. Same-model convergence and synthetic rules limit
 independence. No authoring time, human productivity or AI ranking is
 inferred. The timing includes the searches only, one call per pair.
+The extra flag consumes more random draws and changes the generated
+inputs. The timing difference cannot be attributed to the edit alone.
 
 ## Work hidden outside the rules
 
