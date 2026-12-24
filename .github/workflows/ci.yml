@@ -88,10 +88,10 @@ jobs:
             esac
           done < <(comm -13 "$before" "$after")
 
-      # Install the actual package and invoke both public executables from a
+      # Install the actual package and invoke the public executables from a
       # directory outside the checkout. A renamed or missing public_name can
       # no longer pass merely because _build/default/bin/tfl_command.exe exists.
-      - name: installed tfl and logibra-engine work outside the checkout
+      - name: installed commands work outside the checkout
         run: |
           opam install . --locked --yes
           installed_bin="$(opam var bin)"
@@ -115,6 +115,18 @@ jobs:
               exit 1
               ;;
           esac
+          "$installed_bin/tfl" format knowledge.tfl > formatted.tfl
+          "$installed_bin/tfl" format formatted.tfl | cmp - formatted.tfl
+          frame() {
+            printf 'Content-Length: %d\r\n\r\n%s' "${#1}" "$1"
+          }
+          {
+            frame '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{}}}'
+            frame '{"jsonrpc":"2.0","method":"initialized","params":{}}'
+            frame '{"jsonrpc":"2.0","id":2,"method":"shutdown"}'
+            frame '{"jsonrpc":"2.0","method":"exit"}'
+          } | "$installed_bin/logibra-lsp" > server.out
+          grep -q '"positionEncoding":"utf-16"' server.out
           engine_output="$(printf '%s\n' '{"cmd":"compile","program":"-Man+Animal"}' | "$installed_bin/logibra-engine")"
           jq -e '.ok == true and .operation == "compile" and .schema == "logibra-runtime-0.1"' <<< "$engine_output" > /dev/null
 

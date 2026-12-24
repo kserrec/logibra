@@ -682,3 +682,9 @@
  (modules test_embedding)
  (libraries tfl test_support yojson unix)
  (deps ../bin/tfl_cli.exe))
+
+(test
+ (name test_lsp)
+ (modules test_lsp)
+ (libraries tfl test_support yojson unix)
+ (deps ../bin/tfl_lsp.exe ../bin/tfl_command.exe))

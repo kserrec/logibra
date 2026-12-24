@@ -4344,3 +4344,16 @@ OCaml 4.14.5. No runtime or test code changed.
   primes, quoted comment markers and output exceeding the line limit.
   All 74 command, 8 declaration and 12 source-file tests and the notation
   suite passed. The command test compares rejected input with `check`.
+
+### Step 35.2
+
+- `logibra-lsp` shares the compiler and formatter, with full versioned
+  snapshots and bounded JSON-RPC over stdio. It takes text from the
+  client and treats URIs as labels. No new dependency.
+- All five protocol tests passed, including a subprocess comparison with
+  `tfl check --json`, non-BMP and combining characters, CRLF, stale and
+  oversized changes, recovery, framing and shutdown. A malformed edit
+  missing its text previously bypassed invalidation. The regression
+  failed before the handler began retiring that version's old answers.
+- The installed-command CI smoke now checks formatting twice and starts
+  and stops the server without installing an editor.

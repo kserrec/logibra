@@ -1,0 +1,170 @@
+(* Single-threaded LSP over stdio. URIs are opaque keys, never paths. *)
+exception Bad_frame
+exception Invalid_params
+
+let read_frame () =
+  let budget = ref 8192 in
+  let byte () =
+    decr budget;
+    if !budget < 0 then raise Bad_frame;
+    input_char stdin in
+  let line () =
+    let b = Buffer.create 64 in
+    let rec loop () =
+      match byte () with
+      | '\r' when byte () = '\n' -> Buffer.contents b
+      | '\r' | '\n' -> raise Bad_frame
+      | c -> Buffer.add_char b c; loop () in
+    loop () in
+  let rec headers size =
+    match line (),size with
+    | "",Some n -> really_input_string stdin n
+    | "",None -> raise Bad_frame
+    | field,_ ->
+        let i = match String.index_opt field ':' with Some i -> i | None -> raise Bad_frame in
+        let key = String.lowercase_ascii (String.trim (String.sub field 0 i)) in
+        if key <> "content-length" then headers size else
+        let value = String.sub field (i+1) (String.length field-i-1) |> String.trim in
+        if size <> None || not (String.for_all (function '0'..'9' -> true | _ -> false) value)
+        then raise Bad_frame;
+        match int_of_string_opt value with
+        | Some n when n >= 0 && n <= 8 * Tfl.Limits.program_bytes -> headers (Some n)
+        | _ -> raise Bad_frame in
+  headers None
+
+let send fields =
+  let text = Runtime_json.to_string (`Assoc (("jsonrpc",`String "2.0")::fields)) in
+  Printf.printf "Content-Length: %d\r\n\r\n%s%!" (String.length text) text
+
+let reply id result = send ["id",id; "result",result]
+let error id code message =
+  send ["id",id; "error",`Assoc ["code",`Int code; "message",`String message]]
+
+let field name = function
+  | `Assoc fields ->
+      List.fold_left (fun found (key,v) ->
+          if key <> name then found else
+          match found with None -> Some v | Some _ -> raise Invalid_params) None fields
+  | _ -> raise Invalid_params
+
+let get name obj = match field name obj with
+  | Some v -> v | None -> raise Invalid_params
+let string name obj = match get name obj with
+  | `String s when String.is_valid_utf_8 s -> s | _ -> raise Invalid_params
+let int name obj = match get name obj with
+  | `Int i when i >= -2147483648 && i <= 2147483647 -> i | _ -> raise Invalid_params
+
+let document params =
+  let doc = get "textDocument" params in
+  let uri = string "uri" doc in
+  if uri = "" || String.length uri > Tfl.Limits.path_bytes then raise Invalid_params;
+  uri,doc
+
+let publish uri version diagnostics =
+  let params = ["uri",`String uri; "diagnostics",`List diagnostics] in
+  let params = match version with None -> params | Some v -> ("version",`Int v)::params in
+  send ["method",`String "textDocument/publishDiagnostics"; "params",`Assoc params]
+
+(* Retain only bounded source, never a workspace of compiled trees.
+   A refused change must also retire the previous version's answers. *)
+type buffer = { version : int; text : string option }
+let buffers : (string,buffer) Hashtbl.t = Hashtbl.create 16
+let limit message = [Editor.diagnostic Editor.origin "resource_limit" message]
+
+let update uri version text =
+  let length = String.length text in
+  let total = Hashtbl.fold (fun key buffer n ->
+      match buffer.text with Some s when key <> uri -> n + String.length s | _ -> n)
+      buffers length in
+  if not (Hashtbl.mem buffers uri) && Hashtbl.length buffers >= 64 then
+    publish uri (Some version) (limit "At most 64 documents can be open")
+  else (
+    let fits = length <= Tfl.Limits.program_bytes && total <= Tfl.Limits.editor_bytes in
+    Hashtbl.replace buffers uri {version; text = if fits then Some text else None};
+    let diagnostics =
+      if fits || length > Tfl.Limits.program_bytes then Editor.diagnostics ~uri text
+      else limit "Open documents exceed the editor byte limit" in
+    publish uri (Some version) diagnostics)
+
+let notify method_ params =
+  match method_ with
+  | "textDocument/didOpen" ->
+      let uri,doc = document params in
+      if not (Hashtbl.mem buffers uri) then update uri (int "version" doc) (string "text" doc)
+  | "textDocument/didChange" ->
+      let uri,doc = document params in
+      let version = int "version" doc in
+      (match Hashtbl.find_opt buffers uri with
+       | Some prior when version > prior.version ->
+           let replacement () =
+             match get "contentChanges" params with
+             | `List [change] when field "range" change = None -> string "text" change
+             | _ -> raise Invalid_params in
+           (match replacement () with
+            | text -> update uri version text
+            | exception Invalid_params ->
+                Hashtbl.replace buffers uri {version;text=None};
+                publish uri (Some version)
+                  [Editor.diagnostic Editor.origin "sync" "Expected a full document change"])
+       | _ -> ())
+  | "textDocument/didClose" ->
+      let uri,_ = document params in
+      Hashtbl.remove buffers uri;
+      publish uri None []
+  | _ -> ()
+
+let capabilities =
+  `Assoc ["capabilities",`Assoc [
+      "positionEncoding",`String "utf-16";
+      "textDocumentSync",`Assoc ["openClose",`Bool true; "change",`Int 1];
+      "documentFormattingProvider",`Bool true]]
+
+type state = Starting | Ready | Shutdown
+let state = ref Starting
+
+let request id method_ params =
+  match !state,method_ with
+  | Starting,"initialize" -> state := Ready; reply id capabilities
+  | Starting,_ -> error id (-32002) "Server not initialized"
+  | Shutdown,_ | Ready,"initialize" -> error id (-32600) "Invalid request"
+  | Ready,"shutdown" -> state := Shutdown; reply id `Null
+  | Ready,"textDocument/formatting" ->
+      let uri,_ = document params in
+      (match Hashtbl.find_opt buffers uri with
+       | Some {text=Some text;_} ->
+           (match Editor.formatting ~uri text with
+            | Ok result -> reply id result
+            | Error reason -> error id (-32803) reason)
+       | _ -> reply id `Null)
+  | Ready,_ -> error id (-32601) "Method not found"
+
+let dispatch message =
+  let invalid () = error `Null (-32600) "Invalid request" in
+  try
+    if string "jsonrpc" message <> "2.0" then raise Invalid_params;
+    let method_ = string "method" message in
+    let params () = Option.value (field "params" message) ~default:`Null in
+    match field "id" message with
+    | None when method_ = "exit" -> exit (if !state = Shutdown then 0 else 1)
+    | None ->
+        if !state = Ready then
+          (try notify method_ (params ()) with Invalid_params -> ())
+    | Some ((`Int _ | `String _) as id) ->
+        (try request id method_ (params ()) with
+         | Invalid_params -> error id (-32602) "Invalid parameters"
+         | Runtime_json.Output_limit -> error id (-32803) "Reply exceeds the byte limit")
+    | _ -> invalid ()
+  with Invalid_params -> invalid ()
+
+let () =
+  set_binary_mode_in stdin true;
+  set_binary_mode_out stdout true;
+  try
+    while true do
+      let text = read_frame () in
+      match if String.is_valid_utf_8 text then Some (Runtime_json.parse text) else None with
+      | Some message -> dispatch message
+      | None | exception (Runtime_json.Too_deep | Yojson.Json_error _) ->
+          error `Null (-32700) "Parse error"
+    done
+  with End_of_file | Bad_frame | Sys_error _ -> exit 1

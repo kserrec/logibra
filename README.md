@@ -23,6 +23,9 @@ compiled statements, file-backed entries, and query failures now carry half-open
 code-point spans; human diagnostics show the offending source and caret range, while JSON
 retains the same structured span and failure class.
 
+[Format a source file](docs/command-line.md#format) or check unsaved
+edits with the optional [language server](docs/editor.md).
+
 [Import typed CSV or JSON records](docs/data-import.md) and keep a
 compiled session in OCaml or over the [versioned JSON protocol](docs/embedding.md).
 The [roster example](examples/import_roster.py) follows a verified

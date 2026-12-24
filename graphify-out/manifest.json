@@ -1,8 +1,8 @@
 {
   ".github/workflows/ci.yml": {
-    "mtime": 1798071364.7939186,
-    "seen": 1798072709.384512,
-    "ast_hash": "51ff4a49cba39403f69b01f53fb7d766",
+    "mtime": 1798132980.2402065,
+    "seen": 1798133011.169323,
+    "ast_hash": "21aca74ccafb2474c10d8de585aba95f",
     "semantic_hash": ""
   },
   "bench/cfr.ml": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798132711.7257042,
-    "seen": 1798132713.3682916,
-    "ast_hash": "d635a305c60b2d8055b6b576025f3467",
+    "mtime": 1798132981.0227566,
+    "seen": 1798133011.223551,
+    "ast_hash": "9ea095ac8b9512ef4a9bea5d9056f2f0",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,15 +529,15 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798132711.3987024,
-    "seen": 1798132713.3684797,
-    "ast_hash": "a6817e67e2f8d41e59362421940a0b8c",
+    "mtime": 1798132980.720754,
+    "seen": 1798133011.2237134,
+    "ast_hash": "9824dbe46a42caa636043159b190e6cd",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1798131359.1525376,
-    "seen": 1798131513.7656891,
-    "ast_hash": "c2c8b958508fe2cec8c0ee733b349079",
+    "mtime": 1798132980.240748,
+    "seen": 1798133011.2237206,
+    "ast_hash": "f52a989d85586436f962e9dd3b7b996a",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -2344,6 +2344,24 @@
     "mtime": 1798132640.7283294,
     "seen": 1798132713.3524556,
     "ast_hash": "ea2f1baf95776d4c4d66c9dfb21a7ba0",
+    "semantic_hash": ""
+  },
+  "bin/editor.ml": {
+    "mtime": 1798132796.4830976,
+    "seen": 1798133011.1714594,
+    "ast_hash": "0b339e5e25d15075439cc3770f69fb25",
+    "semantic_hash": ""
+  },
+  "bin/tfl_lsp.ml": {
+    "mtime": 1798132941.0880606,
+    "seen": 1798133011.174887,
+    "ast_hash": "6c5ebbeee84265b0f15e26e6bbccf4d3",
+    "semantic_hash": ""
+  },
+  "test/test_lsp.ml": {
+    "mtime": 1798132927.7271502,
+    "seen": 1798133011.2101686,
+    "ast_hash": "9f93fb7340cbd2e13d836cd775214639",
     "semantic_hash": ""
   }
 }

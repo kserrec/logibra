@@ -115,8 +115,8 @@ and repeated cancellation.
 **Phase 34 is complete.** [Typed CSV and JSON imports](docs/data-import.md)
 preserve record and field origins. [Versioned embedding](docs/embedding.md)
 supports repeated queries and proof replay. See the [review](LOG.md#phase-34-review).
-**Next is [Step 35.2](#phase-35--formatter-and-editor)**, adding compiler
-diagnostics over the Language Server Protocol.
+**Next is [Step 35.3](#phase-35--formatter-and-editor)**, adding hover
+readings and go-to-definition.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1442,8 +1442,9 @@ Field names alone create no facts. See the [checks](LOG.md#phase-34-review).
 binding, scope and comments through recompilation. [Two passes](LOG.md#step-351)
 produce identical source.
 
-**35.2** Add Language Server Protocol diagnostics using the
-compiler, with explicit conversion of Unicode positions.
+**35.2 ✅ COMPLETE.** The [stdio server](docs/editor.md) publishes
+single-file compiler diagnostics and maps code points to UTF-16.
+It also offers the checked formatter.
 
 **35.3** Add hover readings and go-to-definition.
 

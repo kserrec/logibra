@@ -1,0 +1,133 @@
+(* Exercise the actual stdio peer, independently framing both directions. *)
+open Harness
+open Yojson.Safe.Util
+
+let binary name =
+  let path = "bin/" ^ name ^ ".exe" in
+  if Sys.file_exists ("../" ^ path) then "../" ^ path else "_build/default/" ^ path
+
+let frame s = Printf.sprintf "Content-Length: %d\r\nContent-Type: application/vscode-jsonrpc; charset=utf-8\r\n\r\n%s"
+    (String.length s) s
+
+let call ?id method_ params =
+  let fields = ["jsonrpc",`String "2.0";"method",`String method_;"params",`Assoc params] in
+  let fields = match id with Some n -> ("id",`Int n)::fields | None -> fields in
+  frame (Yojson.Safe.to_string (`Assoc fields))
+
+let run ?(status=0) messages =
+  let exe = binary "tfl_lsp" in
+  let ic,oc = Unix.open_process_args exe [|exe|] in
+  List.iter (output_string oc) messages;
+  close_out oc;
+  let rec read acc =
+    match input_line ic with
+    | exception End_of_file -> List.rev acc
+    | header ->
+        let count = Scanf.sscanf header "Content-Length: %d\r%!" Fun.id in
+        check_eq (input_line ic) "\r";
+        let response = Yojson.Safe.from_string (really_input_string ic count) in
+        check (member "jsonrpc" response = `String "2.0") "wrong protocol";
+        read (response::acc) in
+  let results = read [] in
+  check (Unix.close_process (ic,oc)=Unix.WEXITED status) "unexpected server exit";
+  results
+
+let init = call ~id:1 "initialize" ["capabilities",`Assoc []]
+let shutdown = call ~id:99 "shutdown" []
+let quit = call "exit" []
+
+let session messages =
+  match run (init::call "initialized" []::messages @ [shutdown;quit]) with
+  | hello::rest ->
+      let caps = hello |> member "result" |> member "capabilities" in
+      check (member "positionEncoding" caps = `String "utf-16"
+             && member "change" (member "textDocumentSync" caps) = `Int 1) "negotiation";
+      (match List.rev rest with
+       | bye::xs when member "id" bye = `Int 99 && member "result" bye = `Null -> List.rev xs
+       | _ -> failwith "no shutdown")
+  | _ -> failwith "no initialize"
+
+let uri = "file:///nonexistent/%F0%9F%A6%89.tfl"
+let doc ?(path=uri) fields = "textDocument",`Assoc (("uri",`String path)::fields)
+let opened ?(path=uri) text = call "textDocument/didOpen"
+    [doc ~path ["languageId",`String "tfl";"version",`Int 1;"text",`String text]]
+let change version changes = call "textDocument/didChange"
+    [doc ["version",`Int version];"contentChanges",`List changes]
+let changed version text = change version [`Assoc ["text",`String text]]
+let close = call "textDocument/didClose" [doc []]
+let format = call ~id:2 "textDocument/formatting" [doc [];"options",`Assoc []]
+let diagnostics ?(path=uri) version message =
+  check (member "method" message = `String "textDocument/publishDiagnostics") "wrong method";
+  let p = member "params" message in
+  check (member "uri" p = `String path && member "version" p = version) "wrong document";
+  member "diagnostics" p |> to_list
+
+let point line character = `Assoc ["line",`Int line;"character",`Int character]
+let range a b = `Assoc ["start",a;"end",b]
+let result = member "result"
+let error_code msg = member "error" msg |> member "code" |> to_int
+
+let check_file text =
+  let file,oc = Filename.open_temp_file "editor" ".tfl" in
+  output_string oc text; close_out oc;
+  Fun.protect ~finally:(fun () -> Sys.remove file) (fun () ->
+      let exe = binary "tfl_command" in
+      let ic = Unix.open_process_args_in exe [|exe;"check";"--json";file|] in
+      let reply = Yojson.Safe.from_string (input_line ic) in
+      check (Unix.close_process_in ic = Unix.WEXITED 2) "expected source errors";
+      member "errors" reply |> to_list)
+
+let () =
+  test "diagnostics agree with check and map Unicode scalars to UTF-16" (fun () ->
+      let text = "--first\r\n  +\"A😀é\" + ?\r\n@term A*\r\n+A+(\r\n" in
+      let expected = check_file text in
+      let actual = match session [opened text] with
+        | [a] -> diagnostics (`Int 1) a | _ -> failwith "extra publish" in
+      List.iter2 (fun d e ->
+          check (member "code" d = member "class" e && member "message" d = member "message" e
+                 && member "severity" d = `Int 1) "compiler drift") actual expected;
+      check (List.map (member "range") actual =
+             [range (point 1 13) (point 1 14); range (point 2 6) (point 2 8);
+              range (point 3 4) (point 3 4)]) "incorrect range");
+  test "newer changes clear errors, stale versions are ignored, close releases source" (fun () ->
+      let text = "-- 😀\r\n  - A + B --😀" in
+      match session [opened "+A";format;changed 3 text;changed 2 "";format;
+                     changed 4 "-- 😀\r\n−A+B --😀";format;close;format] with
+      | [a;b;c;d;e;f;g;h] ->
+          check (diagnostics (`Int 1) a <> [] && result b = `Null) "invalid source edit";
+          check (diagnostics (`Int 3) c = [] && diagnostics (`Int 4) e = []) "stale errors";
+          let edit = result d |> to_list |> List.hd in
+          check (member "range" edit = range (point 0 0) (point 1 14)
+                 && member "newText" edit = `String "-- 😀\r\n−A+B --😀") "format edit";
+          check (result f = `List [] && diagnostics `Null g = [] && result h = `Null) "close"
+      | _ -> failwith "wrong notification count");
+  test "even malformed changes with a fresh version invalidate old text" (fun () ->
+      List.iter (fun changes ->
+          match session [opened "+A+B";change 2 changes;format;changed 3 "+X+Y"] with
+          | [_;a;b;c] ->
+              check (diagnostics (`Int 2) a <> [] && result b = `Null
+                     && diagnostics (`Int 3) c = []) "stale response"
+          | _ -> failwith "dropped malformed edit without retiring the buffer")
+        [[`Assoc []];[`Assoc ["text",`Bool false]];[`Null];[]]);
+  test "reject partial or oversized updates, retire old answers and recover" (fun () ->
+      let huge = String.make (Tfl.Limits.program_bytes+1) 'a' in
+      match session [opened "+A+B";change 2 [`Assoc ["range",`Assoc [];"text",`String ""]];
+                     format;changed 3 huge;format;changed 4 "+A+B\n";format] with
+      | [_;a;b;c;d;e;f] ->
+          let code v m = diagnostics (`Int v) m |> List.hd |> member "code" in
+          check (code 2 a = `String "sync" && code 3 c = `String "resource_limit"
+                 && result b = `Null && result d = `Null) "old document still active";
+          check (diagnostics (`Int 4) e = [] && result f = `List []) "recovery"
+      | _ -> failwith "unexpected responses");
+  test "JSON failures are isolated, unknown requests get errors, exit requires shutdown" (fun () ->
+      let deep = String.make 65 '[' ^ String.make 65 ']' in
+      (match run [format;init;frame "{";frame deep;call "unknown" [];call ~id:3 "unknown" [];
+                  shutdown;format;quit] with
+       | [a;_;b;c;d;_;e] ->
+           check (List.map error_code [a;b;c;d;e] = [-32002;-32700;-32700;-32601;-32600])
+             "wrong errors"
+       | _ -> failwith "bad lifecycle");
+      List.iter (fun bad -> check (run ~status:1 [bad] = []) "bad frame accepted")
+        [quit; "Content-Length: 9000000\r\n\r\n"; "Content-Length: 9\r\n\r\n{}";
+         "Content-Length: 2\r\ncontent-length: 2\r\n\r\n{}";String.make 8193 'x']);
+  finish "editor protocol"

@@ -34,6 +34,12 @@
  (libraries tfl))
 
 (executable
+ (name tfl_lsp)
+ (public_name logibra-lsp)
+ (modules tfl_lsp editor)
+ (libraries tfl tfl_format tfl_cli_support yojson))
+
+(executable
  (name tfl_command)
  (public_name tfl)
  (modules tfl_command program_suite program_snapshot program_test)
