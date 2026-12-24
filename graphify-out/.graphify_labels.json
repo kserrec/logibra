@@ -1,5 +1,4 @@
 {
-  "7": "Proof search and refutation",
   "8": "Guarded parsing and inference",
   "17": "Translation review batches",
   "18": "Regulatory sentence sampling",
@@ -23,7 +22,6 @@
   "92": "Regulatory sampling protocols",
   "93": "Fidelity evaluation history",
   "95": "Translation prompt assembly",
-  "96": "Translation smoke tests",
   "97": "Independent annotation evidence",
   "105": "Notation token types",
   "111": "Term logic literature",

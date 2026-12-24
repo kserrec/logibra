@@ -172,4 +172,30 @@ let () =
           check (member "range" (result b) = range (point 0 6) (point 0 7)
                  && member "range" (result c) = range (point 1 6) (point 1 7)) "lost movement"
       | _ -> failwith "wrong document responses");
+  test "completion distinguishes directive, head and term positions on unfinished lines" (fun () ->
+      let prefix = "@term Reader\n@relation Reads 2\n@object \"A--😀\"*\n" in
+      let complete = at "completion" 3 in
+      let labels r = List.map (member "label") (result r |> to_list) in
+      match session [opened (prefix ^ "@re");complete 3;
+                     changed 2 (prefix ^ "+A+(Re");complete 6;
+                     changed 3 (prefix ^ "±\"A--😀\"*+ReX");complete 12;
+                     changed 4 (prefix ^ "+\"A--");complete 5;
+                     changed 5 (prefix ^ "+A+B -- Re");complete 10] with
+      | [_;keyword;_;head;_;term;_;quoted;_;comment] ->
+          check (labels keyword = [`String "@relation"] && labels head = [`String "Reads"]
+                 && labels term = [`String "Reader"] && labels quoted = [`String "\"A--😀\"*"]
+                 && labels comment = []) "completion candidates";
+          let edit = result term |> to_list |> List.hd |> member "textEdit" in
+          check (member "newText" edit = `String "Reader"
+                 && member "range" edit = range (point 3 10) (point 3 13)) "partial edit"
+      | _ -> failwith "lost completion response");
+  test "completion is local, sorted, deduplicated and never presents conflicting declarations" (fun () ->
+      let path = "file:///elsewhere.tfl" in
+      match session [opened ~path "@term Elsewhere";opened "±Ada*+Reader\n+Reader+Book\n+";
+                     at "completion" 2 1;changed 2 "@term A\n@term A\n+";at "completion" 2 1] with
+      | [_;_;a;_;b] ->
+          check (List.map (member "label") (result a |> to_list)
+                 = [`String "Ada*";`String "Book";`String "Reader"]
+                 && result b = `List []) "wrong name scope"
+      | _ -> failwith "wrong completion responses");
   finish "editor protocol"

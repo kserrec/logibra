@@ -117,6 +117,8 @@ let capabilities =
   `Assoc ["capabilities",`Assoc [
       "positionEncoding",`String "utf-16";
       "textDocumentSync",`Assoc ["openClose",`Bool true; "change",`Int 1];
+      "completionProvider",`Assoc ["triggerCharacters",`List (List.map (fun c -> `String c)
+          ["@";"+";"-";"−";"±";"("])];
       "hoverProvider",`Bool true;
       "definitionProvider",`Bool true;
       "documentFormattingProvider",`Bool true]]
@@ -130,7 +132,8 @@ let request id method_ params =
   | Starting,_ -> error id (-32002) "Server not initialized"
   | Shutdown,_ | Ready,"initialize" -> error id (-32600) "Invalid request"
   | Ready,"shutdown" -> state := Shutdown; reply id `Null
-  | Ready,("textDocument/formatting" | "textDocument/hover" | "textDocument/definition") ->
+  | Ready,("textDocument/formatting" | "textDocument/hover" | "textDocument/definition"
+          | "textDocument/completion") ->
       let uri,_ = document params in
       (match Hashtbl.find_opt buffers uri with
        | Some {text=Some text;_} ->
@@ -141,8 +144,11 @@ let request id method_ params =
            else
              let pos = get "position" params in
              let line = int "line" pos and character = int "character" pos in
-             let action = if method_ = "textDocument/hover" then `Hover else `Definition in
-             reply id (Editor.inspect ~uri ~line ~character ~action text)
+             let result = match method_ with
+               | "textDocument/completion" -> Editor.completion ~uri ~line ~character text
+               | "textDocument/hover" -> Editor.inspect ~uri ~line ~character ~action:`Hover text
+               | _ -> Editor.inspect ~uri ~line ~character ~action:`Definition text in
+             reply id result
        | _ -> reply id `Null)
   | Ready,_ -> error id (-32601) "Method not found"
 

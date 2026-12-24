@@ -59,3 +59,46 @@ For example, in the following file the first `R` goes to line 2 and
 An undeclared name has no definition target. Neither operation returns
 a result on comments, inside a UTF-16 surrogate pair, or when the current
 document fails compilation.
+
+## Completion
+
+`textDocument/completion` offers declaration keywords at the beginning
+of a line, relations just after `(`, and terms and objects after signs.
+It replaces a whole name token, including its quotes or star. For example,
+type `±Ada*+Re` below `@term Reader` to complete `Reader`. While the active
+line is unfinished the server checks the other lines together. A name
+must occur in that checked text, in the same role, to be suggested.
+There are at most 256 distinct labels per list. A comment, invalid
+cursor, or conflicting declarations elsewhere give no name suggestions.
+
+## Neovim
+
+The [configuration](../editors/neovim/logibra.lua) uses
+[Neovim's built-in LSP client](https://neovim.io/doc/user/lsp/).
+It was tested with Neovim 0.11.5. With the installed `logibra-lsp` on
+`PATH`, try it once from the root of a trusted checkout.
+
+```sh
+nvim -u NONE --cmd 'luafile editors/neovim/logibra.lua' examples/readers.tfl
+```
+
+For ongoing use, save the Lua file in a trusted Neovim configuration's
+`plugin` directory. Opening a `.tfl` file sends the buffer to the local
+server. The configuration skips dotenv variants. It never formats on
+save. The following bindings apply only to attached buffers.
+
+| Action | Keys |
+|---|---|
+| Read the statement | `K` |
+| Visit a declaration | `gd` |
+| Complete a name in insert mode | `Ctrl-X` then `Ctrl-O` |
+| Format the current buffer | `<localleader>f` (normally `\f`) |
+
+The optional [integration test](../test/neovim_smoke.lua) opens a fresh
+buffer, checks editor behavior and quits without saving. From the
+repository root with the installed server on `PATH`, run it in a
+separate headless process.
+
+```sh
+nvim --headless -u NONE -i NONE -n -c 'luafile test/neovim_smoke.lua'
+```

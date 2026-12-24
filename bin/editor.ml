@@ -155,3 +155,97 @@ let inspect ~uri ~line ~character ~action text =
           match action with
           | `Hover -> reading idx offset loaded
           | `Definition -> definition ~uri idx offset loaded
+
+(* Isolate the line being typed. Compile the other lines as a unit so
+   partial names and invalid declarations never become completion items. *)
+let context idx offset =
+  let cps = idx.cps and n = Array.length idx.cps in
+  let rec left i = if i = 0 || cps.(i-1) = 10 then i else left (i-1) in
+  let rec right i = if i = n || cps.(i) = 10 then i else right (i+1) in
+  let a = left offset and b = right offset in
+  let rest () =
+    let before = Array.sub cps 0 a and after = Array.sub cps b (n-b) in
+    Program.cps_to_string before ^ Program.cps_to_string after in
+  a,Array.sub cps a (b-a),rest
+
+let completion_site raw pos =
+  let code = Program.strip_comment raw in
+  let n = Array.length code in
+  let rec spaces i =
+    if i < n && Notation.is_whitespace code.(i) then spaces (i+1) else i in
+  let rec keyword i =
+    if i < n && Notation.is_ascii_letter code.(i) then keyword (i+1) else i in
+  let rec scan i previous =
+    let start = spaces i in
+    let site stop =
+      match previous with
+      | Some Notation.Tok_lparen -> Some (`Head, min pos start, stop)
+      | Some (Tok_plus | Tok_minus | Tok_wild | Tok_lbracket) ->
+          Some (`Term, min pos start, stop)
+      | _ -> None in
+    if start > pos || start = n then site pos else
+    match Notation.first_token ~start code with
+    | {kind=Tok_name _;end_pos;_} when pos <= end_pos -> site end_pos
+    | token when token.end_pos <= pos -> scan token.end_pos (Some token.kind)
+    | _ when start = pos -> site pos
+    | _ -> None
+    | exception Notation.Parse_error _ ->
+        if code.(start) = 0x22 && pos = n then site pos else None in
+  let first = spaces 0 in
+  if pos > n || (pos = n && n < Array.length raw) || pos < first then None
+  else if first = n then Some (`Keyword,pos,pos)
+  else if code.(first) = 0x40 then
+    let stop = keyword (first+1) in
+    if pos <= stop then Some (`Keyword,first,stop) else None
+  else scan first None
+
+let suggestions ~uri ~rest site prefix =
+  let choices = Hashtbl.create 32 in
+  let add label kind detail =
+    if Hashtbl.length choices < 256 && String.starts_with ~prefix label
+       && not (Hashtbl.mem choices label) then
+      Hashtbl.add choices label (kind,detail) in
+  let symbol key kind =
+    match site,kind with
+    | `Head,Declarations.Relation n ->
+        add (Tfl_format.name key) 3 (Printf.sprintf "Relation with %d participants" n)
+    | `Term,Object -> add (Tfl_format.name key) 6 "Fixed individual"
+    | `Term,Term -> add (Tfl_format.name key) 7 "General term"
+    | _ -> () in
+  let atom role name singular =
+    if Hashtbl.length choices < 256 then
+      match role with
+      | Ast.Relation_head n -> symbol (name,singular) (Relation n)
+      | Individual ->
+          let fixed = Infer.is_fixed_ref (Ast.Atom {name;singular}) in
+          symbol (name,singular) (if fixed then Object else Term)
+      | Other -> () in
+  (match site with
+   | `Keyword -> List.iter (fun s -> add s 14 "Declaration") ["@object";"@term";"@relation"]
+   | `Term | `Head ->
+       match Source_file.compile ~path:uri (rest ()) with
+       | Error _ -> ()
+       | Ok loaded ->
+           let program = Source_file.runtime loaded in
+           List.iter (fun (d : Declarations.declaration) -> symbol d.key d.kind)
+             (Runtime.declarations program);
+           List.iter (fun (_,p) -> Ast.iter_prop_atoms atom p) (Runtime.premises program));
+  Hashtbl.to_seq choices |> List.of_seq |> List.sort compare
+
+let completion ~uri ~line ~character text =
+  let idx = index text in
+  match cursor idx ~line ~character with
+  | None -> `List []
+  | Some offset ->
+      let base,raw,rest = context idx offset in
+      if Array.length raw > Limits.source_bytes || Array.length idx.starts > Limits.program_lines
+      then `List [] else
+      match completion_site raw (offset-base) with
+      | None -> `List []
+      | Some (site,start,stop) ->
+          let prefix = Program.cps_to_string (Array.sub raw start (offset-base-start)) in
+          let location = range idx (base+start) (base+stop) in
+          let item (label,(kind,detail)) =
+            `Assoc ["label",`String label; "kind",`Int kind; "detail",`String detail;
+                    "textEdit",`Assoc ["range",location; "newText",`String label]] in
+          `List (List.map item (suggestions ~uri ~rest site prefix))

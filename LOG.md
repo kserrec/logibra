@@ -4367,3 +4367,18 @@ OCaml 4.14.5. No runtime or test code changed.
   distinguish same-spelled unary and relational names, nested heads,
   reordered roles, quoted starred names, comments, surrogate interiors,
   simultaneous documents and moved or invalid declarations.
+
+### Step 35.4
+
+- Added local, prefix-filtered completion with whole-token edits and a
+  Neovim configuration. No plugin manager or new runtime package.
+- All ten protocol and four formatter tests passed. A clean prefix
+  installation supported the external OCaml client, project build,
+  program suite, engine and formatter. Neovim 0.11.5 passed using that
+  installed server, both on a file that stayed byte-identical and in
+  a fresh buffer. Checked hover, `gd`, formatting, diagnostics at a
+  byte position after an emoji, clearing errors and name completion.
+- A separate installed-client comparison on 26 conformance inputs, five
+  examples and 96 varied Unicode documents matched `tfl check` on all
+  127 inputs. It compared 84 hover readings, formatted all 75 valid
+  inputs twice and withheld edits on all 52 rejections.

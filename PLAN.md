@@ -115,8 +115,8 @@ and repeated cancellation.
 **Phase 34 is complete.** [Typed CSV and JSON imports](docs/data-import.md)
 preserve record and field origins. [Versioned embedding](docs/embedding.md)
 supports repeated queries and proof replay. See the [review](LOG.md#phase-34-review).
-**Next is [Step 35.4](#phase-35--formatter-and-editor)**, adding completion
-and an editor configuration.
+**Next is [Step 36.1](#phase-36--examples-and-standard-library)**, collecting
+tested examples across the supported features.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1449,7 +1449,9 @@ It also offers the checked formatter.
 **35.3 ✅ COMPLETE.** [Hover and go-to-definition](docs/editor.md#readings-and-definitions)
 use compiler readings and original token positions, including role permutations.
 
-**35.4** Add completion and one working editor configuration.
+**35.4 ✅ COMPLETE.** [Completion](docs/editor.md#completion) draws names
+from the rest of the document. A [Neovim configuration](docs/editor.md#neovim)
+and headless smoke exercise the installed server.
 
 **Acceptance.** Editor results match `tfl check`. Formatting twice produces identical
 source. Neither editor nor language server is required at runtime.
