@@ -2,30 +2,62 @@
 # Run in a disposable environment. Only the download directory is shared.
 set -euo pipefail
 cd "$1"
-downloads=$PWD
 base=logibra-1.0.0-linux-x86_64
 sha256sum -c "$base.tar.gz.sha256"
 export HOME
-HOME=$(mktemp -d)
-tar -xzf "$base.tar.gz" -C "$HOME"
-cd "$HOME/$base"
-sha256sum --quiet -c SHA256SUMS
-grep -Fq "\"commit\": \"$2\"" BUILD.json
+HOME=$(mktemp -d -t 'Logibra user.XXXXXXXX')
 if [[ ${3:-} == clean ]]; then
     for cmd in ocaml ocamlc opam dune tfl logibra-engine logibra-lsp; do
         if command -v "$cmd"; then echo "Unexpected $cmd" >&2; exit 1; fi
     done
 fi
+# Check the exact revision and contents before running any guide commands.
+tar -xzf "$base.tar.gz" -C "$HOME"
+(
+    cd "$HOME/$base"
+    sha256sum --quiet -c SHA256SUMS
+    grep -Fq "\"commit\": \"$2\"" BUILD.json || {
+        echo "Expected commit $2 in BUILD.json" >&2
+        exit 1
+    }
+)
+# Exercise the trusted guide itself in a fresh download directory,
+# including its working directory and PATH changes.
+guide_commands() {
+    awk -v heading="## $1" '
+        /^## / { section=($0==heading) }
+        /^```sh$/ { code=1; next }
+        /^```$/ { code=0 }
+        section && code { print; found=1 }
+        END { if (!found) exit 1 }
+    ' "$HOME/$base/README.md"
+}
+guide_commands "Try the archive" > "$HOME/install.sh"
+guide_commands "Uninstall" > "$HOME/uninstall.sh"
+mkdir "$HOME/downloads"
+cp -- "$base.tar.gz" "$base.tar.gz.sha256" "$HOME/downloads/"
+cd "$HOME/downloads"
+# A reader does not have this script's variables, functions or arguments.
+guide_shell() {
+    env -i HOME="$HOME" PATH="$PATH" LC_ALL=C.UTF-8 bash -euo pipefail "$@"
+}
+guide_shell -c '
+    . "$HOME/install.sh" > "$HOME/help"
+    pwd > "$HOME/extracted"
+    printf "%s" "$PATH" > "$HOME/installed-path"
+'
+bundle=$PWD/$base
+test "$(<"$HOME/extracted")" = "$bundle"
+PATH=$(<"$HOME/installed-path")
 prefix="$HOME/.local/logibra-1.0.0"
-mkdir -p "$HOME/.local"
-mkdir "$prefix"
-install -m 755 bin/tfl bin/logibra-engine bin/logibra-lsp "$prefix/"
-export PATH="$prefix:$PATH"
 cd "$HOME"
 for cmd in tfl logibra-engine logibra-lsp; do
-    test "$(command -v "$cmd")" = "$prefix/$cmd"
+    if [[ $(command -v "$cmd" || true) != "$prefix/$cmd" ]]; then
+        echo "Install guide did not put $prefix/$cmd first on PATH" >&2
+        exit 1
+    fi
+    cmp "$HOME/$base/bin/$cmd" "$prefix/$cmd"
 done
-tfl --help > help
 printf '%s\n' '{"cmd":"compile","program":"-Man+Animal"}' | logibra-engine > engine
 grep -Fq '"schema":"logibra-runtime-0.1"' engine
 grep -Fq '"ok":true' engine
@@ -37,7 +69,7 @@ frame() { printf 'Content-Length: %d\r\n\r\n%s' "${#1}" "$1"; }
     frame '{"jsonrpc":"2.0","method":"exit"}'
 } | logibra-lsp > lsp
 grep -Fq '"positionEncoding":"utf-16"' lsp
-cd "$HOME/$base"
+cd "$bundle"
 # Only execute the trusted tutorial shipped by this build.
 awk '/^```sh$/{code=1;next} /^```$/{code=0} code' docs/tutorial.md |
     bash -eo pipefail > "$HOME/tutorial"
@@ -58,7 +90,7 @@ tfl replay --json project-ask examples/logibra.json "$goal" < "$HOME/proof" > "$
 test "$status" = 2
 grep -Fq '"class":"different_request"' "$HOME/rejected"
 # Restore the disposable copy before running the full tour.
-tar -xzf "$downloads/$base.tar.gz" -C "$HOME" "$base/examples/stdlib/v1/paths.tfl"
+cp -- "$HOME/$base/examples/stdlib/v1/paths.tfl" examples/stdlib/v1/paths.tfl
 checks/tour --records > "$HOME/records"
 replay() {
     local count=0 record
@@ -80,8 +112,8 @@ if [[ ${3:-} == comparisons ]] || command -v python3 > /dev/null; then
 fi
 sha256sum --quiet -c SHA256SUMS
 cd "$HOME"
-for cmd in tfl logibra-engine logibra-lsp; do unlink "$prefix/$cmd"; done
-rmdir "$prefix"
+guide_shell "$HOME/uninstall.sh"
+test ! -e "$prefix"
 hash -r
 for cmd in tfl logibra-engine logibra-lsp; do
     if [[ $(command -v "$cmd" || true) == "$prefix/$cmd" ]]; then exit 1; fi

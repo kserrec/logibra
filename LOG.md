@@ -5001,3 +5001,50 @@ retesting the download remain separate from these candidate checks.
 
 This entry records the verification after publication on `next`.
 The release tag stays on the tested sources. Phase 38 is complete.
+
+### Step 38.6
+
+- Reviewed the [published archive](https://github.com/kserrec/logibra/releases/tag/v1.0.0)
+  against a clean build of `1af98bf` on the new branch
+  `review/phase-38`. The [review report](docs/test-audit-release.md)
+  records the failing examples, deliberate changes and limits of the
+  comparison. All six logged CI builds of the tag's revision matched
+  the release digest. Compared 96 generated and 52 frozen records and
+  exercised four verdicts, changed data, changed sources and mismatched
+  requests in 466 process invocations. No change to production code,
+  dependencies, historical records or release artifacts.
+- A one-unit refusal could come entirely from project loading.
+  The [command tests](test/test_tfl_command.ml) now separate build,
+  query, answer checking, supplied replay and its own rebuild.
+  Temporarily dropping each work limit in isolation failed the revised
+  test. All five restorations passed 76 tests. Dropping the expected
+  request or substituting the project fingerprint for the source ID
+  already failed the existing test.
+- The old [archive check](release/check.sh) duplicated installation
+  and removal commands. It accepted an instruction set missing the
+  language server. Run the shipped instructions with a space in the
+  home path and compare installed bytes with the checked copies.
+  The first revision of the test ran the instructions before checking
+  the commit. A mismatched build reached `tfl --help`. The corrected
+  check stops before executing the guide. Separate missing-install
+  and missing-removal examples failed as intended.
+- Independent review also found that the checker's shell could supply
+  a missing variable. Reproduced with an uninstall line using `$prefix`.
+  The guide now runs in isolated shells and the same edit fails there.
+- On OCaml 4.14.5 the unmodified full Dune suite passed three forced
+  runs (211, 177, 153 seconds). Each included 26 conformance cases,
+  17 project, 24 module and 79 evidence tests, 409 CLI boundary checks
+  and 102,000 adversarial inputs. The 75 command tests also passed
+  separately (10, 7, 11 seconds). Offline examples and both recorded
+  comparison aliases passed (41, 13, 21 seconds). Original comparison
+  installs took 55, 54, 54 seconds.
+- With the new tests the build, forced full suite and offline aliases
+  passed (48, 108, 24 seconds). The public archive passed one clean
+  installation (3 seconds) and two with comparison checks (21, 23
+  seconds) in unprivileged offline Ubuntu containers. Durations include
+  varying concurrent work. No inference change, so the Step 38.4 long
+  gates still cover the same code.
+- A second fresh reviewer checked both test changes, including an
+  exported `prefix` probe and the five work-limit cases. No further
+  findings. The full suite and deliberate changes above were run
+  separately from that review.

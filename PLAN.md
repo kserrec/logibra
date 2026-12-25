@@ -1634,6 +1634,12 @@ passed the [release procedure](docs/distribution.md#release-decision).
 **Acceptance.** The published tag matches the tested sources. A clean installation
 from the released artifacts passes the tutorial and proof replay from 38.3.
 
+**38.6 · Post-release review. ✅ COMPLETE.** The
+[review](docs/test-audit-release.md) compared the release and development
+commands, checked archive reproduction and exercised work limits at
+each stage. The [checks](LOG.md#step-386) now cover the actual install
+and uninstall instructions. The review leaves version 1.0.0 intact.
+
 ## Version 1 completion check
 
 All required steps through 38.4 must be complete. If a target proves unattainable,

@@ -46,17 +46,19 @@ Keep the archive, adjacent SHA-256 file and tested commit together.
 The archive contains the project license, component notices, a build
 record and internal checksums. The builder fixes archive ordering,
 modes, ownership and timestamps. CI requires two fresh builds on the
-same runner to produce identical archives. Binary identity across
-different toolchains or hosts remains unverified. A checksum identifies bytes. Check provenance
-through a trusted distribution channel before running any program.
-The archive contains no signature.
+same runner to produce identical archives. For `v1.0.0`, the
+[release host and three CI jobs](test-audit-release.md#archive-reproduction)
+reported the same SHA-256. This result is specific to those builds.
+A checksum identifies bytes. Check provenance through a trusted
+distribution channel before running any program. The archive contains
+no signature.
 
 ## Test before publication
 
 Use the [check script](../release/check.sh) only with trusted build
-output. It runs the shipped tutorial. In a disposable Ubuntu environment
-with Python and SQLite, the following exercise also checks the recorded
-comparisons.
+output. It executes shell commands from the bundled installation
+guide and tutorial. In a disposable Ubuntu environment with Python
+and SQLite, the following exercise also checks the recorded comparisons.
 
 ```sh
 bash release/check.sh "$PWD/_build/release" "$(git rev-parse HEAD)" comparisons
@@ -70,13 +72,18 @@ The input mounts are read-only. There is no repository mount.
 docker run --rm --network none --read-only --user 65534:65534 --cap-drop ALL --security-opt no-new-privileges --tmpfs /tmp:exec,nosuid,nodev,size=512m -v "$PWD/_build/release:/release:ro" -v "$PWD/release/check.sh:/check.sh:ro" ubuntu@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea bash /check.sh /release "$(git rev-parse HEAD)" clean
 ```
 
-The clean check rejects a preinstalled toolchain or command. It installs
-the three executables into an empty home, resolves their bare names
-from another directory, starts the engine and editor protocol, runs the
-tutorial and checks both questions about the family. An edit to an
+The clean check rejects a preinstalled toolchain or command. It checks
+the revision and file hashes, then runs the guide's extraction and
+installation commands in a fresh directory in a temporary home with
+a space in its path. Installation and removal use separate Bash
+processes without the checker's variables. The check compares all
+three installed commands with the verified originals and resolves
+their bare names from another directory. It starts the engine and
+editor protocol, runs the tutorial and checks both family questions. An edit to an
 import must invalidate a supplied-request replay. The script restores
 the disposable example, checks 96 tour records and 52 frozen records,
-rechecks file hashes and removes the installed files and directory.
+rechecks file hashes and runs the guide's uninstall commands.
+The installed directory must be gone.
 The container discards the scratch tree at exit.
 
 The [comparison driver](../release/compare.sh) repeats native work and

@@ -2042,6 +2042,75 @@ let () =
           check_eq (string_field "outcome" (replay [] 0)) "yes";
           put "people.tfl" (facts ^ "\n±Ada*−Staff");
           ignore (verdict query 5 "conflict")));
+  test "project work limits reach the build, question, proof check and replay" (fun () ->
+      let open Module_fixture in
+      let manifest = "logibra.json" in
+      let limit n = ["--max-work";string_of_int n] in
+      let response operation expected (status,out,err) =
+        check (status=expected && err="") (operation ^ ": " ^ out ^ err);
+        let r = json out in
+        check_eq (string_field "operation" r) operation;
+        if expected=2 then (
+          let open Yojson.Safe.Util in
+          check_eq (member "errors" r |> index 0 |> string_field "class") "resource_limit";
+          List.iter (fun field -> check (member field r=`Null) ("partial " ^ field))
+            ["verdict";"outcome";"source_id"]);
+        r in
+      let invoke dir op n args status =
+        run_from_streams dir ("--json"::op::limit n @ args) |> response op status in
+      reading_club (fun dir put ->
+          let goal = "±People.Ada*+Eligible" in
+          let project = ok (M.build (path dir manifest)) in
+          let asked = ok (M.ask project.snapshot goal) in
+          let ask n = invoke dir "project-ask" n [manifest;goal] in
+          let request = ["project-ask";manifest;goal] in
+          let code,proof,err = run_from_streams dir ("evidence"::request) in
+          check (code=0 && err="") "reading club export";
+          (* A failed build may return before reading stdin. Avoid a pipe
+             writer waiting for a reader that never starts. *)
+          put "answer.record" proof;
+          let replay n status =
+            In_channel.with_open_bin (path dir "answer.record") (fun channel ->
+                run_from_streams ~stdin_fd:(Unix.descr_of_in_channel channel) dir
+                  ("--json"::"replay"::limit n @ request))
+            |> response "replay" status in
+          (* Separate the stages using measured work, not fixed performance targets.
+             Loading fits before verification, which fits before proof search. *)
+          let build n = invoke dir "build" n [manifest] 0 in
+          ignore (build project.work);
+          ignore (replay project.work 2);
+          check_eq (string_field "outcome" (replay (asked.work-1) 0)) "yes";
+          ignore (ask (asked.work-1) 2);
+          let answer = ask asked.work 0 in
+          check_eq (string_field "verdict" answer) "yes";
+          check_eq (string_field "fingerprint" answer)
+            (string_field "fingerprint" (build asked.work));
+          (* Declared data changes the build, but supplies no premise.
+             The same proof still verifies once the larger build fits. *)
+          put manifest
+            {|{"entry":"club/main.tfl","language":"core-0.1","profile":"positive-rules-0.1","schema":"logibra-project-0.1","data":["roster.csv"]}|};
+          put "roster.csv" (String.make asked.work 'x');
+          ignore (invoke dir "build" asked.work [manifest] 2);
+          ignore (replay asked.work 2);
+          let updated = ok (M.build (path dir manifest)) in
+          check (updated.fingerprint<>project.fingerprint) "data omitted from build identity";
+          let restored = replay updated.work 0 in
+          check_eq (string_field "inputs" restored) "supplied";
+          check_eq (string_field "source_id" restored) (string_field "source_id" answer);
+          check_eq (string_field "outcome" restored) "yes");
+      (* For a direct fact, relinking the proof costs more than answering.
+         The short verdict must still wait for a successful proof check. *)
+      fixture (fun dir put _ ->
+          put manifest
+            {|{"entry":"main.tfl","language":"core-0.1","profile":"positive-rules-0.1","schema":"logibra-project-0.1","data":[]}|};
+          let goal = "±Ada*+Reader" in
+          put "main.tfl" (main ^ "@object Ada*\n@term Reader\n" ^ goal ^ "\n");
+          let project = ok (M.build (path dir manifest)) in
+          let asked = ok (M.ask project.snapshot goal) in
+          ignore (invoke dir "build" asked.work [manifest] 0);
+          ignore (invoke dir "project-ask" asked.work [manifest;goal] 2);
+          let code,out,err = run_from_streams dir ["project-ask";manifest;goal] in
+          check (code=0 && out="yes\n" && err="") "direct question under the default limit"));
   test "clean project builds are byte-identical across directory, JSON and data order changes"
     (fun () ->
       let open Module_fixture in
