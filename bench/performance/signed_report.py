@@ -9,6 +9,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import report
+import phase41_records as records
 import run
 import signed_scan as trial
 from common import encode, require
@@ -48,6 +49,7 @@ def header(meta):
             all(map(report.hex_id,meta["clients"].values())), "build set")
     report.check_builds([meta["builds"][n] for n in trial.BUILDS],
                         [run.BASE,trial.PARENT,trial.PARENT],baseline[1]["builds"][0])
+    records.executables(meta,"signed")
 
 
 def positive(n):
@@ -143,9 +145,9 @@ def check_costs(profile):
         for field in FIELDS:
             require(total[field]>0 and sum(costs[k][field] for k in EVENTS)<=total[field]+1e-6,
                     "overlapping stage totals")
-    for field in ("wall_ms","cpu_ms"):
-        require(sum(profile[k]["total"][field] for k in ("solve","check","export","replay"))<=12000,
-                "profile duration")
+    elapsed = records.duration([profile[k]["total"] for k in ("solve","check","export","replay")])
+    require(elapsed<=12000,"profile duration")
+    return elapsed
 
 
 def distribution(values):
@@ -172,8 +174,10 @@ def samples(meta, item, rows):
         require(set(row)==set(identity)|{"process_ms","live_words","peak_kib","stages"} and
                 all(encode(row[k])==encode(v) for k,v in identity.items()), "wrong probe, order or proof")
         report.check_sample(row,1,case)
+        records.check_duration(row)
         require(set(row["stages"])=={"compile","solve","check","export","replay","full"} and
-                row["peak_kib"]<=768*1024 and row["process_ms"]<=12000,"sample bounds")
+                row["live_words"]<=128*row["peak_kib"]<=128*768*1024 and
+                row["process_ms"]<=12000,"sample bounds")
         values = dict(report.measures(row))
         full = row["stages"]["full"]
         values.update(major=full["major_gc"],minor=full["minor_gc"])
@@ -188,6 +192,7 @@ def samples(meta, item, rows):
 
 # Pin outcome evidence after agreement. Fresh timings have separate hashes.
 ARCHIVE = "ed3ed5b13c8a6cd20160aa619ce44bea38e581ddb5d44dc42872bdacb38da8aa"
+HEADER = "db889b4ecf9de7cad71bdaed8940f188d0d9d4c6f58a0757fdd51c7f7e431778"
 OBSERVATIONS = "8bbb3c5b3deb17e2f33d33c806de8e16f5c598d53ad9f52ff0ea60107fd97607"
 
 
@@ -221,8 +226,7 @@ def summarize(rows):
                     p["wire_sha256"]==item["wire_sha256"] and p["scan"]==profiles[0]["scan"],
                     "different instrumentation or record")
             check_counts(item,p)
-            check_costs(p)
-            elapsed += sum(p[k]["total"]["wall_ms"] for k in ("solve","check","export","replay"))
+            elapsed += check_costs(p)
         scan = profiles[0]["scan"]
         frozen.append(encode(scan))
         raw = rows[position+4:position+4+size]
@@ -244,12 +248,11 @@ def summarize(rows):
 
 
 def validate(path):
-    raw = path.read_bytes()
-    digest = run.digest(raw)
-    require(path.with_suffix(".sha256").read_text()==digest+"\n","changed recording")
-    if path.resolve()==HERE/"signed.jsonl":
+    rows,digest = records.read(path)
+    canonical = json.dumps(rows[0],sort_keys=True,separators=(",",":"))
+    if path.resolve()==HERE/"signed.jsonl" or run.digest(canonical.encode())==HEADER:
         require(digest==ARCHIVE, "changed archived series")
-    return summarize([json.loads(line,object_pairs_hook=report.unique) for line in raw.splitlines()])
+    return summarize(rows)
 
 
 if __name__=="__main__":

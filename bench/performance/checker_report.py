@@ -9,6 +9,7 @@ import checker_trial as trial
 import ground_report
 import replay_report as replay
 import report
+import phase41_records as records
 import run
 from shared_report import exact, sample
 from signed_report import distribution
@@ -47,15 +48,8 @@ def completion(rows):
 
 def read(directory, mode):
     path = directory/(mode+".jsonl")
-    require(path.is_file(),"missing recording "+mode)
-    try:
-        rows = report.read(path)
-    except (AttributeError, json.JSONDecodeError, UnicodeDecodeError) as error:
-        raise ValueError("incomplete or malformed recording "+mode) from error
+    rows,digest = records.read(path)
     completion(rows)
-    digest = run.digest(path.read_bytes())
-    checksum = path.with_suffix(".sha256")
-    require(checksum.is_file() and checksum.read_text()==digest+"\n","recording checksum")
     header,archive = ARCHIVES[mode]
     if path.resolve()==HERE/"checker"/path.name or (rows and replay.fingerprint(rows[0])==header):
         require(digest==archive,"changed archived series")
@@ -68,7 +62,7 @@ def series(rows, mode, reference):
     meta = rows[0]
     report.check_environment(meta)
     report.check_load(meta)
-    require(meta["mode"]==mode and meta["sources"]==trial.sources() and meta["flags"]==run.FLAGS and
+    require(meta["mode"]==mode and records.same_sources(meta["sources"],trial.sources()) and meta["flags"]==run.FLAGS and
             exact(meta["strict"],reference["strict"]) and set(meta["builds"])==set(trial.BUILDS)
             and all(type(meta[k]) is str and meta[k] for k in ("cpu","python")),"experiment identity")
     for name,item in meta["builds"].items():
@@ -87,17 +81,7 @@ def series(rows, mode, reference):
                 all(map(report.hex_id,item["interfaces"].values())) and
                 item["interfaces"]==meta["builds"]["baseline" if diagnostic else "original"]["interfaces"],
                 "compiled interface or codec")
-    # Recognize archived images even after a coordinated exchange of
-    # hashes and sample labels. New paths can yield new image hashes.
-    trusted = (HERE/"checker/controls.jsonl").read_bytes()
-    require(run.digest(trusted)==ARCHIVES["controls"][1],"changed executable reference")
-    known = json.loads(trusted.split(b"\n",1)[0])["builds"]
-    owners = {}
-    for builds in (known,meta["builds"]):
-        for item in builds.values():
-            for digest in item["executables"].values():
-                require(owners.setdefault(digest,item["compiler"])==item["compiler"],
-                        "executable shared across different compilers")
+    records.executables(meta,"checker")
     return {k:v for k,v in meta.items() if k not in ("load","mode")}
 
 

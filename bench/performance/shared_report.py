@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import ground_report
 import report
+import phase41_records as records
 import run
 import shared
 import shared_blocks
@@ -38,7 +39,7 @@ def header(meta, checks, archive):
     report.check_environment(meta)
     private = {k:dict(compiler=v, fingerprint=run.identity.fingerprint(v), old_pin="different_build")
                for k,v in STAMPS.items()}
-    require(meta["sources"]==shared.sources() and meta["flags"]==run.FLAGS and
+    require(records.same_sources(meta["sources"],shared.sources()) and meta["flags"]==run.FLAGS and
             meta["private"]==private and exact(meta["strict"],archive[0]["strict"]) and
             meta["discount"]==18672 and set(meta["builds"])==set(shared.BUILDS) and
             all(type(meta[k]) is str and meta[k] for k in ("cpu","python")), "build or process controls")
@@ -51,6 +52,7 @@ def header(meta, checks, archive):
                 m["locked"]==archive[0]["builds"]["original"]["locked"] and
                 set(images)=={run.PROBE,run.CLI,run.ENGINE,scan.CLIENT} and
                 all(map(report.hex_id,images.values())), "build identity")
+    records.executables(meta,"shared")
     alternate = dict(programs=[dict(rows=rows,cuts=8+3*len(rows),proofs=5+3*len(rows))
                                for _,rows in shared.INTERLEAVE],
         request="0d41416c2dc812380efbb901cb31449644ea75c65d58f0cc2ec0e31c8c3c0da1",
@@ -99,6 +101,7 @@ def sample(meta, item, row, spec):
     require(set(row)==keys and all(exact(row[k],v) for k,v in fixed.items()),
             "wrong order, build, proof or probe")
     report.check_sample(row,spec.get("batch",1),item["case"])
+    records.check_duration(row)
     stages = {"solve"} if heap else {"compile","solve","check","export","replay","full"}
     require(set(row["stages"])==stages and row["peak_kib"]<=768*1024 and
             row["process_ms"]<=12000 and
@@ -206,11 +209,7 @@ BLOCK_HEADER = "33f6d0016986edc0d79a68479cb38d31c94c9f00648e4fd351f5c98a594f05af
 
 
 def validate(path, blocks=False):
-    raw = path.read_bytes()
-    digest = run.digest(raw)
-    require(path.with_suffix(".sha256").read_text()==digest+"\n","changed recording")
-    rows = [json.loads(line, object_pairs_hook=report.unique) for line in raw.splitlines()]
-    require(rows,"empty recording")
+    rows,digest = records.read(path)
     canonical = json.dumps(rows[0],sort_keys=True,separators=(",",":"))
     name,head,expected = ("shared-blocks.jsonl",BLOCK_HEADER,BLOCK_ARCHIVE) if blocks else (
         "shared.jsonl",HEADER,ARCHIVE)

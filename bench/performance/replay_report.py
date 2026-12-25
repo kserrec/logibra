@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 import replay_trial as trial
 import report
+import phase41_records as records
 import run
 from common import encode, require
 
@@ -63,6 +64,7 @@ def header(meta):
                 fingerprint=run.identity.fingerprint(compiler)),"foreign approval")
         report.check_builds([meta["builds"][n] for n in (*trial.ORDINARY,name)],
                             [run.BASE,trial.PARENT,trial.PARENT],baseline[1]["builds"][0])
+    records.executables(meta,"replay")
     files = meta["artifacts"]["original"]
     require(set(files)=={"evidence.mli","evidence_codec.ml","evidence_schema.txt",
                         ".tfl.objs/byte/tfl__Evidence.cmi"} and all(map(report.hex_id,files.values())),
@@ -127,8 +129,9 @@ def residual(cost, key):
 def sample(row, repeat, name, meta, ref, batch):
     require(row["case"]==ref["case"] and row["wire_sha256"]==ref["wire_sha256"] and
             row["build"]==name and row["client"]==meta["clients"][name] and
-            integer(row["repeat"]) and row["repeat"]==repeat and row["batch"]==batch and
-            all(integer(row[k],1) for k in ("peak_kib","live_words")),"sample provenance")
+            integer(row["repeat"]) and row["repeat"]==repeat and integer(row["batch"],1) and
+            row["batch"]==batch and all(integer(row[k],1) for k in ("peak_kib","live_words")) and
+            row["live_words"]<=128*row["peak_kib"]<=128*768*1024,"sample provenance")
     for op,names in STAGES.items():
         cost = row[op]
         fields = {*FIELDS,*GC}
@@ -150,6 +153,10 @@ def sample(row, repeat, name, meta, ref, batch):
             parent = cost["stages"]["verify"] if key=="result_equal" else cost
             require(all(value[f]<=parent[f]+1e-7 for f in FIELDS),"stage outside parent")
         require(all(residual(cost,f)>=-1e-7 for f in FIELDS),"overlapping stages")
+    # Per-call fields cover three sequential batches in a single child.
+    elapsed = records.duration([row[op] for op in STAGES],batch)
+    require(elapsed<=12000,"replay child duration")
+    return elapsed
 
 
 def events(ref, row, calls):
@@ -241,26 +248,26 @@ def analyze(rows):
              if r.get("profile")==0 and r["case"] in trial.GRID}
     facts = rows[1:start]
     results = {}
+    elapsed = 0
     for case in cases:
         ref = rows[start]
         controls(ref,case,frozen,refs)
         samples = rows[start+1:start+11]
         for (repeat,name),row in zip(trial.schedule(),samples,strict=True):
-            sample(row,repeat,name,meta,ref,16 if case in frozen else 1)
+            elapsed += sample(row,repeat,name,meta,ref,16 if case in frozen else 1)
         counts = events(ref,samples[-1],calls)
         results[case] = summarize(ref,samples,counts)
         facts.append([ref,counts])
         start += 11
     require(fingerprint(facts)==FACTS,"changed deterministic controls")
+    require(elapsed<=1000*rows[-1]["seconds"],"replay series duration")
     return dict(records=len(results),reconstructed=sum(r["rebuilt"] for r in results.values()),
                 flags={k:r["flags"] for k,r in results.items() if r["flags"]},
                 refused="path-16",seconds=rows[-1]["seconds"],cases=results)
 
 
 def validate(path):
-    data = report.read(path)
-    digest = run.digest(path.read_bytes())
-    require(path.with_suffix(".sha256").read_text()==digest+"\n","recording checksum")
+    data,digest = records.read(path)
     if path.resolve()==HERE/"replay.jsonl" or (data and fingerprint(data[0])==HEADER):
         require(digest==ARCHIVE,"changed archive")
     return analyze(data)

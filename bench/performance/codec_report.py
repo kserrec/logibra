@@ -12,6 +12,7 @@ import codec_trial as trial
 import ground_report
 from replay_report import fingerprint, integer
 import report
+import phase41_records as records
 import run
 from shared_report import exact
 from signed_report import distribution
@@ -35,13 +36,8 @@ METRICS = ("replay.allocated","replay.wall_ms","replay.cpu_ms","live_words","pea
 
 def read(directory,mode):
     path = directory/(mode+".jsonl")
-    require(path.is_file(),"missing recording "+mode)
-    rows = report.read(path)
+    rows,digest = records.read(path)
     prior.completion(rows)
-    report.check_observations(rows[:-1])
-    digest = run.digest(path.read_bytes())
-    checksum = path.with_suffix(".sha256")
-    require(checksum.is_file() and checksum.read_text()==digest+"\n","recording checksum")
     first,saved = ARCHIVES[mode]
     if path.resolve()==HERE/"codec"/path.name or fingerprint(rows[0])==first:
         require(digest==saved,"changed archive")
@@ -51,20 +47,17 @@ def read(directory,mode):
 def header(meta,mode,known):
     report.check_load(meta)
     report.check_environment(meta)
-    sources = trial.sources()
-    # An archived rule observer must never be reused as another
-    # executable, even in a new trial without a rule series.
-    known = dict(known,observers=read(HERE/"codec","rules")[0]["observers"])
+    shared = trial.sources()
+    sources = shared.copy()
     if mode=="rules":
         sources.update(codec_rules.sources())
         require(set(meta["observers"])==set(trial.BUILDS) and
                 all(map(report.hex_id,meta["observers"].values())),"rule observers")
     else:
         require("observers" not in meta,"unexpected observers")
-    require(meta["mode"]==mode and meta["sources"]==sources and meta["flags"]==run.FLAGS
+    require(meta["mode"]==mode and records.same_sources(meta["sources"],sources) and meta["flags"]==run.FLAGS
             and exact(meta["strict"],known["strict"]) and set(meta["builds"])==set(trial.BUILDS)
             and all(type(meta[k]) is str and meta[k] for k in ("cpu","python")),"series identity")
-    owners = {}
     for group in (known,meta):
         for name,build in group["builds"].items():
             stamp = "logibra-sha256:"+(DIRECT if name=="directly" else prior.ORIGINAL)
@@ -78,12 +71,10 @@ def header(meta,mode,known):
             images = dict(build["executables"])
             require(set(images)=={run.PROBE,run.ENGINE,run.CLI,trial.CLIENT,trial.prior.CLIENT},
                     "image set")
-            if "observers" in group:
-                images[codec_rules.oracle.PROBE] = group["observers"][name]
-            for path,digest in images.items():
-                require(report.hex_id(digest) and owners.setdefault(digest,(path,stamp))==(path,stamp),
-                        "executable reassignment")
-    return {k:v for k,v in meta.items() if k not in ("sources","mode","observers","load")}
+    records.executables(meta,"codec")
+    common = {k:v for k,v in meta.items() if k not in ("sources","mode","observers","load")}
+    common["sources"] = {k:meta["sources"][k] for k in shared}
+    return common
 
 
 def controls(rows):
@@ -106,8 +97,7 @@ def sample(meta,fact,row,spec):
     values = dict(report.measures(row))
     before = 8*row["live_words"]-row["delta_bytes"]
     require(all(report.number(x,True) for x in values.values()) and
-            stage["wall_ms"]*row["batch"]<=row["process_ms"]<=12000 and
-            stage["cpu_ms"]*row["batch"]<=12000 and
+            records.duration([stage],row["batch"])<=row["process_ms"]<=12000 and
             0<before<=row["peak_kib"]*1024 and
             row["live_words"]*8<=row["peak_kib"]*1024<=768*1024**2,"invalid measurement")
     values.update(delta_bytes=row["delta_bytes"],temporary=stage["allocated"]-row["delta_bytes"])
@@ -147,6 +137,7 @@ def timing(rows,mode,facts):
 
 def rules(rows):
     deterministic = []
+    elapsed = 0
     for row in rows[1:-1]:
         values = row["observations"]
         require(integer(row["count"],1) and len(values)==2 and
@@ -159,8 +150,11 @@ def rules(rows):
                         integer(obs["peak_kib"],1) and obs["peak_kib"]<=768*1024 and
                         1<=obs["live_words"]<=128*obs["peak_kib"] and obs["live_words"]%unit==0 and
                         max(obs["wall_ms"],obs["cpu_ms"])<=12000,"rule observer metrics")
+                # The observer already sums the individual cases in this batch.
+                elapsed += records.duration([obs])
         deterministic.append({k:v for k,v in row.items() if k!="observations"})
     require(fingerprint(deterministic)==RULES,"changed model, charges or records")
+    require(elapsed<=1000*rows[-1]["seconds"],"rule series duration")
     return sum(row["count"] for row in deterministic)
 
 

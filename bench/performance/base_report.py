@@ -9,6 +9,7 @@ import base_trial as trial
 import base_capacity as capacity
 import ground_report
 import report
+import phase41_records as records
 import run
 import shared_report
 import signed_scan as scan
@@ -43,7 +44,7 @@ def check_series(rows,mode,archive):
     sources = trial.sources()
     if mode=="capacity":
         sources["base_capacity.py"] = run.digest((HERE/"base_capacity.py").read_bytes())
-    require(meta["sources"]==sources and meta["mode"]==mode and meta["flags"]==run.FLAGS and
+    require(records.same_sources(meta["sources"],sources) and meta["mode"]==mode and meta["flags"]==run.FLAGS and
             exact(meta["strict"],archive["strict"]) and
             meta["negative"]=='Fatal error: exception Failure("contaminated recovery")' and
             set(meta["builds"])==set(trial.BUILDS) and
@@ -58,7 +59,10 @@ def check_series(rows,mode,archive):
                 item["locked"]==archive["builds"]["original"]["locked"] and
                 set(item["executables"])=={run.PROBE,run.CLI,run.ENGINE,scan.CLIENT,trial.CLIENT} and
                 all(map(report.hex_id,item["executables"].values())), "compiler or executable identity")
-    return {k:meta[k] for k in ("builds","cpu","platform","affinity","python")}
+    records.executables(meta,"base")
+    common = {k:meta[k] for k in ("builds","cpu","platform","affinity","python")}
+    common["sources"] = {k:v for k,v in meta["sources"].items() if k!="base_capacity.py"}
+    return common
 
 
 METRICS = (*ground_report.METRICS,"peak_kib","live_words")
@@ -125,6 +129,7 @@ def large_sample(meta,row,step,item):
             positive(row["peak_kib"]) and positive(row["live_words"]) and
             row["live_words"]<=128*row["peak_kib"]<=128*768*1024,"capacity measurement")
     report.check_stages(stages,item["case"],1,row["process_ms"])
+    records.check_duration(row)
     for field in totals:
         require(sum(stage[field] for stage in stages.values())<=row[field]+1e-6,"capacity stage totals")
     return dict(report.measures(row))|{f"full.{k}":row[k] for k in totals}
@@ -166,11 +171,7 @@ def funded(rows,outcomes):
 
 def read(directory,mode):
     path = directory/(mode+".jsonl")
-    raw = path.read_bytes()
-    digest = run.digest(raw)
-    require(path.with_suffix(".sha256").read_text()==digest+"\n","changed recording")
-    rows = [json.loads(line,object_pairs_hook=report.unique) for line in raw.splitlines()]
-    require(rows,"empty recording")
+    rows,digest = records.read(path)
     header = run.digest(json.dumps(rows[0],sort_keys=True).encode())
     if path.resolve()==HERE/"base"/path.name or header==ARCHIVES[mode][0]:
         require(digest==ARCHIVES[mode][1],"changed archived series")

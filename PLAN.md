@@ -153,8 +153,10 @@ Keep the experiment private given adverse timing signals on 15 other
 cases and a different compiler ID. The [direct string reader and
 phase review](bench/performance/codec.md) found 29.91% lower replay
 allocation on conflict 256, a small peak increase and inconclusive
-timings. Keep the reader private. All Phase 41 experiments leave
-the release implementation in place. Next is [Step 42.1](#phase-42--repeated-and-changed-requests).
+timings. Keep the reader private. The [follow-up review](bench/performance/phase41-review.md)
+confirmed the six decisions across 512 additional catalogs and
+corrected the offline readers. All Phase 41 experiments leave the
+release implementation in place. Next is [Step 42.1](#phase-42--repeated-and-changed-requests).
 
 **Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
@@ -1931,6 +1933,20 @@ depth, truncation, noncanonical input and rejection precedence. Require
 identical output, source IDs and ceilings. Measure temporary and peak
 bytes for small and near-limit records. Drop complexity without a clear
 gain. Review Phase 41.
+
+**41.6a · Review the six signed catalog and evidence studies. ✅ COMPLETE (local).**
+Follow the [review protocol](bench/performance/phase41-review-protocol.md).
+Recheck the controls and measurements across studies, compare the
+implementations on new compound queries and characterize the recorded
+short-compound CPU overrun. Preserve the protocols, recordings, work
+prices and release behavior. Resolve findings in the review tools.
+[Findings](bench/performance/phase41-review.md) and [checks](LOG.md#step-416a).
+
+**Deferred CPU investigation.** All 96 short-compound searches
+returned the expected work refusal. Six of 48 concurrent probes and
+none of 48 isolated probes exceeded the one-second check. The cause
+remains open. Profile the third and fourth searches on isolated and
+busy hosts before considering a kernel change. Keep both limits.
 
 ### Phase 42 — Repeated and changed requests
 

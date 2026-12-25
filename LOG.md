@@ -6103,3 +6103,73 @@ The release tag stays on the tested sources. Phase 38 is complete.
   distinguishes roles and compilers. The original and parent share
   a compiler identity. Updated the code graph. No push or release. Next is
   [Step 42.1](PLAN.md#phase-42--repeated-and-changed-requests).
+
+### Step 41.6a
+
+- Reviewed all six studies at `18c3171e05f18a58cc9988ad021ccc242c6cc20c`
+  on `feature/project-fingerprints`. Froze the
+  [follow-up protocol](bench/performance/phase41-review-protocol.md)
+  before the new comparison. [Results and reproduction](bench/performance/phase41-review.md).
+  No changes to the release, public limits, original recordings,
+  protocols or measurement drivers. All six decisions stand.
+- A clean export passed 157 focused native checks in each of three
+  runs. `opam exec -- dune runtest --root . -j 3 --force` passed
+  in 237 s including 16 safe contract tests, 102,000 adversarial
+  inputs, 79 evidence tests and 409 CLI checks. Reused the
+  [41.6 long runs](#step-416) of the seven oracle groups at 20,000
+  and the 884,000 differential cases with their recorded exemptions.
+  Verified matching release and test sources. No inference changes.
+- Rebuilt six [native clients](bench/performance/phase41_review.py)
+  under the same lock. Three passes agreed on every batch of the
+  512 new catalogs. Both signs produced 2,048 rows per build and
+  pass in total. The independent assignment model agreed with all
+  four verdicts. Checked the 1,024 one-unit shortfalls, exact bytes,
+  replay against external requests, edited charges, refusal and
+  recovery. Repeated the 53 frozen records, limits, 65,973 token
+  checks and 33 additional record checks per build. Reproduced the
+  41.3 hash-table lookup failure and all private compiler changes.
+  These builds share checker code. The independent model covers
+  only the finite family in this experiment.
+- The [CPU probe](bench/performance/phase41/costs.ml) returned
+  the expected work refusal 96 times. No isolated probe crossed
+  one second. Six concurrent probes crossed it, with a maximum
+  of 1.044636 s. One host and one order do not establish causality.
+  Left the assertion intact and recorded follow-up profiling in
+  [the plan](PLAN.md#phase-41--signed-catalogs-and-evidence).
+- Copies exposed inconsistent checks of executable roles, compiler
+  identity and archived bytes, missing completion diagnostics,
+  impossible memory values and invalid batch or timing data.
+  Corrected the six offline readers with
+  [shared checks](bench/performance/phase41_records.py). Historical
+  and current reader hashes must form a consistent set. Hashes
+  cannot authenticate previously unseen binaries. Regenerated all
+  seven summaries before and after. Their sorted JSON matched byte
+  for byte. Separate calculations confirmed the CPU shares and
+  53 paired decisions, including inconclusive results.
+- Independent reviewers found gaps in my first checks of reader
+  versions, metric coverage, asymmetric predictions and sequential
+  time. Reproduced them. Added checks through the report entry points,
+  named metric sets and predictions, regenerated request digests
+  and bounds on both clocks per operation. The revised tests caught
+  the omissions in disposable copies. The [report](bench/performance/phase41-review.md#reporting-defects-and-checks)
+  lists the mutations and the limits of this review.
+- A fresh reviewer reproduced 31.662 ms of sequential work in a
+  23.879 ms raw sample that the first repair still accepted. The
+  raw path used the earlier per-clock sums. Added the per-stage
+  check there too. One ongoing repeat picked up the new test
+  before this repair and failed its six subcases, as did the
+  focused test on the same inputs. The repaired readers rejected
+  all six. Final independent review verified the original samples
+  and confirmed failures when summing each clock separately or
+  dropping the grouped batch multiplier.
+- All 16 [new tests](bench/performance/test_phase41_review.py)
+  passed in a clean export, including the pinned raw checksums.
+  The offline suite skips the native selection class. Ran both
+  of its tests separately against 39.1 for the other five builds.
+  All passed.
+  The original 122 offline tests passed three times.
+  Repeated all 138 offline tests on the final code. All three
+  runs passed (52.206, 43.953 and 46.099 s). Matched all six
+  final native client files to their recorded hashes in every
+  pass. Updated the code graph. Local review only. Next is
+  [Step 42.1](PLAN.md#phase-42--repeated-and-changed-requests).
