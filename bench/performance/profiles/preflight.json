@@ -1,0 +1,154 @@
+{
+  "parent": "3aa137b6e45fb1c6e3ff673713bf10c9631737ab",
+  "node": "v22.23.1",
+  "original": "787d7a75dfa79bf18b0d4c4471e894118e1161138cfa9dabc7eb56cbcfa93c52",
+  "initial": {
+    "through": "chain-8",
+    "stop": "chain-16",
+    "timeout_seconds": 12
+  },
+  "sweep": [
+    {
+      "name": "chain-1",
+      "result": {
+        "verdict": "valid",
+        "method": "PZ",
+        "spaces": [
+          4,
+          16
+        ],
+        "bounded": true
+      },
+      "seconds": 0.25072542700218037
+    },
+    {
+      "name": "chain-4",
+      "result": {
+        "verdict": "valid",
+        "method": "PZ",
+        "spaces": [
+          32,
+          1024
+        ],
+        "bounded": true
+      },
+      "seconds": 0.27721844299230725
+    },
+    {
+      "name": "chain-8",
+      "result": {
+        "verdict": "valid",
+        "method": "PZ",
+        "spaces": [
+          512,
+          262144
+        ],
+        "bounded": true
+      },
+      "seconds": 0.6734905570046976
+    },
+    {
+      "name": "chain-16",
+      "result": {
+        "timed_out": 12,
+        "output": 0
+      },
+      "seconds": 12.104747286008205
+    },
+    {
+      "name": "chain-32",
+      "result": {
+        "timed_out": 12,
+        "output": 0
+      },
+      "seconds": 12.095120388956275
+    },
+    {
+      "name": "substitution-0",
+      "result": {
+        "verdict": "valid",
+        "method": "derivation",
+        "spaces": [
+          16,
+          1024
+        ],
+        "bounded": true
+      },
+      "seconds": 0.28109801799291745
+    },
+    {
+      "name": "substitution-4",
+      "result": {
+        "verdict": "valid",
+        "method": "derivation"
+      },
+      "seconds": 0.15087968797888607
+    },
+    {
+      "name": "substitution-12",
+      "result": {
+        "verdict": "valid",
+        "method": "derivation"
+      },
+      "seconds": 0.16568555298727006
+    },
+    {
+      "name": "substitution-24",
+      "result": {
+        "verdict": "valid",
+        "method": "derivation"
+      },
+      "seconds": 0.1783472160459496
+    },
+    {
+      "name": "abstain-0",
+      "result": {
+        "verdict": "unknown",
+        "method": "derivation",
+        "spaces": [
+          16,
+          1024
+        ],
+        "bounded": false
+      },
+      "seconds": 3.2941448430065066
+    },
+    {
+      "name": "abstain-2",
+      "result": {
+        "verdict": "unknown",
+        "method": "derivation",
+        "spaces": [
+          256,
+          262144
+        ],
+        "bounded": false
+      },
+      "seconds": 2.1309256130480208
+    },
+    {
+      "name": "abstain-4",
+      "result": {
+        "verdict": "unknown",
+        "method": "derivation"
+      },
+      "seconds": 1.6039814270334318
+    },
+    {
+      "name": "abstain-8",
+      "result": {
+        "verdict": "unknown",
+        "method": "derivation"
+      },
+      "seconds": 1.329027731961105
+    },
+    {
+      "name": "majorities",
+      "result": {
+        "verdict": "invalid",
+        "method": "numerical"
+      },
+      "seconds": 0.15455745096551254
+    }
+  ]
+}

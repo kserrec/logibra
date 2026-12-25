@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798234338.7912066,
-    "seen": 1798235195.770187,
-    "ast_hash": "ec2b64b813eaa01b87923bdaf370118d",
+    "mtime": 1798239273.5704663,
+    "seen": 1798239316.1396115,
+    "ast_hash": "f643debb31f91d0b3da0a09f5a27b5d3",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798235146.1664507,
-    "seen": 1798235195.7703393,
-    "ast_hash": "f009767de13e297739a01978ade1b2e3",
+    "mtime": 1798238734.6821334,
+    "seen": 1798238855.5135446,
+    "ast_hash": "25457bd8e0fde14ee8b2b3e2c5742396",
     "semantic_hash": ""
   },
   "README.md": {
@@ -4024,6 +4024,108 @@
     "mtime": 1798235134.423223,
     "seen": 1798235195.7817376,
     "ast_hash": "b7cebd0412fa8f6e24b1a1515eb6c0d0",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles/gates.json": {
+    "mtime": 1798237880.2491734,
+    "seen": 1798238855.4839587,
+    "ast_hash": "019885efbac9ee670686d21067e136bc",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles/preflight.json": {
+    "mtime": 1798237102.72351,
+    "seen": 1798238855.4839623,
+    "ast_hash": "7a2bcfdbabee2ad021e1a0e6b542e419",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_builds.py": {
+    "mtime": 1798237078.899946,
+    "seen": 1798238855.4839652,
+    "ast_hash": "57d68a9e4cb7d27e955c28296da90105",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_cases.py": {
+    "mtime": 1798236465.376854,
+    "seen": 1798238855.4839675,
+    "ast_hash": "3d606327bc95d030de37418f1fa1f053",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_meter.ml": {
+    "mtime": 1798237078.8269453,
+    "seen": 1798238855.4839702,
+    "ast_hash": "63cd0574ec283ac27b77f5ff585ace43",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_oracle.py": {
+    "mtime": 1798237101.9851394,
+    "seen": 1798238855.4839725,
+    "ast_hash": "be65f09267d43496c6b60f57be122289",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_probe.ml": {
+    "mtime": 1798236795.1589255,
+    "seen": 1798238855.4839756,
+    "ast_hash": "495db0fbce735c6948b42eedce3e64c1",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_report.py": {
+    "mtime": 1798239172.0534384,
+    "seen": 1798239316.1055708,
+    "ast_hash": "3b620ada43c9a2e5694c95f71d838938",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_review.py": {
+    "mtime": 1798236686.1983793,
+    "seen": 1798238855.4839807,
+    "ast_hash": "a1f9266f164bc46e9e0aadf594207aee",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_trial.py": {
+    "mtime": 1798237139.4874606,
+    "seen": 1798238855.4839828,
+    "ast_hash": "6cf8fed9ec5bf885a67e26721c783139",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_profiles.py": {
+    "mtime": 1798239142.5881417,
+    "seen": 1798239316.1115835,
+    "ast_hash": "890675107823237781718f40f1124353",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles-control.md": {
+    "mtime": 1798237078.7429447,
+    "seen": 1798238855.5203807,
+    "ast_hash": "61403d7c708620719cbb5f47b04e0f15",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles-gates.md": {
+    "mtime": 1798236239.0694838,
+    "seen": 1798238855.5204003,
+    "ast_hash": "7a78296f9d2d8913ce6a8d62b60487c3",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles-protocol.md": {
+    "mtime": 1798236402.8168874,
+    "seen": 1798238855.5204053,
+    "ast_hash": "7e625a5d0155975c0c68e00b775aaaa5",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles.md": {
+    "mtime": 1798239207.7357988,
+    "seen": 1798239316.14593,
+    "ast_hash": "f7a23a763736af7d9cfa532f30278f43",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles_supplement.py": {
+    "mtime": 1798239011.9888356,
+    "seen": 1798239316.1056628,
+    "ast_hash": "11bd2b249ad28a2f52fdcadfa1125a3f",
+    "semantic_hash": ""
+  },
+  "bench/performance/profiles-supplement.md": {
+    "mtime": 1798238965.7633777,
+    "seen": 1798239316.1459248,
+    "ast_hash": "35c18c6a6126aeee5d67acae7c74751e",
     "semantic_hash": ""
   }
 }

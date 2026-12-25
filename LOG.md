@@ -6528,3 +6528,62 @@ The release tag stays on the tested sources. Phase 38 is complete.
   42.26 s of comparisons. Updated the code graph. No changes to
   existing inference behavior or new long inference runs.
   Next is [Step 43.4](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.4
+
+- Registered the [suite checks](bench/performance/profiles-gates.md)
+  and [remaining profiles](bench/performance/profiles-protocol.md)
+  on `3aa137b6e45fb1c6e3ff673713bf10c9631737ab` against 39.1.
+  An initial compile of the counting observer required an explicit
+  integer key type for its rank table. After the first JavaScript
+  timeout, registered an [additional display measurement](bench/performance/profiles-control.md)
+  before profiling. Preserved all predictions, attempts and limits.
+- The [review](bench/performance/profiles/review.jsonl) matched 763
+  previous rows in 187.40 s. The new holdout gave 12 entailed and
+  12 open decisions with independently checked models and closures.
+  Both strict builds and both observers passed all 53 frozen records.
+  The observers changed compiler fingerprints and rejected the old
+  project approval.
+- All [102 checks](bench/performance/profiles/check.jsonl) passed in
+  69.10 s including tour sections, conformance assertions and 54
+  generated cases. The tour supplied 96 records from 52 operations
+  plus seven refusals. The generated calls gave 47 records plus
+  three resource and four fragment refusals. Four fresh builds
+  reproduced every check. JavaScript returned 11 matching verdicts,
+  one established numerical difference and two 12 s timeouts on
+  chains of 16 and 32 links.
+- Collected [408 observations and nine empty-span trials](bench/performance/profiles/profile.jsonl)
+  in 44.35 s and [3,672 timed launches](bench/performance/profiles/cost.jsonl)
+  in 751.14 s. The [report](bench/performance/profiles.md) identifies
+  six costs across 18 individual cases. Prioritize finite rank
+  expansion, cancellation display and saturation. Also test general
+  count expansion, relevance replay allocation and synthetic search.
+  Keep refusals and the noisy relevance CPU results separate.
+  No release code, prior trial, dependency or installation changes.
+- Clean parent exports passed the [full Dune suite and both long checks](bench/performance/profiles/gates.json).
+  The suite took 466 s. All seven oracle groups at 20,000 iterations
+  passed in 1,626 s. The mass differential run with seed 430434
+  passed 18 groups in 1,012 s under the existing exceptions.
+  The offline suite ran 240 tests in 71.675 s with the native
+  class skipped. Its two tests passed separately against 39.1 paired
+  with each of the other three builds.
+- Independent review confirmed the six priorities and identified
+  two gaps. The initial client took its final heap snapshot without
+  forcing a collection. Both general count expansions shared one
+  observer slot. Reproduced the collection distinction on OCaml
+  4.14.5, corrected the description and registered a
+  [separate protocol](bench/performance/profiles-supplement.md).
+  An initial setup check stopped before measurement because binary
+  hashes from another temporary root included different build paths.
+  Used fresh exports with their own hashes and compiler checks.
+- The [supplement](bench/performance/profiles/supplement.jsonl)
+  took 50.15 s. All 612 full-collection probes returned to the warmed
+  baseline after one call and release. The further 28 observations
+  split the two general count passes. At bound 32 each performed
+  1,141 transitions and charged 50,264 units. The original recordings
+  and screen stand. Repeated the offline suite with 241 tests in
+  75.835 s and the same native skip. A clean export passed all
+  17 focused tests and reproduced the extended report byte for byte.
+  Verified all 13 table rows against the measurements. Updated the
+  code graph. Phase 43 remains open for six private trials. Next is
+  [Step 43.5](PLAN.md#phase-43--numerical-and-other-procedures).

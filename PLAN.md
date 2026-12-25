@@ -137,11 +137,17 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.4 is complete locally.** The [remaining procedures](bench/performance/profiles.md)
+showed six distinct costs on 18 individual cases. The three most
+expensive came from finite interpretation handling, optional proof
+display and saturation. Keep the release implementation. Phase 43
+remains open for six private trials. Next is
+[Step 43.5](#phase-43--numerical-and-other-procedures).
+
 **Step 43.3 is complete locally.** The [state lookup trial](bench/performance/states.md)
 cut allocation by 59.3% at the sharp six-credential bound. The
 search queue stayed the same size. Calibration noise and the changed
-compiler fingerprint block adoption. Keep the current solver. Next
-is [Step 43.4](#phase-43--numerical-and-other-procedures).
+compiler fingerprint block adoption. Keep the current solver.
 
 **Step 43.2 is complete locally.** The [private prototype](bench/performance/lazy.md)
 generated two columns instead of 16,384 on the open 13-credential
@@ -2059,7 +2065,10 @@ exhaustion against small independent models and exact comparison tests.
 Count distinct states, lookups and retained bytes. Reject a larger
 frontier without end-to-end benefit.
 
-**43.4 · Check the remaining profiles. NEXT.** From 40.1 instrument the
+**43.4 · Check the remaining profiles. ✅ COMPLETE (local).**
+[Protocol](bench/performance/profiles-protocol.md),
+[review](bench/performance/profiles.md) and [checks](LOG.md#step-434).
+From 40.1 instrument the
 offline tour, conformance cases and mixed generated requests through
 `derive.ml`, finite and general procedures, quantified relations,
 modal, relevance, synthetic and legacy operations. Compare the frozen
@@ -2068,6 +2077,79 @@ incomplete and unsupported mixtures. Measure cost shares and repeated
 operations. Reject pooled timings as evidence for any one family.
 Insert a named implementation step per material independent hotspot
 before moving on. Record why cold paths need no rewrite. Review Phase 43.
+
+For 43.5–10 use the [43.4 cases](bench/performance/profiles_cases.py)
+and the original controls. Predeclare a separate private comparison
+for each cost against 39.1 and the immediate parent. Require benefit
+beyond calibrated noise, unchanged answers and limits, and no material
+regressions. Preserve the compiler identity rule.
+
+**43.5 · Avoid rebuilding intermediate finite structures. NEXT.**
+From 43.4, trace `Finite.unrank` through indexed evaluation and the
+automatic check on visits and counted carriers. Compare an internal
+rank evaluator that constructs a full witness only on success. Keep
+checking independent. Preserve rank order, short-circuit evaluation,
+all work and interpretation limits, and validation of supplied
+structures. Differentially enumerate sizes one and two, then compare
+size three and the refusal at four. Test damaged ranks, membership,
+tuples and closures. Measure live storage, allocation and checked
+time including exported evidence.
+
+**43.6 · Bound the cost of displaying a cancellation.**
+From 43.4, compare `Decide.find_cancellation` with a search that can
+skip a provably impossible subtree while accounting exactly for the
+depth-first visits it replaces. Preserve the 500,000-node stop, order
+of readings, first solution and absence of a display after exhaustion.
+Check chains, disconnected terms, repeats, wild subjects, several
+particulars, multiple solutions and adjacent cap boundaries against
+the original search. Compare verdict, literal order, proof bytes, work,
+cost of a full check and replay. Reject a new display where the
+original stopped.
+
+**43.7 · Reduce unproductive saturation work.**
+From 43.4, separate donation, addition and deduplication in
+`Derive.saturate`. Test an exact guard for impossible donor and host
+pairs against the existing prepared terms. Keep both directions,
+rule order, all additions, first hit, parent indices, failures and
+charges. Test restricted rules, signed occurrences, aliases, passive
+inferences, contradictory and unknown cases, tiny proofs and exact
+line, size and work cutoffs. Compare full ordered traces, proof replay,
+allocation and checked latency on the conformance and distractor grid.
+
+**43.8 · Reduce general count expansion costs.**
+From 43.4, separate transition construction, map comparisons and tree
+storage in `Counted_general.expand`. Compare bounded reuse of identical
+counter transitions within one expansion. Preserve comparisons and
+charges, last witness per mask, family order and full counter-set
+equality for termination. Keep fresh expansion on replay. Test
+equal masks with different residual counts, exact and upper bounds,
+negated relations, wrong roles, damaged layers and cutoff neighbors.
+Compare with direct small trees, split out search and checking, and
+measure memory and latency across the bound grid.
+
+**43.9 · Reduce allocation during relevance proof checking.**
+From 43.4, isolate path validation and occurrence classification in
+`Relevance.replay`. Test compact per-proof tracking of used occurrences
+against ordered flag sets. Keep replay independent, including missing
+indices, defect order, repeated premises and every work charge. Test
+swapped arms, unseen flags, omitted dependencies and complete versus
+partial enumeration with adjacent proof and work limits. Compare
+every proof, usage and replay result with direct path enumeration on
+small cases. Measure allocation, check time and retention on the
+duplicate grid with sufficiently coarse timing spans.
+
+**43.10 · Avoid redundant synthetic premise checks.**
+From 43.4, measure failed major and minor pairs before substitution.
+Compare skipping all substitutions when the pair alone forces failure
+in `Synthetic.instantiate`. Account exactly for every skipped charge
+or fall back to the original loop. Preserve candidate order, first
+proof, flags, modal alignments, quantity rules and incomplete results.
+Test role permutations, repeated premises, successes and misses across
+profiles and adjacent budgets, including replay of changed evidence.
+Measure checked cost and retention on tiny and distracted cases.
+
+Repeat the cumulative Phase 43 review with a fresh holdout and
+independent review before Phase 44.
 
 ### Phase 44 — Whole application costs and final comparison
 
