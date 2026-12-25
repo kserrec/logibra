@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798213189.7593734,
-    "seen": 1798213196.5322206,
-    "ast_hash": "5446d20b8443eac70efb67932ab70603",
+    "mtime": 1798215987.3658953,
+    "seen": 1798216029.0121944,
+    "ast_hash": "fbd9a0752e611951a79464877941e911",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798213106.3407874,
-    "seen": 1798213196.5323,
-    "ast_hash": "68c47389ecd42532720a0ea2e30b7f8e",
+    "mtime": 1798215987.233893,
+    "seen": 1798216029.0122776,
+    "ast_hash": "c62f1ef911b66f46b185fe681061f687",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3436,6 +3436,54 @@
     "mtime": 1798214748.0108223,
     "seen": 1798214890.1868877,
     "ast_hash": "ea6a9e41bb84d604910f9b320f22bc10",
+    "semantic_hash": ""
+  },
+  "bench/performance/replay_meter.ml": {
+    "mtime": 1798215374.0034268,
+    "seen": 1798216028.984951,
+    "ast_hash": "d8b594d993e50fb720a13fe02c1a2c6b",
+    "semantic_hash": ""
+  },
+  "bench/performance/replay_probe.ml": {
+    "mtime": 1798215418.6191869,
+    "seen": 1798216028.984955,
+    "ast_hash": "7f351f25ed6bb57b87783ec0c6a9eada",
+    "semantic_hash": ""
+  },
+  "bench/performance/replay_report.py": {
+    "mtime": 1798215718.7313614,
+    "seen": 1798216028.9849584,
+    "ast_hash": "c33445be502e8d21bf03c488d4093bf0",
+    "semantic_hash": ""
+  },
+  "bench/performance/replay_trial.py": {
+    "mtime": 1798215563.9761405,
+    "seen": 1798216028.9849615,
+    "ast_hash": "bf41d9c1eab2790324d2abb599cfb06b",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_replay.py": {
+    "mtime": 1798215794.8491266,
+    "seen": 1798216028.9873068,
+    "ast_hash": "fa4a654fae6fe53a0787a963d97e5243",
+    "semantic_hash": ""
+  },
+  "bench/performance/base.md": {
+    "mtime": 1798214926.268261,
+    "seen": 1798216029.0138695,
+    "ast_hash": "dd948bedcedb2d501ff01e644b820259",
+    "semantic_hash": ""
+  },
+  "bench/performance/replay-protocol.md": {
+    "mtime": 1798215208.7946732,
+    "seen": 1798216029.0152047,
+    "ast_hash": "57f2d1097c98712db00f027d236696fb",
+    "semantic_hash": ""
+  },
+  "bench/performance/replay.md": {
+    "mtime": 1798215948.4752028,
+    "seen": 1798216029.015208,
+    "ast_hash": "7b831b9a40a1a0bef684dc1cb209d1e0",
     "semantic_hash": ""
   }
 }

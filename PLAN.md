@@ -145,7 +145,9 @@ saved 66.22% of scan allocation on conflict 64 and 2.43% on people 64
 at identical work and proof bytes. Its compiler ID differs. The
 [base search trial](bench/performance/base.md) reduced allocation
 but changed equality and hash-table lookups on compiled objects.
-Reject that variant. Next is [Step 41.4](#phase-41--signed-catalogs-and-evidence).
+Reject that variant. The [replay breakdown](bench/performance/replay.md)
+put 96.59% of replay CPU in semantic verification on people 64 and
+52.62% in proof decoding on conflict 128. Next is [Step 41.5](#phase-41--signed-catalogs-and-evidence).
 
 **Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
@@ -1893,7 +1895,9 @@ checked latency. Reject cross-assumption reuse. Test all 64 names and
 the first partial global conflict separately under private accounting
 with an independent small-model check and explicit limits.
 
-**41.4 · Separate verification from decoding. NEXT.** With 40.1 compare
+**41.4 · Separate verification from decoding. ✅ COMPLETE (local, attribution).**
+[Results](bench/performance/replay.md) and [checks](LOG.md#step-414).
+With 40.1 compare
 `evidence.ml`, `evidence_check.ml`, `evidence_json.ml` and generated
 codec stages on the original, 52 frozen, large generated and partial
 records. Count requests re-solved, structural comparisons, copies and
@@ -1901,7 +1905,7 @@ bytes. Require bidirectional replay and re-export, expected-request
 checks, edited valid structures and exact byte, traversal and work
 transitions. Reject a test that accepts substituted evidence.
 
-**41.5 · Reduce checker repetition.** At the measured 41.4 hotspot
+**41.5 · Reduce checker repetition. NEXT.** At the measured 41.4 hotspot
 prototype sharing scoped to a single independent verification. Compare
 uncached replay, including wrong parents, swapped bindings, repeated
 subproofs and contradictory assumptions in `test/test_evidence.ml`.

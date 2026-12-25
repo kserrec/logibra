@@ -5907,3 +5907,48 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Updated the code graph. No shipping edits, historical revisions,
   public limit changes, new dependencies, long inference gates,
   push or release. Next is [Step 41.4](PLAN.md#phase-41--signed-catalogs-and-evidence).
+
+### Step 41.4
+
+- Started locally on `feature/project-fingerprints` at
+  `73b6fcbd594b5250a8f4a2aae27e23c5a9589e50`. Froze the
+  [protocol](bench/performance/replay-protocol.md) before collecting
+  [data](bench/performance/replay.jsonl). See the [report](bench/performance/replay.md)
+  for commands, results and limitations. Built the fixed 39.1 and
+  parent independently with identical release inputs and compiled
+  evidence interface. Added timing and counting only in two disposable
+  builds. Generated codec, schema and evidence interface source matched
+  on all four. Verified process controls, actual project IDs and refusal
+  of foreign approvals. Both diagnostic IDs differ from the reference.
+- Cross-replayed and re-exported the original, 52 frozen operations,
+  seven generated 40.1 proofs and three additional conflict scans.
+  Preserved the work refusal without evidence on path 16 and the
+  incomplete suffixes on people 64 and conflict 128/256. Both directions
+  accepted valid replacements in isolation and rejected them with the
+  intended request. All 126 checks with the external request passed,
+  including 24 replacements within an operation. Rejected stale proofs
+  with recomputed request IDs, false proofs and false completion claims.
+  Checked exact and adjacent byte and work limits, typed and wire
+  traversal limits, refusal precedence and recovery. A fresh set of
+  four exports repeated process and limit controls, 106 frozen audits,
+  generated outcomes and bidirectional export and work checks.
+- The [reader](bench/performance/replay_report.py) checked 630 samples
+  across 63 proofs. In 25 frozen operations and ten generated cases the
+  checker reconstructed and compared the full result. On people 64
+  semantic verification took 96.59% of replay CPU including 0.22% for
+  final equality. Counted 70 signed searches and 70 source checks.
+  On conflict 128 proof reading took 52.62% of CPU. The largest codec
+  allocation was 43,807,152 bytes reading conflict 256 evidence.
+  No median allocation or peak increase crossed the 5% inspection
+  threshold. Three ordinary samples per build do not support speed
+  claims. Keep repeat work and codec intermediates separate.
+- Ran `opam exec -- dune runtest --root . --profile release -j 3 --force`
+  on the parent export for evidence, bindings, signed terms, runtime
+  and derivations and the five support executables. All 154 checks
+  passed. The performance suite reported 98 Python tests with one
+  native class skipped. Both native selections passed separately on
+  39.1 and the parent. All eight [new tests](bench/performance/test_replay.py)
+  passed in an isolated export and the offline report matched byte
+  for byte. Updated the code graph. No shipping edits, dependency
+  changes, historical revisions, long inference gates, push or release.
+  Next is [Step 41.5](PLAN.md#phase-41--signed-catalogs-and-evidence).
