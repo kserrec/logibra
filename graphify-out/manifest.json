@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798230306.5282133,
-    "seen": 1798230335.7284892,
-    "ast_hash": "20142e4bec9f33dadf6d76fbe4eaed38",
+    "mtime": 1798232555.678864,
+    "seen": 1798232585.5116637,
+    "ast_hash": "22d015ebde8f774389a1639b75df4f42",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798229978.0075865,
-    "seen": 1798230335.7285638,
-    "ast_hash": "6c47ca23bc16ac4bfcf69def52a11782",
+    "mtime": 1798232555.5658598,
+    "seen": 1798232585.5117245,
+    "ast_hash": "6ac7b98c3db1a557ba22197e06c4a85c",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3832,6 +3832,84 @@
     "mtime": 1798230216.138661,
     "seen": 1798230335.7327101,
     "ast_hash": "aa87f21a1989a63353911a7972d9fb62",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_builds.py": {
+    "mtime": 1798231932.4023495,
+    "seen": 1798232585.487229,
+    "ast_hash": "51acde654edcf15188460f13dc4c8d67",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_cases.py": {
+    "mtime": 1798231984.2815616,
+    "seen": 1798232585.4872377,
+    "ast_hash": "147c7defe7315fc0463d11eb142960ef",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_clock.ml": {
+    "mtime": 1798232130.8397944,
+    "seen": 1798232585.4872425,
+    "ast_hash": "15303e77df62a8a68a71b510cb8be9b0",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_clock.py": {
+    "mtime": 1798232130.9458,
+    "seen": 1798232585.487245,
+    "ast_hash": "952bbebf32fa425ae592fee30f7b6a01",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_meter.ml": {
+    "mtime": 1798231809.8780007,
+    "seen": 1798232585.487247,
+    "ast_hash": "5b718067aa35664d0f4511b1db83ac44",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_oracle.py": {
+    "mtime": 1798232032.1453784,
+    "seen": 1798232585.4872496,
+    "ast_hash": "0712fe57d12ccff606608b6bf4d56faa",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_probe.ml": {
+    "mtime": 1798231854.5831816,
+    "seen": 1798232585.4872518,
+    "ast_hash": "3e97351b4266ff0df3643b32d6ff0555",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_report.py": {
+    "mtime": 1798232243.519432,
+    "seen": 1798232585.487254,
+    "ast_hash": "aee11e53b0bb4ab023bcbbe948cda9cb",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions_trial.py": {
+    "mtime": 1798232063.3251436,
+    "seen": 1798232585.487256,
+    "ast_hash": "3997c73942c1d3df0f61b0aa57b2a265",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_regions.py": {
+    "mtime": 1798232342.2619815,
+    "seen": 1798232585.4900742,
+    "ast_hash": "2265092fcb15cd5e7bdf179d322bd899",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions-clock.md": {
+    "mtime": 1798232130.7467895,
+    "seen": 1798232585.5159152,
+    "ast_hash": "9b3a18414844f38aa9a05f726a33581f",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions-protocol.md": {
+    "mtime": 1798231766.2577305,
+    "seen": 1798232585.5159185,
+    "ast_hash": "6a4b24599af53ccdbda5073775c4e597",
+    "semantic_hash": ""
+  },
+  "bench/performance/regions.md": {
+    "mtime": 1798232488.996207,
+    "seen": 1798232585.5159216,
+    "ast_hash": "313c87659eed0f2cfde1fb8a6e49cb68",
     "semantic_hash": ""
   }
 }

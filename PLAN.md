@@ -137,6 +137,12 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.1 is complete locally.** The [exact counting profiles](bench/performance/regions.md)
+put 99.73% of CPU in matrix generation for the open 13-credential
+case. The sharp bound at six credentials spent 50.94% in search
+and 47.44% checking the proof. Keep the current limits. Next is
+[Step 43.2](#phase-43--numerical-and-other-procedures).
+
 **Phase 42 is complete locally.** The [application histories](bench/performance/history.md)
 matched fresh evaluation across 6,528 events. Exact repeats reused all
 rule passes. Across changed histories, 8,432 reevaluated passes after
@@ -147,7 +153,6 @@ only 200 of which still had body reads. [Reusing a compiled project](bench/perfo
 cut allocation per checked answer by 7.22% to 17.30% but increased
 live words by up to 28.09%. Neither experiment established a speedup.
 Both changed compiler identity. Keep the current implementation.
-Next is [Step 43.1](#phase-43--numerical-and-other-procedures).
 
 **Phase 41 is complete on the feature branch.** The [signed catalog measurements](bench/performance/signed.md)
 put 73.33% of scan CPU in preparation on conflict 64 and 1.32% on
@@ -2003,7 +2008,10 @@ hidden filesystem cache or delayed error. Review Phase 42.
 
 ### Phase 43 — Numerical and other procedures
 
-**43.1 · Locate region growth. NEXT.** From 40.1 profile
+**43.1 · Locate region growth. ✅ COMPLETE (local).**
+[Protocol](bench/performance/regions-protocol.md),
+[results](bench/performance/regions.md) and [checks](LOG.md#step-431).
+From 40.1 profile
 `counting_decision.ml` and `region_automaton.ml` with the two-bound
 and credential grids, repeated constraints and exact infeasibility.
 Separate matrix generation, reduction, branching, reconstruction and
@@ -2012,8 +2020,11 @@ three-count control. Record visited regions, states, integer size and
 certificate bytes. Reject any inference from a projected optimum to
 a general decision.
 
-**43.2 · Reduce equivalent regions.** Prototype sparse or lazy columns
-and proved pruning at the largest 43.1 cost. Compare direct enumeration
+**43.2 · Reduce equivalent regions. NEXT.** Prototype sparse or lazy columns
+and proved pruning at the largest 43.1 cost. Start with the matrix
+before the single-region test at widths 12 and 13. Check the partial
+expansion stops at 14 and 15 and the initial reservation at 16.
+Compare direct enumeration
 and `test/test_exact_counts.ml`, including empty regions, duplicate
 constraints, arithmetic limits and finite vs unrestricted models.
 Preserve ordering, certificates, work, completeness and diagnostics.
@@ -2023,7 +2034,9 @@ Reject shortcuts without a checked applicability condition.
 
 **43.3 · Eliminate repeated search states.** Compare exact state
 memoization or decomposition against 43.2 in `region_automaton.ml`
-where states recur. Check collisions, branch order, reconstruction and
+where states recur. The baseline already queues each state at most
+once per search. Distinguish duplicate successor attempts from
+repeated expansion and separate proof checking. Check collisions, branch order, reconstruction and
 exhaustion against small independent models and exact comparison tests.
 Count distinct states, lookups and retained bytes. Reject a larger
 frontier without end-to-end benefit.

@@ -6376,3 +6376,56 @@ The release tag stays on the tested sources. Phase 38 is complete.
   confirmed both gaps covered and found no material issues. Updated
   the code graph. Local work only. Next is
   [Step 43.1](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.1
+
+- Registered the [profile](bench/performance/regions-protocol.md)
+  against `3abefa66627ff0a1930089e4983b13e88d5ddbac` and 39.1.
+  The release inputs matched. Built both strict releases plus separate
+  counter and timing observers using the OCaml 4.14.5 lock. Kept
+  private instrumentation in temporary exports. The observers
+  changed compiler IDs and rejected the original project approval.
+  The 53 frozen records, pinned project and process controls passed.
+  No product, dependency, installation, allowance or historical
+  benchmark changes.
+- The [checks](bench/performance/regions/check.jsonl) took 12.47 s.
+  All four builds agreed over 50 cases and 49 distinct requests.
+  There were 22 yes, 17 open, two no, two conflicts, six resource
+  limits and one outside the fragment. Verified exact and adjacent
+  budgets for both ask and verification, recovery, wrong requests,
+  altered models, missing states and replay of the original records
+  against supplied inputs. A second set of fresh builds reproduced
+  every check row in 12.33 s of comparisons.
+- The [independent checks](bench/performance/regions_oracle.py)
+  covered every returned model and rebuilt the reachable states for
+  each refutation. Exhausted 600,022 small populations over 16 distinct
+  problems covering 24 cases, including parity, the all-false region
+  and both exact denial branches. Matched the 15 Phase 37 scale rows.
+  Rechecked all 216 triples at each of four historical revisions,
+  including the saved optimal assignments or both infeasibility
+  reports. That projection is specific to the original constraints.
+- The [profiles](bench/performance/regions/profile.jsonl) took 13.90 s.
+  Width 13 built 16,384 columns before finding a model on its second
+  single-region attempt. Matrix generation took 99.73% of profiled CPU.
+  Widths 14 and 15 stopped partway through the matrix. Widths 16 and
+  32 refused before reserving any columns. The sharp six-credential
+  bound reached 244 states. Search and checking each formed 15,616
+  successors. At eight, search hit the work limit after 59,977
+  successors. Repeating both premises 128 times kept 12 states but
+  grew the record from 1,402 to 81,816 bytes.
+- The [strict timing controls](bench/performance/regions/cost.jsonl)
+  took 107.73 s over 1,800 fresh launches. Ask wall-time noise
+  exceeded 10% in 42 cases. Registered and ran a separate
+  [clock control](bench/performance/regions-clock.md). The empty
+  wrapper added a median 2.295 microseconds and 392 bytes per call.
+  No subtractions or speed claims. [Findings and reproduction](bench/performance/regions.md).
+- A clean parent release export passed 153 checks across seven suites
+  for numerical terms, models, rules, exact counts, comparisons,
+  shares and evidence, including the 16,384 two-atom questions.
+  The offline performance suite ran 201 tests in 56.443 s. Ran the
+  two tests in its skipped native class separately against 39.1
+  paired with each of the other three builds. All 15 [new tests](bench/performance/test_regions.py)
+  passed on a clean export and reproduced the report byte for byte.
+  Checked the five result tables against the recordings. Updated
+  the code graph. No inference changes or new long inference runs.
+  Next is [Step 43.2](PLAN.md#phase-43--numerical-and-other-procedures).

@@ -1,0 +1,11 @@
+{"compiler":"logibra-sha256:8b7d224d81910329b5f6678bee3c315c25af95edb28767ab865343de50c134d4","client":"722b3804f7ef5e3c0b857d6a2894bfbeaa562ad7b0957fa9b6f13bc1fca94017","load":[1.4951171875,1.212890625,1.2421875],"affinity":[0,1,2,3,4,5,6,7],"sources":{"regions-clock.md":"cfb8a7d5ee5186c549f44ccec63aed0236cd5eabd4c96f519bb887d944b56b58","regions_clock.py":"7f23a15abe2e189dcf025cd7fbf1392506874c857994367745cfe1878e2fe445","regions_clock.ml":"6fc09629fe687b1540ad0ea016bb84b38ba6a68f8eecc6c9fbf98f31251a47ea","regions_meter.ml":"b11595a7c18bea80cec294e76e1306b7917babf622316cf3bf112b8aa70a35ee","regions_builds.py":"afe9711ad115f76a6708560c04e0811aa4033202bb8cc2af6f427889501a26a4"}}
+{"first":"plain","plain":{"us":0.0048999999999999565,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":3.1031000000000004,"bytes":392.0096,"inside_us":1.4634999999999967}}
+{"first":"wrapped","plain":{"us":0.0025999999999998247,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":2.3253000000000004,"bytes":392.0096,"inside_us":1.091699999999997}}
+{"first":"plain","plain":{"us":0.0028000000000000247,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":2.2555000000000005,"bytes":392.0096,"inside_us":1.060999999999996}}
+{"first":"wrapped","plain":{"us":0.0024000000000003185,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":2.2315,"bytes":392.0096,"inside_us":1.0534999999999968}}
+{"first":"plain","plain":{"us":0.0028000000000000247,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":2.2981,"bytes":392.0096,"inside_us":1.0847000000000055}}
+{"first":"wrapped","plain":{"us":0.0024999999999997247,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":2.3043,"bytes":392.0096,"inside_us":1.0802999999999967}}
+{"first":"plain","plain":{"us":0.002599999999999998,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":2.1824999999999997,"bytes":392.0096,"inside_us":1.0310999999999984}}
+{"first":"wrapped","plain":{"us":0.0023999999999999716,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":2.1465,"bytes":392.0096,"inside_us":1.016800000000015}}
+{"first":"plain","plain":{"us":0.002600000000000085,"bytes":0.0096,"inside_us":0.0},"wrapped":{"us":2.3136,"bytes":392.0096,"inside_us":1.0744999999999933}}
+{"completed":true,"load":[1.4951171875,1.212890625,1.2421875],"seconds":0.2930854790029116}
