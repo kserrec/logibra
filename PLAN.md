@@ -137,7 +137,7 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Step 40.5 is complete locally.** The [performance baseline](bench/performance/baseline.md)
+**Step 40.6 is complete locally.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
 [independent checks](bench/performance/review.md) confirm the allocation
 estimate. The [private prototype](bench/performance/ground.md) removes
@@ -148,9 +148,11 @@ The [rule comparison](bench/performance/rule-oracle.md) now checks
 The [private binding plan](bench/performance/bindings.md) saved a further
 21.81% of solve allocation on path 8. The [private join](bench/performance/joins.md)
 reduced visits from 4,608 to 168 and solve time by about 90% relative
-to that plan. The full pipeline timing was inconclusive. Next is
-[Step 40.6](#phase-40--recursive-support), testing propagation of new
-support while preserving round snapshots and alternative proofs.
+to that plan. The full pipeline timing was inconclusive.
+[Propagating new support](bench/performance/delta.md) reduced visits
+from 168 to 28 and solve allocation by another 15.78%. Both timing
+comparisons were inconclusive. Next is [Step 40.7](#phase-40--recursive-support),
+testing recursive capacity privately and reviewing Phase 40.
 
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
@@ -1806,7 +1808,9 @@ boundary. Compare sparse and dense fan-out, both signs, aliases and
 absent terms. Count candidate visits, probes, bytes and checked time.
 Reject a missed reason, adverse memory growth or mere relocation of scans.
 
-**40.6 · Propagate new support. NEXT.** Compare dependency worklists and
+**40.6 · Propagate new support. ✅ COMPLETE (private).**
+[Results](bench/performance/delta.md) and [validation](LOG.md#step-406).
+Compare dependency worklists and
 semi-naive rounds in `Support.saturate` with synchronous 40.5 and the
 reference. Read one snapshot per round, keep the newest eligible proof,
 all alternative applications, duplicate suppression, ordering and the
@@ -1815,7 +1819,7 @@ and withdrawals in `test/test_session_integrity.ml`. Measure scans,
 fresh joins, charged vs physical operations and output growth. Reject
 any lost negative dependency or different poll or failure order.
 
-**40.7 · Test recursive capacity privately.** Using the best measured
+**40.7 · Test recursive capacity privately. NEXT.** Using the best measured
 40.2–6 prototype in a disposable build, distinguish assignment charges
 from required answer size. Try path, cycle and dense 16, chain 128,
 then double successful sizes under fresh predeclared caps. Compare a

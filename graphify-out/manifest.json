@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798179232.3997195,
-    "seen": 1798179268.1927183,
-    "ast_hash": "1cfce8e9c1ca0595fd53b97e711d36bd",
+    "mtime": 1798180809.5827584,
+    "seen": 1798180841.7369492,
+    "ast_hash": "4fe6798c70e8fd9ca11b5558b11dc173",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798179109.3667092,
-    "seen": 1798179268.1928103,
-    "ast_hash": "b7de36de74db8c88656a3c01c8e8ccc7",
+    "mtime": 1798180564.2699883,
+    "seen": 1798180841.7370465,
+    "ast_hash": "98f2fc3a570c82068a502b0074c2a9e0",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1993,9 +1993,9 @@
     "semantic_hash": ""
   },
   "test/test_session_integrity.ml": {
-    "mtime": 1798071364.8279202,
-    "seen": 1798072709.407221,
-    "ast_hash": "382aa1999235debdcb2824bbf602f463",
+    "mtime": 1798179696.848402,
+    "seen": 1798180841.7331553,
+    "ast_hash": "cd8272593dff6e912e7f02b44cdfd27f",
     "semantic_hash": ""
   },
   "docs/sessions.md": {
@@ -3136,6 +3136,42 @@
     "mtime": 1798179167.2976518,
     "seen": 1798179268.1953967,
     "ast_hash": "8205c32efc2ee0dd6a36d1ef529caef7",
+    "semantic_hash": ""
+  },
+  "bench/performance/delta.py": {
+    "mtime": 1798179881.2280545,
+    "seen": 1798180841.6955178,
+    "ast_hash": "7142552b903f5a9a6726613e8a6a1d57",
+    "semantic_hash": ""
+  },
+  "bench/performance/delta_index.ml": {
+    "mtime": 1798179593.0715432,
+    "seen": 1798180841.695525,
+    "ast_hash": "c45ff39ad3cae10b879e31969e12360e",
+    "semantic_hash": ""
+  },
+  "bench/performance/delta_report.py": {
+    "mtime": 1798180434.752443,
+    "seen": 1798180841.6955307,
+    "ast_hash": "c700b8c2a7970189e484274e3397d68e",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_delta.py": {
+    "mtime": 1798180771.8267508,
+    "seen": 1798180841.698608,
+    "ast_hash": "0207a8ece33102ce35f4728fb17eb21c",
+    "semantic_hash": ""
+  },
+  "bench/performance/delta-protocol.md": {
+    "mtime": 1798179544.992804,
+    "seen": 1798180841.7394633,
+    "ast_hash": "631fa84f06f1180673dba4ec14161dc3",
+    "semantic_hash": ""
+  },
+  "bench/performance/delta.md": {
+    "mtime": 1798180526.361093,
+    "seen": 1798180841.7394688,
+    "ast_hash": "5d495ae368b286dbbae70e134e1de56f",
     "semantic_hash": ""
   }
 }

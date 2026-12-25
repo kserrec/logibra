@@ -88,6 +88,51 @@ let () =
       check_cycle empty base [];
       check_cycle (edit empty (Add reader)) (base ^ reader) one;
       check_cycle original (base ^ reader ^ "\n" ^ reader) both);
+  test "a late right edge joins the newest left proof across alias and cycle edits" (fun () ->
+      let base = String.concat "\n" [
+        "@object a*";"@object b*";"@object c*";"@object longer*";
+        "@relation Seed 2";"@relation Left 2";"@relation Right 2";"@relation Reach 2";
+        "±a*+(Left±b*)"] in
+      let late = "±a*+(Seed±b*)" and trigger = "±b*+(Seed±c*)" and alias = "±b*+longer*" in
+      let seed = "±?x+(Seed±?y)" and left = "±?x+(Left±?y)" in
+      let right = "±?x+(Right±?y)" and reach = "±?x+(Reach±?y)" in
+      let rules = Rule_syntax.[
+        {body=[seed];head=left}; {body=[seed];head=right};
+        {body=[left;"±?y+(Right±?z)"];head="±?x+(Reach±?z)"};
+        {body=[right];head=seed}; {body=[reach];head=reach}] in
+      let check_edges s text middles =
+        let r = compare_version ~rules ~cs:[[reach]] s text in
+        let applications id = List.filter_map (fun (step:Support.step) ->
+            match step.reason with
+            | Applied a when a.rule_id=id -> Some (step,a)
+            | _ -> None) r.evidence.steps in
+        let joins = applications 3 in
+        check (List.map (fun (_, (a:Support.application)) -> fst (List.assoc "?y" a.binding))
+                 joins = middles) "stale or duplicate join";
+        match List.rev joins,applications 5,r.violations with
+        | [],[],[] -> ()
+        | (last,_)::_,[(_,cycle)],[_] ->
+            let newest id starts = List.find_map (fun ((step:Support.step),_) ->
+                match step.conclusion.names with
+                | (name,_)::_ when List.mem name starts -> Some step.id
+                | _ -> None) (List.rev (applications id)) |> Option.get in
+            let parents = [newest 1 ["a"];newest 2 middles] in
+            List.iter (fun (_, (a:Support.application)) ->
+                check (a.round=2 && List.map snd a.parents=parents) "stale join parents") joins;
+            check (cycle.round=3 && List.map snd cycle.parents=[last.id])
+              "final alternative proof"
+        | _ -> failwith "wrong closure after edit" in
+      let initial = base ^ "\n" ^ late in
+      let s = compile initial in
+      check_edges s initial [];
+      let enabled = edit s (Add trigger) and text = initial ^ "\n" ^ trigger in
+      check_edges enabled text ["b"];
+      let merged = edit enabled (Add alias) in
+      check_edges merged (text ^ "\n" ^ alias) ["b";"longer"];
+      let split = edit merged (Retract 12) in
+      check_edges split (text ^ "\n") ["b"];
+      check_edges (edit split (Retract 11)) (initial ^ "\n") [];
+      check_edges enabled text ["b"]);
   test "an alias changes lookup costs even when every rule condition misses" (fun () ->
       let text = "@object a*\n@object long*\n@term Reader\n@term Flag\n@term Book" in
       let initial = compile text in

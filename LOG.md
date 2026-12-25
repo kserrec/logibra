@@ -5402,3 +5402,100 @@ The release tag stays on the tested sources. Phase 38 is complete.
 - No shipping code, signature, dependency or historical trial changes.
   No live competitors, separate long inference gates, remote CI, push
   or release in this private step. Next is [Step 40.6](PLAN.md#phase-40--recursive-support).
+
+### Step 40.6
+
+- From `d11eeb601a8db1df87f84e53c7f7d9c7207ac453` on
+  `feature/project-fingerprints`, verified identical release inputs
+  with `c409677`. Wrote the [protocol](bench/performance/delta-protocol.md)
+  before implementation. [Results, raw records, reasoning and
+  reproduction](bench/performance/delta.md). Built the reference,
+  two independent copies of the 40.5 fixture (`55036b3`) and the
+  40.6 fixture (`f8de670`) in disposable directories. Both private
+  IDs refer to temporary Git objects. All Support signatures matched.
+  The project ID changed. The reference pin still failed with
+  `different_build`, blocking strict v1 integration.
+- In the private build only, retain signed masks across synchronous
+  rounds. A first canonical key marks the affected rows for the next
+  pass. Old edges join new ones in either position and new pairs
+  occur once. Ordinary lookups preserve later proof IDs. Keep all
+  visits charged, all commit and stop checks ordered and all observed
+  session reads including misses. No change to the cancellation-aware
+  classical rule evaluator.
+- Extended `test/test_session_integrity.ml` for a dormant join, late
+  parent, terminal cycle, identity merge, split and withdrawal. Three
+  reference runs passed before and three after adding the test. The
+  first expected parent calculation ignored the second spelling after
+  merging. The reference trace showed proof 15 for `longer` following
+  proof 14 for `b`. Checked the newest eligible proof across both
+  spellings. The first isolation attempt left unused fixture bindings
+  and stopped at compilation. With only the required helpers, the test
+  failed separately on ignoring cached misses, dropping old-left /
+  new-right matches and selecting the oldest parent. Each restoration
+  passed. All 719 accepted and 81 rejected random edits still matched.
+- Ran `opam exec -- dune build --root . -j 3` (73 s) and
+  `opam exec -- dune runtest --root . -j 3 --force` (159 s) in a parent
+  archive with the new session test and private Support file
+  (SHA-256 `4e82d151a647c7808a31be551d57c4892f9a8277c9b4df8bddfd33a089667e71`).
+  Passed 7 session integrity, 7 support rule, 79 evidence, 78 command,
+  409 CLI and 102,000 adversarial checks among the full suite. The
+  forced copy-sandbox build of `@examples/offline @bench/trials/recorded @bench/compare/verify`
+  passed in 37 s. The two earlier native selection tests passed against
+  each private variant.
+- During the suite the reference closure client exceeded 12 seconds.
+  Preserved the [timeout and three isolated repeats](bench/performance/delta/preflight.jsonl).
+  The identical binary finished all three under the same cap in 10.43,
+  10.49 and 11.42 seconds. The complete comparison then passed on all
+  three variants with 8,753 direct comparisons each, 8,691 refusals,
+  4,893 partial databases, 4,427 observer comparisons and two overflow
+  controls. No timed pairs were discarded or repeated.
+- Matched 830 fixed and 272 supplemental cases and 64 additional
+  combinations of arrival time, endpoint, sign, orientation and aliases.
+  These included ordered evidence, reads, exact and adjacent funding,
+  recovery and cross-replay. Checked CLI, engine and 53 frozen records.
+  Six intentional errors in temporary builds changed evidence, charges
+  or the first failure as predicted. All restored clients passed.
+- Three profiles per variant per complete graph matched independent
+  set calculations. The 40.6 path-8 solve visited 28 matches, processed
+  43 keys, retained 49 parent reads and used a 672-byte row index.
+  Work stayed at 6,166,650 and evidence at 38,704 bytes. Dense 8
+  retained 504 applications and 255,531 evidence bytes. In 82 seconds,
+  72 rotating and 288 grouped measurements showed no allocation or
+  memory alert over 5%. The smallest solve added 64 bytes. Path 16
+  refused and People 64 left 42 unchecked. Both launch orders saved
+  15.78% in grouped path-8 solve allocation. The full pipeline saved
+  4.26%, below threshold. All timing controls exceeded 10% variation.
+  Keep the candidate privately for its solve allocation and structural
+  savings. No speed or capacity claim.
+- Applied the plan's “focused positive and adversarial tests” rule.
+  An initial preflight passed an in-memory load tuple to the JSON
+  reader and expected a different project metadata field order.
+  Checked the actual serialized list and matched the harness order.
+  The reader initially accepted extra diagnostic text and a simulated
+  13-second child whose timed stages alone fit the cap. Now check
+  the whole diagnostic and child time. In-memory omissions of the
+  mutation description, target, process ceiling, structural counts,
+  arrival digest, grid outcome or paired schedule failed focused tests
+  and passed after restoration.
+- Independent review showed that comparing allocation to the fixed
+  reference could hide a regression against 40.5 without failing
+  the tests. A second review showed the first synthetic means or a
+  fixed sample could match the medians. Rotating asymmetric samples
+  now check the baseline, strict 5% boundary, allocation, peak memory
+  and retained words. A further review showed identical values could
+  hide a swap between peak and retained memory. Each metric now has
+  a different scale and crosses the cutoff separately. All eight
+  deliberate changes to the comparison failed the focused test and
+  passed after restoration. Recomputed
+  the 24 grid summaries and six paired decisions directly from raw
+  data. Using the specified order of floating-point operations gave
+  identical control deviations.
+- Final independent inspection confirmed that the comparison test
+  distinguishes the three metrics. The eight new offline tests passed
+  individually as a group and alongside the earlier 28. The native
+  selection class skipped in that offline run was exercised separately
+  above. The saved reader reproduced the complete measured summary.
+- No shipping code, signature, dependency, public limit or historical
+  trial edits. No live competitors, separate long inference gates,
+  phase holdout, remote CI, push or release for this private step.
+  Next is [Step 40.7](PLAN.md#phase-40--recursive-support).
