@@ -4967,3 +4967,37 @@ retesting the download remain separate from these candidate checks.
   with the approved candidate, verify the exact commit on `next`,
   fast-forward `main`, tag `v1.0.0`, and check a fresh download
   against the tested bytes. Record the result after publication.
+
+### Step 38.5 publication
+
+- Published [Term Logibra 1.0.0](https://github.com/kserrec/logibra/releases/tag/v1.0.0)
+  on 24 December 2026 Pacific time. The annotated tag `v1.0.0` and
+  `main` pointed to
+  `45080b706ded2882a49b04b39d6de4b44e9ad5d6` at publication.
+  GitHub CI passed on [next](https://github.com/kserrec/logibra/actions/runs/51704591420),
+  [main](https://github.com/kserrec/logibra/actions/runs/51705265529)
+  and [the tag](https://github.com/kserrec/logibra/actions/runs/51705260985).
+- The clean source build, full Dune suite, offline examples,
+  recorded comparisons, installation and separate OCaml consumer
+  passed. Only six Markdown files changed from the approved candidate.
+  The Step 38.4 long runs cover the same inference and test code.
+  Two fresh builds produced identical archives on the release host.
+  All six executables matched the approved binaries byte for byte.
+  Only the bundled README and changelog differed after accounting
+  for revision references and checksums.
+- The Ubuntu 24.04 x86-64 archive contains 166 files. Its SHA-256 is
+  `b1b93cbc7971fbde2add4ab28db5a96fc5649ba0f3e79cc6842733eef11b88c2`.
+  Both public downloads matched the tested files byte for byte.
+  Verified the commit in `BUILD.json`, all 165 internal file hashes
+  and the separately downloaded checksum.
+- Repeated the [installation checks](docs/distribution.md#test-before-publication)
+  from the downloaded archive in two disposable offline containers.
+  Installation, command discovery, engine, language server, tutorial,
+  recursive project, rejection of a changed import, 96 generated and
+  52 frozen record replays, and uninstall passed. The second container
+  also passed the recorded comparisons with Python 3.12 and SQLite.
+  The results cover this distribution and Logibra's own replay checks.
+  No cross-platform or independent proof certification claim follows.
+
+This entry records the verification after publication on `next`.
+The release tag stays on the tested sources. Phase 38 is complete.

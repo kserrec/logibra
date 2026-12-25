@@ -137,14 +137,14 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Phase 38 · Version 1.0.0.** The [literature review](docs/v1-literature.md)
+**Phase 38 is complete.** The [literature review](docs/v1-literature.md)
 keeps the agreed version 1 scope. The [manual](docs/v1.md) and
 [Ubuntu bundle](docs/distribution.md) cover installation, project execution
 and replay. See the [release checks](LOG.md#step-384).
 
-[Step 38.5](#phase-38--documentation-packaging-and-version-1) covers the
-[approved release](https://github.com/kserrec/logibra/releases/tag/v1.0.0)
-and verification of the published download.
+[Term Logibra 1.0.0](https://github.com/kserrec/logibra/releases/tag/v1.0.0)
+is published. The [download checks](LOG.md#step-385-publication) passed
+on Ubuntu 24.04 x86-64.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1626,9 +1626,10 @@ Checked Logibra naming, package metadata, license, changelog and artifacts.
 See the [review](LOG.md#step-384-review), [repeated builds](LOG.md#step-384-reproducibility)
 and [completion checks](LOG.md#step-384).
 
-**38.5 · Version 1.0.0 approved for release.** The [approval record](LOG.md#step-385)
-follows the completion check. Tag the tested revision, publish the archive
-and checksum and verify the [downloaded artifacts](docs/distribution.md#release-decision).
+**38.5 · Version 1.0.0 published. ✅ COMPLETE.** After [approval](LOG.md#step-385),
+promoted the tested revision `45080b7`, tagged it `v1.0.0` and published
+the archive and checksum. The [download verification](LOG.md#step-385-publication)
+passed the [release procedure](docs/distribution.md#release-decision).
 
 **Acceptance.** The published tag matches the tested sources. A clean installation
 from the released artifacts passes the tutorial and proof replay from 38.3.
