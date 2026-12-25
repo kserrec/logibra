@@ -137,7 +137,7 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Step 40.6 is complete locally.** The [performance baseline](bench/performance/baseline.md)
+**Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
 [independent checks](bench/performance/review.md) confirm the allocation
 estimate. The [private prototype](bench/performance/ground.md) removes
@@ -151,8 +151,12 @@ reduced visits from 4,608 to 168 and solve time by about 90% relative
 to that plan. The full pipeline timing was inconclusive.
 [Propagating new support](bench/performance/delta.md) reduced visits
 from 168 to 28 and solve allocation by another 15.78%. Both timing
-comparisons were inconclusive. Next is [Step 40.7](#phase-40--recursive-support),
-testing recursive capacity privately and reviewing Phase 40.
+comparisons were inconclusive. The [phase review](bench/performance/capacity.md)
+measured a cumulative 12.42–13.31× speedup for the checked path-8
+round trip. Normal work limits still refused all larger cases. Dense
+32 also reached the evidence traversal limit with extra work.
+The compiler ID change and a repeated catalog memory alert against
+40.5 keep 40.6 under review. Next is [Step 41.1](#phase-41--signed-catalogs-and-evidence).
 
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
@@ -1819,7 +1823,9 @@ and withdrawals in `test/test_session_integrity.ml`. Measure scans,
 fresh joins, charged vs physical operations and output growth. Reject
 any lost negative dependency or different poll or failure order.
 
-**40.7 · Test recursive capacity privately. NEXT.** Using the best measured
+**40.7 · Test recursive capacity privately. ✅ COMPLETE (private).**
+[Capacity and phase review](bench/performance/capacity.md) and
+[validation](LOG.md#step-407). Using the best measured
 40.2–6 prototype in a disposable build, distinguish assignment charges
 from required answer size. Try path, cycle and dense 16, chain 128,
 then double successful sizes under fresh predeclared caps. Compare a
@@ -1829,13 +1835,15 @@ output. Account for every changed allowance. Review Phase 40.
 
 ### Phase 41 — Signed catalogs and evidence
 
-**41.1 · Locate repeated obligations.** From 40.1 trace
+**41.1 · Locate repeated obligations. NEXT.** From 40.1 trace
 `Runtime.Signed.find`, `Signed_terms` and `Signed_replay` on the
 alternating and globally inconsistent scale grids. Count preparations,
 reservations, base checks, positive and negative searches, replay and
 copies separately. Check conflicting, absent and aliased candidates
 and every transition at ±1 against fresh ground calls and the original
-scan. Reject attribution that counts work units as time.
+scan. Reject attribution that counts work units as time. Include
+the [40.7 peak memory follow-up](bench/performance/capacity.md#peak-memory-follow-up)
+when separating live heap, allocation and peak residency on people 64.
 
 **41.2 · Share immutable preparation.** Use 41.1 to prototype sharing
 validated occurrences, normalized premises, vocabulary or indexes within

@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798180809.5827584,
-    "seen": 1798180841.7369492,
-    "ast_hash": "4fe6798c70e8fd9ca11b5558b11dc173",
+    "mtime": 1798185509.7605515,
+    "seen": 1798185552.014691,
+    "ast_hash": "d70ede4ea8b63e8289886a9dd5856c99",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798180564.2699883,
-    "seen": 1798180841.7370465,
-    "ast_hash": "98f2fc3a570c82068a502b0074c2a9e0",
+    "mtime": 1798185458.1000972,
+    "seen": 1798185552.0147853,
+    "ast_hash": "63f1a102353351d75ad92ee5c14c038a",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3172,6 +3172,60 @@
     "mtime": 1798180526.361093,
     "seen": 1798180841.7394688,
     "ast_hash": "5d495ae368b286dbbae70e134e1de56f",
+    "semantic_hash": ""
+  },
+  "bench/performance/capacity.py": {
+    "mtime": 1798183711.9386892,
+    "seen": 1798185551.970881,
+    "ast_hash": "8e24d1df2185a69d4ec0b5313860ec6f",
+    "semantic_hash": ""
+  },
+  "bench/performance/capacity_memory.py": {
+    "mtime": 1798185382.1775055,
+    "seen": 1798185551.9708898,
+    "ast_hash": "aa3e3fcfa1c16d5b822ea04f724324c9",
+    "semantic_hash": ""
+  },
+  "bench/performance/capacity_model.py": {
+    "mtime": 1798183712.0186937,
+    "seen": 1798185551.9708965,
+    "ast_hash": "dd51703cf18b40e98fdca9f6e540f24c",
+    "semantic_hash": ""
+  },
+  "bench/performance/capacity_probe.ml": {
+    "mtime": 1798183300.8349085,
+    "seen": 1798185551.9709027,
+    "ast_hash": "9e39824ce8e189dda9a76179297860c8",
+    "semantic_hash": ""
+  },
+  "bench/performance/capacity_report.py": {
+    "mtime": 1798185025.030408,
+    "seen": 1798185551.970909,
+    "ast_hash": "d552166c06249830cbb62520e44d1e2d",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_capacity.py": {
+    "mtime": 1798185041.281379,
+    "seen": 1798185551.9751823,
+    "ast_hash": "b31d7fe266679bbb1e1a0255e1519c70",
+    "semantic_hash": ""
+  },
+  "bench/performance/capacity-memory-protocol.md": {
+    "mtime": 1798184981.231534,
+    "seen": 1798185552.0173466,
+    "ast_hash": "cf4de3a8c8996c500fac54b9fa7c2544",
+    "semantic_hash": ""
+  },
+  "bench/performance/capacity-protocol.md": {
+    "mtime": 1798182302.1097782,
+    "seen": 1798185552.017352,
+    "ast_hash": "91ac12c9f50e43fc1d8f250da857a80a",
+    "semantic_hash": ""
+  },
+  "bench/performance/capacity.md": {
+    "mtime": 1798185441.263958,
+    "seen": 1798185552.0173564,
+    "ast_hash": "5fd55543c1ab7cc54dc18e6e6c37ca29",
     "semantic_hash": ""
   }
 }

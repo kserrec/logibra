@@ -5499,3 +5499,106 @@ The release tag stays on the tested sources. Phase 38 is complete.
   trial edits. No live competitors, separate long inference gates,
   phase holdout, remote CI, push or release for this private step.
   Next is [Step 40.7](PLAN.md#phase-40--recursive-support).
+
+### Step 40.7
+
+- Closed the local Phase 40 review on `feature/project-fingerprints`
+  from `996326df67ce412d0362929448f5bc041df0a68e`. Verified identical
+  release inputs to `c409677`. No shipping code, dependency, public
+  allowance or historical protocol or result changes. Kept the
+  unrelated untracked HTML file separate. [Protocol](bench/performance/capacity-protocol.md)
+  before measurement. [Results and reproduction](bench/performance/capacity.md).
+- In disposable exports, built the reference twice, the 40.5 and
+  40.6 prototypes, then the original traversal and 40.6 with only
+  the two explicit work clamps raised to two billion. Kept both
+  defaults at eight million. Matched the public Support signature.
+  Changed compiler identities still invalidate a reference project
+  pin in each private build. The temporary Git IDs in the data are
+  reproducible fixture identifiers.
+- Checked archived parent sources with only `lib/tfl/support.ml`
+  replaced by the 40.6 prototype
+  (`4e82d151a647c7808a31be551d57c4892f9a8277c9b4df8bddfd33a089667e71`).
+  `opam exec -- dune build --root . -j 3` passed (78 s).
+  `opam exec -- dune runtest --root . -j 3 --force` passed (240 s),
+  including 7 support rule, 7 session integrity, 79 evidence, 78 command
+  and 409 CLI checks, and 102,000 adversarial inputs. Forced copy-sandbox
+  builds of `@examples/offline @bench/trials/recorded @bench/compare/verify`
+  passed (50 s).
+- In a second such export, the mass differential passed all 18 groups
+  (884,000 cases, seed 400707, 1,304 s). The existing exceptions
+  include 66 skipped quoted-comment sources and rendering exceptions.
+  Of 20,000 arbitrary shapes, 83 were decided and 19,917 rejected
+  identically. Dune forwarded a simultaneous oracle launch to the
+  non-watch server, which refused the request before startup. That
+  made the combined shell status nonzero. Ran the already built
+  `_build/default/test/test_oracle.exe -n 20000` directly. All seven
+  groups passed in 2,229 s at seed 20260704, including 85,731 rule
+  steps, 1,805 relational proofs, 3,912 indirect refutations (242
+  sampled) and all 3,642 two-object refutations exhaustively through
+  size two. Both long runs ended before any comparison series.
+- On the private 40.6 build, Phase 32 `bench/database.exe --records`
+  with and without `--reference` gave identical 354,635-byte streams,
+  including 1/3 coverage and the chain refusal. Installed with
+  `dune install --prefix` to a fresh temporary prefix. The command,
+  engine and editor checks from CI and the external
+  [OCaml client](test/installed/consumer.ml) passed with that prefix.
+  Built the reader at `v1.0.0` separately. It accepted all five small
+  exported controls and rejected all seven dense-proof mutations.
+  This exercised an installed build locally with development tools.
+  No clean-container or remote CI claim.
+- Separately repeated the ground (27,660), binding (4,427) and
+  closure (8,753) controls on each original and 40.6 build, with
+  identical results. The latter included 8,691 refusals with 4,893
+  partial database updates. Both native selection tests passed.
+- The complete [live run](bench/performance/capacity.py) took
+  534 s. The 830, 272 and 64 prior selections and 21 new holdout
+  cases agreed. Kept the pre-review seed, full compiler identities
+  and deterministic results. The 72-sample grid and 288-sample paired
+  test preserved work, wire bytes, partial results and refusals.
+  Against the original, the checked path-8 pipeline used 89.61% less
+  allocation and was 12.42× and 13.31× faster by paired medians.
+  Solve elapsed and CPU failed the noise rule. These are local
+  measurements of the private implementation.
+- Of 123 larger samples, 72 with the normal ceiling refused during
+  solve, 48 with extra work completed, and three solved but hit
+  the evidence traversal ceiling on dense 32. The observed matrices
+  matched, including that unverified case. No exported proof or
+  replay there. The eleven larger verified cases passed the independent
+  derivation, exact limits, replay and request checks. A separate
+  instrumented build confirmed the fallbacks and node counts.
+  Stopped four further expansions at preflight. Live SQLite matched
+  the reachability projection on all 18 launches. The other Phase 37
+  checks here were recorded comparisons.
+- The people-64 peak exceeded 40.5 by 5.30%. Registered a
+  [follow-up](bench/performance/capacity-memory-protocol.md) and used
+  the earlier independent setup builds for all 72 observations
+  (342 s). The first offline summary expected a paired index in a
+  four-build group and stopped with `KeyError: 'pair'`. Mapped
+  the existing group number into the shared reader and retained the
+  original driver digest. All rows and timings are original. The
+  increase repeated in the reverse order (+5.09%). No 5% increase
+  against 39.1. Allocation was identical and the collection counts
+  alone do not establish the cause. Keep 40.6 under review and
+  investigate residency in 41.1.
+- The [offline tests](bench/performance/test_capacity.py) cover
+  earlier canonical records, adverse proofs and budgets, stops,
+  holdout observations, order and memory controls. Initial probes
+  exposed contradictory completion and timeout flags, including in
+  a nested SQLite row, and unclassified truncation. Required
+  unambiguous complete records. The first chain assertion addressed
+  the rule list one level above the evidence, corrected against the
+  actual serialized record. All 17 isolated in-memory mutations of
+  the model, comparison and readers failed their focused tests and
+  passed after restoration. This included accepting an older parent,
+  prefix-only equality, missing child cost, wrong index or altered
+  refusal, switched comparator and a non-strict 5% threshold.
+- Fourteen new offline tests passed. Across the benchmark suites
+  50 tests passed and the native selection class was skipped offline
+  and exercised separately above. Both readers reproduced the saved
+  summaries byte for byte. Checked the tables against the raw values.
+  Independent cold review reproduced the paired ratios and noise,
+  memory differences, comparison counts, answer matrices, timings and
+  SQLite figures. It also confirmed seven deliberate faults failed
+  their named tests with successful restoration.
+- Updated the local code graph. No integration, promotion, remote
+  change or release. Next is [Step 41.1](PLAN.md#phase-41--signed-catalogs-and-evidence).
