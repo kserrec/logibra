@@ -6587,3 +6587,57 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Verified all 13 table rows against the measurements. Updated the
   code graph. Phase 43 remains open for six private trials. Next is
   [Step 43.5](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.5
+
+- Registered the [rank protocol](bench/performance/ranks-protocol.md)
+  against 39.1 and `e81af97a`. Built a [private evaluator](bench/performance/ranks_view.ml)
+  that reads coordinates by rank and constructs only returned models.
+  Supplied models still use original reconstruction and indexing.
+  Closed sides run a fresh scan with the same evaluator. Checked
+  that shared logic against the parent and a separate Python decoder.
+- Before measurement the first observer failed to compile because
+  a sequence ended the search branch at a unit-valued marker. Bound
+  the marker locally. The refusal probe then exposed an attempt to
+  iterate absent witness ranks. Require an empty visit stream when
+  capacity stops the request. Both size-four controls stopped before
+  visiting any interpretation.
+- All five builds passed the process controls and 53 frozen records
+  each. The parent and prototype each passed 139 native tests in
+  seven suites. The [checks](bench/performance/ranks/check.jsonl)
+  took 15.47 s. All nine responses and three tour sections matched
+  43.4. Compared every debit and visit in order and independently
+  checked 1,182 obligations over 394 interpretations at sizes one
+  and two. First ranks and exhaustion agreed through size three.
+  All seven successes passed the budget, recovery, wrong-request
+  and nine damaged-evidence controls.
+- [81 heap probes](bench/performance/ranks/live.jsonl) took 7.52 s.
+  Held deltas matched and every released result returned to the
+  warmed baseline. The [initial series](bench/performance/ranks/cost.jsonl)
+  took 75.21 s for 648 launches. Registered [larger batches](bench/performance/ranks-repeat.md)
+  before the [second series](bench/performance/ranks/repeat.jsonl)
+  of 648 launches in 317.40 s. Retained both series.
+- At size three, full constructions per checked ask fell from 9,238
+  to four for visits and from 65,686 to four for counted relations.
+  Allocation fell 63.72% and 59.19% respectively. The [report](bench/performance/ranks.md)
+  records the small adverse cases. Wall calibration noise remained
+  above 10% on both targets at 15.21% and 10.86%. The changed compiler
+  fingerprint also rejected the old approval. Keep the release solver.
+  No release, installation, dependency or earlier trial changes.
+- A negative test after collection exposed a type error when the
+  reader received a success string in place of a budget refusal.
+  Require a refusal object with a nonempty diagnostic. Pinned all
+  four original files, checked the revised reader and reproduced the
+  same report. Five fresh builds repeated every deterministic check.
+  The offline suite ran 258 tests in 79.252 s with the native class
+  skipped. Its two tests passed separately against 39.1 paired with
+  each of the other four builds. Verified all 19 table rows against
+  the data. A clean export passed 17 focused tests and reproduced the
+  report byte for byte.
+- Compared inferred interfaces with `ocamlc -i`. The timed prototype
+  retained all 18 `Finite` value types but changed declaration order.
+  Both trace builds specialized helper types. Independent review
+  repeated the 17 focused tests and checked the refusal handling,
+  four archives and decision. No blocking findings. The independent
+  decoder covers only the two example vocabularies. Updated the code
+  graph. Next is [Step 43.6](PLAN.md#phase-43--numerical-and-other-procedures).

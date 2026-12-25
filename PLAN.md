@@ -137,12 +137,17 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.5 is complete locally.** The [finite rank trial](bench/performance/ranks.md)
+cut allocation by 63.72% on visits and 59.19% on counted relations
+at size three. Both timing comparisons remained inconclusive and
+the compiler fingerprint changed. Keep the release solver. Phase 43
+remains open for five private trials. Next is
+[Step 43.6](#phase-43--numerical-and-other-procedures).
+
 **Step 43.4 is complete locally.** The [remaining procedures](bench/performance/profiles.md)
 showed six distinct costs on 18 individual cases. The three most
 expensive came from finite interpretation handling, optional proof
-display and saturation. Keep the release implementation. Phase 43
-remains open for six private trials. Next is
-[Step 43.5](#phase-43--numerical-and-other-procedures).
+display and saturation. Keep the release implementation.
 
 **Step 43.3 is complete locally.** The [state lookup trial](bench/performance/states.md)
 cut allocation by 59.3% at the sharp six-credential bound. The
@@ -2084,7 +2089,9 @@ for each cost against 39.1 and the immediate parent. Require benefit
 beyond calibrated noise, unchanged answers and limits, and no material
 regressions. Preserve the compiler identity rule.
 
-**43.5 · Avoid rebuilding intermediate finite structures. NEXT.**
+**43.5 · Avoid rebuilding intermediate finite structures. ✅ COMPLETE (local).**
+[Protocol](bench/performance/ranks-protocol.md),
+[results](bench/performance/ranks.md) and [checks](LOG.md#step-435).
 From 43.4, trace `Finite.unrank` through indexed evaluation and the
 automatic check on visits and counted carriers. Compare an internal
 rank evaluator that constructs a full witness only on success. Keep
@@ -2095,7 +2102,7 @@ size three and the refusal at four. Test damaged ranks, membership,
 tuples and closures. Measure live storage, allocation and checked
 time including exported evidence.
 
-**43.6 · Bound the cost of displaying a cancellation.**
+**43.6 · Bound the cost of displaying a cancellation. NEXT.**
 From 43.4, compare `Decide.find_cancellation` with a search that can
 skip a provably impossible subtree while accounting exactly for the
 depth-first visits it replaces. Preserve the 500,000-node stop, order

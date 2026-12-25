@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798239273.5704663,
-    "seen": 1798239316.1396115,
-    "ast_hash": "f643debb31f91d0b3da0a09f5a27b5d3",
+    "mtime": 1798242266.129862,
+    "seen": 1798242271.1491804,
+    "ast_hash": "04e61912ea8eb367388b530bb3d5506b",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798238734.6821334,
-    "seen": 1798238855.5135446,
-    "ast_hash": "25457bd8e0fde14ee8b2b3e2c5742396",
+    "mtime": 1798242216.2268593,
+    "seen": 1798242271.1492538,
+    "ast_hash": "7202b3b13908cade2dbfcd3db81c09d3",
     "semantic_hash": ""
   },
   "README.md": {
@@ -4126,6 +4126,78 @@
     "mtime": 1798238965.7633777,
     "seen": 1798239316.1459248,
     "ast_hash": "35c18c6a6126aeee5d67acae7c74751e",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks_builds.py": {
+    "mtime": 1798241307.3570194,
+    "seen": 1798242271.119748,
+    "ast_hash": "a1e4bacef907062b17cb01f0c973bc90",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks_checks.ml": {
+    "mtime": 1798241307.2420154,
+    "seen": 1798242271.119755,
+    "ast_hash": "5b25744c0f08baea53eda037c0a94b44",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks_oracle.py": {
+    "mtime": 1798241954.7161922,
+    "seen": 1798242271.1197588,
+    "ast_hash": "a497fb595662139198f30092e04e991d",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks_repeat.py": {
+    "mtime": 1798241594.7916849,
+    "seen": 1798242271.1197617,
+    "ast_hash": "9d1e99faad7bd7a5f59a5eeaaf678c0b",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks_report.py": {
+    "mtime": 1798241985.4918797,
+    "seen": 1798242271.119765,
+    "ast_hash": "3920bbebe8d130aa666ebf32523fc552",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks_trace.ml": {
+    "mtime": 1798241143.481255,
+    "seen": 1798242271.1197677,
+    "ast_hash": "c51112aa0fb475d34434ed1052b5af51",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks_trial.py": {
+    "mtime": 1798241445.783732,
+    "seen": 1798242271.1197705,
+    "ast_hash": "48f78919e44690b1ae1bc443d62a409f",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks_view.ml": {
+    "mtime": 1798241200.9313025,
+    "seen": 1798242271.1197753,
+    "ast_hash": "2c5b7770d4e6e74a5aa7650a4beea383",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_ranks.py": {
+    "mtime": 1798241985.5498755,
+    "seen": 1798242271.1243806,
+    "ast_hash": "f15641fddb56d08d80f3c2db88c3deaf",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks-protocol.md": {
+    "mtime": 1798241073.4157124,
+    "seen": 1798242271.154374,
+    "ast_hash": "3456486c78d4257cfc44e4da6eea0da3",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks-repeat.md": {
+    "mtime": 1798241594.670681,
+    "seen": 1798242271.154379,
+    "ast_hash": "d0c6aa1f8458344156c6dc029118a234",
+    "semantic_hash": ""
+  },
+  "bench/performance/ranks.md": {
+    "mtime": 1798242216.2828572,
+    "seen": 1798242271.1543834,
+    "ast_hash": "c8ab57d9db0d9621daf8de44fad15026",
     "semantic_hash": ""
   }
 }
