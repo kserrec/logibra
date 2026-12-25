@@ -37,11 +37,11 @@ let usage =
   tfl test --record FILE.tfl SUITE.jsonl
   tfl check [--json] [--max-work N] [--project] PATH/logibra.json
   tfl build [--json] [--max-work N] [--project] PATH/logibra.json
-  tfl project-ask [--json] [--max-work N] PATH/logibra.json PROPOSITION
+  tfl project-ask [--json] [--max-work N] [--expect-fingerprint ID] PATH/logibra.json PROPOSITION
   tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
-  tfl evidence [--max-bytes N] project-ask PATH/logibra.json PROPOSITION
+  tfl evidence [--max-bytes N] project-ask [--max-work N] [--expect-fingerprint ID] PATH/logibra.json PROPOSITION
   tfl replay [--json] [--max-work N] [(ask|signed-ask) FILE.tfl PROPOSITION]
-  tfl replay [--json] [--max-work N] project-ask PATH/logibra.json PROPOSITION
+  tfl replay [--json] [--max-work N] project-ask [--expect-fingerprint ID] PATH/logibra.json PROPOSITION
   tfl query [--json] FILE.tfl PROPOSITION
   tfl ask [--json] FILE.tfl PROPOSITION
   tfl signed-ask [--json] FILE.tfl PROPOSITION
@@ -71,6 +71,9 @@ Test --record writes the entire source, answers and proofs to stdout.
 
 Projects require an explicit logibra.json path. Build --json emits the
 linked program, including private declarations and rules, on stdout.
+Use --expect-fingerprint with the fingerprint from check --json.
+The ID includes declared data and the work limit. Keep it separately
+from the proof. A match checks the current build only.
 
 Exit statuses:
   0  success
@@ -1256,18 +1259,43 @@ let run_evidence max_bytes method_name path query =
   let text=evidence_or_fail ~json operation (Evidence.export_detailed ~max_bytes checked) in
   send Standard text
 
-(* Keep the build identity (which also covers data) separate from the
-   logical request. Ask and export from the very same linked snapshot. *)
-let project_request ~json ~max_work operation path goal =
-  let project = project_or_fail ~json operation (Tfl.Modules.build ~max_work path) in
-  let entry,files = Tfl.Modules.sources project.snapshot in
-  project,Data.Modules {entry;files;goal}
+type project_question = {
+  manifest : string;
+  goal : string;
+  expected_fingerprint : string option;
+}
 
-let run_project_ask ~json ~max_work ~export path goal =
+let project_question ~json = function
+  | [manifest;goal] when manifest <> "--expect-fingerprint" ->
+      {manifest;goal;expected_fingerprint=None}
+  | ["--expect-fingerprint";id;manifest;goal] ->
+      let prefix = "sha256:" in
+      let start = String.length prefix in
+      let hex = function '0'..'9' | 'a'..'f' -> true | _ -> false in
+      if String.length id <> start + 64 || not (String.starts_with ~prefix id)
+         || not (String.for_all hex (String.sub id start 64)) then
+        usage_failure ~json "--expect-fingerprint requires sha256: and 64 lowercase hex digits";
+      {manifest;goal;expected_fingerprint=Some id}
+  | _ -> usage_failure ~json "expected [--expect-fingerprint ID] PATH/logibra.json PROPOSITION"
+
+(* Check the actual snapshot used below. The proof itself binds only the
+   logical request and cannot identify the build that originally made it. *)
+let project_request ~json ~max_work operation question =
+  let project = project_or_fail ~json operation (Tfl.Modules.build ~max_work question.manifest) in
+  (match question.expected_fingerprint with
+   | Some id when id <> project.fingerprint ->
+       emit_failure ~json operation Command_status.Input_failure
+         [unlocated_diagnostic ~class_name:"different_build" ~source:operation
+            ~message:"The current project does not match the expected build fingerprint"]
+   | _ -> ());
+  let entry,files = Tfl.Modules.sources project.snapshot in
+  project,Data.Modules {entry;files;goal=question.goal}
+
+let run_project_ask ~json ~max_work ~export question =
   let operation = if Option.is_some export then "evidence" else "project-ask" in
-  let project,request = project_request ~json ~max_work operation path goal in
+  let project,request = project_request ~json ~max_work operation question in
   let report = project_or_fail ~json operation
-      (Tfl.Modules.ask ~max_work project.snapshot goal) in
+      (Tfl.Modules.ask ~max_work project.snapshot question.goal) in
   let proof = Data.Linked_rounds report.evidence in
   let checked = match Evidence.check_detailed ~max_work request proof with
     | Error Evidence.Invalid ->
@@ -1286,7 +1314,7 @@ let run_project_ask ~json ~max_work ~export path goal =
         | Conflict -> Conflict in
       let name = Tfl.Runtime.answer_verdict_name verdict in
       emit_result ~json operation status name
-        ["file",`String path; "fingerprint",`String project.fingerprint;
+        ["file",`String question.manifest; "fingerprint",`String project.fingerprint;
          "profile",`String (Tfl.Modules.profile project.snapshot);
          "source_id",`String (Evidence.source_id checked); "verdict",`String name]
 
@@ -1299,7 +1327,7 @@ let read_record () =
     | n -> Buffer.add_subbytes b chunk 0 n; read (remaining-n) in
   read Evidence.max_bytes
 
-let run_replay ~json max_work expected =
+let run_replay ~json ?fingerprint max_work expected =
   let operation="replay" in
   let text=match read_record () with
     | result -> evidence_or_fail ~json operation result
@@ -1312,10 +1340,13 @@ let run_replay ~json max_work expected =
   let scope=if Option.is_some expected then "supplied" else "embedded" in
   let human=Printf.sprintf "Verified %s against %s inputs. Result %s. Record size %d bytes."
       s.operation scope s.outcome s.bytes in
+  let human,fields = match fingerprint with
+    | None -> human,[]
+    | Some id -> human ^ " Current build matched " ^ id ^ ".",["fingerprint",`String id] in
   emit_result ~json operation Command_status.Success human
-    ["evidence_schema",`String Evidence.schema;"source_id",`String s.source_id;
+    (fields @ ["evidence_schema",`String Evidence.schema;"source_id",`String s.source_id;
      "inputs",`String scope;"method",`String s.operation;"outcome",`String s.outcome;
-     "bytes",`Int s.bytes]
+     "bytes",`Int s.bytes])
 
 let run_tests ~json mode path suite =
   let operation="test" in
@@ -1334,6 +1365,12 @@ let run_tests ~json mode path suite =
 let limit_option flag = function
   | name::n::rest when name=flag -> Some n,rest
   | rest -> None,rest
+
+let project_ask_args ~json ~export args =
+  let limit,args = limit_option "--max-work" args in
+  match work_limit limit with
+  | Error message -> usage_failure ~json message
+  | Ok max_work -> run_project_ask ~json ~max_work ~export (project_question ~json args)
 
 let dispatch ~initial_json = function
   | Error message -> usage_failure ~json:initial_json message
@@ -1366,19 +1403,14 @@ let dispatch ~initial_json = function
            run_project ~json ~max_work operation path
        | _ -> usage_failure ~json ("invalid arguments for " ^ operation))
   | Ok (json, "project-ask"::args) ->
-      let limit,args = limit_option "--max-work" args in
-      (match work_limit limit,args with
-       | Error message,_ -> usage_failure ~json message
-       | Ok max_work,[path;goal] -> run_project_ask ~json ~max_work ~export:None path goal
-       | _ -> usage_failure ~json "expected project-ask [--max-work N] PATH/logibra.json PROPOSITION")
+      project_ask_args ~json ~export:None args
   | Ok (false, "evidence"::args) ->
       let limit,args=limit_option "--max-bytes" args in
       (match positive_limit "--max-bytes" Evidence.max_bytes limit,args with
        | Error message,_ -> usage_failure ~json:false message
        | Ok n,[(("ask"|"signed-ask") as method_name);path;query] ->
            run_evidence n method_name path query
-       | Ok n,["project-ask";path;goal] ->
-           run_project_ask ~json:false ~max_work:Tfl.Derive.default_max_work ~export:(Some n) path goal
+       | Ok n,"project-ask"::rest -> project_ask_args ~json:false ~export:(Some n) rest
        | _ -> usage_failure ~json:false "expected evidence [--max-bytes N] (ask|signed-ask|project-ask) PATH PROPOSITION")
   | Ok (json, "replay"::args) ->
       let limit,args=limit_option "--max-work" args in
@@ -1388,9 +1420,10 @@ let dispatch ~initial_json = function
        | Ok n,[(("ask"|"signed-ask") as method_name);path;query] ->
            let request,_=evidence_request ~json "replay" method_name path query in
            run_replay ~json n (Some request)
-       | Ok max_work,["project-ask";path;goal] ->
-           let _,request = project_request ~json ~max_work "replay" path goal in
-           run_replay ~json max_work (Some request)
+       | Ok max_work,"project-ask"::rest ->
+           let question = project_question ~json rest in
+           let _,request = project_request ~json ~max_work "replay" question in
+           run_replay ~json ?fingerprint:question.expected_fingerprint max_work (Some request)
        | _ -> usage_failure ~json "expected replay [--max-work N] [(ask|signed-ask|project-ask) PATH PROPOSITION]")
   | Ok (json, [ "query"; path; source ]) -> run_request ~json path (Query source)
   | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)

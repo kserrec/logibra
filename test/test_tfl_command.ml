@@ -2042,6 +2042,107 @@ let () =
           check_eq (string_field "outcome" (replay [] 0)) "yes";
           put "people.tfl" (facts ^ "\n±Ada*−Staff");
           ignore (verdict query 5 "conflict")));
+  test "a project fingerprint checks the current build separately from the proof" (fun () ->
+      Module_fixture.reading_club (fun dir put ->
+          let manifest = "logibra.json" and goal = "±People.Ada*+Eligible" in
+          let target = [manifest;goal] and expect id = ["--expect-fingerprint";id] in
+          let command ?(unread=false) args status =
+            In_channel.with_open_bin (Filename.concat dir "answer.record") (fun input ->
+                let stdin_fd = Unix.descr_of_in_channel input in
+                let code,out,err = run_from_streams ~stdin_fd dir ("--json"::args) in
+                check (code=status && err="") (out ^ err);
+                (* The child shares the file offset. A premature read could
+                   block on a pipe even when the eventual error is right. *)
+                if unread then check (Unix.lseek stdin_fd 0 Unix.SEEK_CUR=0)
+                  "replay consumed evidence before rejecting the build";
+                json out) in
+          let reject args op kind =
+            let open Yojson.Safe.Util in
+            let r = command ~unread:(op="replay" && kind="different_build") args 2 in
+            check_eq (string_field "operation" r) op;
+            check_eq (member "errors" r |> index 0 |> string_field "class") kind;
+            List.iter (fun field -> check (member field r=`Null) ("unexpected " ^ field))
+              ["verdict";"outcome";"fingerprint";"source_id"] in
+          let fingerprint options =
+            string_field "fingerprint" (command ("check"::options @ [manifest]) 0) in
+          let export options status =
+            let code,out,err = run_from_streams dir ("evidence"::options) in
+            check (code=status) err;
+            if status=0 then (check_eq err ""; out)
+            else (check_eq out ""; err) in
+          let ask options = "project-ask"::options @ target in
+          let replay options = "replay"::ask options in
+          let proof = export (ask []) 0 in
+          put "answer.record" proof;
+          let original = fingerprint [] in
+          let pin = expect original in
+          check_eq (string_field "verdict" (command (ask pin) 0)) "yes";
+          check_eq (export (ask pin) 0) proof;
+          let checked = command (replay pin) 0 in
+          check_eq (string_field "fingerprint" checked) original;
+          check_eq (string_field "inputs" checked) "supplied";
+          Module_fixture.reading_club (fun other write ->
+              write manifest
+                {|{"entry":"./club/main.tfl","language":"core-0.1","profile":"positive-rules-0.1","schema":"logibra-project-0.1","data":[]}|};
+              let code,out,err = run_from_streams other ("evidence"::ask pin) in
+              check (code=0 && err="" && out=proof) "relocated project should match");
+          (* Even a second true question is a different request. Keep the
+             valid envelope and original request, swap only its proof. *)
+          let other = [manifest;"±People.Ada*+People.Reader"] in
+          reject (["replay";"project-ask"] @ pin @ other) "replay" "different_request";
+          let second = export ("project-ask"::other) 0 in
+          let substitute = Yojson.Safe.Util.member "evidence" (json second) in
+          let fields = Yojson.Safe.Util.to_assoc (json proof) in
+          check_eq (Yojson.Safe.to_string (`Assoc fields)) proof;
+          let replace = function "evidence",_ -> "evidence",substitute | pair -> pair in
+          put "answer.record" (Yojson.Safe.to_string (`Assoc (List.map replace fields)));
+          reject (replay pin) "replay" "invalid";
+          put "answer.record" proof;
+          let work = ["--max-work";"7000000"] in
+          let custom = expect (fingerprint work) in
+          let limited id = ["replay"] @ work @ ask id in
+          reject (limited pin) "replay" "different_build";
+          check (contains (export (ask (work @ pin)) 2) "different_build") "wrong export work limit";
+          check_eq (string_field "outcome" (command (limited custom) 0)) "yes";
+          check_eq (export (ask (work @ custom)) 0) proof;
+          check (contains (export (["--max-bytes";"1"] @ ask (work @ custom)) 2)
+                   "resource_limit") "project export lost its byte cap";
+          reject (ask (["--max-work";"1"] @ pin)) "project-ask" "resource_limit";
+          check (contains (export (ask (["--max-work";"1"] @ pin)) 2) "resource_limit")
+            "work limit must stop the build before comparison";
+          put manifest
+            {|{"entry":"./club/main.tfl","language":"core-0.1","profile":"positive-rules-0.1","schema":"logibra-project-0.1","data":["roster.csv"]}|};
+          reject (replay pin) "replay" "file";
+          put "roster.csv" "Ben\n";
+          let previous = expect (fingerprint []) in
+          put "roster.csv" "Ada\n";
+          reject (ask previous) "project-ask" "different_build";
+          reject (replay previous) "replay" "different_build";
+          check (contains (export (ask previous) 2) "different_build") "stale export";
+          let current = expect (fingerprint []) in
+          check_eq (export (ask current) 0) proof;
+          check_eq (string_field "outcome" (command (replay current) 0)) "yes";
+          let plain = command (replay []) 0 in
+          check (Yojson.Safe.Util.member "fingerprint" plain=`Null) "unrequested build claim";
+          check_eq (string_field "outcome" plain) "yes";
+          put "people.tfl" (Module_fixture.club_source "people.tfl" ^ "\n-- revision");
+          reject (replay current) "replay" "different_build";
+          reject (replay (expect (fingerprint []))) "replay" "different_request"));
+  test "project fingerprint options require one canonical ID and a project" (fun () ->
+      let option = "--expect-fingerprint" and id = "sha256:" ^ String.make 64 'a' in
+      let target = ["logibra.json";"±a*+Reader"] in
+      let usage args =
+        let code,out,err = run_from_streams "." ("--json"::args) in
+        check (code=2 && err="") (out ^ err);
+        check_eq Yojson.Safe.Util.(member "errors" (json out) |> index 0 |> string_field "class")
+          "usage" in
+      List.iter (fun bad -> usage ("project-ask"::option::bad::target))
+        ["";String.sub id 0 70;id ^ "0";"sha256:" ^ String.make 64 'F';
+         "sha256:" ^ String.make 64 'g';"sha512:" ^ String.make 64 '0'];
+      usage (["project-ask";option;id;option;id] @ target);
+      usage ["replay";"project-ask";option];
+      usage ["replay";option;id];
+      usage (["replay";"ask";option;id] @ target));
   test "project work limits reach the build, question, proof check and replay" (fun () ->
       let open Module_fixture in
       let manifest = "logibra.json" in

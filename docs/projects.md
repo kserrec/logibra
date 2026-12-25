@@ -199,6 +199,47 @@ versions followed by the sorted relative paths and bytes of the
 new kernel sources in that rule. An identity comparison assumes a trusted compiler and
 inputs. A fingerprint supplies no signature or guarantee of authorship.
 
+## Checking a saved fingerprint
+
+**Development feature after 1.0.0.** Suppose a reviewer approved a
+project that declares a roster. Editing one row changes the project's
+build fingerprint. The roster supplies no logical premises, so replay
+of a proof about the same source files and question can still succeed.
+Use `--expect-fingerprint` to require both checks in the same operation.
+
+Here is a Bash example from the source checkout or a matching bundle.
+It uses Python 3 only to read a JSON field. In a review workflow keep
+the approved fingerprint separately and reuse it later. Recomputing it
+from the files under review would miss changes since approval.
+
+```sh
+(
+  set -e -o pipefail
+  project=examples/logibra.json
+  goal='±Mei*+(PathsV1.Reach±Eve*)'
+  approved=$(tfl check --json "$project" |
+    python3 -I -c 'import json, sys; print(json.load(sys.stdin)["fingerprint"])')
+  tfl project-ask --expect-fingerprint "$approved" "$project" "$goal"
+  tfl evidence project-ask --expect-fingerprint "$approved" "$project" "$goal" |
+    tfl replay --json project-ask --expect-fingerprint "$approved" "$project" "$goal"
+)
+```
+
+Expect `yes` and a replay summary with `inputs` set to `supplied`,
+`outcome` set to `yes` and the approved `fingerprint`. The `source_id`
+covers the logical request, including the question. The fingerprint
+covers the [build inputs](#fingerprint-encoding), including the compiler
+identity, effective work limit and declared data. Reordering JSON fields
+or relocating the project preserves it. A different goal still requires
+its own proof even if the answer is the same.
+
+Each command compares the supplied fingerprint with the same build it
+uses for the operation. This checks the current project. It cannot prove
+which historical build produced an existing record, identify the author
+or prevent a subsequent file edit. To require a specific build at both
+ends, check the saved fingerprint on export and again on replay. See
+[command options](command-line.md#project-ask) for work and byte limits.
+
 ## Reproducibility checks
 
 Two builds are equivalent when the compiler identity, effective options,

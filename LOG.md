@@ -5048,3 +5048,36 @@ The release tag stays on the tested sources. Phase 38 is complete.
   exported `prefix` probe and the five work-limit cases. No further
   findings. The full suite and deliberate changes above were run
   separately from that review.
+
+### Step 39.1
+
+- On `feature/project-fingerprints` from `2a9baf2`, added an optional
+  [expected fingerprint](docs/projects.md#checking-a-saved-fingerprint)
+  to the three project question commands. Each compares the caller's
+  saved value with the actual build used for the operation. A mismatch
+  gives `different_build` before answering or reading evidence. Project
+  export accepts the matching work limit. No change to inference, the
+  fingerprint algorithm, the evidence format or the released files.
+- Against a temporary installation, checked a downloaded 1.0.0 reader
+  and writer in both directions. Relocation, a normalized entry and
+  reordered data retained identity. The new family export matched
+  all 41,322 bytes produced before the edit. Changing only a roster
+  row left the unguarded proof identical and stopped all three guarded
+  commands with empty human stdout. Repeated five edit and restoration
+  cycles. Replay returned before input arrived on an open pipe.
+  A matching current build does not establish historical authorship.
+- The full forced Dune run passed, including 409 command boundary
+  checks, 79 evidence tests and 102,000 adversarial inputs. Offline
+  examples and the two recorded comparison aliases passed. Executed
+  the documented shell example and compared all 24 usage lines with
+  the installed help. No new runtime dependency.
+- In isolated copies the command tests failed when the comparison
+  was omitted for any one of ask, export or replay. Skipping module
+  proof verification accepted a substituted proof in a valid envelope
+  and failed the test. Independent review identified a gap in the
+  rejection order check. Reading one byte before refusing a mismatch
+  passed the initial tests. The final test checks the shared file
+  position and rejected that edit. All restorations passed. The
+  final 78 command tests passed three consecutive forced runs.
+  A second independent review confirmed the input position check
+  and found no further issue in the command, tests or reference.

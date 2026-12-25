@@ -85,11 +85,11 @@ tfl test [--json] [--snapshot SAVED.jsonl] FILE.tfl SUITE.jsonl
 tfl test --record FILE.tfl SUITE.jsonl
 tfl check [--json] [--max-work N] [--project] PATH/logibra.json
 tfl build [--json] [--max-work N] [--project] PATH/logibra.json
-tfl project-ask [--json] [--max-work N] PATH/logibra.json PROPOSITION
+tfl project-ask [--json] [--max-work N] [--expect-fingerprint ID] PATH/logibra.json PROPOSITION
 tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
-tfl evidence [--max-bytes N] project-ask PATH/logibra.json PROPOSITION
+tfl evidence [--max-bytes N] project-ask [--max-work N] [--expect-fingerprint ID] PATH/logibra.json PROPOSITION
 tfl replay [--json] [--max-work N] [(ask|signed-ask) FILE.tfl PROPOSITION]
-tfl replay [--json] [--max-work N] project-ask PATH/logibra.json PROPOSITION
+tfl replay [--json] [--max-work N] project-ask [--expect-fingerprint ID] PATH/logibra.json PROPOSITION
 tfl query [--json] FILE.tfl PROPOSITION
 tfl ask [--json] FILE.tfl PROPOSITION
 tfl signed-ask [--json] FILE.tfl PROPOSITION
@@ -218,10 +218,28 @@ The answer is yes. The recursive rule links two edges through Leo.
 Use `evidence project-ask` to save the full proof, including all private
 module texts. Supplying `project-ask` to `replay` rebuilds the project
 and matches the normalized entry, exact reachable files and question.
-This checks the logical request. Compare the [build fingerprint](projects.md#fingerprint-encoding)
-separately if the manifest, options, compiler or declared data matter.
-Data files contribute no premises. The replay work option also caps
-the fresh build separately.
+This checks the logical request. Data files contribute no premises.
+The replay work option also caps the fresh build separately.
+
+**Development feature after 1.0.0.** Supply `--expect-fingerprint ID` before
+the manifest path on any of the three project question commands to require
+a [specific build](projects.md#checking-a-saved-fingerprint). Use the
+`fingerprint` from a trusted `check --json` or `build --json` response.
+The ID must be `sha256:` followed by 64 lowercase hexadecimal digits.
+An invalid spelling is a usage error. The option requires a project,
+so it cannot be used for embedded replay or single-file operations.
+
+The command builds once. A failed build keeps its own error. A successful
+build with a different fingerprint exits 2 with `different_build` before
+answering, exporting or reading replay input. It gives no verdict or
+record. After a match, the normal request and proof checks still apply.
+Successful replay reports the matched fingerprint in human output and
+in the JSON `fingerprint` field only when the option was supplied.
+The proof bytes never include the expected fingerprint.
+
+Use the same `--max-work` as the original build. On export it follows
+`project-ask`. On replay it precedes `project-ask`. The separate
+`--max-bytes` export limit has no effect on build identity.
 
 ### `query`
 

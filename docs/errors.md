@@ -41,6 +41,7 @@ membership fact. With only that change Ada's membership is open.
 | `outside_fragment` | Inspect every premise, rule and the question against the chosen method. Do not discard a premise or substitute a finite universe silently. |
 | `resource_limit` or `incomplete_search` | Check the [specific ceilings](operational-safety.md). Lowered limits can be raised to their maxima. A bounded miss stays unresolved. A fresh scan must account for every skipped name. |
 | `timeout` or `cancelled` | Check the deadline and process state. Retry a read on the same confirmed snapshot. Reconcile writes before retrying. |
+| `different_build` on a project question, export or replay | Check the [saved fingerprint](projects.md#checking-a-saved-fingerprint), compiler identity, effective work limit, linked sources and declared data. Preserve the original expectation while investigating. |
 | Incompatible version, invalid proof or `different_request` | Preserve the original bytes. Check the method, version, question, exact sources, options and record boundaries. Recompute from trusted inputs when they change. |
 | Missing session or stale snapshot | Use the last confirmed snapshot or rebuild the session. Do not attach old row locations to new data. |
 

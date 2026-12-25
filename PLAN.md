@@ -137,6 +137,10 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 39.1 is available on the development branch.** Project questions,
+export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
+See the [validation record](LOG.md#step-391). This option is outside the 1.0.0 release.
+
 **Phase 38 is complete.** The [literature review](docs/v1-literature.md)
 keeps the agreed version 1 scope. The [manual](docs/v1.md) and
 [Ubuntu bundle](docs/distribution.md) cover installation, project execution
@@ -1660,3 +1664,26 @@ cannot stand in for an agreed feature.
   inconsistency silently licenses unrelated database answers.
 - Files, projects, modules, APIs, CLI, REPL, tests, formatter and editor work together.
   Normal installs require no development tools. Application claims are reproducible.
+
+## After version 1.0.0
+
+### Phase 39 — Verifying project inputs
+
+**39.1 · Optional build fingerprint check. ✅ COMPLETE.** The [release review](docs/test-audit-release.md)
+confirmed that changing declared data can leave a proof byte-identical.
+Let callers supply an independently retained project fingerprint to
+`project-ask`, project evidence export and supplied project replay.
+Check the same build used by that operation. Distinguish a malformed
+identifier, failed build, unexpected build, mismatched logical request
+and invalid evidence. Support the same effective work limit at export.
+Keep the evidence schema and all existing invocations compatible.
+
+**Acceptance.** With the original fingerprint, a data-only change
+stops all three commands before producing a verdict or proof. Ordinary
+replay still succeeds. Normalized equivalent manifests and relocated
+projects still match. Verify changed source, wrong goal, damaged
+evidence, missing data, option errors, work and byte ceilings. Exercise
+the installed commands and check that a version 1.0.0 reader can replay
+the same proof. A fingerprint check makes no claim about which historical
+build emitted a record. [Commands](docs/command-line.md#project-ask)
+and [checks](LOG.md#step-391).

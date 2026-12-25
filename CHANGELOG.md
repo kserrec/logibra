@@ -1,5 +1,12 @@
 # Term Logibra changelog
 
+## Unreleased
+
+- Optionally require a [saved build fingerprint](docs/projects.md#checking-a-saved-fingerprint)
+  when asking a project question, exporting its evidence or replaying
+  the record. Project export also accepts a work limit. The version 1
+  evidence format is unchanged.
+
 ## 1.0.0
 
 The [first release](https://github.com/kserrec/logibra/releases/tag/v1.0.0)

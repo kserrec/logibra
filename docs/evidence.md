@@ -8,7 +8,9 @@ time of the question. For linked programs use `Modules.sources` to capture
 the entry and every reachable source in dependency order. The checker
 relinks those texts in memory. File names are labels, never instructions
 to open files. A project manifest and unrelated data are outside a proof
-of a linked rule query.
+of a linked rule query. The development CLI can separately
+[require an expected build](projects.md#checking-a-saved-fingerprint)
+during export and supplied replay. That check leaves the record unchanged.
 
 **Treat the full record like the original source.** It contains private
 module text, comments, declarations, questions, bindings and model values.

@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "bin/tfl_command.ml": {
-    "mtime": 1798158350.0697494,
-    "seen": 1798159727.440559,
-    "ast_hash": "481cfb31841f8c4071011716dad408b4",
+    "mtime": 1798167845.5232313,
+    "seen": 1798167995.6953118,
+    "ast_hash": "c53a390dd3f729bfa3f2a97babc5c871",
     "semantic_hash": ""
   },
   "engine/oracle.js": {
@@ -409,9 +409,9 @@
     "semantic_hash": "491ae39c455db0fee9f0992e9ea0c57f"
   },
   "test/test_tfl_command.ml": {
-    "mtime": 1798165984.119397,
-    "seen": 1798166118.3360505,
-    "ast_hash": "85be27951686898daba6e03fd0f1028e",
+    "mtime": 1798168159.1274033,
+    "seen": 1798168227.64725,
+    "ast_hash": "a1fa47277a23121414a50ac48904bfce",
     "semantic_hash": ""
   },
   "test/test_translator.ml": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798166322.0646822,
-    "seen": 1798166416.8292391,
-    "ast_hash": "e0d6bc84183f85d45b4a28a5e0fdc996",
+    "mtime": 1798168202.7957485,
+    "seen": 1798168227.6487408,
+    "ast_hash": "542372ca79aafa2ba38d6d95cd9b9e65",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798166321.952811,
-    "seen": 1798166416.829307,
-    "ast_hash": "ce7ff701fb08481a74cb43c1316deef2",
+    "mtime": 1798168202.6752555,
+    "seen": 1798168227.6488202,
+    "ast_hash": "a267e4d134650d398a959d422ba45c65",
     "semantic_hash": ""
   },
   "README.md": {
@@ -601,9 +601,9 @@
     "semantic_hash": "cad9e112ecea06cfa422521eb3569756"
   },
   "docs/command-line.md": {
-    "mtime": 1798158653.2554076,
-    "seen": 1798159727.4890532,
-    "ast_hash": "9480147084ae99070d54c4a6a53f182a",
+    "mtime": 1798167876.748122,
+    "seen": 1798167995.7331345,
+    "ast_hash": "2b7617ca4ac4a29887402e93bc0095ea",
     "semantic_hash": ""
   },
   "docs/core-language.md": {
@@ -1951,9 +1951,9 @@
     "semantic_hash": ""
   },
   "docs/projects.md": {
-    "mtime": 1798158440.9903915,
-    "seen": 1798159727.4936326,
-    "ast_hash": "3b49212f85422f18ee71bf75eae3d400",
+    "mtime": 1798167914.0778804,
+    "seen": 1798167995.7367823,
+    "ast_hash": "073ed25f9f714fec8575ee2d07f2423f",
     "semantic_hash": ""
   },
   "docs/test-audit-projects.md": {
@@ -2077,9 +2077,9 @@
     "semantic_hash": ""
   },
   "docs/evidence.md": {
-    "mtime": 1798158440.9902256,
-    "seen": 1798159727.4904478,
-    "ast_hash": "d1e8891c0116aca86169788e0b24b364",
+    "mtime": 1798167876.7486002,
+    "seen": 1798167995.7346997,
+    "ast_hash": "97b11cc4e5179376eb929d69c2c26727",
     "semantic_hash": ""
   },
   "test/evidence_fixtures.ml": {
@@ -2845,8 +2845,8 @@
     "semantic_hash": ""
   },
   "release/check.sh": {
-    "mtime": 1798166374.7351937,
-    "seen": 1798166416.818252,
+    "mtime": 1798166849.6794245,
+    "seen": 1798167995.714235,
     "ast_hash": "60c809ffe135a05c21045d83fc326d6f",
     "semantic_hash": ""
   },
@@ -2857,21 +2857,21 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1798163358.409781,
-    "seen": 1798166118.338291,
-    "ast_hash": "2cf6402625ef7e27516604327229a820",
+    "mtime": 1798167914.0782726,
+    "seen": 1798167995.7287567,
+    "ast_hash": "76915212ca3b057c1df889b627ebb672",
     "semantic_hash": ""
   },
   "docs/distribution.md": {
-    "mtime": 1798166415.3607883,
-    "seen": 1798166416.83222,
+    "mtime": 1798166849.6505268,
+    "seen": 1798167995.7342439,
     "ast_hash": "c2f2336c2f3ed321cddf7a74208a8074",
     "semantic_hash": ""
   },
   "docs/errors.md": {
-    "mtime": 1798159581.8112197,
-    "seen": 1798159727.4902942,
-    "ast_hash": "1494e6dc5a17954a9187f5494b306e3e",
+    "mtime": 1798167876.7484612,
+    "seen": 1798167995.7346067,
+    "ast_hash": "9f91c31e9698a046b7c363ae7b138409",
     "semantic_hash": ""
   },
   "docs/tutorial.md": {
@@ -2899,8 +2899,8 @@
     "semantic_hash": ""
   },
   "docs/test-audit-release.md": {
-    "mtime": 1798166392.1177227,
-    "seen": 1798166416.837305,
+    "mtime": 1798166849.6506402,
+    "seen": 1798167995.7393684,
     "ast_hash": "56823ef1c95c209e10c9d8376ede13ef",
     "semantic_hash": ""
   }
