@@ -140,7 +140,10 @@ proof from all sufficient reasons for a decision.
 **Phase 41 is in progress locally.** The [signed catalog measurements](bench/performance/signed.md)
 put 73.33% of scan CPU in preparation on conflict 64 and 1.32% on
 alternating people 64. On the latter, repeated base search and source
-replay took 39.02%. Next is [Step 41.2](#phase-41--signed-catalogs-and-evidence).
+replay took 39.02%. The [private preparation trial](bench/performance/shared.md)
+saved 66.22% of scan allocation on conflict 64 and 2.43% on people 64
+at identical work and proof bytes. Its compiler ID differs. Next is
+[Step 41.3](#phase-41--signed-catalogs-and-evidence).
 
 **Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
@@ -1866,7 +1869,9 @@ when separating live heap, allocation and peak residency on people 64.
 Balance [launch locations](bench/performance/phase40-review.md#relocating-the-same-executable)
 and record collection counts before attributing any residual difference.
 
-**41.2 · Share immutable preparation. NEXT.** Use 41.1 to prototype sharing
+**41.2 · Share immutable preparation. ✅ COMPLETE (local, private).**
+[Results](bench/performance/shared.md) and [checks](LOG.md#step-412).
+Use 41.1 to prototype sharing
 validated occurrences, normalized premises, vocabulary or indexes within
 one scan. Target repeated signed compilation on the conflict grid.
 Compare fresh candidate preparation for renamed, alternating
@@ -1875,7 +1880,7 @@ partial and exhausted budgets. Require the same base cost, first mention,
 witness and unchecked suffix. Measure copies, CPU and live heap per row.
 Reject even a faster scan that silently admits another row.
 
-**41.3 · Share only assumption-independent work.** Compare reversible
+**41.3 · Share only assumption-independent work. NEXT.** Compare reversible
 solver state or persistent fragments in `runtime.ml` and `signed_terms.ml`
 against 41.2. Roll back after every obligation, including failure.
 Interleave opposed queries, aliases, global conflict and changed

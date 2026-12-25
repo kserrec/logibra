@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798211231.3456287,
-    "seen": 1798211239.1778915,
-    "ast_hash": "9ebb7c2b11ddf727e60c8cd86969cbd0",
+    "mtime": 1798213189.7593734,
+    "seen": 1798213196.5322206,
+    "ast_hash": "5446d20b8443eac70efb67932ab70603",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798211047.404841,
-    "seen": 1798211119.124021,
-    "ast_hash": "462859e94f4e75e03a7c19a6f105e974",
+    "mtime": 1798213106.3407874,
+    "seen": 1798213196.5323,
+    "ast_hash": "68c47389ecd42532720a0ea2e30b7f8e",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3334,6 +3334,54 @@
     "mtime": 1798211033.4275591,
     "seen": 1798211119.127682,
     "ast_hash": "543845fb6d0d582b441c832a98d2dea2",
+    "semantic_hash": ""
+  },
+  "bench/performance/shared.py": {
+    "mtime": 1798212569.8500826,
+    "seen": 1798213196.5046418,
+    "ast_hash": "9e039a311757781d0e94383b891ac2eb",
+    "semantic_hash": ""
+  },
+  "bench/performance/shared_blocks.py": {
+    "mtime": 1798212819.220602,
+    "seen": 1798213196.5046456,
+    "ast_hash": "2da969417ff5474c04b580177dd65498",
+    "semantic_hash": ""
+  },
+  "bench/performance/shared_probe.ml": {
+    "mtime": 1798212502.9646723,
+    "seen": 1798213196.5046487,
+    "ast_hash": "8e88f9230506dc10a69391ae5caf46eb",
+    "semantic_hash": ""
+  },
+  "bench/performance/shared_report.py": {
+    "mtime": 1798213080.9349937,
+    "seen": 1798213196.5046515,
+    "ast_hash": "3aa3b400ff9643ff82fed358c9773e5a",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_shared.py": {
+    "mtime": 1798212866.9721673,
+    "seen": 1798213196.5059824,
+    "ast_hash": "7f1f041719a97346a8507f1cd4ba3c25",
+    "semantic_hash": ""
+  },
+  "bench/performance/shared-blocks.md": {
+    "mtime": 1798212819.1075985,
+    "seen": 1798213196.535463,
+    "ast_hash": "b6235c4a9b88dc2e8e1d23f2d8e9da5e",
+    "semantic_hash": ""
+  },
+  "bench/performance/shared-protocol.md": {
+    "mtime": 1798212429.0649304,
+    "seen": 1798213196.5354679,
+    "ast_hash": "afa1a0a8a9a9a8311da5d38d87b74b4d",
+    "semantic_hash": ""
+  },
+  "bench/performance/shared.md": {
+    "mtime": 1798213189.6853712,
+    "seen": 1798213196.535471,
+    "ast_hash": "a0a365f42a6c19fa3ca22d869d647e1a",
     "semantic_hash": ""
   }
 }

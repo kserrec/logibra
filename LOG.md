@@ -5778,3 +5778,67 @@ The release tag stays on the tested sources. Phase 38 is complete.
   graph. No changes to shipping code, dependencies, historical
   trials, limits, public interfaces or remote branches. No release
   or long inference run. Next is [Step 41.2](PLAN.md#phase-41--signed-catalogs-and-evidence).
+
+## 2026-12-25
+
+### Step 41.2
+
+- Started at `8d9ea7b44b3ebb70b8f2125fd8a6f559cc086733` on
+  `feature/project-fingerprints`. Defined the [protocol](bench/performance/shared-protocol.md)
+  before collecting the [grid](bench/performance/shared.jsonl).
+  [Findings, limitations and reproduction](bench/performance/shared.md).
+- Exported 39.1 and the parent with identical release inputs.
+  In a separate parent export the [generator](bench/performance/shared.py)
+  retained the immutable signed compilation within one scan.
+  It charges the same successful compilation cost at each candidate
+  and executes the original compiler if the balance is insufficient.
+  On conflict 256 the last candidate had 13,877 units for a 36,538-unit
+  compilation, exhausted in that compiler and left 206 names unchecked.
+  The discounted build intentionally paid one less. The fresh ground
+  comparison rejected it at 18,672, one below the first row.
+- All 23 cases matched 41.1, including 399 thresholds and 1,312
+  case/limit outcomes per ordinary reference and prototype. All
+  four partial outputs, first mentions, base charges, search and replay
+  order, proofs and suffixes matched. On three builds the [extra client](bench/performance/shared_probe.ml)
+  interleaved different, renamed and absent membership in both orders.
+  Per build it checked 24 base refusals and 82 records at and below
+  their verification budgets. All four comparison builds passed the
+  frozen 53 and process checks. Reference and parent retained the
+  project ID beginning `ba3643c9`. The prototype (`7d5a51b0`) and
+  diagnostic copy (`b9340dff`) correctly refused the original pin.
+- Compared the compiled `Runtime` interfaces with `cmp`. Parent and
+  timed prototype matched the reference byte for byte. Only the
+  instrumented copy differed. `ocamlobjinfo` showed changed imported
+  interface digests and the generated Dune wrapper adds `Signed_meter`.
+  Its source interface still matches. The timing comparisons exclude it.
+- Ran `opam exec -- dune runtest --root . --profile release -j 3 --force`
+  in the private prototype export on `test/test_bindings.exe`,
+  `test/test_signed_terms.exe`, `test/test_signed_runtime.exe` and
+  `test/test_evidence.exe`. Passed all 26, 10, 9 and 79 checks.
+- The grid took 166.46 s after setup. Conflict 64 used one compilation
+  and 64 reuses, saving 66.22% of scan allocation, 36.63% of full
+  allocation and 396 live words per finished row. People 64 saved
+  the same words per row but just 2.43% of scan allocation. It still
+  completed 22 rows. Four small time alerts remain unresolved.
+  Both initial timing comparisons were inconclusive due to control
+  variation. Kept the data and separately registered a [grouped follow-up](bench/performance/shared-blocks.md)
+  using 40.2's schedule and the same executable digests.
+- The [follow-up](bench/performance/shared-blocks.jsonl) took
+  250.25 s after setup. All 288 children and 288 cross-replays
+  agreed. Full elapsed time fell by median paired reductions of
+  41.28% and 45.09% with 6.82% calibration noise. Full CPU fell
+  by 41.36% and 45.06%. Scan elapsed and CPU noise still exceeded
+  10%, so their timing decisions stay inconclusive.
+- Both offline reports reproduced byte for byte in an isolated
+  export and all seven [new tests](bench/performance/test_shared.py)
+  passed. The combined offline run reported 83 tests and one
+  skipped native class. Ran both tests in that class separately
+  with the actual 39.1 and 41.2 clients. Both passed.
+  An isolated mutation exercise initially disabled all sample
+  identity comparisons. A second guard still caught the Boolean
+  pair number and changed the diagnostic. Narrowed that mutation
+  to removing just the wire digest check. All nine mutations
+  were detected by the focused tests.
+- Updated the code graph. No shipping or dependency changes, historical
+  edits, promotion, remote CI or long inference gates. Next is
+  [Step 41.3](PLAN.md#phase-41--signed-catalogs-and-evidence).
