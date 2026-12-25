@@ -4954,3 +4954,16 @@ node engine/oracle.js
 Step 38.5 requires release approval after checking the candidate on
 `origin/next` and its CI result. Promotion, tagging, publishing and
 retesting the download remain separate from these candidate checks.
+
+### Step 38.5
+
+- Version 1.0.0 was approved for publication after the Step 38.4
+  checks and [passing CI](https://github.com/kserrec/logibra/actions/runs/51702041404)
+  on `a1e0dd7`. The release revision replaces candidate labels with
+  installation and download information. No executable, dependency,
+  test, example, or evidence record changed.
+- The [release procedure](docs/distribution.md#release-decision) requires
+  rebuilding after that documentation edit. Compare all six binaries
+  with the approved candidate, verify the exact commit on `next`,
+  fast-forward `main`, tag `v1.0.0`, and check a fresh download
+  against the tested bytes. Record the result after publication.

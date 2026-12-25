@@ -1,9 +1,9 @@
 # Term Logibra for Ubuntu 24.04 on x86-64
 
-This is the installation guide for the 1.0.0 candidate. Use the archive
-and checksum from a trusted source. Compare the digest with a separately
-trusted copy when available. A matching checksum alone cannot establish
-who produced a file.
+Download the archive and checksum from the
+[Term Logibra 1.0.0 release](https://github.com/kserrec/logibra/releases/tag/v1.0.0).
+Compare the digest with a separately trusted copy when available.
+A matching checksum alone cannot establish who produced a file.
 
 ## Try the archive
 

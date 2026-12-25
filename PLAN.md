@@ -137,13 +137,14 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Phase 38 is complete through Step 38.4.** The [literature review](docs/v1-literature.md)
+**Phase 38 · Version 1.0.0.** The [literature review](docs/v1-literature.md)
 keeps the agreed version 1 scope. The [manual](docs/v1.md) and
 [Ubuntu bundle](docs/distribution.md) cover installation, project execution
 and replay. See the [release checks](LOG.md#step-384).
 
-**Next is [Step 38.5](#phase-38--documentation-packaging-and-version-1)**.
-The 1.0.0 candidate awaits explicit release approval before publication.
+[Step 38.5](#phase-38--documentation-packaging-and-version-1) covers the
+[approved release](https://github.com/kserrec/logibra/releases/tag/v1.0.0)
+and verification of the published download.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -168,7 +169,7 @@ The [project rename](LOG.md#2026-12-19) is complete.
 
 Phase numbers are stable references for existing documentation. Follow document order.
 Former Phase 7 is split into 7A–7F. Each checkpoint should be useful in its own right.
-Version 1 still has the release requirements below.
+The [version 1 completion check](#version-1-completion-check) covers all milestones.
 The former regulatory, human-study and publication roadmaps remain retired. Preserve their
 evidence. [PLAN-ARCHIVE.md](PLAN-ARCHIVE.md) and Git history record past work.
 
@@ -1625,9 +1626,9 @@ Checked Logibra naming, package metadata, license, changelog and artifacts.
 See the [review](LOG.md#step-384-review), [repeated builds](LOG.md#step-384-reproducibility)
 and [completion checks](LOG.md#step-384).
 
-**38.5 · Awaiting release approval.** Publish and tag only after the completion
-check below and release approval. Verify the exact revision and the
-[downloaded artifacts](docs/distribution.md#release-decision).
+**38.5 · Version 1.0.0 approved for release.** The [approval record](LOG.md#step-385)
+follows the completion check. Tag the tested revision, publish the archive
+and checksum and verify the [downloaded artifacts](docs/distribution.md#release-decision).
 
 **Acceptance.** The published tag matches the tested sources. A clean installation
 from the released artifacts passes the tutorial and proof replay from 38.3.

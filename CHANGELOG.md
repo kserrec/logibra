@@ -1,9 +1,9 @@
 # Term Logibra changelog
 
-## 1.0.0 · release candidate
+## 1.0.0
 
-The first versioned distribution targets Ubuntu 24.04 on x86-64. This
-entry describes the candidate until a release tag is approved.
+The [first release](https://github.com/kserrec/logibra/releases/tag/v1.0.0)
+includes prebuilt commands for Ubuntu 24.04 on x86-64.
 
 - Write signed classifications, relations and declarations. Ask checked
   ground questions, enumerate names and inspect positive and opposing

@@ -5,7 +5,7 @@ Logibra is a proof-producing logic programming language based on term logic
 the evidence. A question can remain open. Disputed facts can support
 both signs.
 
-**Version 1 release candidate.** Start with [installation](#current-installation-status)
+**Version 1.0.0.** Start with [installation](#current-installation-status)
 and the [tutorial](docs/tutorial.md). The [version 1 reference](docs/v1.md)
 maps each language fragment to its commands, guarantees and limitations.
 See [errors and recovery](docs/errors.md) and [compatibility and migration](docs/v1.md#interfaces-and-compatibility).
@@ -264,7 +264,8 @@ the new language contract.
 
 The [Ubuntu 24.04 x86-64 bundle](release/README.md) includes `tfl`,
 `logibra-engine`, `logibra-lsp`, the tutorial and offline checks. It needs
-no OCaml toolchain. Version 1.0.0 is a candidate pending release approval.
+no OCaml toolchain. Download the archive and SHA-256 checksum from the
+[1.0.0 release](https://github.com/kserrec/logibra/releases/tag/v1.0.0).
 See the [build and verification procedure](docs/distribution.md) and
 [changelog](CHANGELOG.md). Use the locked source install below for OCaml
 development.

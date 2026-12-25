@@ -1,6 +1,6 @@
 # Building and testing Term Logibra 1.0.0
 
-The candidate targets Ubuntu 24.04 on x86-64. Other operating systems,
+Version 1.0.0 targets Ubuntu 24.04 on x86-64. Other operating systems,
 architectures, older C libraries and musl are unverified. The
 [installation guide](../release/README.md) covers the portable directory
 layout, local installation, checks and removal. The [locked source
