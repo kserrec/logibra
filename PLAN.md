@@ -137,7 +137,7 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Step 40.3 is complete locally.** The [performance baseline](bench/performance/baseline.md)
+**Step 40.4 is complete locally.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
 [independent checks](bench/performance/review.md) confirm the allocation
 estimate. The [private prototype](bench/performance/ground.md) removes
@@ -145,8 +145,10 @@ estimate. The [private prototype](bench/performance/ground.md) removes
 The changed compiler fingerprint prevents strict v1 integration.
 The [rule comparison](bench/performance/rule-oracle.md) now checks
 830 selections and detects all five deliberate traversal errors.
-Next is [Step 40.4](#phase-40--recursive-support), a private experiment
-to reduce repeated work when binding variables.
+The [private binding plan](bench/performance/bindings.md) saved a further
+21.81% of solve allocation on path 8. It still visited all 4,608
+assignments. Next is [Step 40.5](#phase-40--recursive-support), an
+experiment with indexed joins that preserve observation and proof order.
 
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
@@ -1780,7 +1782,9 @@ parents and compare proof order, missing reads, exact vs ±1 charges
 and recovery. Require each negative control to fail. Record counts and
 smallest mismatches before altering enumeration.
 
-**40.4 · Prepare repeated bindings. NEXT.** With 40.3, compare bounded
+**40.4 · Prepare repeated bindings. ✅ COMPLETE (private).**
+[Results](bench/performance/bindings.md) and [validation](LOG.md#step-404).
+With 40.3, compare bounded
 per-rule slot arrays and pre-resolved immutable fields with
 `Binding_space.product`, `Rule_engine.each` and `Support.fire`.
 Preserve catalog order, overflow, role and alias identity, observer
@@ -1789,7 +1793,7 @@ fixed terms. Measure grounding calls, preparation, retained bytes and
 break-even assignments. Drop the plan if setup dominates or scales
 with the unvisited product.
 
-**40.5 · Join on supported terms.** With 40.3–4 controls, compare a
+**40.5 · Join on supported terms. NEXT.** With 40.3–4 controls, compare a
 snapshot index keyed by sign, relation and bound positions with exhaustive
 `Support.fire`. Enumerate in original assignment order or prove order
 restored before commit. Retain full reads for observers. Prove checked

@@ -5269,3 +5269,69 @@ The release tag stays on the tested sources. Phase 38 is complete.
 - No production, dependency or historical benchmark changes. No
   separate long inference gates, live competitors, remote CI, push
   or release for this test step. Next is [Step 40.4](PLAN.md#phase-40--recursive-support).
+
+### Step 40.4
+
+- On `feature/project-fingerprints` from
+  `68dcb6f02933a32456e5515bf5dd905e8d00d9f5`, checked release inputs
+  against `c409677`. Froze the [protocol](bench/performance/bindings-protocol.md)
+  before the experiment. The [implementation](bench/performance/binding_slots.ml)
+  is injected into `Support.saturate` in disposable builds. No installed
+  code, signature, dependencies, historical recordings or work limits
+  changed. [Report, raw files and commands](bench/performance/bindings.md).
+- Built the reference, slots alone (`e03bae2`), two independent
+  copies of the bound (`4b678e7`) and both together (`7b716f1`) with
+  OCaml 4.14.5. Private IDs are reproducible fixture commits. All five
+  Support signatures agreed. Both new builds matched the frozen 830
+  selections, 53 existing evidence controls per build and the expected
+  cross-replays, work, refusals, observer histories and recoveries.
+  Both new project fingerprints differed as predicted. Strict checks
+  rejected all three private variants.
+- Each direct client on reference, slots and combined matched the
+  parent traversal in 4,427 comparisons, with 4,388 error returns
+  and two separate admission overflow checks. Ignoring role reversal,
+  overcharging assignments and replacing constants independently
+  failed the expected tests in the combined build. Each restoration
+  passed. The two native selection tests from 40.2 also passed against
+  each of the three variants, including the long reversed condition.
+- In a disposable archive of the parent with the combined Support
+  file (SHA-256 `cd1006763a0090c905d408d687655783c11a437e633220dab87138b846f670a9`),
+  `opam exec -- dune build --root . -j 3` passed in 73 seconds.
+  `opam exec -- dune runtest --root . -j 3 --force` passed in 176
+  seconds including 7 rule, 6 session integrity, 79 evidence, 78
+  command and 409 CLI checks and 102,000 adversarial inputs. Forced
+  copy-sandbox builds of `@examples/offline @bench/trials/recorded @bench/compare/verify`
+  passed in 50 seconds. No live competitors, separate long inference
+  gates, remote CI, push or release for this private experiment.
+- The measured portion ran in 307 seconds using the prepared builds.
+  The direct sweep included 48 warmed observations and five arities.
+  At 64 names and eight variables the plan retained 1,192 additional
+  bytes excluding shared inputs. Its 2^48 potential assignments did
+  not cause product-sized preparation. On path 8, all three profiles
+  counted 4,608 visits and 12,941 rule fields. Assignment lists fell
+  from 4,608 to 28. The 96 grid observations showed a 64-byte solve
+  allocation increase on path 2, no material allocation or memory alert,
+  unchanged path-16 refusal and the same 22 of 64 checked people.
+- Across 288 grouped samples, adding slots to the bound reduced solve
+  allocation by 21.81% and full pipeline allocation by 18.52%. The
+  pipeline elapsed reductions were 8.85% and 9.40% with 7.64% control
+  noise. Solve elapsed and CPU control deviations exceeded 10%, leaving
+  both inconclusive. Recomputed the grid and six paired results directly
+  from the raw records. Keep the prototype private. No capacity gain.
+- Test review applied the plan's requirement to “keep evidence specific”.
+  The first offline reader accepted a scan allocating less than its
+  own setup and two seven-second batches within one 12-second child.
+  Required the setup allocation and summed sequential CPU and wall
+  durations per child. Changed only offline validation. Confirmed the
+  original measurements and decisions still pass. Independent review
+  found four omissions that the first tests allowed. Removing times
+  for all but the old scan, omitting the arity child, ignoring combined
+  counts or skipping paired proof checks now fails the relevant tests.
+  Also falsified the allocation floor, crossing, profile and outcome
+  checks individually. Restoring each passed. A fresh final reviewer
+  found no further issue in those checks. Duration mutations sample
+  three of six sweep processes plus the arity process. All six offline
+  tests passed twice and with the other 22 offline performance tests.
+  Discovery skips the separately run native class.
+- Next is [Step 40.5](PLAN.md#phase-40--recursive-support). Preserve
+  ordered observations and work when comparing indexed joins.
