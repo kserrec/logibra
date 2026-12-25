@@ -4880,3 +4880,77 @@ SH
   change produced identical archives. The clean installations passed
   again. CI now requires this comparison. The checksums identify
   packaged bytes and `BUILD.json` identifies the commit.
+
+### Step 38.4
+
+- The [completion check](PLAN.md#version-1-completion-check) applies to
+  the [published boundaries](docs/v1.md#capability-and-limitation-table).
+  The new command exposes existing operations. The kernel, frozen
+  reference, versions of the wire formats and application records did
+  not change. The [source manifest](docs/v1.md#source-manifest-and-conformance)
+  and [admission review](docs/v1-literature.md) keep the unresolved
+  readings separate.
+- Built a fresh tracked snapshot of `24e17fd` with OCaml 4.14.5 and
+  Dune 3.25.0. The full Dune suite passed, including 26 conformance
+  cases, 62 paper cases, 102,000 adversarial inputs, 79 evidence tests,
+  409 CLI boundary checks, 75 command tests and 30 editor tests.
+  Installed to a temporary prefix and built and ran the external OCaml
+  consumer. The independent packaging review found no further issue.
+  Checked public naming, MIT license, component notices, changelog,
+  both opam files with lint and all 74 locked versions.
+- Checked the ordinary constructions with the signed, statement,
+  binary and scoped suites, including role order and witness scope.
+  The existence, numerical decision, modal, relevance, synthetic and
+  Moss suites passed within their specified domains. The support,
+  query, integrity and recursion checks cover conflicting evidence,
+  partial work and named answers. The offline tour covered 22 examples,
+  52 operations, eight synthetic profiles and eleven Moss fragments.
+  Replay uses Logibra's own checks. Only a separate supplied request
+  establishes the match to the intended inputs.
+- All 18 differential groups passed with seed `373655504`, 884,000
+  generated cases, and 2,374 checks over 604 corpus strings. Replayed
+  two generated witness differences and confirmed six joint proofs.
+  Of 20,000 arbitrary shapes, 80 were decided and 19,920 rejected
+  identically. The existing exceptions still apply, including 53
+  quoted-comment sources skipped, rendering exemptions, intentional
+  semantic differences and normalizations. The frozen JavaScript
+  engine passed 201 tests and its six default 1,000-iteration groups.
+  Stopped a separate optional 20,000-iteration JavaScript run early.
+  No result is claimed for that extra run.
+- All seven OCaml oracle groups passed at 20,000 iterations each in
+  3,015.9 seconds. Categorical checks covered size four in every case,
+  with 19,044 reaching the full bound and 956 over the cap. Checked
+  85,731 rule steps, 1,805 relational proofs and 21,127 passive
+  equivalences with 8,832 guarded out. Of 3,912 indirect refutations,
+  3,670 were checked exhaustively through size three and 242 sampled.
+  All 3,642 two-object refutations were checked through size two.
+  Neither group had refusals. Statement checks covered 82,362
+  evaluations and 20,000 equivalences.
+- Ran the [live comparisons](bench/compare/README.md#reproduction)
+  with isolated output, including generated changes, held-out cases
+  and disputed payments. The checked summaries matched the originals.
+  Logibra's scaling results still include 12 partial work outcomes
+  and 30 resource limits alongside 180 successes. SQLite still timed
+  out three times. Retained the original measurements and protocols.
+- Two builds of `24e17fd` produced byte-identical 166-file archives
+  on this host. Both [installation checks](docs/distribution.md#test-before-publication)
+  passed in disposable Ubuntu 24.04 x86-64 containers without network
+  access, including 96 generated and 52 frozen replays. The second
+  run included Python 3.12 and SQLite for the recorded comparisons.
+  No claim of byte identity across hosts or support on other platforms.
+
+Reproduce the source checks in the [test switch](README.md#build-and-test-from-source).
+
+```sh
+opam exec -- dune build
+opam exec -- dune runtest --force
+opam exec -- dune build @examples/offline @bench/trials/recorded @bench/compare/verify --sandbox=copy --force
+opam exec -- dune exec test/test_differential.exe -- -mass -seed 373655504
+opam exec -- dune exec test/test_oracle.exe -- -n 20000
+node engine/tfl.test.js
+node engine/oracle.js
+```
+
+Step 38.5 requires release approval after checking the candidate on
+`origin/next` and its CI result. Promotion, tagging, publishing and
+retesting the download remain separate from these candidate checks.
