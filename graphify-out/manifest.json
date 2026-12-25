@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798168202.7957485,
-    "seen": 1798168227.6487408,
-    "ast_hash": "542372ca79aafa2ba38d6d95cd9b9e65",
+    "mtime": 1798169707.9942434,
+    "seen": 1798169731.7919936,
+    "ast_hash": "a055fca32dd7e222a03375db492e2788",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798168202.6752555,
-    "seen": 1798168227.6488202,
-    "ast_hash": "a267e4d134650d398a959d422ba45c65",
+    "mtime": 1798169687.1450493,
+    "seen": 1798169731.792053,
+    "ast_hash": "62dbc1368e65e7bfdbc16c20fd1fb319",
     "semantic_hash": ""
   },
   "README.md": {
@@ -2902,6 +2902,48 @@
     "mtime": 1798166849.6506402,
     "seen": 1798167995.7393684,
     "ast_hash": "56823ef1c95c209e10c9d8376ede13ef",
+    "semantic_hash": ""
+  },
+  "bench/performance/counters.ml": {
+    "mtime": 1798169230.6901464,
+    "seen": 1798169731.7696662,
+    "ast_hash": "a1e234f4ed6eb6385bd20ca9ff39e7b6",
+    "semantic_hash": ""
+  },
+  "bench/performance/probe.ml": {
+    "mtime": 1798169299.0080605,
+    "seen": 1798169731.7696693,
+    "ast_hash": "dbe10939e5ce1a27ca8ccf31425be3c0",
+    "semantic_hash": ""
+  },
+  "bench/performance/report.py": {
+    "mtime": 1798169363.9981258,
+    "seen": 1798169731.7696748,
+    "ast_hash": "9b483fe353974bc130620a3069d611c4",
+    "semantic_hash": ""
+  },
+  "bench/performance/run.py": {
+    "mtime": 1798169299.2020605,
+    "seen": 1798169731.7696772,
+    "ast_hash": "d24f902856dbb53423c976c882eb55a2",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_baseline.py": {
+    "mtime": 1798169528.9058223,
+    "seen": 1798169731.7696805,
+    "ast_hash": "ed982450d551672a5c08229c034e69e4",
+    "semantic_hash": ""
+  },
+  "bench/performance/README.md": {
+    "mtime": 1798169126.1115575,
+    "seen": 1798169731.7932901,
+    "ast_hash": "1843b26bcdb23af7011c96242de6222a",
+    "semantic_hash": ""
+  },
+  "bench/performance/baseline.md": {
+    "mtime": 1798169675.277942,
+    "seen": 1798169731.7932935,
+    "ast_hash": "c1a573d59cee68a013a8483f3aad41c2",
     "semantic_hash": ""
   }
 }

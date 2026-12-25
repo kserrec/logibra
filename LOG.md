@@ -5081,3 +5081,42 @@ The release tag stays on the tested sources. Phase 38 is complete.
   final 78 command tests passed three consecutive forced runs.
   A second independent review confirmed the input position check
   and found no further issue in the command, tests or reference.
+
+### Step 40.1
+
+- Started the [post-v1 performance milestone](PLAN.md#milestone-xi--post-v1-performance-at-unchanged-results)
+  on `feature/project-fingerprints` from
+  `c40967762ce6521812d541b01451adf4bebf254a`. No tracked differences.
+  The untracked `docs/tfl-proof-survey.html` was excluded throughout.
+  The branch contains the publication record, review tests and Step
+  39.1 beyond `v1.0.0` at `45080b706ded2882a49b04b39d6de4b44e9ad5d6`.
+  Compared to Step 37.7 at `eab06e8`, no change under `lib/tfl` or in
+  the native scale driver or generator. No branch switch, push or
+  release. This pass adds a private benchmark, tests, results and
+  documentation. No application code or normal build dependency changes.
+- Used a clean tracked export of the base. On OCaml 4.14.5,
+  `opam exec -- dune build -j 3` passed (42 seconds), then
+  `opam exec -- dune runtest -j 3 --force` passed (97 seconds),
+  including 102,000 adversarial inputs, 79 evidence tests, 78 command
+  tests and 409 CLI checks. The forced copy-sandbox build of
+  `@examples/offline @bench/trials/recorded @bench/compare/verify`
+  passed (25 seconds). These are offline checks. No live alternative
+  or separate long inference run this step. The kernel is unchanged.
+  Rebuilding the release archive at this commit reproduced the earlier
+  local and CI checksum
+  `5dd37f20e8b66691e9fc6240da739941fb30355cff70671d36ac9865a2a0063f`.
+- Wrote the [compatibility matrix and protocol](bench/performance/README.md)
+  before measurement. See [commands, raw observations and results](bench/performance/baseline.md).
+  Nine pairs per case and a second series in reversed order gave
+  216 complete samples, 36 partial and 36 work refusals. All 252
+  generated reports with evidence passed cross-replay and re-export.
+  The original and 52 frozen records passed in each clean build.
+  Five offline harness tests cover the observations and negative controls.
+- The host declined native perf events. In temporary instrumented
+  builds, path 8 made 4,608 assignment visits and rendered 13,005
+  ground keys per solve. Estimated render allocation was 6,034,320
+  of 11,676,520 bytes. Same-source timing varied substantially.
+  No speedup claimed. The profile build matched the logical proofs
+  but correctly rejected the original project fingerprint. Keep that
+  difference visible. Next is a private bounded formatting experiment
+  in [Step 40.2](PLAN.md#phase-40--recursive-support).

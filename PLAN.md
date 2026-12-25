@@ -137,6 +137,11 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 40.1 is complete locally.** The [performance baseline](bench/performance/baseline.md)
+identifies repeated rendering of ground keys in recursive support.
+Next is [Step 40.2](#phase-40--recursive-support), a private experiment
+with the same work charges, errors and proof bytes.
+
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
 See the [validation record](LOG.md#step-391). This option is outside the 1.0.0 release.
@@ -1687,3 +1692,261 @@ the installed commands and check that a version 1.0.0 reader can replay
 the same proof. A fingerprint check makes no claim about which historical
 build emitted a record. [Commands](docs/command-line.md#project-ask)
 and [checks](LOG.md#step-391).
+
+## Milestone XI — Post-v1 performance at unchanged results
+
+Start from `feature/project-fingerprints` at
+`c40967762ce6521812d541b01451adf4bebf254a` (Step 39.1).
+Compare to that exact tree and to the immediate parent of each experiment.
+The published tag remains a separate compatibility client. Work locally
+only. The assignment excludes pushing, releasing, changing a public
+signature, language or installation, and adding services. Record local
+phase reviews without claiming promotion or remote CI.
+
+**Rules inherited by each step.** Follow [Working a step](#working-a-step)
+and the [compatibility matrix and measurement rules](bench/performance/README.md).
+Dependencies run in document order unless a step names a narrower
+prerequisite. Before each experiment freeze the controls, thresholds,
+expected outcomes, budgets and seeds. Test those predictions, including
+tiny adverse cases. Check the entire matrix for the affected surfaces.
+Log time, CPU, allocation, retention, work, outcome and proof bytes
+by workload with the raw data or a reproduction command. Reject any
+observable discrepancy or material regression. Preserve the negative
+result. Profile the integrated build again after each retained change.
+At every phase boundary compare against the fixed reference on the
+cumulative workloads and a new holdout, repeat the relevant long gates
+and get independent review. Preserve Phases 32 and 37 verbatim.
+
+A declared compiler input changes project IDs by design. Keep experiments
+with changed IDs private under the strict contract. Never freeze a stale
+stamp, skip the check or filter an ID from a comparison. If blocked,
+report the concrete difference and minimum decision for integration,
+then continue independent work in isolated builds. Separate **strict v1**
+from **internal capacity** throughout. Only the latter may price work
+differently. No raised public limits. Confirm a suspected reference bug
+with a separate minimized case before deciding what to compare.
+
+### Phase 40 — Recursive support
+
+**40.1 · Establish the baseline. ✅ COMPLETE.** [Results](bench/performance/baseline.md)
+and [validation](LOG.md#step-401). From 39.1 build the two pinned native
+copies in `bench/performance`. Test the hypothesis that repeated rule
+grounding dominates path discovery and recurs in verification. Measure
+path growth, a cycle, a dense graph, signed scans, a partial result and
+a refusal. Count visits, rounds and discarded renderings in a third build.
+Require paired same-revision controls, independent expected states,
+cross-replay, unchanged process bytes and clean regression gates.
+Reject the attribution if instrumentation changes logical results or
+cannot distinguish rendering from saturation. Set the next target by
+observed share. This step changes no application code.
+
+**40.2 · Remove redundant formatting where proven safe. NEXT.**
+The path-8 profile attributed 6,034,320 bytes per solve to 13,005
+renderings. In a private build prototype a cheap sufficient byte bound inside
+`Support.instantiate` against the direct `Rule_syntax.render` path.
+Preserve every charge, diagnostic, location and exposed function,
+including malformed arguments. Keep the original path for uncertainty.
+Try quoted and Unicode names, long role reversals, identity, both signs,
+exact and adjacent byte and work limits. Measure renders, allocations,
+solve and verified round trip. Reject any changed byte or unbounded scan.
+If the bound has little headroom, record the profile and leave 40.3 next.
+
+**40.3 · Freeze a broader rule oracle.** From 40.1 extend the private
+driver and `test/test_support_rules.ml` controls for the risk that a new
+join changes only a parent. Enumerate small directed graphs and sign
+masks. Generate seeded diamonds, aliases, repeated variables, skew and
+irrelevant rules. Cross-check with independent closure, mutate competing
+parents and compare proof order, missing reads, exact vs ±1 charges
+and recovery. Require each negative control to fail. Record counts and
+smallest mismatches before altering enumeration.
+
+**40.4 · Prepare repeated bindings.** With 40.3, compare bounded
+per-rule slot arrays and pre-resolved immutable fields with
+`Binding_space.product`, `Rule_engine.each` and `Support.fire`.
+Preserve catalog order, overflow, role and alias identity, observer
+events and failure precedence. Probe huge products at tiny limits and
+fixed terms. Measure grounding calls, preparation, retained bytes and
+break-even assignments. Drop the plan if setup dominates or scales
+with the unvisited product.
+
+**40.5 · Join on supported terms.** With 40.3–4 controls, compare a
+snapshot index keyed by sign, relation and bound positions with exhaustive
+`Support.fire`. Enumerate in original assignment order or prove order
+restored before commit. Retain full reads for observers. Prove checked
+aggregate charges for skipped ranges or use the original scan at the
+boundary. Compare sparse and dense fan-out, both signs, aliases and
+absent terms. Count candidate visits, probes, bytes and checked time.
+Reject a missed reason, adverse memory growth or mere relocation of scans.
+
+**40.6 · Propagate new support.** Compare dependency worklists and
+semi-naive rounds in `Support.saturate` with synchronous 40.5 and the
+reference. Read one snapshot per round, keep the newest eligible proof,
+all alternative applications, duplicate suppression, ordering and the
+exact stop on no new key. Test cycles, late proofs, identity changes
+and withdrawals in `test/test_session_integrity.ml`. Measure scans,
+fresh joins, charged vs physical operations and output growth. Reject
+any lost negative dependency or different poll or failure order.
+
+**40.7 · Test recursive capacity privately.** Using the best measured
+40.2–6 prototype in a disposable build, distinguish assignment charges
+from required answer size. Try path, cycle and dense 16, chain 128,
+then double successful sizes under fresh predeclared caps. Compare a
+separate graph closure and parent checker, complete matrix and proof
+sizes with strict refusals. Stop before unsafe expansion or unverifiable
+output. Account for every changed allowance. Review Phase 40.
+
+### Phase 41 — Signed catalogs and evidence
+
+**41.1 · Locate repeated obligations.** From 40.1 trace
+`Runtime.Signed.find`, `Signed_terms` and `Signed_replay` on the
+alternating and globally inconsistent scale grids. Count preparations,
+reservations, base checks, positive and negative searches, replay and
+copies separately. Check conflicting, absent and aliased candidates
+and every transition at ±1 against fresh ground calls and the original
+scan. Reject attribution that counts work units as time.
+
+**41.2 · Share immutable preparation.** Use 41.1 to prototype sharing
+validated occurrences, normalized premises, vocabulary or indexes within
+one scan. Compare fresh candidate preparation for renamed, alternating
+and absent labels. Test `test/test_bindings.ml` and signed replay with
+partial and exhausted budgets. Require the same base cost, first mention,
+witness and unchecked suffix. Measure copies, CPU and live heap per row.
+Reject even a faster scan that silently admits another row.
+
+**41.3 · Share only assumption-independent work.** Compare reversible
+solver state or persistent fragments in `runtime.ml` and `signed_terms.ml`
+against 41.2. Roll back after every obligation, including failure.
+Interleave opposed queries, aliases, global conflict and changed
+vocabularies. Compare exact models, proof choices, allocations and total
+checked latency. Reject cross-assumption reuse. Test all 64 names and
+the first partial global conflict separately under private accounting
+with an independent small-model check and explicit limits.
+
+**41.4 · Separate verification from decoding.** With 40.1 compare
+`evidence.ml`, `evidence_check.ml`, `evidence_json.ml` and generated
+codec stages on the original, 52 frozen, large generated and partial
+records. Count requests re-solved, structural comparisons, copies and
+bytes. Require bidirectional replay and re-export, expected-request
+checks, edited valid structures and exact byte, traversal and work
+transitions. Reject a test that accepts substituted evidence.
+
+**41.5 · Reduce checker repetition.** At the measured 41.4 hotspot
+prototype sharing scoped to a single independent verification. Compare
+uncached replay, including wrong parents, swapped bindings, repeated
+subproofs and contradictory assumptions in `test/test_evidence.ml`.
+Require the same charge order and full checks irrespective of producer
+state or claimed work. Measure checked nodes, retention and round-trip
+cost. Reject keys lacking exact context or evidence equality.
+
+**41.6 · Reduce codec intermediates.** Compare a bounded streaming or
+direct buffer path at the largest allocation site in 41.4 against the
+existing direct hashing and writer. Test malformed lengths, UTF-8,
+depth, truncation, noncanonical input and rejection precedence. Require
+identical output, source IDs and ceilings. Measure temporary and peak
+bytes for small and near-limit records. Drop complexity without a clear
+gain. Review Phase 41.
+
+### Phase 42 — Repeated and changed requests
+
+**42.1 · Replay application histories.** From 40.3 run both revisions
+of the 512 approval cases, withdrawals, seeded edit and reversal traces
+and interleaved clients through `session.ml`, `session_rules.ml` and
+`embedding.ml`. Compare fresh, compiled, cached and failed edits against
+the Phase 37 independent predicates and fresh builds. Check both signs,
+all reasons, locations, version, cancellation and recovery. Record
+invalidations, hit rates, throughput and retained heap over many edits.
+Reject state comparisons that overlook changed explanations.
+
+**42.2 · Narrow invalidation.** With 42.1 compare dependency-directed
+reuse of unchanged passes against current suffix invalidation in
+`session_rules.ml`. Include first support after a miss, changed newest
+parent, alias merge and split, source movement, conflict and cancellation.
+Use forced key collisions and `test/test_session_history.ml`. Require
+bounded revision-local storage, independent clients, atomic rollback,
+same paid work and fresh proof. Reject gains limited to exact repeats.
+
+**42.3 · Avoid repeated project preparation.** Measure
+`project_build.ml`, `module_link.ml` and `data_import.ml` on relocated
+projects, shared imports, one edited file, changed data and CSV/JSON
+pairs. Prototype sharing immutable work within a request if material.
+Compare fresh rebuild and the installed roster client. Check missing
+files, paths, spans, fingerprint, byte limits and reordered declarations.
+Count bytes read, repeated parses and peak space. Reject a stale snapshot,
+hidden filesystem cache or delayed error. Review Phase 42.
+
+### Phase 43 — Numerical and other procedures
+
+**43.1 · Locate region growth.** From 40.1 profile
+`counting_decision.ml` and `region_automaton.ml` with the two-bound
+and credential grids, repeated constraints and exact infeasibility.
+Separate matrix generation, reduction, branching, reconstruction and
+checking. Compare with exhaustive small populations and Phase 37's
+three-count control. Record visited regions, states, integer size and
+certificate bytes. Reject any inference from a projected optimum to
+a general decision.
+
+**43.2 · Reduce equivalent regions.** Prototype sparse or lazy columns
+and proved pruning at the largest 43.1 cost. Compare direct enumeration
+and `test/test_exact_counts.ml`, including empty regions, duplicate
+constraints, arithmetic limits and finite vs unrestricted models.
+Preserve ordering, certificates, work, completeness and diagnostics.
+Measure generated columns, peak storage and checked latency. Separately
+test 16 credentials with new private allowances only if bounded.
+Reject shortcuts without a checked applicability condition.
+
+**43.3 · Eliminate repeated search states.** Compare exact state
+memoization or decomposition against 43.2 in `region_automaton.ml`
+where states recur. Check collisions, branch order, reconstruction and
+exhaustion against small independent models and exact comparison tests.
+Count distinct states, lookups and retained bytes. Reject a larger
+frontier without end-to-end benefit.
+
+**43.4 · Check the remaining profiles.** From 40.1 instrument the
+offline tour, conformance cases and mixed generated requests through
+`derive.ml`, finite and general procedures, quantified relations,
+modal, relevance, synthetic and legacy operations. Compare the frozen
+oracle where applicable, semantic witnesses elsewhere, including
+incomplete and unsupported mixtures. Measure cost shares and repeated
+operations. Reject pooled timings as evidence for any one family.
+Insert a named implementation step per material independent hotspot
+before moving on. Record why cold paths need no rewrite. Review Phase 43.
+
+### Phase 44 — Whole application costs and final comparison
+
+**44.1 · Reduce source traversal.** From 40.1 and 42.3 trace
+`source.ml`, `notation.ml`, `program.ml` and `bin/editor.ml` with
+short, long, Unicode, malformed and repeatedly edited documents.
+Compare a bounded single-pass position index with existing scans if
+profitable. Test formatter idempotence, protocol positions and error
+ordering. Count rescanned bytes and allocation. Reject small-file or
+memory regressions and changed spans.
+
+**44.2 · Reduce boundary overhead.** Profile `bin/runtime_json.ml`,
+`tfl_cli.ml`, `tfl_command.ml` and the REPL under tiny calls, large
+answers and blocked peers. Separate launch, rendering and transport
+from solving. Compare fewer intermediate buffers to current serialization.
+Check human and JSON bytes, framing, cancellation, limits and subsequent
+requests. Measure throughput, RSS and startup separately. Reject altered
+publication or portability. Test build tuning privately only if material.
+
+**44.3 · Integrate and stress.** Run all retained changes and each
+isolated contribution against 40.1 on the full Phase 32 paired controls,
+original Phase 37 grid and live alternatives, approval histories and
+new mixed and holdout sets. Keep recorded checks separate. Stress
+long-lived clients at increasing request rates and repeat Phase 33
+stops, worker cleanup and recovery. Re-profile CPU, allocation, throughput,
+retention and proof equivalence under identical allowances. Reject
+unexplained drift. Insert another focused step for each credible
+remaining win, then repeat this comparison.
+
+**44.4 · Final confirmation.** After 44.3 use untouched seeds, clean
+locked builds, both long gates, Phase 38 installation and public clients.
+Compare the final profile against both baselines. Publish a local
+engineering report in `bench/performance` with per-case distributions,
+counts, ratios, absolute costs, work, adverse cases, proof and gate
+status, uncertainty and rejected experiments. Separate capacity results,
+limits and the smallest contract decisions. Clean away private probes.
+Require disposition of every material bottleneck, independent review,
+no unexplained differences or regressions and no weakened safety.
+Document remaining limits and the next credible experiment or reason
+to stop. No release or push.
