@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798217805.500918,
-    "seen": 1798217824.635586,
-    "ast_hash": "f380b02928919c045c72267c77f84a09",
+    "mtime": 1798221021.9791133,
+    "seen": 1798221051.3753567,
+    "ast_hash": "553deced1b433eedf4abc0b9e6e4e757",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798217501.7251666,
-    "seen": 1798217571.4919467,
-    "ast_hash": "0c8ed427a971b8b9b825f7ff3c6985fa",
+    "mtime": 1798220752.6754081,
+    "seen": 1798220812.4715154,
+    "ast_hash": "37164fbe223ff97a0f21cc17df978ea6",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3538,6 +3538,54 @@
     "mtime": 1798217737.7539463,
     "seen": 1798217824.6409228,
     "ast_hash": "14597ccfe552f42ebbed0e7b3ec75e5d",
+    "semantic_hash": ""
+  },
+  "bench/performance/codec_probe.ml": {
+    "mtime": 1798219123.14754,
+    "seen": 1798220812.4453628,
+    "ast_hash": "80510ca1057fe587c0540207079fb95f",
+    "semantic_hash": ""
+  },
+  "bench/performance/codec_report.py": {
+    "mtime": 1798220998.8037164,
+    "seen": 1798221051.346279,
+    "ast_hash": "be830edff18ec247ecb82826cf028644",
+    "semantic_hash": ""
+  },
+  "bench/performance/codec_rules.py": {
+    "mtime": 1798219302.5869389,
+    "seen": 1798220812.4453685,
+    "ast_hash": "c4f983ac5a2f858e363c031e7591c5c7",
+    "semantic_hash": ""
+  },
+  "bench/performance/codec_string.ml": {
+    "mtime": 1798218916.6736307,
+    "seen": 1798220812.445371,
+    "ast_hash": "54c9233dccf3660a782f7a7e24fd0cd2",
+    "semantic_hash": ""
+  },
+  "bench/performance/codec_trial.py": {
+    "mtime": 1798219164.4009218,
+    "seen": 1798220812.4453735,
+    "ast_hash": "49ecc473bd5ea05fb215444f8f872f51",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_codec.py": {
+    "mtime": 1798220998.8667176,
+    "seen": 1798221051.349976,
+    "ast_hash": "6e5c1d5eb570af725432d64f9a441b60",
+    "semantic_hash": ""
+  },
+  "bench/performance/codec-protocol.md": {
+    "mtime": 1798218839.476844,
+    "seen": 1798220812.4736571,
+    "ast_hash": "d97558d7863fe603bafc2d5dbc37a403",
+    "semantic_hash": ""
+  },
+  "bench/performance/codec.md": {
+    "mtime": 1798220934.6286104,
+    "seen": 1798220987.9742951,
+    "ast_hash": "9478661dee498eee1a74a77dcd2a9ef2",
     "semantic_hash": ""
   }
 }

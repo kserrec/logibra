@@ -6016,3 +6016,90 @@ The release tag stays on the tested sources. Phase 38 is complete.
   the code graph. No installed code, earlier results, dependencies,
   public limits or approvals changed. No long inference gates, push
   or release. Next is [Step 41.6](PLAN.md#phase-41--signed-catalogs-and-evidence).
+
+### Step 41.6
+
+- Froze the [protocol](bench/performance/codec-protocol.md) at
+  `ea9f537fb56a524360cb150d41872ce2a09d1f1d` on
+  `feature/project-fingerprints`. The 39.1 and parent release
+  inputs match. Compared the original, parent and a disposable
+  [plain string reader](bench/performance/codec_string.ml).
+  [Results and Phase 41 review](bench/performance/codec.md).
+  No production source, public interface, dependency, approval,
+  work limit or earlier experiment changed.
+- On a clean parent export ran
+  `opam exec -- dune build --root . -j 3 test/test_oracle.exe test/test_differential.exe`.
+  Ran the native executables directly, with a 7,200 s cap apiece.
+  `test_oracle.exe -n 20000` passed all seven groups (seed 20260704,
+  2,043 s). This includes 85,731 rule steps, 1,805 relational proofs,
+  3,912 indirect refutations (242 sampled) and all 3,642 two-object
+  refutations exhaustively through size two. The categorical group
+  reported 956 over cap. `test_differential.exe -mass -seed 410616`
+  passed 18 groups and 884,000 cases against the frozen JavaScript
+  in 1,346 s. The established deviations and rendering exemptions
+  still apply, including 62 quoted-comment skips. Of 20,000 arbitrary
+  shapes, 106 were decided and 19,894 rejected identically.
+- `opam exec -- dune runtest --root . -j 3 --force` on the parent
+  failed one of 16 safe contract checks. Repeated comparison of
+  short compounds used 1.001 CPU seconds against a strict one-second
+  cap. Three standalone runs of the same executable passed twice,
+  then failed at 1.208 s. A separate diagnostic calling the four
+  inputs six times each returned the expected work refusal in all
+  24 calls (0.134–0.811 s CPU). No evidence of an incorrect answer.
+  The cause of the intermittent CPU overrun remains open. No limit
+  or test adjustment. The full forced suite with `-j 1` passed in
+  385 s including 102,000 adversarial inputs, 79 evidence tests,
+  78 command tests and 409 CLI checks. Forced copy-sandbox builds of
+  `@examples/offline @bench/trials/recorded @bench/compare/verify`
+  passed. All of these runs finished before timing.
+- The [native comparisons](bench/performance/codec_trial.py)
+  passed 160 focused release tests per build, including the extended
+  evidence tests from 41.5. A second build from an isolated export
+  reproduced the deterministic [controls](bench/performance/codec/controls.jsonl).
+  These cover 65,973 string inputs per build, two deliberately
+  omitted checks, 33 additional record checks, 53 frozen proofs,
+  all 23 signed and eight 40.1 examples and 16 fresh cases at seed
+  7727344739711397405. For the large finite example my initial
+  existential guard made the truth assertion fail. Used the
+  predeclared universal guard instead. The valid record was
+  16,271,331 bytes. The [cumulative rule check](bench/performance/codec_rules.py)
+  compared both later builds with 39.1 and the independent model
+  on 1,254 cases including the Phase 40 holdout. Identical charges,
+  ordered reports and 20,003,177 proof bytes, with cross-replay.
+- On conflict 256 the [allocation probe](bench/performance/codec_probe.ml)
+  attributed 26,836,528 of 43,807,120 decoder bytes to 27,287 plain
+  strings. Across the [144 primary samples](bench/performance/codec/blocks.jsonl)
+  the direct read reduced public replay allocation by 29.91% in both
+  orders. Live words matched. Peak rose 2.13% and 2.34%. Timing was
+  inconclusive at 10.67% wall and 10.62% CPU noise. No paired median
+  regression above 5% in the [32 other observations](bench/performance/codec/grid.jsonl).
+  Keep the experiment private. Its compiler identity changed and
+  reference approvals returned `different_build`.
+- The offline performance suite ran 122 tests with the native
+  selection class skipped. Both native selections passed separately
+  on the reference and prototype. All thirteen [new tests](bench/performance/test_codec.py)
+  passed in an isolated export. Its offline report matched byte for byte.
+- Independent review recalculated the primary results and secondary
+  table, rechecked the earlier Phase 41 archives and regenerated the
+  independent predictions for all 89 rule batches. It found two gaps
+  in the [reader](bench/performance/codec_report.py) for fresh data.
+  I reproduced both on copies. The observer hashes had only a format
+  check. Swapping rule observers and recomputing the checksum passed.
+  Bind their hashes to the executable role and compiler, including
+  known archived images. The reader also accepted a negative heap
+  change implying a starting heap above the process cap and impossible
+  rule memory observations. Validate both heap readings against high
+  water and enforce bounded integer peaks and whole or half-word
+  medians. The retained data passed all new checks without changes.
+- A fresh review caught two related cases. A trial without rule
+  measurements still needs to recognize archived rule observers.
+  A median of an odd count of integer observations cannot be a
+  half word. Reproduced both with a coordinated swap and edits to
+  batches of three and five. The reader now loads known identities
+  in both modes and checks medians against batch size. A final
+  independent check found all 45 substitutions of known observers
+  into other roles rejected in each mode. Of 356 observations only
+  the 348 from even batches accepted half words. The identity check
+  distinguishes roles and compilers. The original and parent share
+  a compiler identity. Updated the code graph. No push or release. Next is
+  [Step 42.1](PLAN.md#phase-42--repeated-and-changed-requests).

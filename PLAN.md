@@ -137,7 +137,7 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Phase 41 is in progress locally.** The [signed catalog measurements](bench/performance/signed.md)
+**Phase 41 is complete locally.** The [signed catalog measurements](bench/performance/signed.md)
 put 73.33% of scan CPU in preparation on conflict 64 and 1.32% on
 alternating people 64. On the latter, repeated base search and source
 replay took 39.02%. The [private preparation trial](bench/performance/shared.md)
@@ -150,7 +150,11 @@ put 96.59% of replay CPU in semantic verification on people 64 and
 52.62% in proof decoding on conflict 128. [Reusing a checked base](bench/performance/checker.md)
 reduced replay CPU on people 32 by 17.52% and 17.17% in two orders.
 Keep the experiment private given adverse timing signals on 15 other
-cases and a different compiler ID. Next is [Step 41.6](#phase-41--signed-catalogs-and-evidence).
+cases and a different compiler ID. The [direct string reader and
+phase review](bench/performance/codec.md) found 29.91% lower replay
+allocation on conflict 256, a small peak increase and inconclusive
+timings. Keep the reader private. All Phase 41 experiments leave
+the release implementation in place. Next is [Step 42.1](#phase-42--repeated-and-changed-requests).
 
 **Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
@@ -1918,7 +1922,9 @@ Require the same charge order and full checks irrespective of producer
 state or claimed work. Measure checked nodes, retention and round-trip
 cost. Reject keys lacking exact context or evidence equality.
 
-**41.6 · Reduce codec intermediates. NEXT.** Compare a bounded streaming or
+**41.6 · Reduce codec intermediates. ✅ COMPLETE (local, private).**
+[Results and phase review](bench/performance/codec.md) and [checks](LOG.md#step-416).
+Compare a bounded streaming or
 direct buffer path at the largest allocation site in 41.4 against the
 existing direct hashing and writer. Test malformed lengths, UTF-8,
 depth, truncation, noncanonical input and rejection precedence. Require
@@ -1928,7 +1934,7 @@ gain. Review Phase 41.
 
 ### Phase 42 — Repeated and changed requests
 
-**42.1 · Replay application histories.** From 40.3 run both revisions
+**42.1 · Replay application histories. NEXT.** From 40.3 run both revisions
 of the 512 approval cases, withdrawals, seeded edit and reversal traces
 and interleaved clients through `session.ml`, `session_rules.ml` and
 `embedding.ml`. Compare fresh, compiled, cached and failed edits against
