@@ -137,14 +137,16 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Step 40.2 is complete locally.** The [performance baseline](bench/performance/baseline.md)
+**Step 40.3 is complete locally.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
 [independent checks](bench/performance/review.md) confirm the allocation
 estimate. The [private prototype](bench/performance/ground.md) removes
 51.68% of path-8 solve allocation with the same work and proof bytes.
 The changed compiler fingerprint prevents strict v1 integration.
-Next is [Step 40.3](#phase-40--recursive-support), a broader check of
-rule behavior before changing how assignments are visited.
+The [rule comparison](bench/performance/rule-oracle.md) now checks
+830 selections and detects all five deliberate traversal errors.
+Next is [Step 40.4](#phase-40--recursive-support), a private experiment
+to reduce repeated work when binding variables.
 
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
@@ -1768,7 +1770,8 @@ Treat timing variation above 10% as inconclusive. Keep any compiler ID
 change visible and ineligible under strict v1.
 If the bound has little headroom, record the profile and leave 40.3 next.
 
-**40.3 · Freeze a broader rule oracle. NEXT.** From 40.1 extend the private
+**40.3 · Freeze a broader rule oracle. ✅ COMPLETE.** [Results](bench/performance/rule-oracle.md)
+and [validation](LOG.md#step-403). From 40.1 extend the private
 driver and `test/test_support_rules.ml` controls for the risk that a new
 join changes only a parent. Enumerate small directed graphs and sign
 masks. Generate seeded diamonds, aliases, repeated variables, skew and
@@ -1777,7 +1780,7 @@ parents and compare proof order, missing reads, exact vs ±1 charges
 and recovery. Require each negative control to fail. Record counts and
 smallest mismatches before altering enumeration.
 
-**40.4 · Prepare repeated bindings.** With 40.3, compare bounded
+**40.4 · Prepare repeated bindings. NEXT.** With 40.3, compare bounded
 per-rule slot arrays and pre-resolved immutable fields with
 `Binding_space.product`, `Rule_engine.each` and `Support.fire`.
 Preserve catalog order, overflow, role and alias identity, observer

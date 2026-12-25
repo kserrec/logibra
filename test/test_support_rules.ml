@@ -64,4 +64,66 @@ let () =
       List.iter (fun n -> match ask ~rules:(rules n) k goal with
           | Error {kind=Resource_limit;_} -> ()
           | _ -> failwith "unbounded binding expansion") [20000;30000;60000]);
+  test "newest eligible parent wins even when an older proof also works" (fun () ->
+      let source="±a*+P\n@term Q\n@term R" and goal="±a*+R" in
+      let program=Result.get_ok (Tfl.Runtime.compile source) in
+      let edge x y=Tfl.Rule_syntax.{body=["±?x+"^x];head="±?x+"^y} in
+      let rules=[edge "P" "Q";edge "P" "Q";edge "Q" "R"] in
+      let result=query program rules goal in
+      let applied=List.filter_map (fun (s:step) -> match s.reason with
+          | Applied a -> Some (s.id,a.round,a.rule_id,List.map snd a.parents)
+          | _ -> None) result.evidence.steps in
+      check (applied=[3,1,1,[1]; 4,1,2,[1]; 5,2,3,[4]]) "snapshot or parent order";
+      let steps=List.map (fun (s:step) -> match s.reason with
+          | Applied ({parents=[k,4];_} as a) ->
+              {s with reason=Applied {a with parents=[k,3]}}
+          | _ -> s) result.evidence.steps in
+      let other={result with evidence={result.evidence with steps}} in
+      check (not (ok (verify ~rules program goal other))) "accepted older parent";
+      let request=Tfl.Evidence_data.Support {source;rules;goal} in
+      let check_record r=Tfl.Evidence.check request (Tfl.Evidence_data.Support_report r) in
+      check (Result.is_ok (check_record result)) "original proof must check";
+      check (check_record other=Error Tfl.Evidence.Invalid) "exportable stale parent");
+  test "missing first premise still reads the second and pays for the head" (fun () ->
+      let program=compile ["@term P";"±a*+Q";"@term R"] in
+      let rules=Tfl.Rule_syntax.[{body=["±?x+P";"±?x+Q"];head="±?x+R"}] in
+      let setup=Tfl.Derive.create_work_budget () in
+      let db=index setup program in
+      let plan=Tfl.Rule_syntax.prepare setup db.ctx rules in
+      let attempt limit =
+        let reads=ref [] in
+        let result=Tfl.Rule_syntax.run ~max_work:limit (fun b ->
+            saturate b db plan (fun _ fire -> fire (fun key parent ->
+                reads := (key.symbol,parent,limit-b.remaining)::!reads));
+            b.remaining) in
+        List.rev !reads,result in
+      (* One assignment costs 160. Each class costs 264 to instantiate
+         and 132 to look up. The disabled head still costs 264. *)
+      let first=[Tfl.Rule_syntax.Class "P",None,556] in
+      let both=first @ [Tfl.Rule_syntax.Class "Q",Some 1,952] in
+      let stop limit expected where =
+        let reads,result=attempt limit in
+        check (reads=expected) "wrong observation prefix";
+        let source_line=match where with
+          | "rules" -> None
+          | "rule 1 condition 1" -> Some "±?x+P"
+          | "rule 1 condition 2" -> Some "±?x+Q"
+          | "rule 1 head" -> Some "±?x+R"
+          | _ -> assert false in
+        let located value=Option.map (fun _ -> value) source_line in
+        let span=located Tfl.Source.{
+            start_pos={codepoint_offset=4;line=1;column=5};
+            end_pos={codepoint_offset=5;line=1;column=6}} in
+        let message=Printf.sprintf "Inference search exceeded the %d-term-node work limit" limit in
+        let expected=Tfl.Safe.{kind=Resource_limit;message;where=Some where;
+                               source_line;span;pos=located 4;end_pos=located 5} in
+        check (result=Error expected) "wrong work refusal or source location" in
+      stop 159 [] "rules";
+      stop 160 [] "rule 1 condition 1";
+      stop 555 [] "rules";
+      stop 556 first "rule 1 condition 2";
+      stop 951 first "rules";
+      stop 952 both "rule 1 head";
+      stop 1215 both "rule 1 head";
+      check (attempt 1216=(both,Ok 0) && attempt 1217=(both,Ok 1)) "wrong recovery work");
   finish "support rules"

@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798172875.9598176,
-    "seen": 1798172901.9749646,
-    "ast_hash": "eb0f5536b85e261733bf3b0cd85b2481",
+    "mtime": 1798176385.7661505,
+    "seen": 1798176419.229156,
+    "ast_hash": "f0e6c092e1904c19962ea3795bb8a6a9",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798172875.8468144,
-    "seen": 1798172901.9750369,
-    "ast_hash": "f9604e266d3e2a5e71a39c4f663cc0cb",
+    "mtime": 1798176022.6290567,
+    "seen": 1798176419.229263,
+    "ast_hash": "32ae822d7d9fd202ad4ebd019a57816c",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1393,9 +1393,9 @@
     "semantic_hash": ""
   },
   "test/test_support_rules.ml": {
-    "mtime": 1797814755.2763891,
-    "seen": 1797814798.4921334,
-    "ast_hash": "8ab96a28937c3cab4453509cce611d13",
+    "mtime": 1798175831.642072,
+    "seen": 1798176419.2249677,
+    "ast_hash": "77fe42f4c0abdc9558880ea93d3150d8",
     "semantic_hash": ""
   },
   "lib/tfl/support_query.ml": {
@@ -3016,6 +3016,42 @@
     "mtime": 1798172816.148093,
     "seen": 1798172901.976724,
     "ast_hash": "ecc759cf6ff8cf4c9dafe277b4f10d3a",
+    "semantic_hash": ""
+  },
+  "bench/performance/rule_model.py": {
+    "mtime": 1798175414.9674897,
+    "seen": 1798176419.193129,
+    "ast_hash": "520f6d093e10df5a77d1f311da7b0eab",
+    "semantic_hash": ""
+  },
+  "bench/performance/rule_oracle.py": {
+    "mtime": 1798175998.3422372,
+    "seen": 1798176419.1931372,
+    "ast_hash": "e1bd7075ab820f93a51fe32df2b4334f",
+    "semantic_hash": ""
+  },
+  "bench/performance/rule_probe.ml": {
+    "mtime": 1798175183.535879,
+    "seen": 1798176419.193144,
+    "ast_hash": "d36bcbe5b247e57a29c9382ad14b3398",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_rule_oracle.py": {
+    "mtime": 1798175998.4372406,
+    "seen": 1798176419.1937213,
+    "ast_hash": "efcff67dd17cb3f35ca244991daa0918",
+    "semantic_hash": ""
+  },
+  "bench/performance/rule-oracle.md": {
+    "mtime": 1798176148.5681787,
+    "seen": 1798176419.2322547,
+    "ast_hash": "2d17a771078ae248e82843567ad83966",
+    "semantic_hash": ""
+  },
+  "bench/performance/rule-protocol.md": {
+    "mtime": 1798175089.0336008,
+    "seen": 1798176419.2322607,
+    "ast_hash": "927bc4d766eb37182d1a9fa2d3015ca8",
     "semantic_hash": ""
   }
 }

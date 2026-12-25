@@ -1,0 +1,5 @@
+{"change":"ids -> Some (List.hd (List.rev ids))","mismatch":"twins steps[3][2][5][0][1]: 1 expected 2","restored":true}
+{"change":"if Option.is_some parent then observe key parent;","mismatch":"missing passes[0][3].length: 0 expected 1","restored":true}
+{"change":"!batch","mismatch":"order steps[4][1]: [\"+Reach\",\"u0\",\"u0\"] expected [\"+Reach\",\"u1\",\"u0\"]","restored":true}
+{"change":"{round=round+1;rule_id=rule.id;","mismatch":"twins steps[3][2][1]: 2 expected 1","restored":true}
+{"change":"let price = 129 +","mismatch":"missing passes[0][2]: 929 expected 928","restored":true}

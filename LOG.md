@@ -5210,3 +5210,62 @@ The release tag stays on the tested sources. Phase 38 is complete.
   claim. The new compiler ID produced a different project fingerprint
   as required. Strict v1 rejected it. Keep this experiment private.
   No push or release. Next is [Step 40.3](PLAN.md#phase-40--recursive-support).
+
+### Step 40.3
+
+- On `feature/project-fingerprints` from `0a282d596bf37b5a52fde7972fff4d00305b9741`,
+  froze the [protocol](bench/performance/rule-protocol.md) before the
+  traversal comparisons. Added a private Python model, linked OCaml
+  observer, runner, offline tests, two ordinary rule tests and the
+  [results, recordings and commands](bench/performance/rule-oracle.md).
+  Compared the parent and the disposable Step 40.2 prototype separately
+  to `c409677`. Identical release inputs for the parent. The private
+  project pin still differs. No strict integration or new speed claim.
+- Each comparison covered 830 default completions per build, one refusal
+  below each completion, exact and adjacent successes, successful
+  recovery and 1,660 cross-build replays. Checked 6,705 bindings,
+  138,614 condition reads, 10,982 applications and 12,008,884 evidence
+  bytes per build. Repeats agreed on the full deterministic digest.
+  Initial benchmark errors involved empty-list charges and reuse of
+  a previous rule's price. Corrected both in the model, added regression
+  cases and preserved the observations in the report.
+- All [five isolated changes](bench/performance/rule-negative.jsonl)
+  produced the predicted first mismatch and passed on restoration.
+  A fresh `--mutations` run reproduced the file byte for byte. The
+  original five support rule tests passed with the oldest parent and
+  with missing reads dropped. Each failed the corresponding new test.
+  Shifting the failure span from the predicate to offsets 0–1 still
+  passed a presence check. Requiring the complete diagnostic caught
+  it. All seven passed after restoration.
+- A changed proof digest and a private run relabeled strict initially
+  survived offline inspection. The reader now checks the frozen result
+  and consistency with a separately calculated compiler identity.
+  Independent reviewers demonstrated two additional gaps. Substituting
+  the reference revision for a named candidate and exceeding the memory
+  ceiling by one KiB could pass. Added checks for the two named files
+  and both peak readings. Repeated the substitutions, confirmed
+  rejection and reran both comparisons with the final reader. A fresh
+  reviewer removed the upper bound in memory and confirmed that the
+  new test failed for each affected build. Digests do not establish
+  authorship.
+- All 22 offline performance tests passed. Discovery reports a skip
+  for the native selection class. Ran it separately with
+  `opam exec -- python3 -IB bench/performance/test_ground.py --native`
+  and both tests passed. Forced copy-sandbox builds of
+  `@examples/offline @bench/trials/recorded @bench/compare/verify`
+  passed. Dune refused one concurrent invocation while the suite was
+  running. Retrying after it finished took 15 seconds.
+- Ran the forced suite in a disposable export of the parent with the
+  new rule tests. It passed before tightening the location assertion.
+  With the final assertion and other builds running, the existing
+  `test_safe` short compound comparison used 1.193 CPU seconds against
+  a 1.000 second limit. This was the only failure. Three consecutive
+  isolated runs of the unchanged executable's tests passed. Repeating
+  `opam exec -- dune runtest --root . -j 3 --force` without other
+  builds passed in 134 seconds, including 16 safety, 7 support rule,
+  6 session integrity, 79 evidence, 78 command and 409 CLI checks plus
+  102,000 adversarial inputs. The timing failure remains intermittent.
+  No threshold change or conclusion about its underlying cause.
+- No production, dependency or historical benchmark changes. No
+  separate long inference gates, live competitors, remote CI, push
+  or release for this test step. Next is [Step 40.4](PLAN.md#phase-40--recursive-support).
