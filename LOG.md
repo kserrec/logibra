@@ -6281,3 +6281,98 @@ The release tag stays on the tested sources. Phase 38 is complete.
   export and the report reproduced byte for byte. Updated the code
   graph. No inference changes or new long inference runs. Continued
   locally. Next is [Step 42.3](PLAN.md#phase-42--repeated-and-changed-requests).
+
+### Step 42.3
+
+- Froze the [phase checks](bench/performance/project-gates.md) and
+  [project trial](bench/performance/project-protocol.md) at
+  `895224b170570e30eeda90e4afb2ddf74f2c312f`. Verified release inputs
+  against 39.1. Built both with the locked OCaml 4.14.5 toolchain
+  plus three disposable variants for compiled program reuse and
+  tracing. During client preparation, OCaml could not resolve the
+  unqualified diagnostic field `kind` without a record type. Qualified
+  it with `Source_file`. The CLI replay sample put `fingerprint` and
+  `outcome` at the top level. Corrected the trial to read them there
+  before recording. No product, dependency, limit or installation
+  changes. Earlier protocols and recordings remain intact.
+- [41 cases](bench/performance/project/checks.jsonl) took 15.76 s.
+  Across five builds the 29 answers and 12 expected failures matched
+  with each private project fingerprint predicted independently.
+  Checked exact requests, proof bytes, paths, locations, error order,
+  work and byte cutoffs, stale approvals, edits in place and recovery.
+  The active opam package reported `dev` and its engine rejected
+  `embed` as unknown. Retained the failure. A private installation
+  from tag `v1.0.0` passed the roster example and the external OCaml
+  consumer. Both strict engines and the reuse build passed the example.
+  A separate export with the same reuse compiler ID passed 201 checks
+  across 15 release suites for rules, modules, projects, imports,
+  embedding, evidence and sessions.
+- The [phase comparison](bench/performance/project/review.jsonl)
+  took 269.86 s. Rechecked 53 frozen records, process controls,
+  29 distinct baseline and signed cases, all 296 histories and 6,528
+  events from 42.1, plus the 42.2 recordings offline. The holdout
+  covered eight new projects across four verdicts and 40 distinct
+  new edit histories. Of 320 additional graph questions, 313 had only
+  support and seven had neither sign. Both strict builds and the
+  fixture models agreed.
+- The [measurements](bench/performance/project/costs.jsonl) took
+  49.62 s for 648 launches after the long checks. On the middle
+  project, six full compilations fell to four per checked answer.
+  File reads, module parses and rule-field parses stayed the same.
+  Allocation fell 7.22% to 17.30%
+  across the seven projects. All wall and CPU comparisons exceeded
+  the 10% calibration limit. Six projects exceeded the 5% retained
+  heap margin. The largest went from 24,653 to 31,577 live words.
+  The prototype also changed project IDs and refused the original
+  pin. Keep the existing implementation. [Results and reproduction](bench/performance/project.md).
+- On a clean parent export built the two long tests with
+  `opam exec -- dune build --root . -j 3 test/test_oracle.exe test/test_differential.exe`.
+  Both [runs](bench/performance/project/gates.json) exited 0.
+  `test_oracle.exe -n 20000` took 2,877 s across seven groups.
+  Checked 85,731 rule steps and 1,805 relational proofs. Of 3,912
+  indirect refutations, 3,670 were exhaustive through size three
+  and 242 sampled. All 3,642 two-object cases were exhaustive.
+  The categorical check had 956 over cap. The passive guard excluded
+  8,832 cases. `test_differential.exe -mass -seed 420423` took
+  1,755 s for 884,000 trials across 18 groups with the established
+  exceptions, including 46 quoted-comment skips. No new divergence.
+- On another clean export, `opam exec -- dune runtest --root . -j 1 --force`
+  ran for 759 s alongside both long checks. The short-compound test in
+  `test_safe.ml` exceeded one CPU second at 1.052 s. This assertion
+  precedes the result check and randomized tests. Retained that failure
+  and registered [follow-up measurements](bench/performance/project-cpu.md).
+  With the unmodified Phase 41 diagnostic, all 96 calls returned the
+  expected work refusal. Three of 48 concurrent calls and one of 48
+  isolated calls exceeded a second. The isolated executable passed
+  all 16 checks. A separate copy setting the initial seed 390969926
+  exceeded the same CPU limit at 1.021 s. The incremental Dune rerun
+  without `--force` passed. All four runs completed the 102,000
+  adversarial inputs. The CPU issue stays open with both limits intact.
+- Independent review confirmed the counts and decision and identified
+  two gaps. The original CLI check allowed changes outside selected
+  fields, and unequal evidence after a same-path edit could reflect
+  provenance alone. Registered [additional checks](bench/performance/project-cli.md)
+  on the same builds. An initial direct question on the edited
+  project exited 1 for open. Successful proof replay exits 0. The
+  [recording](bench/performance/project/cli.jsonl) includes all 99
+  command outputs and three edit histories in 1.44 s. Exit status,
+  stdout and stderr matched exactly, including all 15 stale approvals.
+  Every build returned yes, open, yes, yes before the edit, after it,
+  on the held snapshot and after restoration. Work, fingerprints
+  and checked proofs matched fresh counterparts. Negative tests
+  truncate actual bytes because the 21 exported proofs have no
+  trailing whitespace. Reordered fields, extra diagnostics and
+  stale values for individual snapshot fields were also rejected.
+- The offline performance suite ran 184 tests in 63.507 s and
+  186 in 69.621 s with the two review additions. Ran both tests
+  in the skipped native selection class separately against 39.1
+  paired with the parent and with the prototype. All 18
+  [new tests](bench/performance/test_project_trial.py) passed in an
+  isolated export and the report reproduced byte for byte.
+  A fresh native run of `project_cli.py` reproduced the 41 cases,
+  all command responses and the 12 snapshot answers. Executable
+  hashes differed between build directories. The recorded compiler
+  identities and roster outcomes agreed. A second independent review
+  confirmed both gaps covered and found no material issues. Updated
+  the code graph. Local work only. Next is
+  [Step 43.1](PLAN.md#phase-43--numerical-and-other-procedures).

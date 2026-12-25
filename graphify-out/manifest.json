@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798226459.5310998,
-    "seen": 1798226497.3895586,
-    "ast_hash": "10405e1da3a3b97e95abb5e50684e647",
+    "mtime": 1798230306.5282133,
+    "seen": 1798230335.7284892,
+    "ast_hash": "20142e4bec9f33dadf6d76fbe4eaed38",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798226405.8923373,
-    "seen": 1798226497.3896437,
-    "ast_hash": "ad77d8e762a050fb8a5229dd2404480c",
+    "mtime": 1798229978.0075865,
+    "seen": 1798230335.7285638,
+    "ast_hash": "6c47ca23bc16ac4bfcf69def52a11782",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3748,6 +3748,90 @@
     "mtime": 1798226405.8273351,
     "seen": 1798226497.3954651,
     "ast_hash": "55e6c8acf7b2bbd9a1b0f4d91ce6493d",
+    "semantic_hash": ""
+  },
+  "bench/performance/project/gates.json": {
+    "mtime": 1798229718.9523475,
+    "seen": 1798230335.7006094,
+    "ast_hash": "1f48db06c92e1d3e601eda0eadb0bcf0",
+    "semantic_hash": ""
+  },
+  "bench/performance/project_builds.py": {
+    "mtime": 1798227001.9057143,
+    "seen": 1798230335.7006133,
+    "ast_hash": "1758814ce4f60f7441b9fe44bbfb51da",
+    "semantic_hash": ""
+  },
+  "bench/performance/project_cases.py": {
+    "mtime": 1798227142.2739024,
+    "seen": 1798230335.7006161,
+    "ast_hash": "b9e4544d0da940fb9def3f84f9035402",
+    "semantic_hash": ""
+  },
+  "bench/performance/project_cli.py": {
+    "mtime": 1798230151.9103112,
+    "seen": 1798230335.7006187,
+    "ast_hash": "1f20192a459f467d1dd68c8e0834a51f",
+    "semantic_hash": ""
+  },
+  "bench/performance/project_edit.ml": {
+    "mtime": 1798230135.3422275,
+    "seen": 1798230335.7006214,
+    "ast_hash": "6fb9ce808ff520e7cbd84ef9fe5b30ea",
+    "semantic_hash": ""
+  },
+  "bench/performance/project_probe.ml": {
+    "mtime": 1798227001.7817113,
+    "seen": 1798230335.7006235,
+    "ast_hash": "742e51d9cd08a8fd7c5f42dab3054595",
+    "semantic_hash": ""
+  },
+  "bench/performance/project_report.py": {
+    "mtime": 1798229837.4703052,
+    "seen": 1798230335.7006261,
+    "ast_hash": "f935c1b9dce7f9bbc87452df4836a0fd",
+    "semantic_hash": ""
+  },
+  "bench/performance/project_trial.py": {
+    "mtime": 1798227279.169879,
+    "seen": 1798230335.7006285,
+    "ast_hash": "21717bb9a25d55e5ca77ee580be03fed",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_project_trial.py": {
+    "mtime": 1798230191.311521,
+    "seen": 1798230335.7038138,
+    "ast_hash": "9ceb1b8ab26d176f655689e4299a4abb",
+    "semantic_hash": ""
+  },
+  "bench/performance/project-cli.md": {
+    "mtime": 1798230135.218227,
+    "seen": 1798230335.7326982,
+    "ast_hash": "adb96d9d3dde320e4c8c59e63b10eed2",
+    "semantic_hash": ""
+  },
+  "bench/performance/project-cpu.md": {
+    "mtime": 1798227982.2332568,
+    "seen": 1798230335.7327018,
+    "ast_hash": "3effc0422012dd4ee38b10332cd81e05",
+    "semantic_hash": ""
+  },
+  "bench/performance/project-gates.md": {
+    "mtime": 1798226691.0229244,
+    "seen": 1798230335.7327044,
+    "ast_hash": "65779be0b5eedf84ea7d9d9b0ecaa9c5",
+    "semantic_hash": ""
+  },
+  "bench/performance/project-protocol.md": {
+    "mtime": 1798226825.5544455,
+    "seen": 1798230335.7327075,
+    "ast_hash": "9937e511c9d95edfbc53f39584e51a0a",
+    "semantic_hash": ""
+  },
+  "bench/performance/project.md": {
+    "mtime": 1798230216.138661,
+    "seen": 1798230335.7327101,
+    "ast_hash": "aa87f21a1989a63353911a7972d9fb62",
     "semantic_hash": ""
   }
 }

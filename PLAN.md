@@ -137,15 +137,17 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Steps 42.1 and 42.2 are complete locally.** The [application histories](bench/performance/history.md)
+**Phase 42 is complete locally.** The [application histories](bench/performance/history.md)
 matched fresh evaluation across 6,528 events. Exact repeats reused all
 rule passes. Across changed histories, 8,432 reevaluated passes after
 a changed read had a saved counterpart. The four measured edits
 allocated more than fresh evaluation of their destinations.
 [Selective reuse](bench/performance/suffix.md) recovered 3,072 passes,
-only 200 of which still had body reads. No confirmed speedup.
-Kept the current cache. Next is
-[Step 42.3](#phase-42--repeated-and-changed-requests).
+only 200 of which still had body reads. [Reusing a compiled project](bench/performance/project.md)
+cut allocation per checked answer by 7.22% to 17.30% but increased
+live words by up to 28.09%. Neither experiment established a speedup.
+Both changed compiler identity. Keep the current implementation.
+Next is [Step 43.1](#phase-43--numerical-and-other-procedures).
 
 **Phase 41 is complete on the feature branch.** The [signed catalog measurements](bench/performance/signed.md)
 put 73.33% of scan CPU in preparation on conflict 64 and 1.32% on
@@ -1953,11 +1955,14 @@ short-compound CPU overrun. Preserve the protocols, recordings, work
 prices and release behavior. Resolve findings in the review tools.
 [Findings](bench/performance/phase41-review.md) and [checks](LOG.md#step-416a).
 
-**Deferred CPU investigation.** All 96 short-compound searches
+**Deferred CPU investigation.** All 96 Phase 41 short-compound searches
 returned the expected work refusal. Six of 48 concurrent probes and
-none of 48 isolated probes exceeded the one-second check. The cause
-remains open. Profile the third and fourth searches on isolated and
-busy hosts before considering a kernel change. Keep both limits.
+none of 48 isolated probes exceeded the one-second check. In the
+[Phase 42 repeat](bench/performance/project.md#phase-42-review), three
+of 48 concurrent and one of 48 isolated calls exceeded a second.
+All 96 returned the expected refusal. The cause remains open.
+Profile the third and fourth searches on isolated and busy hosts
+before considering a kernel change. Keep both limits.
 
 ### Phase 42 — Repeated and changed requests
 
@@ -1984,7 +1989,10 @@ Use forced key collisions and `test/test_session_history.ml`. Require
 bounded revision-local storage, independent clients, atomic rollback,
 same paid work and fresh proof. Reject gains limited to exact repeats.
 
-**42.3 · Avoid repeated project preparation. NEXT.** Measure
+**42.3 · Avoid repeated project preparation. ✅ COMPLETE (local).**
+[Protocol](bench/performance/project-protocol.md),
+[results and phase review](bench/performance/project.md) and
+[checks](LOG.md#step-423). Measure
 `project_build.ml`, `module_link.ml` and `data_import.ml` on relocated
 projects, shared imports, one edited file, changed data and CSV/JSON
 pairs. Prototype sharing immutable work within a request if material.
@@ -1995,7 +2003,7 @@ hidden filesystem cache or delayed error. Review Phase 42.
 
 ### Phase 43 — Numerical and other procedures
 
-**43.1 · Locate region growth.** From 40.1 profile
+**43.1 · Locate region growth. NEXT.** From 40.1 profile
 `counting_decision.ml` and `region_automaton.ml` with the two-bound
 and credential grids, repeated constraints and exact infeasibility.
 Separate matrix generation, reduction, branching, reconstruction and

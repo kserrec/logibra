@@ -1,0 +1,717 @@
+{
+  "commit": "895224b170570e30eeda90e4afb2ddf74f2c312f",
+  "probe": "1e593ca5aa4a1d16e7520d69e7e3475ac5c0c5fbeeb53de70f6962d023503837",
+  "protocol": {
+    "project-gates.md": "bb73fce39c82e444464075081867087bb93af78c88ba3f128470094481ddabb8",
+    "project-cpu.md": "f48d56d83804bfa6c68a2ef87d9631670617a28c2cc000f55508cfedac18718a"
+  },
+  "checks": [
+    {
+      "run": "oracle",
+      "exit": 0,
+      "seconds": 2877,
+      "output": [
+        "oracle suites: 20000 iterations each",
+        "✓ categorical exactness: 0 failures (5111/20000 valid, all checked through size 4, 19044 full bound, 956 over cap, 60.9s)",
+        "✓ rule-step soundness: 0 failures (85731 steps checked, 1415.6s)",
+        "✓ relational derivation soundness: 0 failures (1805 proofs found in 20000 tries, 448.1s)",
+        "✓ passive equivalence: 0 failures (21127 equivalences, 8832 guarded off, 295.0s)",
+        "✓ indirect-proof soundness: 0 failures (3912 refutations in 20000 tries, 3670 exhaustive through size 3, 242 sampled, 0 refused, 562.8s)",
+        "✓ statement-model agreement: 0 failures (82362 evals, 20000 equivalences checked, 0.9s)",
+        "✓ two-object indirect proofs: 0 failures (3642 refutations in 20000 tries, 3642 exhaustive through size 2, 0 sampled, 0 refused, 92.8s)",
+        "total 2876.2s"
+      ]
+    },
+    {
+      "run": "differential",
+      "exit": 0,
+      "seconds": 1755,
+      "output": [
+        "random seed: 420423",
+        "witness scope: 4 counterexamples, 1 unsafe consistency proof, 3 matching proofs",
+        "singleton coverage: 5 divergences, 5 matching controls",
+        "numerical query: 1 checked refutation difference, 4 controls",
+        "description: 1 quantified refusal, 1 ordinary agreement",
+        "corpus gate: 604 distinct strings, 2374 checks, 0 disagreements",
+        " generated  error   fail   pass /  total     time test name",
+        "[✓] 100000      0      0 100000 / 100000   102.3s differential: printers and parsers agree on generated ASTs",
+        "[✓] 100000      0      0 100000 / 100000    60.7s differential: parse outcomes agree on random token strings",
+        "[✓] 100000      0      0 100000 / 100000   300.8s differential: inference core A agrees on generated props",
+        "[✓] 100000      0      0 100000 / 100000   101.9s differential: checkArgument/checkInconsistent agree on categorical arguments",
+        "[✓]  20000      0      0  20000 /  20000   303.5s differential: derive proofs agree line-for-line",
+        "[✓] 100000      0      0 100000 / 100000    20.5s differential: passives agree (prop, guard verdict, swap index)",
+        "[✓]   5000      0      0   5000 /   5000   357.1s differential: checkArgument agrees on relational arguments (full records, maxLines 60)",
+        "[✓]  30000      0      0  30000 /  30000    28.0s differential: parseProgram agrees on random program sources",
+        "[✓]  10000      0      0  10000 /  10000    48.9s differential: queryTerm answers agree (content and order)",
+        "[✓]  25000      0      0  25000 /  25000    16.2s differential: queryProp three-way verdicts agree (with support)",
+        "[✓]  10000      0      0  10000 /  10000   104.4s differential: checkProgramConsistency agrees (atomic + relational)",
+        "[✓]  30000      0      0  30000 /  30000    18.6s differential: equivalents + decideEquivalence agree",
+        "[✓] 100000      0      0 100000 / 100000    28.7s differential: the numerical decision agrees (full decision records)",
+        "[✓] 100000      0      0 100000 / 100000    59.9s differential: readProp/readTerm strings agree byte-for-byte",
+        "[✓]  10000      0      0  10000 /  10000    22.8s differential: explainProof narrations agree",
+        "[✓]  20000      0      0  20000 /  20000    47.7s differential: checkArgument agrees on arbitrary shapes (errors compared too)",
+        "[✓]   4000      0      0   4000 /   4000   123.3s differential: checkArgument agrees on arbitrary *valid* shapes (full records)",
+        "[✓]  20000      0      0  20000 /  20000     5.4s differential: consistency-proof narrations agree (fact lines)",
+        "================================================================================",
+        "success (ran 18 tests)",
+        "generated witness scope differences replayed: 1",
+        "generated joint singleton proofs confirmed: 9",
+        "arbitrary shapes: 96 decided identically, 19904 rejected identically",
+        "arbitrary valid shapes: 2431 decided identically, 1235 rejected identically",
+        "consistency narrations: 4170 proofs narrated",
+        "parseProgram: 46 sources skipped (quoted-comment deviation)",
+        "rendering exemptions: corpus 7 readProp + 1 readTerm; random 64020 readProp + 38932 readTerm + 147 explainProof, against 36213 + 61157 + 24023 compared byte-for-byte",
+        "deviations reached: 56424 compound-term, 1986 level-on-relation, 3382 comma-boundary",
+        "numerical abstentions normalized (PLAN 5.3): 62933",
+        "quoted display-control refusals normalized: 5382",
+        "core-0.1 divergences reached: 2555 level-blocked fixed orientations, 130 premise-free explanations, 334 recursively nested levels",
+        "  exempted from the corpus: readProp +(+A^2+B)+C",
+        "  exempted from the corpus: readProp −(+A+(+B+C))+D",
+        "  exempted from the corpus: readProp −(+C+(+B+A))+D",
+        "  exempted from the corpus: readProp −(+White+Horse)+Gentle",
+        "  exempted from the corpus: readProp −(Head+Horse)+(Head+Animal)",
+        "  exempted from the corpus: readProp −(Head+Horse)+(Head+Horse)",
+        "  exempted from the corpus: readProp −S+(+A+B)",
+        "  exempted from the corpus: readTerm (+Rich−Happy)"
+      ]
+    }
+  ],
+  "suite": [
+    {
+      "run": "runtest",
+      "exit": 1,
+      "seconds": 759,
+      "output": [
+        "random seed: 100967764",
+        "random seed: 272681086",
+        "random seed: 324371943",
+        "random seed: 491424156",
+        "safe contract: 15 passed, 1 failed",
+        "random seed: 390969926",
+        "success (ran 6 tests)",
+        "adversarial inputs: 102000, slowest 0.032s CPU on 37914 bytes",
+        "✗ repeated comparisons of short compound lines remain bounded",
+        "  Failure(\"comparison search used 1.052s CPU\")",
+        "Evidence: 79 passed, 0 failed",
+        "cli boundary: 409 checks passed",
+        "tfl command tests: 78 passed, 0 failed",
+        "editor protocol: 30 passed, 0 failed"
+      ]
+    },
+    {
+      "run": "safe",
+      "exit": 0,
+      "seconds": 35,
+      "output": [
+        "safe contract: 16 passed, 0 failed",
+        "random seed: 478832652",
+        "success (ran 6 tests)",
+        "adversarial inputs: 102000, slowest 0.030s CPU on 27984 bytes"
+      ]
+    },
+    {
+      "run": "seeded",
+      "exit": 1,
+      "seconds": 36,
+      "output": [
+        "random seed: 390969926",
+        "safe contract: 15 passed, 1 failed",
+        "success (ran 6 tests)",
+        "adversarial inputs: 102000, slowest 0.030s CPU on 29946 bytes",
+        "✗ repeated comparisons of short compound lines remain bounded",
+        "  Failure(\"comparison search used 1.021s CPU\")"
+      ]
+    },
+    {
+      "run": "rerun",
+      "exit": 0,
+      "seconds": 23,
+      "output": [
+        "safe contract: 16 passed, 0 failed",
+        "random seed: 49150783",
+        "success (ran 6 tests)",
+        "adversarial inputs: 102000, slowest 0.021s CPU on 37202 bytes"
+      ]
+    }
+  ],
+  "concurrent": [
+    [
+      1,
+      1,
+      0.313425,
+      true
+    ],
+    [
+      1,
+      2,
+      0.212369,
+      true
+    ],
+    [
+      1,
+      3,
+      0.965681,
+      true
+    ],
+    [
+      1,
+      4,
+      0.968842,
+      true
+    ],
+    [
+      2,
+      1,
+      0.332543,
+      true
+    ],
+    [
+      2,
+      2,
+      0.209277,
+      true
+    ],
+    [
+      2,
+      3,
+      0.983495,
+      true
+    ],
+    [
+      2,
+      4,
+      0.993574,
+      true
+    ],
+    [
+      3,
+      1,
+      0.326938,
+      true
+    ],
+    [
+      3,
+      2,
+      0.199171,
+      true
+    ],
+    [
+      3,
+      3,
+      0.989415,
+      true
+    ],
+    [
+      3,
+      4,
+      0.970928,
+      true
+    ],
+    [
+      4,
+      1,
+      0.320986,
+      true
+    ],
+    [
+      4,
+      2,
+      0.229908,
+      true
+    ],
+    [
+      4,
+      3,
+      0.971524,
+      true
+    ],
+    [
+      4,
+      4,
+      0.960908,
+      true
+    ],
+    [
+      5,
+      1,
+      0.307736,
+      true
+    ],
+    [
+      5,
+      2,
+      0.215576,
+      true
+    ],
+    [
+      5,
+      3,
+      1.022386,
+      true
+    ],
+    [
+      5,
+      4,
+      0.98997,
+      true
+    ],
+    [
+      6,
+      1,
+      0.332208,
+      true
+    ],
+    [
+      6,
+      2,
+      0.214334,
+      true
+    ],
+    [
+      6,
+      3,
+      0.964329,
+      true
+    ],
+    [
+      6,
+      4,
+      1.000631,
+      true
+    ],
+    [
+      7,
+      1,
+      0.309316,
+      true
+    ],
+    [
+      7,
+      2,
+      0.198758,
+      true
+    ],
+    [
+      7,
+      3,
+      0.989786,
+      true
+    ],
+    [
+      7,
+      4,
+      0.914306,
+      true
+    ],
+    [
+      8,
+      1,
+      0.315328,
+      true
+    ],
+    [
+      8,
+      2,
+      0.240481,
+      true
+    ],
+    [
+      8,
+      3,
+      0.963671,
+      true
+    ],
+    [
+      8,
+      4,
+      1.018884,
+      true
+    ],
+    [
+      9,
+      1,
+      0.317601,
+      true
+    ],
+    [
+      9,
+      2,
+      0.20803,
+      true
+    ],
+    [
+      9,
+      3,
+      0.974943,
+      true
+    ],
+    [
+      9,
+      4,
+      0.986331,
+      true
+    ],
+    [
+      10,
+      1,
+      0.33042,
+      true
+    ],
+    [
+      10,
+      2,
+      0.201464,
+      true
+    ],
+    [
+      10,
+      3,
+      0.890859,
+      true
+    ],
+    [
+      10,
+      4,
+      0.890809,
+      true
+    ],
+    [
+      11,
+      1,
+      0.29407,
+      true
+    ],
+    [
+      11,
+      2,
+      0.201987,
+      true
+    ],
+    [
+      11,
+      3,
+      0.977413,
+      true
+    ],
+    [
+      11,
+      4,
+      0.950317,
+      true
+    ],
+    [
+      12,
+      1,
+      0.301781,
+      true
+    ],
+    [
+      12,
+      2,
+      0.189096,
+      true
+    ],
+    [
+      12,
+      3,
+      0.8665,
+      true
+    ],
+    [
+      12,
+      4,
+      0.881481,
+      true
+    ]
+  ],
+  "alone": [
+    [
+      1,
+      1,
+      0.200676,
+      true
+    ],
+    [
+      1,
+      2,
+      0.205539,
+      true
+    ],
+    [
+      1,
+      3,
+      0.844212,
+      true
+    ],
+    [
+      1,
+      4,
+      0.799789,
+      true
+    ],
+    [
+      2,
+      1,
+      0.218165,
+      true
+    ],
+    [
+      2,
+      2,
+      0.171302,
+      true
+    ],
+    [
+      2,
+      3,
+      0.891541,
+      true
+    ],
+    [
+      2,
+      4,
+      0.784507,
+      true
+    ],
+    [
+      3,
+      1,
+      0.273291,
+      true
+    ],
+    [
+      3,
+      2,
+      0.191899,
+      true
+    ],
+    [
+      3,
+      3,
+      0.905158,
+      true
+    ],
+    [
+      3,
+      4,
+      0.917234,
+      true
+    ],
+    [
+      4,
+      1,
+      0.291446,
+      true
+    ],
+    [
+      4,
+      2,
+      0.1765,
+      true
+    ],
+    [
+      4,
+      3,
+      0.722523,
+      true
+    ],
+    [
+      4,
+      4,
+      0.645404,
+      true
+    ],
+    [
+      5,
+      1,
+      0.212368,
+      true
+    ],
+    [
+      5,
+      2,
+      0.153777,
+      true
+    ],
+    [
+      5,
+      3,
+      0.99296,
+      true
+    ],
+    [
+      5,
+      4,
+      0.849068,
+      true
+    ],
+    [
+      6,
+      1,
+      0.366144,
+      true
+    ],
+    [
+      6,
+      2,
+      0.193619,
+      true
+    ],
+    [
+      6,
+      3,
+      0.917566,
+      true
+    ],
+    [
+      6,
+      4,
+      0.892601,
+      true
+    ],
+    [
+      7,
+      1,
+      0.229137,
+      true
+    ],
+    [
+      7,
+      2,
+      0.200582,
+      true
+    ],
+    [
+      7,
+      3,
+      0.653635,
+      true
+    ],
+    [
+      7,
+      4,
+      0.810256,
+      true
+    ],
+    [
+      8,
+      1,
+      0.336127,
+      true
+    ],
+    [
+      8,
+      2,
+      0.233076,
+      true
+    ],
+    [
+      8,
+      3,
+      0.950479,
+      true
+    ],
+    [
+      8,
+      4,
+      0.985557,
+      true
+    ],
+    [
+      9,
+      1,
+      0.317916,
+      true
+    ],
+    [
+      9,
+      2,
+      0.200801,
+      true
+    ],
+    [
+      9,
+      3,
+      1.026619,
+      true
+    ],
+    [
+      9,
+      4,
+      0.968687,
+      true
+    ],
+    [
+      10,
+      1,
+      0.323934,
+      true
+    ],
+    [
+      10,
+      2,
+      0.179698,
+      true
+    ],
+    [
+      10,
+      3,
+      0.767233,
+      true
+    ],
+    [
+      10,
+      4,
+      0.719467,
+      true
+    ],
+    [
+      11,
+      1,
+      0.257179,
+      true
+    ],
+    [
+      11,
+      2,
+      0.154646,
+      true
+    ],
+    [
+      11,
+      3,
+      0.835022,
+      true
+    ],
+    [
+      11,
+      4,
+      0.667147,
+      true
+    ],
+    [
+      12,
+      1,
+      0.253854,
+      true
+    ],
+    [
+      12,
+      2,
+      0.182319,
+      true
+    ],
+    [
+      12,
+      3,
+      0.710987,
+      true
+    ],
+    [
+      12,
+      4,
+      0.606346,
+      true
+    ]
+  ]
+}
