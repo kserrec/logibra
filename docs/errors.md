@@ -2,8 +2,11 @@
 
 A process exit code alone cannot tell you whether a claim is false.
 For a one-shot `tfl --json` request, capture stdout and the process status
-even on failure. Require a complete UTF-8 object, the expected schema and
-operation, and a matching `exit_status`. Check `ok` before reading the
+even on failure. Require a complete UTF-8 object, the expected schema
+and a matching `exit_status`. On success require the requested operation.
+On failure read `errors`. The outer command handler can return
+`"operation":"command"` for usage errors, timeouts, cancellation,
+oversized replies and internal failures. Check `ok` before reading the
 operation's result. A successful test, evidence export or replay says
 that the operation succeeded. Read the actual assertion or outcome too.
 
@@ -33,7 +36,7 @@ membership fact. With only that change Ada's membership is open.
 | Symptom | Response |
 |---|---|
 | Usage, file or project error | Check the exact argument order, case-sensitive suffix, UTF-8 encoding and project root. Resolve an import from its importing file. |
-| Lexical or syntactic error | Read the diagnostic span. Lines and columns start at one. Offsets count Unicode code points from zero. The end is exclusive. The [editor](editor.md) uses its own negotiated positions. |
+| Lexical or syntactic error | Read the diagnostic span. Lines and columns start at one. Offsets count Unicode code points from zero. The end is exclusive. The [editor](editor.md) uses zero-based UTF-16 positions. |
 | Unknown name or private symbol | Check declarations, stars, qualifiers and exports. Never infer a negative fact from a missing name. |
 | `outside_fragment` | Inspect every premise, rule and the question against the chosen method. Do not discard a premise or substitute a finite universe silently. |
 | `resource_limit` or `incomplete_search` | Check the [specific ceilings](operational-safety.md). Lowered limits can be raised to their maxima. A bounded miss stays unresolved. A fresh scan must account for every skipped name. |

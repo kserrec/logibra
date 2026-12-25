@@ -66,6 +66,13 @@ license is in `LICENSE`. Linked components have notices in `licenses/`.
 For source-only links and developer commands in the guides, use the
 matching revision of [the repository](https://github.com/kserrec/logibra).
 
+## Build and test from source
+
+Use the [source build instructions](../README.md#build-and-test-from-source)
+for the matching commit when compiling OCaml clients or running live
+comparisons. The offline comparison check always uses the bundled
+executable, even if another `tfl` appears on PATH.
+
 ## Uninstall
 
 After closing the programs, remove only the three copies you installed.

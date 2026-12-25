@@ -72,7 +72,11 @@ replay() {
 replay "$HOME/records" 96
 replay test/evidence-v1.records 52
 if [[ ${3:-} == comparisons ]] || command -v python3 > /dev/null; then
-    sh checks/compare.sh
+    # The archive must work directly, even with an unrelated tfl on PATH.
+    mkdir "$HOME/other"
+    printf '#!/bin/sh\nexit 99\n' > "$HOME/other/tfl"
+    chmod 755 "$HOME/other/tfl"
+    PATH="$HOME/other:$PATH" sh checks/compare.sh
 fi
 sha256sum --quiet -c SHA256SUMS
 cd "$HOME"

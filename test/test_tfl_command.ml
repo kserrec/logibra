@@ -486,6 +486,7 @@ let () =
               let reply=event session in
               let status,err=stop_session session in
               check (status=3 && err="" && member "ok" reply=`Bool false &&
+                     member "operation" reply=`String "command" &&
                      member "status" reply=`String "incomplete-search" &&
                      member "outcome" reply=`Null &&
                      (member "errors" reply |> index 0 |> member "class")=`String reason)

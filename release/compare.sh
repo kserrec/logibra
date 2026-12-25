@@ -6,7 +6,7 @@ work=$(mktemp -d)
 trap 'unlink "$work/result" 2>/dev/null || true; rmdir "$work"' EXIT
 trial="$root/checks/trial"
 native="$root/checks/native"
-python3 -ESB bench/trials/run.py --recorded --trial "$trial" --tfl "$(command -v tfl)"
+python3 -ESB bench/trials/run.py --recorded --trial "$trial" --tfl "$root/bin/tfl"
 python3 -ESB bench/trials/test_trials.py
 python3 -ESB bench/compare/audit.py "$native" "$trial" > "$work/result"
 cmp "$work/result" bench/compare/results/audit.json

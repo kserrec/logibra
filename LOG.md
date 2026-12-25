@@ -4851,3 +4851,19 @@ SH
   runtime with SQLite for the comparison checks. All recorded checks
   passed. The normal-install CI job also builds and tests the bundle.
   Step 38.4 will check the actual candidate revision. No tag or upload.
+
+### Step 38.4 review
+
+- An independent review of `abc30cb` found two packaging faults.
+  The comparison script looked up `tfl` on PATH. It could miss the command
+  or test an unrelated installation. The bundle now selects its own
+  executable, tested with a competing command first on PATH. The manual
+  conversion skipped same-directory examples and the byte-preserved
+  benchmark reports. We counted 28 unresolved references in those guides.
+  Package the cited sources and check local links and heading targets
+  during assembly. A second archive check found zero unresolved links.
+- The reviewer also identified an omission in the error guide. Usage
+  errors and supervised stops can report the outer operation `command`.
+  Reproduced both, documented the envelope and checked timeout and
+  cancellation in the CLI suite. All 75 tests passed. The revised
+  archive passed both isolated installations and all comparison checks.

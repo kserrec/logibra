@@ -95,7 +95,26 @@ def link_sources(content, commit):
         chunks = content[name].decode().split("```")
         for i in range(0, len(chunks), 2):
             chunks[i] = re.sub(r"\]\(([^()\s]+)\)", link, chunks[i])
-        content[name] = ("```").join(chunks).encode()
+        content[name] = "```".join(chunks).encode()
+
+
+def check_links(content):
+    # Only ordinary inline Markdown links outside code blocks. TFL also
+    # contains ](, e.g. a bracketed claim followed by a parenthesized term.
+    pages = {name: "\n".join(data.decode().split("```")[::2])
+             for name, data in content.items() if name.endswith(".md")}
+    for name, page in pages.items():
+        for dest in re.findall(r"\]\(([^()\s]+)\)", page):
+            path, _, anchor = dest.partition("#")
+            if ":" in path or (path and "/" not in path and "." not in path):
+                continue
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(name), path)) if path else name
+            if target not in content:
+                raise ValueError(f"missing bundle link in {name}: {dest}")
+            if anchor and target in pages:
+                titles = re.findall(r"^#+ (.+)$", pages[target], re.M)
+                if anchor not in {re.sub(r"[^\w -]", "", h.lower()).replace(" ", "-") for h in titles}:
+                    raise ValueError(f"missing bundle section in {name}: {dest}")
 
 
 def package(src, files, commit, versions):
@@ -113,14 +132,16 @@ def package(src, files, commit, versions):
         content[name] = binary.read_bytes()
     for name in files:
         if (name in ("LICENSE", "CHANGELOG.md", "logibra.opam.locked", "docs/evidence-v1.txt",
-                     "test/evidence-v1.records", "data/conformance/core-0.1.json")
+                     "test/evidence-v1.records", "data/conformance/core-0.1.json",
+                     "lib/tfl/support.ml", "lib/tfl/runtime.ml", "docs/test-audit-trials.md")
                 or name in ["docs/" + guide + ".md" for guide in GUIDES]
-                or name.startswith("examples/") and name.endswith((".tfl", ".json", ".jsonl", ".csv", ".py", ".md"))
-                or name.startswith("bench/") and name.endswith((".json", ".py", ".md", ".rkt", ".txt"))):
+                or name.startswith("examples/") and name.endswith((".tfl", ".json", ".jsonl", ".csv", ".py", ".md", ".ml"))
+                or name.startswith("bench/") and name.endswith((".json", ".py", ".md", ".rkt", ".txt", ".ml"))):
             content[name] = (src / name).read_bytes()
     content["checks/compare.sh"] = (src / "release/compare.sh").read_bytes()
     content["README.md"] = (src / "release/README.md").read_bytes().replace(b"](../", b"](")
     link_sources(content, commit)
+    check_links(content)
     doc = Path(output("opam", "var", "doc"))
     for pkg in ("ocaml", "yojson", "digestif", "eqaf"):
         license_file = doc / pkg / ("LICENSE" if pkg == "ocaml" else "LICENSE.md")
