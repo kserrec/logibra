@@ -5952,3 +5952,67 @@ The release tag stays on the tested sources. Phase 38 is complete.
   for byte. Updated the code graph. No shipping edits, dependency
   changes, historical revisions, long inference gates, push or release.
   Next is [Step 41.5](PLAN.md#phase-41--signed-catalogs-and-evidence).
+
+### Step 41.5
+
+- Started on `feature/project-fingerprints` at
+  `8ca542ff87133405d1c3c0e67a4a1bbce905a9d0`. Wrote the
+  [protocol](bench/performance/checker-protocol.md) before measuring.
+  See the [report](bench/performance/checker.md) for decisions, limits
+  and commands. Built 39.1, the parent, a private checker and two
+  diagnostic builds under the locked switch. Kept the producer and
+  public interfaces intact. Verified the generated codec, schema,
+  project identities, foreign approval refusal and process controls.
+  The prototype's fingerprint starts with `2c798f03` and differs
+  from the ordinary builds.
+- The [prototype](bench/performance/checker_base.ml) saves one freshly
+  verified base certificate and its exact debit order per signed
+  reconstruction. A hit requires the same premises, equal vocabulary
+  and certificate, no assumption, and a complete debit log. Five
+  intentional guard omissions failed direct tests. The
+  [control series](bench/performance/checker/controls.jsonl) matched
+  53 frozen records, 64 interleaved small programs and all 23 signed
+  results from 41.1, including four partial scans. Tested twelve
+  adjacent allowances around the first repeated check and first row
+  on consistent and inconsistent inputs. Rejected fourteen edited
+  records before and after production. Across 23 signed traces
+  371 hits left 29 direct base checks. All 598 searches and 196
+  assumed checks remained. The ordered streams of 10,265,133 debit
+  attempts matched. Observed no retained debit array after return.
+- On the [primary blocks](bench/performance/checker/blocks.jsonl),
+  replay CPU fell by 17.52% and 17.17% on people 32. Allocation
+  fell by 9.88%. Replay wall time was inconclusive at 10.18%
+  calibration noise. Full wall time fell by 12.18% and 10.79%.
+  [Secondary observations](bench/performance/checker/grid.jsonl)
+  flagged timing increases above 5% on 15 of 22 cases, including
+  conflict 64 and people 128. The latter exceeded the 16,384-entry
+  debit log and fell back to direct checks. These warnings remain
+  unresolved. Keep this private and use the original checker going
+  forward.
+- Ran `opam exec -- dune runtest --root . --profile release -j 3 --force`
+  on each ordinary export and the prototype for evidence, signed,
+  binding, model index and support tests. All 160 checks passed on
+  each, including [three new cases](bench/performance/checker_cases.ml)
+  inserted in the disposable evidence suites to preserve the
+  sources pinned by Step 41.4. The offline suite reported 109 tests
+  with one native class skipped. Both selections passed separately.
+  The [reader](bench/performance/checker_report.py) initially read
+  load from a final sample on a truncated series. Check completion
+  first and exercise missing, failed and malformed trailers.
+- Independent review confirmed the primary numbers, warnings and
+  trace totals. It found that fresh recordings could assign a
+  diagnostic probe to the timed prototype by editing both header
+  and sample labels. It also found that interruption before checksum
+  creation could hide the incomplete-run diagnostic. Reproduced
+  both cases. Reject reuse of an executable digest across compiler
+  identities and check completion on disk before the checksum.
+  All eleven [new tests](bench/performance/test_checker.py) passed
+  in an isolated export and the offline summary matched byte for byte.
+  A follow-up exchange of the two known probe digests preserved
+  uniqueness. Bound archived executable identities to their compilers
+  using the pinned controls. Independent recheck confirmed rejection
+  of coordinated swaps in all three series. Offline checks cannot
+  establish the provenance of previously unseen binaries. Updated
+  the code graph. No installed code, earlier results, dependencies,
+  public limits or approvals changed. No long inference gates, push
+  or release. Next is [Step 41.6](PLAN.md#phase-41--signed-catalogs-and-evidence).

@@ -147,7 +147,10 @@ at identical work and proof bytes. Its compiler ID differs. The
 but changed equality and hash-table lookups on compiled objects.
 Reject that variant. The [replay breakdown](bench/performance/replay.md)
 put 96.59% of replay CPU in semantic verification on people 64 and
-52.62% in proof decoding on conflict 128. Next is [Step 41.5](#phase-41--signed-catalogs-and-evidence).
+52.62% in proof decoding on conflict 128. [Reusing a checked base](bench/performance/checker.md)
+reduced replay CPU on people 32 by 17.52% and 17.17% in two orders.
+Keep the experiment private given adverse timing signals on 15 other
+cases and a different compiler ID. Next is [Step 41.6](#phase-41--signed-catalogs-and-evidence).
 
 **Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
@@ -1905,7 +1908,9 @@ bytes. Require bidirectional replay and re-export, expected-request
 checks, edited valid structures and exact byte, traversal and work
 transitions. Reject a test that accepts substituted evidence.
 
-**41.5 · Reduce checker repetition. NEXT.** At the measured 41.4 hotspot
+**41.5 · Reduce checker repetition. ✅ COMPLETE (local, private).**
+[Results](bench/performance/checker.md) and [checks](LOG.md#step-415).
+At the measured 41.4 hotspot
 prototype sharing scoped to a single independent verification. Compare
 uncached replay, including wrong parents, swapped bindings, repeated
 subproofs and contradictory assumptions in `test/test_evidence.ml`.
@@ -1913,7 +1918,7 @@ Require the same charge order and full checks irrespective of producer
 state or claimed work. Measure checked nodes, retention and round-trip
 cost. Reject keys lacking exact context or evidence equality.
 
-**41.6 · Reduce codec intermediates.** Compare a bounded streaming or
+**41.6 · Reduce codec intermediates. NEXT.** Compare a bounded streaming or
 direct buffer path at the largest allocation site in 41.4 against the
 existing direct hashing and writer. Test malformed lengths, UTF-8,
 depth, truncation, noncanonical input and rejection precedence. Require
