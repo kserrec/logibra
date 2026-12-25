@@ -8,7 +8,8 @@ the program language. Its [runtime schema](runtime-api.md) separately
 versions the transport. The checked `ask` operation selects `atomic-0.1`.
 The [signed commands](command-line.md#signed-class-commands) select
 `signed-terms-0.1` for an individual request over the same syntax.
-There is no profile directive, option or general binder in the current parser.
+The core parser has no profile directive or general binder. [Modules](modules.md)
+use a separate host grammar.
 
 ## What the sources establish
 
@@ -77,7 +78,7 @@ A search interruption supplies neither.
 | Ground query | Check the question first. A success returns yes immediately. P/Z checks the exact denial after a miss. A numerical retry requires a level-zero question and an eligible denial. Relational search already tried both sides on a miss. | At most one support. A complete atomic unknown establishes countermodels in both directions. An incomplete unknown makes no such guarantee. From `±a*+P` and `±a*−P`, the legacy query even answers yes to `+Z+Z`. Use consistency separately. |
 | Checked ground question | Restrict to atomic-0.1 in the compiled vocabulary. Check K first, then K with the denial and K with the question. | Retain a model or refutation for every completed check. A premise conflict prevents either follow-up. Report open only with two countermodels. Withhold the result on any refusal. |
 | Description | Require level zero throughout the program and [lookup term](core-language.md#102-term-description-query). Saturate via IN, Contrap, Simp and DON. Keep relevant orientations, filter by bounded unary implication and sort. | Each answer has a derivation. The set is always incomplete. It does not enumerate bindings or decide that a term has no other properties. |
-| Equivalence | Reject numerical inputs. For eligible statements try a one-world truth table. Otherwise search immediate rewrites from the left input. | The truth table decides this one-world meaning. Rewriting is marked incomplete even on success. A path witnesses equivalence. A miss carries no evidence. No class-model equivalence operation is exposed. |
+| Equivalence | Reject numerical inputs. For eligible statements try a one-world truth table. Otherwise search immediate rewrites from the left input. | The truth table decides this one-world meaning. Rewriting is marked incomplete even on success. A path witnesses equivalence. A miss carries no evidence. Use the separate signed operation for class equivalence. |
 
 **Cost and termination.** The [P/Z proof](core-language.md#81-atomic-categorical-pz-decision)
 uses finite binary splits on literals and joins that strictly reduce the
@@ -136,7 +137,7 @@ explain why the finite answers cannot be promoted automatically.
 
 ## Selecting a profile
 
-Today files have no profile fields. An existing file and an unqualified
+Ordinary single-file programs have no profile fields. An existing file and an unqualified
 legacy operation keep core-0.1. `signed-ask` and `signed-consistency`
 validate the entire program, including unrelated premises.
 `signed-equivalence` compares its two inputs without a program. These

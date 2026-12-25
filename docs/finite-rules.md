@@ -31,11 +31,10 @@ anything can use them. Stop at a conflict or when a complete round adds
 nothing. This makes a newly proved identity or difference available to
 every rule at the same time.
 
-This is a contract for the [named proofs](rule-boundary.md) operation.
-There is no rule parser or evaluator yet. The examples below use
-mathematical notation. They introduce no TFL tokens or program lines.
-A core file still runs on its own. The future caller supplies a separate
-ordered list of rules and explicitly requests this operation.
+The [named proofs](rule-boundary.md) decision preceded the
+[implemented rule syntax](rules.md). A core file still runs on its
+own. Supply a separate ordered list of rules or use the explicit
+[module grammar](modules.md).
 
 ## Admissible inputs
 

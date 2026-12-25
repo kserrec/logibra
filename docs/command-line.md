@@ -26,9 +26,8 @@ Ctrl+C during supervised execution cancels the pending operation.
 
 The public command name is exactly `tfl`. During source development, `opam exec --` selects
 an opam environment and `dune exec` launches a build-tree target; neither prefix is part of
-the installed command. The current prerelease source-install and environment-activation
-steps are in the repository README. Phase 38 separately requires a precompiled end-user
-distribution that needs none of OCaml, opam, or Dune.
+the installed command. See [installation](../README.md#current-installation-status) and the
+[error guide](errors.md).
 
 ## `.tfl` source files
 
@@ -38,10 +37,11 @@ without reading content or waiting for a pipe writer; a symbolic link is accepte
 when its opened target is regular. Regular-file bytes must be well-formed UTF-8 and fit the
 existing one-mebibyte program-source limit. After removing surrounding
 whitespace and a trailing `--` comment, every nonblank physical line is
-one `core-0.1` proposition or one [optional declaration](declarations.md).
+one `core-0.1` proposition or one [optional declaration](declarations.md)
+for ordinary single-file commands.
 The compiler accepts `@object Ada*`, `@term Reader` and `@relation Reads 2`
-on separate lines. Imports, query syntax and commands remain outside
-the file grammar.
+on separate lines. [Module files](modules.md) have a distinct grammar with headers, imports
+and rules. Query variables and commands cannot be written as facts.
 
 Locations are stable across every `tfl` command:
 

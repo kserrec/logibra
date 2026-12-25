@@ -4815,3 +4815,17 @@ SH
   passed the tour and the new [family project](examples/logibra.json)
   checks. The two-hop recursive question gives yes and the direct edge
   stays open. Both replay against the original request. Step 38.2b is next.
+
+### Step 38.2b
+
+- The [version 1 manual](docs/v1.md) connects the normative references,
+  source decisions, available interfaces and exclusions. Updated the
+  entry points and earlier descriptions of single-file and rule support.
+  The [tutorial](docs/tutorial.md) uses shipped inputs and no development
+  commands. The [error guide](docs/errors.md) separates process status,
+  support, completeness, refusal and session recovery.
+- Built `@install` and executed all tutorial shell blocks with the local
+  install directory first on PATH and pipeline failure propagation.
+  Checked all 24 usage lines against `tfl --help`, the unknown-class error
+  and recovery after a declaration, and 172 local links in the manual,
+  README, command reference and changed guide text. Step 38.3 is next.

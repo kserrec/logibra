@@ -9,6 +9,20 @@ requires explicitly signed ground facts and accepts optional rules.
 It keeps positive and negative derivations separate. An unsupported
 program returns a diagnostic at this point. No fallback solver runs.
 
+## Choose the process boundary
+
+For a stateless query over a complete program, use the
+[runtime protocol](runtime-api.md). For repeated support questions
+use the session below. A typed OCaml caller can select additional
+[language profiles](v1.md#capability-and-limitation-table). A successful
+negotiation does not select a calculus for ordinary runtime commands.
+
+A host should track the negotiated version, current snapshot and
+independently held inputs together. After each reply validate framing,
+schema, operation and `ok` before adopting a new snapshot. Dispatch
+[errors](errors.md) separately from the four support states. Reuse
+the exact goal and ordered rules for evidence and replay.
+
 ## Try the client
 
 With the installed engine on PATH and Python 3.7 or newer, run the

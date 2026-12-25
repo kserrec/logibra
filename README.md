@@ -1,37 +1,28 @@
 # Term Logibra
 
-Logibra is an in-development, proof-producing logic programming language based on Term
-Functor Logic (TFL), implemented in OCaml.
+Logibra is a proof-producing logic programming language based on term logic
+(TFL). Write facts, classifications and rules, ask what follows and check
+the evidence. A question can remain open. Disputed facts can support
+both signs.
 
-[Run the offline examples](examples/README.md) from a built checkout.
-Start with the question of whether Ada kept the same book she chose.
+**Version 1 release candidate.** Start with [installation](#current-installation-status)
+and the [tutorial](docs/tutorial.md). The [version 1 reference](docs/v1.md)
+maps each language fragment to its commands, guarantees and limitations.
+See [errors and recovery](docs/errors.md) and [compatibility and migration](docs/v1.md#interfaces-and-compatibility).
+
+With `tfl` installed, try these commands from the checkout. The first
+finds all three reader candidates. The second follows a two-edge path
+through a recursive module. The third checks seven assertions.
 
 ```sh
-opam exec -- dune exec examples/tour.exe -- scope
+tfl signed-find examples/readers.tfl '±?who+Reader'
+tfl project-ask examples/logibra.json '±Mei*+(PathsV1.Reach±Eve*)'
+tfl test examples/readers.tfl examples/readers.test.jsonl
 ```
 
-The [complete offline check](examples/README.md#run-the-offline-checks)
-also exercises imports, sessions, saved answers and proof replay.
-
-The project is being rebuilt around the language that was already hiding inside the former
-TFL-Verify research system. The existing engine can parse TFL, decide supported fragments,
-run multi-line programs, answer ground proposition and term queries, check consistency,
-compare propositions for equivalence, and return proofs or certificates. The new work is to
-turn that kernel into a complete language product: `.tfl` files, a human command line, a
-REPL, answer variables, a defined rule and recursion layer, modules, diagnostics,
-provenance, debugging, data interfaces, editor support, packaging, and real application
-comparisons.
-
-**Current status.** Phases 1 through 5 shipped as development features. The inherited core has a
-[normative language reference](docs/core-language.md), a 26-case executable conformance
-corpus, and a [total public runtime](docs/runtime-api.md) that compiles whole programs and
-exposes the operations through OCaml and JSON-lines interfaces. The installable
-[`tfl` command](docs/command-line.md) now checks UTF-8 `.tfl` files, runs ground and term
-queries, renders propositions, and keeps one compiled file available in an interactive
-shell with query, description, consistency, equivalence, and safe reload operations. Tokens,
-compiled statements, file-backed entries, and query failures now carry half-open Unicode
-code-point spans; human diagnostics show the offending source and caret range, while JSON
-retains the same structured span and failure class.
+The [offline tour](examples/README.md) covers all 52 evidence operations.
+The [core reference](docs/core-language.md) fixes the inherited language
+and the [runtime](docs/runtime-api.md) specifies compilation and requests.
 
 [Format a source file](docs/command-line.md#format) or check unsaved
 edits with the optional [language server](docs/editor.md).
@@ -242,20 +233,6 @@ which rules run together and how many assignments each can try.
 Use [the support profile](docs/support.md) when you need to retain
 independent proofs for disputed facts.
 
-## What TFL is intended to provide
-
-TFL programs state classifications, exclusions, facts, relations, and rules. Queries ask
-what those statements support. The language is open-world: failure to prove something is
-not automatically proof that it is false. Results will distinguish positive support,
-negative support, support for both sides, lack of support for either side, and an incomplete
-search. Supported answers will retain their formal proof and source provenance.
-
-The project will not quietly turn TFL into a differently spelled Prolog or Datalog. Any
-query-variable or recursive-rule layer must have defined semantics, must preserve existing
-core behavior, and must identify its contribution in proof output. Practical value is also
-not assumed: the roadmap ends with concrete comparative applications that record where TFL
-is uniquely useful, merely competitive, or worse.
-
 ## Compare programs
 
 The [comparative trials](bench/trials/README.md) run the same changes
@@ -302,8 +279,8 @@ If you need a dedicated switch, create it once and activate it in your shell.
 The switch name is a local label. The locked compiler is OCaml 4.14.5.
 
 ```bash
-opam switch create logibra-4.14.4 ocaml-base-compiler.4.14.5
-eval "$(opam env --switch=logibra-4.14.4 --set-switch)"
+opam switch create logibra-4.14.5 ocaml-base-compiler.4.14.5
+eval "$(opam env --switch=logibra-4.14.5 --set-switch)"
 ```
 
 From the repository root, build and test in the selected switch.
@@ -390,7 +367,8 @@ printf '%s\n' '{"cmd":"ask","program":"+-Socrates*+Man\n-Man+Mortal","query":"+-
 - `engine/` — the frozen JavaScript reference inherited from the original implementation.
 - `HOROS-PHASE-5-HANDS-ON.html` — a bookmark for the archived Phase 5 guide.
   Its examples use the historical command and package names. Use this README for installation.
-- `translate/`, `router/`, `bench/`, `analysis/`, and much of `data/` and `docs/` — legacy
+- `bench/trials/` and `bench/compare/` — reproducible application comparisons.
+- `translate/`, `router/`, `analysis/`, and much of `data/` and `docs/` — legacy
   research artifacts. They remain for provenance but are not active product tracks.
 
 The project is MIT licensed.

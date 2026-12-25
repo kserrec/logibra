@@ -19,8 +19,8 @@ conformance work; callers executing untrusted program text use this runtime inst
 
 After installation and environment activation, the process command is exactly `logibra-engine`.
 `opam exec --` and `dune exec` are source-development launch mechanisms, not parts of that
-public command name. The current prerelease source installation uses opam; Phase 38 requires
-precompiled end-user artifacts that do not require OCaml, opam, or Dune.
+public command name. See [installation](../README.md#current-installation-status) and the
+[embedding protocol](embedding.md) for reusable sessions.
 
 ## Time limits
 
