@@ -137,8 +137,10 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Step 40.1 is complete locally.** The [performance baseline](bench/performance/baseline.md)
-identifies repeated rendering of ground keys in recursive support.
+**Steps 40.1 and 40.1a are complete locally.** The [performance baseline](bench/performance/baseline.md)
+identifies repeated rendering of ground keys in recursive support. The
+[independent checks](bench/performance/review.md) confirm the allocation
+estimate and narrow the timing comparisons we can use.
 Next is [Step 40.2](#phase-40--recursive-support), a private experiment
 with the same work charges, errors and proof bytes.
 
@@ -1740,6 +1742,14 @@ Reject the attribution if instrumentation changes logical results or
 cannot distinguish rendering from saturation. Set the next target by
 observed share. This step changes no application code.
 
+**40.1a · Review the measurement tools. ✅ COMPLETE.** [Results](bench/performance/review.md)
+and [validation](LOG.md#step-401a). Follow the
+[review protocol](bench/performance/review-protocol.md) before 40.2.
+Try to falsify saved outcomes and the live comparisons, independently
+sample allocation stacks, compare batch noise and distinguish changed
+compiler identity from a changed proof. Require detection of deliberate
+drift in isolated builds. Preserve original data and strict eligibility.
+
 **40.2 · Remove redundant formatting where proven safe. NEXT.**
 The path-8 profile attributed 6,034,320 bytes per solve to 13,005
 renderings. In a private build prototype a cheap sufficient byte bound inside
@@ -1749,6 +1759,9 @@ including malformed arguments. Keep the original path for uncertainty.
 Try quoted and Unicode names, long role reversals, identity, both signs,
 exact and adjacent byte and work limits. Measure renders, allocations,
 solve and verified round trip. Reject any changed byte or unbounded scan.
+Recalibrate path 8 alongside the candidate with the [grouped pairs](bench/performance/review-protocol.md#path-8-follow-up-after-the-batch-comparison).
+Treat timing variation above 10% as inconclusive. Keep any compiler ID
+change visible and ineligible under strict v1.
 If the bound has little headroom, record the profile and leave 40.3 next.
 
 **40.3 · Freeze a broader rule oracle.** From 40.1 extend the private

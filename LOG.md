@@ -5120,3 +5120,51 @@ The release tag stays on the tested sources. Phase 38 is complete.
   but correctly rejected the original project fingerprint. Keep that
   difference visible. Next is a private bounded formatting experiment
   in [Step 40.2](PLAN.md#phase-40--recursive-support).
+
+### Step 40.1a
+
+- Reviewed the [baseline](bench/performance/baseline.md) on
+  `feature/project-fingerprints` from `f00d902274ad06b89cf00651944fcb6b990137bb`.
+  The [review protocol](bench/performance/review-protocol.md) and
+  [results](bench/performance/review.md) keep the original measurements
+  separate. The original runner passed another comparison against
+  `c409677` before the changes. Both historical recordings give identical
+  summaries with the old and new readers.
+- The saved reader trusted incorrect outcomes when the live checks
+  were absent. The new reader checks the original deterministic
+  outcomes, measurements, process controls and build identities.
+  Three runs of seven deliberate changes in disposable builds passed
+  in 111, 124 and 104 seconds, including restoration. Changed compiler
+  identity blocks strict v1. The explicit diagnostic mode predicts the
+  changed IDs and checks approval rejection in both directions.
+- OCaml allocation stack sampling on path 8 attributed 14,993 of 29,181
+  samples to rendering (51.38% against 51.68% by counters). The sample
+  patterns repeated across processes. All six larger-batch wall timings
+  remained too noisy. Grouping four adjacent pairs on path 8 gave
+  9.89% solve and 7.27% pipeline wall variation. Solve CPU at 10.27%
+  was inconclusive. Keep all 216 batch and 144 grouped observations.
+  Recalibrate before testing an optimization.
+- Independent reviews exposed weak arithmetic tests, missing private
+  labels and an incomplete child time check. Tests now catch pooling,
+  incorrect ordering statistics, signed deviations, a fixed allocation
+  sample and stages that together exceed the child budget. The initial
+  integrated strict and private checks after strengthening the load
+  field both failed at the last row (`machine load`, no timeout).
+  The writers now supply the expected list before serialization.
+  Both incomplete outputs remain rejected. Further independent probes
+  exposed equal reference means masking dropped measurements. Varying
+  the scale and rotating the nine blocks caught each substitution. The
+  14 offline tests passed three times in 1.05, 0.93 and 0.96 seconds.
+- A fresh reviewer confirmed the tests reject every choice of two
+  reference subpairs, reuse of a block or launch order, a missing
+  first block and pooling across blocks. The final live strict and
+  reversed private comparisons each passed eight workloads and 144
+  samples in 170 and 171 seconds including builds. These concurrent
+  checks establish correctness only. The private candidate was a
+  compiler comment in a disposable Git repository. Every private
+  result retained the actual difference and failed strict eligibility.
+- Benchmark tools, tests, review records and project navigation only.
+  No new dependency or change to the installed programs, inference or
+  historical trials. No repeat of the full Dune or long inference
+  suites, remote CI, push or release. [Step 40.2](PLAN.md#phase-40--recursive-support)
+  remains next. No optimization or speedup claimed.

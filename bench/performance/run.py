@@ -11,8 +11,10 @@ from time import monotonic
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path[:0] = [str(ROOT / "release"), str(ROOT / "bench/compare")]
+sys.path[:0] = [str(HERE), str(ROOT / "release"), str(ROOT / "bench/compare")]
 import build
+import identity
+import report
 from common import encode, limits, require
 from scale import fixture
 
@@ -27,6 +29,11 @@ FLAGS = ["--root", ".", "--profile", "release", "-j", "3"]
 
 def digest(data):
     return sha256(data).hexdigest()
+
+
+def completion(seconds):
+    # The final row must pass the saved reader before it is written.
+    return dict(completed=True, load=list(os.getloadavg()), seconds=seconds)
 
 
 def committed(rev, name):
@@ -73,17 +80,60 @@ def prepare(src, rev, profile=False):
                 executables={name: digest((src / name).read_bytes()) for name in (CLI, ENGINE, PROBE)})
 
 
-def invoke(root, command, data=b"", code=0, profile=False):
+def invoke(root, command, data=b"", code=0, stderr_expected=False):
     p = subprocess.run(command, cwd=root, input=data, capture_output=True, timeout=12,
                        preexec_fn=limits)
-    require(p.returncode == code and (profile or not p.stderr),
+    require(p.returncode == code and (stderr_expected or not p.stderr),
             (root.name, command, p.returncode, p.stderr[:500], p.stdout[:250]))
     return p.stdout, p.stderr
 
 
-def check_processes(roots):
+def check_projects(roots, private):
     project = "examples/logibra.json"
     goal = "±Mei*+(PathsV1.Reach±Eve*)"
+    frozen = report.baseline()
+    locked = frozen[1]["builds"][0]["locked"]
+    stamps = [identity.compiler(root, locked) for root in roots]
+    pins = [identity.fingerprint(c) for c in stamps]
+    require(pins[0] == frozen[2]["controls"]["fingerprint"], "changed reference project")
+    require(private == (pins[0] != pins[1]),
+            ("strict comparison requires identical project IDs" if not private else
+             "private compiler comparison requires a changed ID", pins))
+
+    # Predict the candidate response byte for byte. Keep both actual IDs
+    # and require rejection of the other build before private measurements.
+    def predict(original, check=False):
+        expected = original
+        for pair in ([stamps, pins] if check else [pins]):
+            before, after = (s.encode() for s in pair)
+            require(expected.count(before) == 1, "missing or repeated ID")
+            expected = expected.replace(before, after)
+        return expected
+
+    checks = [invoke(root, [CLI, "check", "--json", project])[0] for root in roots]
+    require(checks[1] == predict(checks[0], True), "unexpected project metadata")
+    questions = [["--expect-fingerprint", pin, project, goal] for pin in pins]
+    wires = [invoke(root, [CLI, "evidence", "project-ask", *q])[0]
+             for root, q in zip(roots, questions)]
+    require(wires[0] == wires[1] and digest(wires[0]) == frozen[2]["controls"]["project_wire"],
+            "project proof changed")
+    for root, q in zip(roots, questions):
+        require(invoke(root, [CLI, "project-ask", *q])[0] == b"yes\n", "human project result")
+    for args, data, field in [(["project-ask", "--json"], b"", "verdict"),
+                              (["replay", "--json", "project-ask"], wires[0], "outcome")]:
+        a, b = [invoke(root, [CLI, *args, *q], data)[0] for root, q in zip(roots, questions)]
+        require(json.loads(a)[field] == "yes" and b == predict(a), "project response changed")
+    if private:
+        for args in (["project-ask", "--json"], ["replay", "--json", "project-ask"],
+                     ["evidence", "project-ask"]):
+            a, b = [invoke(root, [CLI, *args, *q], code=2, stderr_expected=True)
+                    for root, q in zip(roots, reversed(questions))]
+            require(a == b and b"different_build" in b"".join(a), "foreign approval accepted")
+    return pins[0], digest(wires[0]), dict(compiler=stamps[1], fingerprint=pins[1],
+                                          old_pin="different_build") if private else None
+
+
+def check_processes(roots, private=False):
 
     def same(command, data=b"", code=0):
         a, b = [invoke(root, command, data, code)[0] for root in roots]
@@ -91,12 +141,7 @@ def check_processes(roots):
         return a
 
     same([PROBE, "frozen"])
-    approved = json.loads(same([CLI, "check", "--json", project]))["fingerprint"]
-    question = ["project-ask", "--expect-fingerprint", approved, project, goal]
-    require(same([CLI, *question]) == b"yes\n", "human project result")
-    wire = same([CLI, "evidence", *question])
-    summary = json.loads(same([CLI, "replay", "--json", *question], wire))
-    require(summary["fingerprint"] == approved and summary["outcome"] == "yes", summary)
+    approved, wire, difference = check_projects(roots, private)
     path = "examples/readers.tfl"
     source = (roots[0] / path).read_text()
     query = "±?who+Reader"
@@ -116,8 +161,8 @@ def check_processes(roots):
             a = reply["answer"]
             require(reply["ok"] and cli["ok"] and cli["answer"] == a, w)
             require(len(a["rows"]) == count and len(a["coverage"]["unchecked"]) == 3-count, w)
-    return dict(frozen_per_build=53, fingerprint=approved, project_wire=digest(wire),
-                engine_stream=digest(stream), cli_exits=[2, 3, 0])
+    return dict(frozen_per_build=53, fingerprint=approved, project_wire=wire,
+                engine_stream=digest(stream), cli_exits=[2, 3, 0]), difference
 
 
 def expected(kind, n):
@@ -138,8 +183,9 @@ def validate(kind, n, history, response):
                 and wire is None and "rows" not in result, result)
     else:
         rows, unchecked = expected(kind, n)
-        require(result["rows"] == rows and result.get("unchecked", []) == unchecked, result)
-        require(result["work"] == history["work"] and wire, (kind, n, result))
+        require(result["rows"] == rows, (kind, n, "changed rows"))
+        require(result.get("unchecked", []) == unchecked, (kind, n, "changed unchecked suffix"))
+        require(result["work"] == history["work"] and wire, (kind, n, "changed work or missing proof"))
         if status == "ok":
             require(len(wire.encode()) == history["bytes"], (kind, n, "length"))
         if kind != "people":
@@ -148,6 +194,19 @@ def validate(kind, n, history, response):
                 steps=result.get("steps"), bytes=len(wire.encode()) if wire else None,
                 wire_sha256=digest(wire.encode()) if wire else None,
                 result_sha256=digest(encode([result, response["below"]]).encode()))
+
+
+def observation(root, data, kind, n, target, original):
+    start = monotonic()
+    payload, _ = invoke(root, [PROBE, "sample"], data)
+    elapsed = (monotonic() - start) * 1000
+    sample = json.loads(payload)
+    invariant = validate(kind, n, target, sample)
+    # Compare actual strings and structured results, never only hashes.
+    current = (sample["result"], sample["wire"], sample["below"])
+    if original is not None:
+        require(original == current, (kind, n, "proof or report changed"))
+    return sample, elapsed, invariant, current
 
 
 def compare(roots, profile, emit, reverse):
@@ -163,27 +222,22 @@ def compare(roots, profile, emit, reverse):
         for pair in range(9):
             for side in ((1, 0) if (pair + reverse) % 2 else (0, 1)):
                 root = roots[side]
-                start = monotonic()
-                payload, _ = invoke(root, [PROBE, "sample"], data)
-                elapsed = (monotonic() - start) * 1000
-                sample = json.loads(payload)
-                invariant = validate(kind, n, recorded[kind, n], sample)
-                # Compare actual strings and structured results, never only hashes.
-                identity = (sample["result"], sample["wire"], sample["below"])
+                sample, elapsed, invariant, current = observation(
+                    root, data, kind, n, recorded[kind, n], original)
                 if original is None:
-                    original = identity
+                    original = current
                     emit(dict(case=case, batch=batch, input_sha256=digest(data), **invariant))
-                require(original == identity, (case, pair, side, "proof or report changed"))
                 if sample["wire"]:
                     invoke(roots[1-side], [PROBE, "cross"], data + sample["wire"].encode() + b"\n")
                 emit(dict(case=case, pair=pair, side=root.name, process_ms=elapsed,
                           **{k: sample[k] for k in ("stages", "peak_kib", "live_words")}))
         if kind != "people" and n <= 8:
             for i in range(3):
-                payload, counters = invoke(profile, [PROBE, "profile"], data, profile=True)
+                payload, counters = invoke(profile, [PROBE, "profile"], data, stderr_expected=True)
                 row = json.loads(payload)
                 require((row["result"], row["wire"]) == original[:2], "instrumented drift")
                 emit(dict(case=case, profile=i, **json.loads(counters)))
+
 
 def main():
     import argparse
@@ -191,6 +245,8 @@ def main():
     parser.add_argument("output", type=Path, help="new results directory")
     parser.add_argument("--candidate", default="HEAD", help="local commit, never the dirty tree")
     parser.add_argument("--reverse", action="store_true", help="start each case with candidate")
+    parser.add_argument("--private-compiler", action="store_true",
+                        help="measure a different compiler identity, always outside strict v1")
     args = parser.parse_args()
     out = args.output.resolve()
     os.chdir(ROOT)
@@ -204,23 +260,28 @@ def main():
         def emit(d):
             print(encode(d), file=log, flush=True)
 
+        if args.private_compiler:
+            print("PRIVATE experiment. Changed build identity fails strict v1.", flush=True)
         emit(dict(base=BASE, candidate=candidate, flags=FLAGS, reverse=args.reverse,
+                  comparison="private-compiler" if args.private_compiler else "strict",
                   platform=platform.platform(), python=platform.python_version(),
                   affinity=sorted(os.sched_getaffinity(0)),
                   cpu=next(x.split(":")[1].strip() for x in Path("/proc/cpuinfo").read_text()
                            .splitlines() if x.startswith("model name")),
                   sources={f: digest((HERE/f).read_bytes())
-                           for f in ("run.py", "probe.ml", "counters.ml", "README.md")}))
+                           for f in ("run.py", "probe.ml", "counters.ml", "README.md",
+                                     "identity.py", "report.py")}))
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 ref, test, profile = [Path(tmp) / name for name in ("reference", "candidate", "profile")]
                 builds = [prepare(ref, BASE), prepare(test, candidate), prepare(profile, BASE, True)]
                 require(builds[0]["locked"] == builds[1]["locked"] == builds[2]["locked"], "lock")
-                emit(dict(builds=builds))
-                controls = check_processes([ref, test])
+                emit(dict(builds=builds, candidate_compiler=identity.compiler(test, builds[1]["locked"])))
+                controls, difference = check_processes([ref, test], args.private_compiler)
                 controls["profile_fingerprint"] = json.loads(
                     invoke(profile, [CLI, "check", "--json", "examples/logibra.json"])[0])["fingerprint"]
-                emit(dict(controls=controls, load=os.getloadavg()))
+                emit(dict(controls=controls, load=os.getloadavg(),
+                          **({"difference": difference} if difference else {})))
                 start = monotonic()
 
                 def sample(row):
@@ -228,7 +289,9 @@ def main():
                     require(monotonic()-start < 900, "comparison time cap")
 
                 compare([ref, test], profile, sample, int(args.reverse))
-                emit(dict(completed=True, load=os.getloadavg(), seconds=monotonic()-start))
+                final = completion(monotonic()-start)
+                report.summarize(report.read(out / "raw.jsonl") + [final])
+                emit(final)
         except Exception as exc:
             emit(dict(completed=False, error=str(exc)[:1000], timeout=isinstance(exc, subprocess.TimeoutExpired)))
             raise

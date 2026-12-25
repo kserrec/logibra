@@ -150,12 +150,43 @@ let sample j req =
   `Assoc ["result",result; "wire",wire; "below",below; "live_words",`Int live;
           "peak_kib",`Int (peak ()); "stages",`Assoc (compilation::solve_time::stages)]
 
+(* A separate allocation study on the unmodified library. No timer or
+   accounting hook inside render. Count each sampled word only once. *)
+let allocation_profile j req =
+  let program = compile (member "source" j |> to_string) in
+  let ask () = solve req program in
+  let expected = ask () in
+  let total = ref 0 and renders = ref 0 and unknown = ref 0 in
+  let observe (a:Gc.Memprof.allocation) =
+    let add sum = sum := !sum + a.n_samples in
+    add total;
+    (match Printexc.backtrace_slots a.callstack with
+     | None -> add unknown
+     | Some frames ->
+         let named suffix frame = match Printexc.Slot.name frame with
+           | Some name -> String.ends_with ~suffix name
+           | None -> false in
+         if Array.exists (named "Rule_syntax.render") frames then add renders
+         else if not (Array.exists (named "") frames) then add unknown);
+    None in
+  let answers = Array.make 10 expected in
+  Gc.full_major ();
+  Gc.Memprof.start ~sampling_rate:0.002 ~callstack_size:64
+    {Gc.Memprof.null_tracker with alloc_minor=observe; alloc_major=observe};
+  Fun.protect ~finally:Gc.Memprof.stop (fun () ->
+      for i=0 to Array.length answers-1 do answers.(i) <- ask () done);
+  Array.iter (fun a -> require (a=expected) "unstable profiled answer") answers;
+  let wire = record req (Result.get_ok expected) in
+  `Assoc ["result",`Assoc (describe expected); "wire",`String wire;
+          "words",`Int !total; "render",`Int !renders; "unknown",`Int !unknown]
+
 let () =
   if Sys.argv.(1)="frozen" then frozen ()
   else
     let j = J.from_string (read_line ()) in
     let req = request j in
     match Sys.argv.(1) with
+    | "allocation" -> print_endline (J.to_string (allocation_profile j req))
     | "cross" -> cross req (read_line ())
     | "sample" -> print_endline (J.to_string (sample j req))
     | "profile" ->
