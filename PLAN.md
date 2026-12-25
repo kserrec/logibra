@@ -137,12 +137,15 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Step 42.1 is complete locally.** The [application histories](bench/performance/history.md)
+**Steps 42.1 and 42.2 are complete locally.** The [application histories](bench/performance/history.md)
 matched fresh evaluation across 6,528 events. Exact repeats reused all
 rule passes. Across changed histories, 8,432 reevaluated passes after
 a changed read had a saved counterpart. The four measured edits
-allocated more than fresh evaluation of their destinations. Next is
-[Step 42.2](#phase-42--repeated-and-changed-requests).
+allocated more than fresh evaluation of their destinations.
+[Selective reuse](bench/performance/suffix.md) recovered 3,072 passes,
+only 200 of which still had body reads. No confirmed speedup.
+Kept the current cache. Next is
+[Step 42.3](#phase-42--repeated-and-changed-requests).
 
 **Phase 41 is complete on the feature branch.** The [signed catalog measurements](bench/performance/signed.md)
 put 73.33% of scan CPU in preparation on conflict 64 and 1.32% on
@@ -1970,7 +1973,10 @@ all reasons, locations, version, cancellation and recovery. Record
 invalidations, hit rates, throughput and retained heap over many edits.
 Reject state comparisons that overlook changed explanations.
 
-**42.2 · Narrow invalidation. NEXT.** With 42.1 compare dependency-directed
+**42.2 · Narrow invalidation. ✅ COMPLETE (local).**
+[Protocol](bench/performance/suffix-protocol.md),
+[results](bench/performance/suffix.md) and [checks](LOG.md#step-422).
+With 42.1 compare dependency-directed
 reuse of unchanged passes against current suffix invalidation in
 `session_rules.ml`. Include first support after a miss, changed newest
 parent, alias merge and split, source movement, conflict and cancellation.
@@ -1978,7 +1984,7 @@ Use forced key collisions and `test/test_session_history.ml`. Require
 bounded revision-local storage, independent clients, atomic rollback,
 same paid work and fresh proof. Reject gains limited to exact repeats.
 
-**42.3 · Avoid repeated project preparation.** Measure
+**42.3 · Avoid repeated project preparation. NEXT.** Measure
 `project_build.ml`, `module_link.ml` and `data_import.ml` on relocated
 projects, shared imports, one edited file, changed data and CSV/JSON
 pairs. Prototype sharing immutable work within a request if material.

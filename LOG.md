@@ -6235,3 +6235,49 @@ The release tag stays on the tested sources. Phase 38 is complete.
   isolated export and the report reproduced byte for byte. No inference
   changes or new long inference runs. Updated the code graph.
   Next is [Step 42.2](PLAN.md#phase-42--repeated-and-changed-requests).
+
+### Step 42.2
+
+- Froze the [protocol](bench/performance/suffix-protocol.md) against
+  `2201bc0acb6feb04df990a67fdd97d3fdd0cb031` and 39.1. Compared their
+  release inputs and built both with the release lock. In temporary
+  exports only, retained later passes for revalidation when the ordered
+  assignment IDs still matched after recomputation. Traced a second
+  variant with a constant hash for all fired keys. Both changed the
+  compiler ID and rejected the original project pin. Verified the
+  process checks and 53 frozen records. No change to release inputs,
+  dependencies, approved work limits or earlier experiments.
+- A deliberately weakened count-only guard failed fresh evaluation.
+  Swapping the sole Reader from a to b changed the assignment that must
+  be skipped in round two even though the old read of b still matched.
+  Both exact variants rejected reuse of that pass. Each passed the
+  session history and integrity suites including all 720 edit orders,
+  800 randomized edits and work stops.
+- The [checks](bench/performance/suffix/checks.jsonl) took 143.92 s.
+  All 296 application histories matched the frozen requests and full
+  responses across four builds. Replayed original bytes with expected
+  requests on the prototype. Checked independent clients, edits and
+  reversals, stale snapshots, changed rules, identity merge and split,
+  conflicts, location movement, cancellation and recovery. All 6,528
+  first scans agreed with the independently predicted branches. Of
+  8,432 saved later passes identified in 42.1, 3,072 were recovered.
+  Only 200 still had body reads. Every immediate repeat hit.
+- The [initial comparison](bench/performance/suffix/costs.jsonl)
+  took 102.94 s. Allocation fell 0.16% to 2.91% per edit. All three
+  edit clock calibrations exceeded 10% noise. Both builds had the
+  same start, end and maximum live words over six 1,024-edit runs.
+  Registered a [larger batch control](bench/performance/suffix-longer.md)
+  using the same binaries and a single CPU.
+  The [additional series](bench/performance/suffix/longer.jsonl)
+  took 171.26 s. Removal was within the calibrated margin. Payment
+  and duplicate timings remained inconclusive. Duplicates leaned
+  slower in both experiments. No confirmed gain. Keep the original
+  cache. [Results and reproduction](bench/performance/suffix.md).
+- The clean release suites passed 112 checks for sessions, history,
+  integrity, operations, embedding and evidence. The offline performance
+  suite ran 168 tests in 61.318 s. Ran both tests in the skipped
+  native selection class separately against each variant. All 16
+  [new checks](bench/performance/test_suffix.py) passed in an isolated
+  export and the report reproduced byte for byte. Updated the code
+  graph. No inference changes or new long inference runs. Continued
+  locally. Next is [Step 42.3](PLAN.md#phase-42--repeated-and-changed-requests).
