@@ -109,6 +109,7 @@ def calibration(series):
 
 def summarize(rows, blocked):
     frozen = report.baseline()
+    report.check_observations(rows[:-1])
     cases = {r["case"]: r["wire_sha256"] for r in frozen if "wire_sha256" in r}
     header, end = rows[0], rows[-1]
     report.check_load(header)

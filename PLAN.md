@@ -155,8 +155,12 @@ comparisons were inconclusive. The [phase review](bench/performance/capacity.md)
 measured a cumulative 12.42–13.31× speedup for the checked path-8
 round trip. Normal work limits still refused all larger cases. Dense
 32 also reached the evidence traversal limit with extra work.
-The compiler ID change and a repeated catalog memory alert against
-40.5 keep 40.6 under review. Next is [Step 41.1](#phase-41--signed-catalogs-and-evidence).
+The [follow-up](bench/performance/phase40-review.md) favors the
+simpler 40.5 prototype. Step 40.6 solved three further cases faster
+but cleared the full-call threshold on none. Relocation alone can
+move peak residency by over 5% on this host. The catalog memory
+alert and compiler ID constraint remain open.
+Next is [Step 41.1](#phase-41--signed-catalogs-and-evidence).
 
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
@@ -1833,6 +1837,15 @@ separate graph closure and parent checker, complete matrix and proof
 sizes with strict refusals. Stop before unsafe expansion or unverifiable
 output. Account for every changed allowance. Review Phase 40.
 
+**40.7a · Review Phase 40. ✅ COMPLETE (private).**
+[Findings](bench/performance/phase40-review.md) and
+[validation](LOG.md#step-407a). Compare both private joins against
+the exhaustive loop at the index cutoff and on signed edits.
+Test whether 40.6 earns its complexity across three further graphs.
+Separate catalog heap and residency, then relocate identical probes.
+Audit benchmark completion, recording integrity and timing decisions.
+Keep all earlier measurements and both private implementations.
+
 ### Phase 41 — Signed catalogs and evidence
 
 **41.1 · Locate repeated obligations. NEXT.** From 40.1 trace
@@ -1844,6 +1857,8 @@ and every transition at ±1 against fresh ground calls and the original
 scan. Reject attribution that counts work units as time. Include
 the [40.7 peak memory follow-up](bench/performance/capacity.md#peak-memory-follow-up)
 when separating live heap, allocation and peak residency on people 64.
+Balance [launch locations](bench/performance/phase40-review.md#relocating-the-same-executable)
+and record collection counts before attributing any residual difference.
 
 **41.2 · Share immutable preparation.** Use 41.1 to prototype sharing
 validated occurrences, normalized premises, vocabulary or indexes within

@@ -33,6 +33,7 @@ SEED = int.from_bytes(sha256(("logibra-holdout-40"+PARENT).encode()).digest()[:8
 CLIENT = "_build/default/capacity/client.exe"
 STRICT = ("reference", "delta")
 EXTENDED = ("original", "funded")
+SERIES = ("capacity", "grid", "paired", "rules", "extra", "arrivals", "holdout")
 SOURCES = ("capacity-protocol.md", "capacity.py", "capacity_model.py", "capacity_probe.ml",
            "identity.py", "../compare/scale.py", "../compare/common.py", "../../release/build.py",
            *delta.SOURCES)
@@ -362,7 +363,16 @@ def measure(work, directory, meta, profiles):
     record(directory/"capacity.jsonl", series)
     record(directory/"grid.jsonl", grid)
     record(directory/"paired.jsonl", lambda emit: ground.samples(roots, emit))
+    seal(directory)
     return capacity_report.validate(directory)
+
+
+def seal(directory):
+    # Bind the separate sample files to the build header at collection
+    # time. Never create or replace this manifest during offline replay.
+    digests = {k: run.digest((directory/(k+".jsonl")).read_bytes()) for k in SERIES}
+    with (directory/"recording.json").open("x") as f:
+        print(encode(digests), file=f)
 
 
 def main():

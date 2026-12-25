@@ -70,6 +70,7 @@ def summarize(rows):
     # The first recording predates the reader's group-to-pair adapter.
     # Keep its original source hash. All other inputs must match exactly.
     recorded = dict(sources(), **{
+        "capacity.py": reader.ORIGINAL_DRIVER,
         "capacity_memory.py": "51fb408450ec56dab778362a41ebc18d72a8e0dcd0b7b1a351c4b28dd2a9a25b"})
     require(header["sources"] in (recorded, sources()) and header["flags"] == run.FLAGS
             and header["input_sha256"] == run.digest(inputs())

@@ -5602,3 +5602,113 @@ The release tag stays on the tested sources. Phase 38 is complete.
   their named tests with successful restoration.
 - Updated the local code graph. No integration, promotion, remote
   change or release. Next is [Step 41.1](PLAN.md#phase-41--signed-catalogs-and-evidence).
+
+### Step 40.7a
+
+- Reviewed [Phase 40](PLAN.md#phase-40--recursive-support) at
+  `16eb8197393318798deb27d5ad2d3385d3e40f9b`. Registered the
+  [review](bench/performance/phase40-review-protocol.md) before
+  measurement. Kept the fixed 39.1 reference, both private joins,
+  normal limits, previous protocols, raw files and results.
+  [Findings and reproduction](bench/performance/phase40-review.md).
+- The first disposable session client omitted the existing
+  `qcheck-core` test dependency required by the harness. Linked it
+  in the scratch client before measurement. Ran release builds and
+  comparisons in stages with the [driver](bench/performance/phase40_review.py).
+  The review run took 263 s. No new package or shipping code change.
+- Each private implementation matched the exhaustive saturation
+  loop on 312 comparisons near 1,024 reasons including 296 refusals
+  and 168 partially committed states. Instrumented builds counted
+  6, 6, 3 and 0 indexed dispatches out of 12. In scratch 40.6
+  builds changing `db.count<1024` to `db.count<1023` and separately
+  `db.count>1024` to `db.count>1025` lost proofs at 1,023 and
+  1,024 initial reasons. Both passed after restoration.
+- The independent signed model and both native comparisons agreed
+  on 64 cases at seed 400801, with 928 applications, 65,416 reads
+  and 1,384,181 bytes of proofs per side. Each prototype and 39.1
+  replayed each other's evidence against the intended requests. Both
+  private versions rejected a 39.1 project pin. The two native
+  selection and seven session integrity tests passed on both
+  variants in three repeated runs. Each session run had 719
+  accepted and 81 rejected edits.
+- All 864 additional warmed children matched the reference.
+  Step 40.6 improved solve elapsed and CPU on all three graphs.
+  The full elapsed result was inconclusive on supervision and
+  unconfirmed on delegation and routing. Zero cases cleared the
+  required full-call rule, below the two needed. Prefer 40.5
+  privately. Keep both prototypes for research. The 40.7 path-8
+  result is cumulative through 40.6.
+- The people-64 partial result and allocation agreed in 48 more
+  diagnostics. The 40.5 collection schedule had changed. Registered
+  [relocation controls](bench/performance/phase40-location-protocol.md).
+  The second setup hit a read-only Dune destination. Preserved
+  [the first launch and failure](bench/performance/phase40/location-stop.jsonl)
+  and continued with fresh destinations for the other 35 launches
+  in order. Both executable digests matched the diagnostic builds.
+  Median peaks shifted more than 5% within each executable. The
+  difference between builds ranged from −772 to +708 KiB by
+  location. This can account for variation of the observed scale.
+  It does not establish the cause of the prior alert. Carry balanced
+  locations and collection counts into 41.1.
+- In copies, six readers accepted a success with a timeout or error.
+  They checked completion without excluding a simultaneous failure.
+  Required unambiguous completion. A separate substitution kept
+  work, proof and schedule intact but used another baseline.
+  Substituting the 40.6 pairs into 40.7 changed the reported full
+  allocation ratio from 0.1039 to 0.9574. The earlier 40.2, 40.4
+  and 40.5 readers also accepted those pairs. Protected archived
+  paired files at load, bound all seven original 40.7 files and
+  added a write-once manifest to new capacity collections.
+  The six original reports from 40.2, 40.4–7 and the 40.7 memory
+  follow-up matched the parent readers byte for byte.
+- The [new tests](bench/performance/test_phase40_review.py)
+  independently derived all 24 decisions from launch positions.
+  The first relocation test passed after removing the prefix digest
+  check because appended whitespace created an invalid JSON line.
+  Changed a valid timeout flag instead. The first residency test
+  exceeded the individual anonymous maximum as well as breaking
+  the sum. Changed the shared component alone. Repeated the targeted
+  tests. Ten isolated reader mutations were caught, with each
+  implementation restored and checked. These disabled completion,
+  archive, old and fresh manifest, closure, rule observation,
+  resident total, paired identity or retained launch checks, or
+  removed the gain decision.
+- Independent review confirmed the measurements and exposed five
+  gaps. Parsed headers now identify copies even after whitespace
+  or key order changes. An archived run manifest must match its
+  original bytes. Reject intermediate failure fields and conflicting
+  location headers. Require integral sampled component maxima no
+  greater than peak sampled residency. Require the exact set of
+  workloads and metrics even when the reader emits no decisions.
+  Preserved the original study and location driver digests in the
+  readers after the stricter status checks. Seven further isolated
+  changes each failed their focused test and passed on restoration.
+- Before the review, the seven benchmark suites ran 56 offline
+  tests in 37.26 and 30.89 s. With the 12 new tests the eight
+  suites ran 68 offline tests in 28.69 and 29.30 s. Both runs
+  passed, with the native selection class skipped offline and
+  exercised separately above. Simulated fresh manifests and a
+  single uninterrupted location series using copies of existing
+  measurements to check reader compatibility. These are offline
+  tests only. An intermediate export accidentally left the parent
+  `study.py` in place. All six altered study rows failed their
+  rejection tests. A fresh export with the complete file list
+  passed all 12 new tests and reproduced both new reports and
+  both prior capacity reports exactly.
+- A second independent pass confirmed the five repairs and found
+  one further issue in the diagnostic reader. It could accept a
+  component maximum larger than its sole observation. Two maxima
+  that exceed the resident peak in sum cannot come from the same
+  sample either. Added a minimum count check and a thirteenth test.
+  Both individual mutations failed and restoration passed. A fresh
+  reviewer compared the actual condition with 42,534 short cases
+  drawn from enumerated histories of one to three observations,
+  with no mismatch. The recorded runs have 1,147–1,304 observations
+  per child. No measurement or timing decision changed.
+- Final runs passed all 69 offline tests in 31.49 and 51.12 s
+  with the native class again separate. The latter overlapped the
+  local code graph update. The isolated export passed all 13 new
+  tests and reproduced both new reports and both 40.7 reports.
+  Both 40.1 calibration study summaries also matched the parent.
+  No integration, push or release. Next is
+  [Step 41.1](PLAN.md#phase-41--signed-catalogs-and-evidence).

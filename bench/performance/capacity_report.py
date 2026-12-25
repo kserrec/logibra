@@ -29,6 +29,33 @@ STAMPS = dict(reference=BASE_STAMP, control=BASE_STAMP, indexed=joins_report.STA
 # index charges and exact refusal locations. No timings in either digest.
 DIAGNOSTICS = "26abeb7376e710a7964491b5cff274a01e89eb604d92438ddeae632fc7ecced2"
 HOLDOUT = "d4c90b0f423c4ee748f259f3283e8dc1935afc1d5f4c5ba160136c4a81b3c98c"
+# The original producer predates the per-run manifest. Preserve the
+# exact seven files at 16eb819, including the header and sample times.
+ORIGINAL_DRIVER = "0e7e5af748b43d8e1706f3b621ebdc89ab6b7e22d732f7d0b45a9c092f0535c1"
+ORIGINAL = dict(
+    capacity="7794972798296190b9e602c4e6b4de7643157ca565f33dbbc20a682a5c97c5f8",
+    grid="f3bc758968dbfa9da8af1d0c665e68d23b0ed48d6b5a7ee0190c04c5c67618ab",
+    paired="36ac7743cf4e4153b3387ed4aa3680be175413c9bdcc41ba4c0a2a8184485e11",
+    rules="7c4e3dbbe41ac0be5a60376aab313b9f37431dbc929ddf0a831be41b75ca736c",
+    extra="0fddcb6b0ed52011e8fa63f19f4794878dd2b21f72ffeb065830b173574b4acc",
+    arrivals="b5a5e32b8cd0f3abeec8c3aafd7f6b40d33980a93bdfee4f3ea89c3452260ff4",
+    holdout="0ed6add9ed0aaa01459993740f70003fc35cca3b64503599b28a0fae53e9079b")
+
+
+def recordings(directory):
+    manifest = directory/"recording.json"
+    files = {name: (directory/(name+".jsonl")).read_bytes() for name in trial.SERIES}
+    header = json.loads(files["capacity"].split(b"\n", 1)[0], object_pairs_hook=report.unique)
+    if header["sources"]["capacity.py"] == ORIGINAL_DRIVER:
+        require(not manifest.exists(), "unexpected historical manifest")
+        expected = ORIGINAL
+    else:
+        require(manifest.is_file(), "missing collection manifest")
+        expected = json.loads(manifest.read_bytes(), object_pairs_hook=report.unique)
+    require(expected == {name: run.digest(raw) for name, raw in files.items()},
+            "different recording or changed measurements")
+    return {name: [json.loads(line, object_pairs_hook=report.unique) for line in raw.splitlines()]
+            for name, raw in files.items()}
 
 
 def physical(kind, n, nodes):
@@ -103,8 +130,10 @@ def check_header(header, rule_header, baseline, expected):
     require(header["strict_v1"] is False and header["parent"] == trial.PARENT
             and header["seed"] == trial.SEED and header["flags"] == run.FLAGS
             and report.hex_id(header["profile"]) and header["sqlite"], "private experiment")
-    require(header["sources"] == {s: run.digest((HERE/s).read_bytes()) for s in trial.SOURCES},
-            "changed experiment sources")
+    sources = {s: run.digest((HERE/s).read_bytes()) for s in trial.SOURCES}
+    if header["sources"]["capacity.py"] == ORIGINAL_DRIVER:
+        sources["capacity.py"] = ORIGINAL_DRIVER
+    require(header["sources"] == sources, "changed experiment sources")
     require(rule_header["sources"] == {s: run.digest((HERE/s).read_bytes()) for s in oracle.SOURCES},
             "changed rule sources")
     require(all(header[k] == rule_header[k] for k in ("cpu", "platform", "python", "affinity")),
@@ -308,12 +337,13 @@ def validate(directory):
     expected = {r["case"]: {k: v for k, v in r.items()
                             if k not in ("case", "batch", "input_sha256")}
                 for r in baseline if "wire_sha256" in r}
-    raw = completed(report.read(directory/"capacity.jsonl"))
-    rules = report.read(directory/"rules.jsonl")
+    series = recordings(directory)
+    raw = completed(series["capacity"])
+    rules = series["rules"]
     check_tail(rules)  # The rule reader totals per-side child metrics.
     profiles = check_header(raw[0], rules[0], baseline, expected)
     require(oracle.summarize(rules)["strict_v1"] is False, "compiler identity")
-    extras, arrivals, new = (report.read(directory/(k+".jsonl")) for k in ("extra", "arrivals", "holdout"))
+    extras, arrivals, new = (series[k] for k in ("extra", "arrivals", "holdout"))
     extra = joins_report.extra(extras)
     late = delta_report.arrivals(arrivals)
     unseen, holdout_digest = holdout(new)
@@ -322,9 +352,9 @@ def validate(directory):
     require(report.number(seconds, True) and rules[-1]["seconds"]+children/1000 <= seconds <= 900,
             "rule comparison duration")
     cases, stops, diagnostic_digest = capacity(raw[1:])
-    grid, alerts = delta_report.grid(completed(report.read(directory/"grid.jsonl")), expected)
+    grid, alerts = delta_report.grid(completed(series["grid"]), expected)
     cumulative = reference_alerts(grid)
-    paired = delta_report.grouped(completed(report.read(directory/"paired.jsonl")), expected)
+    paired = delta_report.grouped(completed(series["paired"]), expected)
     return dict(strict_v1=False, extra=extra, arrivals=late, holdout=unseen,
                 holdout_digest=holdout_digest, diagnostic_digest=diagnostic_digest,
                 capacity=cases, stops=stops, profiles=profiles, grid=grid,

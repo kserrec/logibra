@@ -13,6 +13,30 @@ import identity
 
 BASELINE_HASH = "6f53dce4cf49454ae63f7c74c446ef8d0e0dde3ad1eaa8bb6d79324ef984fa14"
 
+# A side label cannot identify the executable used in a measurement.
+# Map each archived header (including build digests) to the exact file.
+# Identify copies by header contents even after JSON reformatting.
+ARCHIVE = {
+    "ground/path.jsonl": (
+        "1afec5fed7301c20de880737d75e19d2fba9a095fe051172d1232deee5781808",
+        "33f4ffb4edfec474a19b93b10a5a7968f76f9870708687ea373261c753ce280e"),
+    "bindings/samples.jsonl": (
+        "263c192b41443497a8690cad040ad0d7d452f9a2b5824028112969e15178d942",
+        "f2b81b8b7ce0c7074da6c2bb49c965c505701a8422b0b16d7b9280b3b8af605a"),
+    "joins/samples.jsonl": (
+        "2ae75243c288ca8912f13ecea9d79715a1b0ee1d07eb8354c4cdcbdc420a3ae0",
+        "f7f27ed32388c115192479992db9d7b0980682b4cd551f3e8888923602373f93"),
+    "delta/samples.jsonl": (
+        "6178b2a95f88a0755896e2e33bfb280b0f889caf84398c8b7f86de754322881a",
+        "2a02ab1e78bbbb85e420231941365c14e569478b8708803e49c0aad4732bb798"),
+    "capacity/memory.jsonl": (
+        "fd5f0fab88759564480b69ff408c5215b153f474b35da7abfcee3d119fc4ad5c",
+        "e38ab5d176050142335b24ae2be5130ac5e09caef422e2c0ae162ad9e696f352"),
+    "phase40/locations.jsonl": (
+        "b7d90cb8f9b7d4176cd2ec7d00849bad18bec5b8d629bfbd3262b4477439e4fa",
+        "ff8cbeefde1cb498e4060adc5d1c982ea04aab15fa3eb92e1f344c13a016c990"),
+}
+
 
 def require(condition, context):
     if not condition:
@@ -25,8 +49,23 @@ def unique(fields):
     return d
 
 
+def check_observations(rows):
+    require(all(type(row) is dict and {"completed", "error", "timeout"}.isdisjoint(row)
+                for row in rows), "ambiguous completion before end of recording")
+
+
 def read(path):
-    return [json.loads(line, object_pairs_hook=unique) for line in path.read_bytes().splitlines()]
+    raw = path.read_bytes()
+    rows = [json.loads(line, object_pairs_hook=unique) for line in raw.splitlines()]
+    if rows and rows[-1].get("completed") is True:
+        check_observations(rows[:-1])
+    canonical = json.dumps(rows[0], sort_keys=True, separators=(",", ":")) if rows else ""
+    header = sha256(canonical.encode()).hexdigest()
+    source = path.resolve()
+    for name, (first, digest) in ARCHIVE.items():
+        if header == first or source == HERE/name:
+            require(sha256(raw).hexdigest() == digest, "different archived recording")
+    return rows
 
 
 def baseline():
@@ -47,6 +86,11 @@ def hex_id(value, length=64):
 
 
 def check_load(row):
+    # All Phase 40 readers check load on both the run header and
+    # completion record. An operational failure cannot be a success.
+    require("error" not in row and "timeout" not in row and
+            ("completed" not in row or (row["completed"] is True and
+             set(row) == {"completed", "seconds", "load"})), "ambiguous completion")
     load = row["load"]
     require(type(load) is list and len(load) == 3 and all(map(number, load)), "machine load")
 
