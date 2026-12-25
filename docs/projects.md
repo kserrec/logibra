@@ -159,6 +159,12 @@ Each rule has an ordered array of body strings and one head string.
 The artifact omits data contents, comments, timestamps, absolute paths
 and the work spent reading the particular JSON spelling.
 
+Use [project-ask](command-line.md#project-ask) to ask in the entry module.
+
+```sh
+tfl project-ask examples/reading_club/logibra.json '±People.Ada*+Eligible'
+```
+
 OCaml callers can ask the entry module a question directly.
 
 ```ocaml

@@ -2000,6 +2000,47 @@ let () =
         check (run ["check";"single.tfl"]=single) "ambient manifest affected a single file";
         let status,out,err = run_from_streams root ["check";"wrong.TFL"] in
         check (status=2 && out="" && contains err "case-sensitive .tfl extension") err));
+  test "project questions bind replay to the entry, dependencies and goal" (fun () ->
+      Module_fixture.reading_club (fun dir put ->
+          let query = "±People.Ada*+Eligible" in
+          let request goal = ["project-ask";"logibra.json";goal] in
+          let invoke args status =
+            let code,out,err=run_from_streams dir ("--json"::args) in
+            check (code=status && err="") (out ^ err);
+            json out in
+          let failure r = Yojson.Safe.Util.(member "errors" r |> index 0 |> string_field "class") in
+          let verdict goal status name =
+            let r=invoke (request goal) status in
+            check_eq (string_field "verdict" r) name;
+            check_eq (string_field "profile" r) "positive-rules-0.1";
+            r in
+          let positive=verdict query 0 "yes" in
+          check_eq (string_field "fingerprint" positive)
+            (string_field "fingerprint" (invoke ["build";"logibra.json"] 0));
+          ignore (verdict "±People.Ben*+Eligible" 1 "open");
+          ignore (verdict "±People.Ada*−Eligible" 1 "no");
+          check_eq (failure (invoke (request "±People.Ada*+People.Staff") 2)) "name_resolution";
+          check_eq (failure (invoke ["project-ask";"--max-work";"1";"logibra.json";query] 2))
+            "resource_limit";
+          let code,out,err=run_from_streams dir ("evidence"::"--max-bytes"::"1"::request query) in
+          check (code=2 && out="" && err<>"") "project byte limit leaked a partial proof";
+          let code,proof,err=run_from_streams dir ("evidence"::request query) in
+          check (code=0 && err="" && contains proof "Staff") "missing private dependency";
+          let replay args status =
+            let code,out,err=run_from_input_streams dir ("replay"::"--json"::args) proof in
+            check (code=status && err="" && not (contains out "Staff")) out;
+            json out in
+          let r=replay (request query) 0 in
+          check_eq (string_field "inputs" r) "supplied";
+          check_eq (string_field "method" r) "modules";
+          check_eq (string_field "source_id" r) (string_field "source_id" positive);
+          check_eq (failure (replay (request "±People.Ben*+Eligible") 2)) "different_request";
+          let facts=Module_fixture.club_source "people.tfl" in
+          put "people.tfl" (facts ^ "\n-- changed");
+          check_eq (failure (replay (request query) 2)) "different_request";
+          check_eq (string_field "outcome" (replay [] 0)) "yes";
+          put "people.tfl" (facts ^ "\n±Ada*−Staff");
+          ignore (verdict query 5 "conflict")));
   test "clean project builds are byte-identical across directory, JSON and data order changes"
     (fun () ->
       let open Module_fixture in

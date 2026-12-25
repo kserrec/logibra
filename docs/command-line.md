@@ -85,8 +85,11 @@ tfl test [--json] [--snapshot SAVED.jsonl] FILE.tfl SUITE.jsonl
 tfl test --record FILE.tfl SUITE.jsonl
 tfl check [--json] [--max-work N] [--project] PATH/logibra.json
 tfl build [--json] [--max-work N] [--project] PATH/logibra.json
+tfl project-ask [--json] [--max-work N] PATH/logibra.json PROPOSITION
 tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
+tfl evidence [--max-bytes N] project-ask PATH/logibra.json PROPOSITION
 tfl replay [--json] [--max-work N] [(ask|signed-ask) FILE.tfl PROPOSITION]
+tfl replay [--json] [--max-work N] project-ask PATH/logibra.json PROPOSITION
 tfl query [--json] FILE.tfl PROPOSITION
 tfl ask [--json] FILE.tfl PROPOSITION
 tfl signed-ask [--json] FILE.tfl PROPOSITION
@@ -195,6 +198,30 @@ Both JSON successes include `fingerprint` and `project`. Only
 `build --json` adds `program`, which includes private declarations and
 rules. See [build output](projects.md#build-output) for the fields,
 their ordering and the inputs that change a fingerprint.
+
+### `project-ask`
+
+Ask a single-line ground question in the [entry module](modules.md).
+The command builds the project, asks on that snapshot, then checks the
+linked proof before returning `yes` (exit 0), `no` or `open` (1), or
+`conflict` (5). Human output is the verdict alone. JSON adds `file`,
+`profile`, `fingerprint`, `source_id` and `verdict` to the command envelope.
+The optional work limit of 1 to 8,000,000 applies separately to build,
+question and proof check. The last stage includes relinking. Evidence
+size and traversal limits apply even to the short answer.
+
+```sh
+tfl project-ask examples/logibra.json '±Mei*+(PathsV1.Reach±Eve*)'
+```
+
+The answer is yes. The recursive rule links two edges through Leo.
+Use `evidence project-ask` to save the full proof, including all private
+module texts. Supplying `project-ask` to `replay` rebuilds the project
+and matches the normalized entry, exact reachable files and question.
+This checks the logical request. Compare the [build fingerprint](projects.md#fingerprint-encoding)
+separately if the manifest, options, compiler or declared data matter.
+Data files contribute no premises. The replay work option also caps
+the fresh build separately.
 
 ### `query`
 
@@ -472,7 +499,7 @@ or cancellation, or `4` for an internal error.
 | `2` | `input-failure` | Usage, path, suffix, file-read, UTF-8, compile, query, term, proposition, suite or snapshot input failed, or the test runner exceeded a limit. |
 | `3` | `incomplete-search` | The requested result or answer set was not decided exhaustively by the current bounded procedure. This also covers `timeout` and `cancelled` without a logical result. |
 | `4` | `internal-failure` | An unexpected implementation failure reached the command boundary. This is a defect, not user input or a logical result. |
-| `5` | `conflict` | `ask`, `signed-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. A direct `support` question found both signs and returns both proofs. A completed integrity scan found one or more violations. |
+| `5` | `conflict` | `ask`, `signed-ask`, `project-ask` or `signed-find` found inconsistent premises or conflicting evidence and withheld ordinary support. A direct `support` question found both signs and returns both proofs. A completed integrity scan found one or more violations. |
 
 An operation can produce useful output with a nonzero status. In particular, `describe`
 can return supported answers with status `3`, and `query` can return an exact open-world

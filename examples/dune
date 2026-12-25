@@ -23,7 +23,7 @@
 
 (rule
  (alias offline)
- (deps README.md readers.tfl readers.snapshot.jsonl readers.test.jsonl
+ (deps README.md logibra.json readers.tfl readers.snapshot.jsonl readers.test.jsonl
   disputed.tfl disputed.test.jsonl library.tfl family.tfl organization.tfl
   stdlib/v1/paths.tfl reading_club/logibra.json reading_club/people.tfl
   reading_club/club/main.tfl reading_club/club/members.tfl

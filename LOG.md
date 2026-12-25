@@ -4799,3 +4799,19 @@ for file in "$@"; do
 done
 SH
 ```
+
+### Step 38.2a
+
+- At `4fe2dea` the installed command could build modules but asking
+  required OCaml. Split the manual step in PLAN before implementation.
+  [Project questions](docs/command-line.md#project-ask) use the existing
+  module snapshot, checker and evidence schema. The build fingerprint
+  covers declared data. Logical evidence binds the entry, reachable
+  texts and goal. Inference and the 52 record types are unchanged.
+- `opam exec -- dune runtest test/test_tfl_command.exe --force` passed
+  75 tests including all four verdicts, private names, work and byte
+  limits, and refusal after an edited dependency or a different goal.
+  `opam exec -- dune build @examples/offline --sandbox=copy --force`
+  passed the tour and the new [family project](examples/logibra.json)
+  checks. The two-hop recursive question gives yes and the direct edge
+  stays open. Both replay against the original request. Step 38.2b is next.

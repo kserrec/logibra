@@ -85,7 +85,8 @@ Unknown schemas return `Incompatible`, an unexpected input returns
 ## Saving and displaying a record
 
 The [commands](command-line.md#saving-and-replaying-evidence) export
-`ask` and `signed-ask` and replay saved records for every operation.
+`ask`, `signed-ask` and [project questions](command-line.md#project-ask).
+They replay saved records for every operation.
 For example, this starts two separate processes and checks the result
 against an independent copy of the question.
 

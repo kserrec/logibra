@@ -37,8 +37,11 @@ let usage =
   tfl test --record FILE.tfl SUITE.jsonl
   tfl check [--json] [--max-work N] [--project] PATH/logibra.json
   tfl build [--json] [--max-work N] [--project] PATH/logibra.json
+  tfl project-ask [--json] [--max-work N] PATH/logibra.json PROPOSITION
   tfl evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION
+  tfl evidence [--max-bytes N] project-ask PATH/logibra.json PROPOSITION
   tfl replay [--json] [--max-work N] [(ask|signed-ask) FILE.tfl PROPOSITION]
+  tfl replay [--json] [--max-work N] project-ask PATH/logibra.json PROPOSITION
   tfl query [--json] FILE.tfl PROPOSITION
   tfl ask [--json] FILE.tfl PROPOSITION
   tfl signed-ask [--json] FILE.tfl PROPOSITION
@@ -440,12 +443,14 @@ let run_format ~json path =
           reject Command_status.Input_failure "terminal" "Redirect formatted source to a file");
       send Standard source
 
+let project_or_fail ~json operation = function
+  | Ok value -> value
+  | Error e -> emit_failure ~json operation (status_of_source_failures [e])
+                 [source_diagnostic e]
+
 let run_project ~json ~max_work operation path =
   let module M = Tfl.Modules in
-  let p = match M.build ~max_work path with
-    | Ok p -> p
-    | Error e -> emit_failure ~json operation (status_of_source_failures [e])
-                   [source_diagnostic e] in
+  let p = project_or_fail ~json operation (M.build ~max_work path) in
   let strings xs = `List (List.map (fun x -> `String x) xs) in
   let files = M.files p.snapshot and profile = M.profile p.snapshot in
   let source,rules = M.program p.snapshot in
@@ -1251,6 +1256,40 @@ let run_evidence max_bytes method_name path query =
   let text=evidence_or_fail ~json operation (Evidence.export_detailed ~max_bytes checked) in
   send Standard text
 
+(* Keep the build identity (which also covers data) separate from the
+   logical request. Ask and export from the very same linked snapshot. *)
+let project_request ~json ~max_work operation path goal =
+  let project = project_or_fail ~json operation (Tfl.Modules.build ~max_work path) in
+  let entry,files = Tfl.Modules.sources project.snapshot in
+  project,Data.Modules {entry;files;goal}
+
+let run_project_ask ~json ~max_work ~export path goal =
+  let operation = if Option.is_some export then "evidence" else "project-ask" in
+  let project,request = project_request ~json ~max_work operation path goal in
+  let report = project_or_fail ~json operation
+      (Tfl.Modules.ask ~max_work project.snapshot goal) in
+  let proof = Data.Linked_rounds report.evidence in
+  let checked = match Evidence.check_detailed ~max_work request proof with
+    | Error Evidence.Invalid ->
+        emit_failure ~json operation Command_status.Internal_failure
+          [unlocated_diagnostic ~class_name:"internal" ~source:operation
+             ~message:"The linked answer failed its proof check"]
+    | result -> evidence_or_fail ~json operation result in
+  match export with
+  | Some max_bytes ->
+      send Standard (evidence_or_fail ~json operation (Evidence.export_detailed ~max_bytes checked))
+  | None ->
+      let verdict = Tfl.Answer_policy.verdict report.evidence.proof.answer in
+      let status = match verdict with
+        | Yes -> Command_status.Success
+        | No | Open -> Non_entailment
+        | Conflict -> Conflict in
+      let name = Tfl.Runtime.answer_verdict_name verdict in
+      emit_result ~json operation status name
+        ["file",`String path; "fingerprint",`String project.fingerprint;
+         "profile",`String (Tfl.Modules.profile project.snapshot);
+         "source_id",`String (Evidence.source_id checked); "verdict",`String name]
+
 let read_record () =
   let b=Buffer.create 4096 and chunk=Bytes.create 8192 in
   let rec read remaining =
@@ -1326,13 +1365,21 @@ let dispatch ~initial_json = function
        | Ok max_work,(["--project";path] | [path]) ->
            run_project ~json ~max_work operation path
        | _ -> usage_failure ~json ("invalid arguments for " ^ operation))
+  | Ok (json, "project-ask"::args) ->
+      let limit,args = limit_option "--max-work" args in
+      (match work_limit limit,args with
+       | Error message,_ -> usage_failure ~json message
+       | Ok max_work,[path;goal] -> run_project_ask ~json ~max_work ~export:None path goal
+       | _ -> usage_failure ~json "expected project-ask [--max-work N] PATH/logibra.json PROPOSITION")
   | Ok (false, "evidence"::args) ->
       let limit,args=limit_option "--max-bytes" args in
       (match positive_limit "--max-bytes" Evidence.max_bytes limit,args with
        | Error message,_ -> usage_failure ~json:false message
        | Ok n,[(("ask"|"signed-ask") as method_name);path;query] ->
            run_evidence n method_name path query
-       | _ -> usage_failure ~json:false "expected evidence [--max-bytes N] (ask|signed-ask) FILE.tfl PROPOSITION")
+       | Ok n,["project-ask";path;goal] ->
+           run_project_ask ~json:false ~max_work:Tfl.Derive.default_max_work ~export:(Some n) path goal
+       | _ -> usage_failure ~json:false "expected evidence [--max-bytes N] (ask|signed-ask|project-ask) PATH PROPOSITION")
   | Ok (json, "replay"::args) ->
       let limit,args=limit_option "--max-work" args in
       (match work_limit limit,args with
@@ -1341,7 +1388,10 @@ let dispatch ~initial_json = function
        | Ok n,[(("ask"|"signed-ask") as method_name);path;query] ->
            let request,_=evidence_request ~json "replay" method_name path query in
            run_replay ~json n (Some request)
-       | _ -> usage_failure ~json "expected replay [--max-work N] [(ask|signed-ask) FILE.tfl PROPOSITION]")
+       | Ok max_work,["project-ask";path;goal] ->
+           let _,request = project_request ~json ~max_work "replay" path goal in
+           run_replay ~json max_work (Some request)
+       | _ -> usage_failure ~json "expected replay [--max-work N] [(ask|signed-ask|project-ask) PATH PROPOSITION]")
   | Ok (json, [ "query"; path; source ]) -> run_request ~json path (Query source)
   | Ok (json, [ "ask"; path; source ]) -> run_request ~json path (Ask source)
   | Ok (json, [ "support"; path; source ]) -> run_request ~json path (Support source)

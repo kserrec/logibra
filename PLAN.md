@@ -140,9 +140,8 @@ proof from all sufficient reasons for a decision.
 **Phase 38 is in progress.** The [24 December 2026 literature review](docs/v1-literature.md)
 keeps the agreed version 1 scope. See the [checks](LOG.md#step-381).
 
-**Next is [Step 38.2](#phase-38--documentation-packaging-and-version-1)**.
-Complete the references, tutorial, embedding and error guides, compatibility
-and migration policy, and list of limitations.
+**Next is [Step 38.2b](#phase-38--documentation-packaging-and-version-1)**.
+Complete the version 1 manual and runnable tutorial.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1600,11 +1599,18 @@ reasons. Following one selected proof did not suffice.
 sources, access gaps, admission tests and reasons for deferral. No new
 profile qualified. The agreed baseline stands. [Checks](LOG.md#step-381).
 
-**38.2** Complete the language and command references, tutorial, embedding and error
-guides, compatibility and migration policy, and an exact list of limitations.
+**38.2a · Complete the project command surface. ✅ COMPLETE.**
+[Project questions](docs/command-line.md#project-ask), export and request-bound
+replay use the existing module operations. [Checks](LOG.md#step-382a).
 
-**38.3** Keep the locked opam source install. Build precompiled `tfl` and `logibra-engine`
-artifacts one supported platform per step. On a machine without OCaml, opam or Dune,
+**38.2b · Version 1 manual.** Complete the language and command references,
+tutorial, embedding and error guides, compatibility and migration policy,
+and an exact list of limitations. Check the tutorial with installed commands.
+
+**38.3 · Ubuntu 24.04 on x86-64.** Keep the locked opam source install.
+Build precompiled `tfl`, `logibra-engine` and `logibra-lsp` artifacts with
+provenance and dependency notices. Add any further platform in its own step.
+On a machine without OCaml, opam or Dune,
 check install, bare-name discovery outside the repository, the tutorial, execution and
 testing of a multi-file variable-and-recursion program, proof replay for every stable
 profile, reproduction of the comparisons and clean uninstall.

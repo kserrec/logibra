@@ -103,6 +103,20 @@ def files():
     print("Formatting, snapshots, disputed facts, scoped explanations and replay boundaries passed")
 
 
+def family():
+    manifest = "examples/logibra.json"
+    build = json.loads(run(TFL, "build", "--json", manifest))
+    for relation, status, verdict in [("Reach", 0, "yes"), ("Direct", 1, "open")]:
+        request = ["project-ask", manifest, f"±Mei*+(PathsV1.{relation}±Eve*)"]
+        answer = json.loads(run(TFL, "--json", *request, status=status))
+        assert answer["verdict"] == verdict and answer["fingerprint"] == build["fingerprint"]
+        record = run(TFL, "evidence", *request)
+        checked = json.loads(run(TFL, "replay", "--json", *request, data=record))
+        assert checked["inputs"] == "supplied" and checked["outcome"] == verdict
+        assert checked["source_id"] == answer["source_id"]
+    print("Recursive project and direct-edge questions replayed")
+
+
 def session():
     question = "support ±a*+Reader"
     edits = [question, "retract 2", question, "replace 1 ±a*+", question,
@@ -139,5 +153,6 @@ def clients():
 
 tour()
 files()
+family()
 session()
 clients()
