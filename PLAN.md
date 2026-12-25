@@ -137,6 +137,11 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Phase 41 is in progress locally.** The [signed catalog measurements](bench/performance/signed.md)
+put 73.33% of scan CPU in preparation on conflict 64 and 1.32% on
+alternating people 64. On the latter, repeated base search and source
+replay took 39.02%. Next is [Step 41.2](#phase-41--signed-catalogs-and-evidence).
+
 **Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
 [independent checks](bench/performance/review.md) confirm the allocation
@@ -160,7 +165,6 @@ simpler 40.5 prototype. Step 40.6 solved three further cases faster
 but cleared the full-call threshold on none. Relocation alone can
 move peak residency by over 5% on this host. The catalog memory
 alert and compiler ID constraint remain open.
-Next is [Step 41.1](#phase-41--signed-catalogs-and-evidence).
 
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
@@ -1848,7 +1852,9 @@ Keep all earlier measurements and both private implementations.
 
 ### Phase 41 — Signed catalogs and evidence
 
-**41.1 · Locate repeated obligations. NEXT.** From 40.1 trace
+**41.1 · Locate repeated obligations. ✅ COMPLETE (local).**
+[Results](bench/performance/signed.md) and [checks](LOG.md#step-411).
+From 40.1 trace
 `Runtime.Signed.find`, `Signed_terms` and `Signed_replay` on the
 alternating and globally inconsistent scale grids. Count preparations,
 reservations, base checks, positive and negative searches, replay and
@@ -1860,9 +1866,10 @@ when separating live heap, allocation and peak residency on people 64.
 Balance [launch locations](bench/performance/phase40-review.md#relocating-the-same-executable)
 and record collection counts before attributing any residual difference.
 
-**41.2 · Share immutable preparation.** Use 41.1 to prototype sharing
+**41.2 · Share immutable preparation. NEXT.** Use 41.1 to prototype sharing
 validated occurrences, normalized premises, vocabulary or indexes within
-one scan. Compare fresh candidate preparation for renamed, alternating
+one scan. Target repeated signed compilation on the conflict grid.
+Compare fresh candidate preparation for renamed, alternating
 and absent labels. Test `test/test_bindings.ml` and signed replay with
 partial and exhausted budgets. Require the same base cost, first mention,
 witness and unchecked suffix. Measure copies, CPU and live heap per row.

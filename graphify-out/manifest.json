@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798187451.3383286,
-    "seen": 1798187518.700536,
-    "ast_hash": "b744f83961b6a888e36df59cc19ee6cb",
+    "mtime": 1798211231.3456287,
+    "seen": 1798211239.1778915,
+    "ast_hash": "9ebb7c2b11ddf727e60c8cd86969cbd0",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798187074.2883832,
-    "seen": 1798187518.7006173,
-    "ast_hash": "5fa833770f7849b79673cd3b3446ada8",
+    "mtime": 1798211047.404841,
+    "seen": 1798211119.124021,
+    "ast_hash": "462859e94f4e75e03a7c19a6f105e974",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3286,6 +3286,54 @@
     "mtime": 1798187602.5974662,
     "seen": 1798187666.664709,
     "ast_hash": "b7f567d56a0d7926c429bb4cabbd92d7",
+    "semantic_hash": ""
+  },
+  "bench/performance/signed_meter.ml": {
+    "mtime": 1798210407.8392913,
+    "seen": 1798211119.0969336,
+    "ast_hash": "4f59786baa339ddc965798072520d9fa",
+    "semantic_hash": ""
+  },
+  "bench/performance/signed_probe.ml": {
+    "mtime": 1798210441.0113473,
+    "seen": 1798211119.0969372,
+    "ast_hash": "7aa1d46e4f8b48d8a0e63362ecf8fab7",
+    "semantic_hash": ""
+  },
+  "bench/performance/signed_profile.ml": {
+    "mtime": 1798210441.2343476,
+    "seen": 1798211119.09694,
+    "ast_hash": "5c0785b8e097b1fb5fe151c9754856e1",
+    "semantic_hash": ""
+  },
+  "bench/performance/signed_report.py": {
+    "mtime": 1798210897.2001338,
+    "seen": 1798211119.096943,
+    "ast_hash": "2eefa3454e7f11754eefcb6aa25a2303",
+    "semantic_hash": ""
+  },
+  "bench/performance/signed_scan.py": {
+    "mtime": 1798210560.642551,
+    "seen": 1798211119.0969455,
+    "ast_hash": "f8c2e003fa95b42181de26730d98876d",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_signed_scan.py": {
+    "mtime": 1798211193.5829132,
+    "seen": 1798211239.144021,
+    "ast_hash": "944acebd6ab7ec9ad4aa852b3257fffd",
+    "semantic_hash": ""
+  },
+  "bench/performance/signed-protocol.md": {
+    "mtime": 1798210351.6131968,
+    "seen": 1798211119.127674,
+    "ast_hash": "006d70daf01966580b0736ec07fb4336",
+    "semantic_hash": ""
+  },
+  "bench/performance/signed.md": {
+    "mtime": 1798211033.4275591,
+    "seen": 1798211119.127682,
+    "ast_hash": "543845fb6d0d582b441c832a98d2dea2",
     "semantic_hash": ""
   }
 }

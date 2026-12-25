@@ -5712,3 +5712,69 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Both 40.1 calibration study summaries also matched the parent.
   No integration, push or release. Next is
   [Step 41.1](PLAN.md#phase-41--signed-catalogs-and-evidence).
+
+### Step 41.1
+
+- Started the [signed catalog investigation](PLAN.md#phase-41--signed-catalogs-and-evidence)
+  on `feature/project-fingerprints` at
+  `7f69ab06f429f9921f5b28d0856c226e15fb25c9`. Wrote the
+  [protocol](bench/performance/signed-protocol.md) before collection.
+  [Results and commands](bench/performance/signed.md).
+- Built 39.1 and the immediate parent in separate equal-length
+  directories using the locked OCaml 4.14.5 release profile.
+  Verified identical release inputs, compiler stamp and project
+  fingerprint. Both passed the 53 record checks, persistent engine
+  and CLI failure, partial and recovery checks. Used the same
+  controls on the separately [instrumented](bench/performance/signed_meter.ml)
+  copy. It had a distinct compiler ID and project fingerprint
+  beginning `b2c77d1b`. It rejected the original pin. No private
+  joins or diagnostic code enter the shipping implementation.
+- Ran the [driver](bench/performance/signed_scan.py) in stages.
+  The [recording](bench/performance/signed.jsonl) took 287.67 s
+  after setup, including 69 diagnostic and 192 timed observations.
+  All 17 historical scale cases and six additional controls agreed
+  with the predictions. All checked evidence matched the original,
+  with bidirectional replay, wrong-request and low-budget tests.
+  Tested the unknown predicate error separately. The two ordinary
+  builds agreed with fresh ground calls on 399 thresholds and 1,312
+  case/limit pairs each. No higher work ceiling. All four partial
+  results retained the exact suffix.
+- Each scan check and record replay repeated the scan, including
+  attempted work on the first incomplete row. Search and source
+  replay together took 95.64% and 98.21% of instrumented solve CPU
+  for people 32 and 64. On conflict 64, signed compilation alone
+  took 70.18% of CPU while both polarity searches were skipped.
+  Counted materialized structures and measured allocation separately.
+  At four balanced launch lengths people 64 retained 103,426 to
+  103,455 words after collection. Full allocation was identical.
+  Overall median peaks were 13,848 and 13,998 KiB. This control
+  leaves the earlier comparison of private joins unresolved.
+- Ran `opam exec -- dune runtest --root . --profile release -j 3 --force`
+  on the named binding, signed terms, signed runtime and evidence
+  tests in the parent export. All 26, 10, 9 and 79 checks passed.
+  The initial offline truncation test exposed a lookup of machine
+  load before identifying a missing final record. Required an exact
+  completion record first and tested missing, truncated, contradictory
+  and incomplete series. All seven [new tests](bench/performance/test_signed_scan.py)
+  passed. All 76 offline benchmark tests passed with the native
+  selection class skipped. Nine isolated reader mutations failed
+  their focused tests and passed after restoration. One mutation
+  selector initially omitted the value variable in a comprehension.
+  Corrected the selector and reran the full mutation set.
+- Independent review confirmed the counts, timing shares, matched
+  peaks, historical digests and rejection of incomplete records.
+  A test deleting the interrupted attempt left stale event counts.
+  Recomputed the frequencies after altering the order. Even then
+  a second structure-count check could mask the missing guard.
+  Required the intended diagnostic for each rejection. Removing
+  the requirement to attempt the first unfinished candidate now
+  fails the test even when a later check still rejects the data.
+  Disabling order checks also failed both the polarity and replay
+  controls. Repeated all nine prior mutations and the corrected
+  tests. An isolated export passed all seven new tests and reproduced
+  the saved summary byte for byte.
+- Fresh review confirmed the corrected interruption and replay
+  checks. Final offline run passed all 76 tests. Updated the code
+  graph. No changes to shipping code, dependencies, historical
+  trials, limits, public interfaces or remote branches. No release
+  or long inference run. Next is [Step 41.2](PLAN.md#phase-41--signed-catalogs-and-evidence).
