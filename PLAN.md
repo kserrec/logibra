@@ -142,8 +142,10 @@ put 73.33% of scan CPU in preparation on conflict 64 and 1.32% on
 alternating people 64. On the latter, repeated base search and source
 replay took 39.02%. The [private preparation trial](bench/performance/shared.md)
 saved 66.22% of scan allocation on conflict 64 and 2.43% on people 64
-at identical work and proof bytes. Its compiler ID differs. Next is
-[Step 41.3](#phase-41--signed-catalogs-and-evidence).
+at identical work and proof bytes. Its compiler ID differs. The
+[base search trial](bench/performance/base.md) reduced allocation
+but changed equality and hash-table lookups on compiled objects.
+Reject that variant. Next is [Step 41.4](#phase-41--signed-catalogs-and-evidence).
 
 **Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
@@ -1880,7 +1882,9 @@ partial and exhausted budgets. Require the same base cost, first mention,
 witness and unchecked suffix. Measure copies, CPU and live heap per row.
 Reject even a faster scan that silently admits another row.
 
-**41.3 · Share only assumption-independent work. NEXT.** Compare reversible
+**41.3 · Share only assumption-independent work. ✅ COMPLETE (local, rejected).**
+[Results](bench/performance/base.md) and [checks](LOG.md#step-413).
+Keep 41.2 as the private comparison. Compare reversible
 solver state or persistent fragments in `runtime.ml` and `signed_terms.ml`
 against 41.2. Roll back after every obligation, including failure.
 Interleave opposed queries, aliases, global conflict and changed
@@ -1889,7 +1893,7 @@ checked latency. Reject cross-assumption reuse. Test all 64 names and
 the first partial global conflict separately under private accounting
 with an independent small-model check and explicit limits.
 
-**41.4 · Separate verification from decoding.** With 40.1 compare
+**41.4 · Separate verification from decoding. NEXT.** With 40.1 compare
 `evidence.ml`, `evidence_check.ml`, `evidence_json.ml` and generated
 codec stages on the original, 52 frozen, large generated and partial
 records. Count requests re-solved, structural comparisons, copies and

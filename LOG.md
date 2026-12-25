@@ -5842,3 +5842,68 @@ The release tag stays on the tested sources. Phase 38 is complete.
 - Updated the code graph. No shipping or dependency changes, historical
   edits, promotion, remote CI or long inference gates. Next is
   [Step 41.3](PLAN.md#phase-41--signed-catalogs-and-evidence).
+
+### Step 41.3
+
+- Started on `feature/project-fingerprints` at
+  `3934e33a1fe90320ce055a426d482860d2f81970`. Wrote the
+  [protocol](bench/performance/base-protocol.md) before measuring.
+  [Report, limitations and commands](bench/performance/base.md).
+  Retained 41.2's preparation in disposable builds and tried
+  storing one immutable base search result and cost per compiled
+  object. Only the base obligation may read it. An underfunded
+  search takes the original path. Both assumption branches get
+  fresh persistent premises without a saved result. Source checks
+  and logical work are unchanged.
+- Built 39.1 and the immediate parent, two 41.2 copies, the
+  prototype and three separate internal capacity builds under
+  locked OCaml 4.14.5. Verified matching release inputs for the
+  two ordinary revisions and identical compiled `Runtime` and
+  `Signed_terms` interfaces on all eight builds. Checked the 53
+  frozen records, command and process results, actual IDs and
+  foreign approval refusal. The strict prototype fingerprint starts
+  with `5a4f428e` and differs from the reference.
+- On the [grid](bench/performance/base/grid.jsonl) and
+  [primary case](bench/performance/base/blocks.jsonl), all 23
+  outcomes and proof bytes matched 41.1. Compared 399 thresholds
+  and 1,312 limits per variant with fresh calls. All 376 finished
+  rows in the prototype shared the base result, none in 41.2.
+  All 16,746 tiny allowances per build agreed on work and proofs
+  with opposite-query recovery. Checked 256 scans per build using
+  independent one- and two-point interpretations. A deliberately
+  wrong build using the base under denial failed recovery.
+- On people 32 the 144 timed processes showed 23.84% lower
+  allocation in the scan and 22.17% lower allocation through
+  checked replay. All 18 paired trial blocks favored the prototype,
+  but control noise exceeded 10% for elapsed and CPU time. No
+  speed conclusion. Three small timing alerts remain open.
+- The [internal trials](bench/performance/base/capacity.jsonl)
+  allowed explicit 64 million work requests only for signed
+  enumeration and its verification. People 64 and conflict 128
+  completed in 22,183,355 and 10,232,257 units respectively.
+  Equally funded builds agreed on the full bytes, old prefixes,
+  last row transitions and cross-replay. Checked ground membership
+  with an independent interpreter including 97 model checks on
+  people 64. Strict builds still finished 22 and 99 rows, rejected
+  private evidence and retained the original default.
+- **Reject the prototype.** A separate [native client](bench/performance/base_identity.ml)
+  checked the low-level compiled object as a hash-table key.
+  Publishing the saved result mutates a field visible to OCaml
+  structural equality and hashing. Two equal programs compared
+  unequal after checking one. The one-fact lookup failed even with
+  the original key. A clean rebuild using
+  `opam exec -- python3 -IB bench/performance/test_base_search.py --identity`
+  reproduced the [observation](bench/performance/base/identity.txt).
+  The reference and 41.2 retained the key. Any future experiment
+  should keep this state outside caller-held compiled values.
+- Ran `opam exec -- dune runtest --root . --profile release -j 3 --force`
+  on the private export's bindings, signed terms and runtime,
+  evidence, model index, ground terms and runtime, and statements
+  executables. All 150 checks passed. The Python run reported 90
+  tests with the native selection class skipped. Its two tests
+  passed separately against 39.1 and 41.3. All seven [new tests](bench/performance/test_base_search.py)
+  passed in an isolated export and the offline summary matched
+  byte for byte. Seven isolated reader mutations were detected.
+  Updated the code graph. No shipping edits, historical revisions,
+  public limit changes, new dependencies, long inference gates,
+  push or release. Next is [Step 41.4](PLAN.md#phase-41--signed-catalogs-and-evidence).

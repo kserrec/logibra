@@ -3383,5 +3383,59 @@
     "seen": 1798213196.535471,
     "ast_hash": "a0a365f42a6c19fa3ca22d869d647e1a",
     "semantic_hash": ""
+  },
+  "bench/performance/base_capacity.py": {
+    "mtime": 1798214450.1110573,
+    "seen": 1798214890.153861,
+    "ast_hash": "a9302f2e1b10fbe36a9a4ebad1a86312",
+    "semantic_hash": ""
+  },
+  "bench/performance/base_identity.ml": {
+    "mtime": 1798214663.9129634,
+    "seen": 1798214890.1538646,
+    "ast_hash": "63cb63c30f99e76060a7e698965e4930",
+    "semantic_hash": ""
+  },
+  "bench/performance/base_probe.ml": {
+    "mtime": 1798214272.390825,
+    "seen": 1798214890.153868,
+    "ast_hash": "1bf787fbf9a5baddda8c47a9df98691e",
+    "semantic_hash": ""
+  },
+  "bench/performance/base_report.py": {
+    "mtime": 1798214784.1854258,
+    "seen": 1798214890.153871,
+    "ast_hash": "66b11b5a443e8d7ae2bd1500bc77945e",
+    "semantic_hash": ""
+  },
+  "bench/performance/base_search.ml": {
+    "mtime": 1798214197.4517279,
+    "seen": 1798214890.153874,
+    "ast_hash": "35b6809bec9556d8aa441bafd5a01754",
+    "semantic_hash": ""
+  },
+  "bench/performance/base_trial.py": {
+    "mtime": 1798214384.4286327,
+    "seen": 1798214890.1538768,
+    "ast_hash": "5f4c5c26d79ae64a9fc3c7a3718fe3bd",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_base_search.py": {
+    "mtime": 1798214747.8888237,
+    "seen": 1798214890.1578074,
+    "ast_hash": "903efbfc4217c47491e94d7fe3107b5c",
+    "semantic_hash": ""
+  },
+  "bench/performance/base-protocol.md": {
+    "mtime": 1798214152.1842136,
+    "seen": 1798214890.186884,
+    "ast_hash": "9732f39402daef012d34f58f51117fca",
+    "semantic_hash": ""
+  },
+  "bench/performance/base/identity.txt": {
+    "mtime": 1798214748.0108223,
+    "seen": 1798214890.1868877,
+    "ast_hash": "ea6a9e41bb84d604910f9b320f22bc10",
+    "semantic_hash": ""
   }
 }

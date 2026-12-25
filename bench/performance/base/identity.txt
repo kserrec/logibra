@@ -1,0 +1,21 @@
+original
+model fresh equal=true same=true twin=true
+model first equal=true same=true twin=true
+model both equal=true same=true twin=true
+closed fresh equal=true same=true twin=true
+closed first equal=true same=true twin=true
+closed both equal=true same=true twin=true
+reusable
+model fresh equal=true same=true twin=true
+model first equal=true same=true twin=true
+model both equal=true same=true twin=true
+closed fresh equal=true same=true twin=true
+closed first equal=true same=true twin=true
+closed both equal=true same=true twin=true
+fragment
+model fresh equal=true same=true twin=true
+model first equal=false same=false twin=false
+model both equal=true same=false twin=false
+closed fresh equal=true same=true twin=true
+closed first equal=false same=true twin=false
+closed both equal=true same=true twin=true
