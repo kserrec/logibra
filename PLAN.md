@@ -137,12 +137,14 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Steps 40.1 and 40.1a are complete locally.** The [performance baseline](bench/performance/baseline.md)
+**Step 40.2 is complete locally.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
 [independent checks](bench/performance/review.md) confirm the allocation
-estimate and narrow the timing comparisons we can use.
-Next is [Step 40.2](#phase-40--recursive-support), a private experiment
-with the same work charges, errors and proof bytes.
+estimate. The [private prototype](bench/performance/ground.md) removes
+51.68% of path-8 solve allocation with the same work and proof bytes.
+The changed compiler fingerprint prevents strict v1 integration.
+Next is [Step 40.3](#phase-40--recursive-support), a broader check of
+rule behavior before changing how assignments are visited.
 
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
@@ -1750,7 +1752,9 @@ sample allocation stacks, compare batch noise and distinguish changed
 compiler identity from a changed proof. Require detection of deliberate
 drift in isolated builds. Preserve original data and strict eligibility.
 
-**40.2 · Remove redundant formatting where proven safe. NEXT.**
+**40.2 · Remove redundant formatting where proven safe. ✅ COMPLETE (private).**
+[Results and compatibility decision](bench/performance/ground.md) and
+[validation](LOG.md#step-402).
 The path-8 profile attributed 6,034,320 bytes per solve to 13,005
 renderings. In a private build prototype a cheap sufficient byte bound inside
 `Support.instantiate` against the direct `Rule_syntax.render` path.
@@ -1764,7 +1768,7 @@ Treat timing variation above 10% as inconclusive. Keep any compiler ID
 change visible and ineligible under strict v1.
 If the bound has little headroom, record the profile and leave 40.3 next.
 
-**40.3 · Freeze a broader rule oracle.** From 40.1 extend the private
+**40.3 · Freeze a broader rule oracle. NEXT.** From 40.1 extend the private
 driver and `test/test_support_rules.ml` controls for the risk that a new
 join changes only a parent. Enumerate small directed graphs and sign
 masks. Generate seeded diamonds, aliases, repeated variables, skew and

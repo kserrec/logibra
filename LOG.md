@@ -5168,3 +5168,45 @@ The release tag stays on the tested sources. Phase 38 is complete.
   historical trials. No repeat of the full Dune or long inference
   suites, remote CI, push or release. [Step 40.2](PLAN.md#phase-40--recursive-support)
   remains next. No optimization or speedup claimed.
+
+### Step 40.2
+
+- On `feature/project-fingerprints` from `bd0e174a7be0c6a6c3e7475959dea35a542e5ca3`,
+  checked that the release inputs match `c409677`. The
+  [private implementation](bench/performance/bound.ml) replaces only
+  `Support.instantiate` in disposable builds. The source hash of the
+  resulting Support module was
+  `d81e80c2881f36813a352cf809b03af096d0063ac111a83403a19232169aebe7`
+  in both the trial and suite copies. No change under the installed
+  library, commands, historical reports or dependency set.
+- [Protocol](bench/performance/ground-protocol.md) and
+  [measurements, raw data and commands](bench/performance/ground.md).
+  The direct client compared 27,660 observations per build and all
+  three deliberate edits failed as expected. Restoring each passed.
+  The public Support signature matched. Both native selection tests
+  passed, including aliases, conflict and 65,535–65,537 printed bytes.
+  The new native tests need two separately compiled clients. Initial
+  generic discovery lacked those builds. Offline discovery now explains
+  the separate command. All 17 offline tests and the explicit native
+  run passed. A fresh `--checks-only` run reproduced the observations.
+- In a clean export of the parent with that one substitution,
+  `opam exec -- dune build --root . -j 3` passed (61 seconds) and
+  `opam exec -- dune runtest --root . -j 3 --force` passed (165 seconds).
+  This includes 20 support tests, 79 evidence tests, 78 command tests,
+  409 CLI checks and 102,000 adversarial inputs. A forced copy-sandbox
+  build of `@examples/offline @bench/trials/recorded @bench/compare/verify`
+  passed (24 seconds). These include recorded alternatives. No live
+  competitor, remote CI, separate long inference gates or release run
+  for this benchmark-only step.
+- Across 288 grid samples, classification remained complete at 32
+  people and partial at 22 of 64. Path 16 remained refused. Each
+  eligible record replayed across builds. Across 288 more grouped
+  samples, all 18 paired blocks improved in solve and pipeline elapsed
+  time, CPU and allocation. Recomputed the six metrics and margins
+  separately from the raw rows. Path 8 removed 13,005 discarded
+  renders, saving 51.68% of solve allocation and 47.59% of pipeline
+  allocation. The paired median pipeline time fell 30.21% and 29.63%.
+  The catalog timing differences changed direction. No catalog speed
+  claim. The new compiler ID produced a different project fingerprint
+  as required. Strict v1 rejected it. Keep this experiment private.
+  No push or release. Next is [Step 40.3](PLAN.md#phase-40--recursive-support).
