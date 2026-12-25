@@ -6173,3 +6173,65 @@ The release tag stays on the tested sources. Phase 38 is complete.
   final native client files to their recorded hashes in every
   pass. Updated the code graph. Local review only. Next is
   [Step 42.1](PLAN.md#phase-42--repeated-and-changed-requests).
+
+### Step 42.1
+
+- At the user's request pushed the 16 committed steps and reviews
+  through `6a69eaa8d5aa5c0b9e3dc0c2c10ce0610febe963` to
+  `origin/feature/project-fingerprints`. Verified that exact remote
+  SHA. Continued locally from the same tree. No merge, release or
+  claim about remote CI.
+- Froze the [protocol](bench/performance/history-protocol.md).
+  The [trial](bench/performance/history_trial.py) compared 39.1
+  and the parent under the same OCaml 4.14.5 release lock. Verified
+  identical release inputs, project and process controls and 53 frozen
+  records. Only a third disposable tree reported the actual index
+  and rule-pass branches. Its compiler identity changed as predicted.
+  Reference approval returned `different_build`. No production code,
+  prior trial, public limit or dependency changed.
+- [Results and commands](bench/performance/history.md). The graph
+  generator initially left its edit out of the message. After fixing
+  that, the independent location prediction counted relation declarations
+  as premises. Checked declaration and premise locations separately.
+  Preserved both [preflight failures](bench/performance/history/preflight.jsonl).
+  The first offline reader also expected the 40.1 diagnostic fingerprint
+  among the strict controls. Check this observer's fingerprint separately.
+- The two complete passes (209.52 and 119.03 s) agreed across
+  6,528 events, 63,068,935 proof bytes and 476,435,138 charged units
+  in the first integrity scans. Checked all 512 approval cases,
+  2,064 withdrawal endpoints, amended rules, reversals and all 40
+  seeded graph cases. The [client](bench/performance/history_probe.ml)
+  checked complete and partial reports, fresh failures, exact work,
+  order, signs, stale snapshots and requests, cancellation in a
+  supervised child, publication and recovery. The [reader](bench/performance/history_report.py)
+  independently predicted all 60,637 rule-pass decisions including
+  30,129 hits. Every immediate repeat hit.
+- Independent review distinguished 8,432 reevaluations with earlier
+  entries from 1,749 new passes after a changed read. The earlier
+  projection also accepted an exchange of two identically spelled
+  written occurrences. Verified this on the duplicate diamond example.
+  The [additional replay](bench/performance/history_occurrences.py)
+  checked all 33,392 serialized written links against their exact input
+  IDs, text and spans. A fresh build reproduced the same 296 summaries.
+  The new tests reject duplicate swaps and distinguish a shortened
+  history from one that needs a new round. Corrected two test setups
+  that had paired a changed domain with unchanged input, and a
+  post-mismatch suffix with no prior history. Final independent
+  review confirmed the counts, swapped links and reversal controls.
+- Exact repeats used less allocation than compiled integrity checks.
+  Added a [separate reverse control](bench/performance/history-reverse.md)
+  after the original measurements to compare the same destination.
+  All four edits allocated more than fresh runtime compilation plus
+  checking. Elapsed medians varied by direction. No calibrated speed
+  claim. In six 1,024-edit trials interleaving two clients, collected
+  live words went from 19,065 to 19,125 with a sampled maximum of
+  21,372. Only the current versions were retained.
+- A clean release build passed 112 native checks across session,
+  history, integrity, operation, embedding and evidence suites,
+  including all 720 edit orders and 800 randomized edits. All 152
+  offline performance tests passed in 52.318 s. Ran both tests in the
+  skipped native selection class separately on the two strict builds.
+  All 14 [new tests](bench/performance/test_history.py) passed in an
+  isolated export and the report reproduced byte for byte. No inference
+  changes or new long inference runs. Updated the code graph.
+  Next is [Step 42.2](PLAN.md#phase-42--repeated-and-changed-requests).

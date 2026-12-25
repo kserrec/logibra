@@ -137,7 +137,14 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Phase 41 is complete locally.** The [signed catalog measurements](bench/performance/signed.md)
+**Step 42.1 is complete locally.** The [application histories](bench/performance/history.md)
+matched fresh evaluation across 6,528 events. Exact repeats reused all
+rule passes. Across changed histories, 8,432 reevaluated passes after
+a changed read had a saved counterpart. The four measured edits
+allocated more than fresh evaluation of their destinations. Next is
+[Step 42.2](#phase-42--repeated-and-changed-requests).
+
+**Phase 41 is complete on the feature branch.** The [signed catalog measurements](bench/performance/signed.md)
 put 73.33% of scan CPU in preparation on conflict 64 and 1.32% on
 alternating people 64. On the latter, repeated base search and source
 replay took 39.02%. The [private preparation trial](bench/performance/shared.md)
@@ -156,9 +163,10 @@ allocation on conflict 256, a small peak increase and inconclusive
 timings. Keep the reader private. The [follow-up review](bench/performance/phase41-review.md)
 confirmed the six decisions across 512 additional catalogs and
 corrected the offline readers. All Phase 41 experiments leave the
-release implementation in place. Next is [Step 42.1](#phase-42--repeated-and-changed-requests).
+release implementation in place. Pushed through Step 41.6a to
+`origin/feature/project-fingerprints` by request. No promotion or release.
 
-**Phase 40 is complete locally, with private results only.** The [performance baseline](bench/performance/baseline.md)
+**Phase 40 is complete on the feature branch, with private results only.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
 [independent checks](bench/performance/review.md) confirm the allocation
 estimate. The [private prototype](bench/performance/ground.md) removes
@@ -1950,7 +1958,10 @@ busy hosts before considering a kernel change. Keep both limits.
 
 ### Phase 42 — Repeated and changed requests
 
-**42.1 · Replay application histories. NEXT.** From 40.3 run both revisions
+**42.1 · Replay application histories. ✅ COMPLETE (local).**
+[Protocol](bench/performance/history-protocol.md),
+[results](bench/performance/history.md) and [checks](LOG.md#step-421).
+From 40.3 run both revisions
 of the 512 approval cases, withdrawals, seeded edit and reversal traces
 and interleaved clients through `session.ml`, `session_rules.ml` and
 `embedding.ml`. Compare fresh, compiled, cached and failed edits against
@@ -1959,7 +1970,7 @@ all reasons, locations, version, cancellation and recovery. Record
 invalidations, hit rates, throughput and retained heap over many edits.
 Reject state comparisons that overlook changed explanations.
 
-**42.2 · Narrow invalidation.** With 42.1 compare dependency-directed
+**42.2 · Narrow invalidation. NEXT.** With 42.1 compare dependency-directed
 reuse of unchanged passes against current suffix invalidation in
 `session_rules.ml`. Include first support after a miss, changed newest
 parent, alias merge and split, source movement, conflict and cancellation.
