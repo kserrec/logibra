@@ -140,8 +140,11 @@ proof from all sufficient reasons for a decision.
 **Phase 38 is in progress.** The [24 December 2026 literature review](docs/v1-literature.md)
 keeps the agreed version 1 scope. See the [checks](LOG.md#step-381).
 
-**Next is [Step 38.3](#phase-38--documentation-packaging-and-version-1)**.
-Build and verify the Linux distribution outside the repository.
+The [Ubuntu bundle](docs/distribution.md) passed clean installation,
+project execution, replay and removal. [Installation checks](LOG.md#step-383).
+
+**Next is [Step 38.4](#phase-38--documentation-packaging-and-version-1)**.
+Run release validation and review the cumulative completion check.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1608,13 +1611,14 @@ links the commands and embedding contracts, capability limits, compatibility
 and migration policy. See the [tutorial](docs/tutorial.md), [error guide](docs/errors.md)
 and [checks](LOG.md#step-382b). Check the tutorial with installed commands.
 
-**38.3 · Ubuntu 24.04 on x86-64.** Keep the locked opam source install.
+**38.3 · Ubuntu 24.04 on x86-64. ✅ COMPLETE.** Keep the locked opam source install.
 Build precompiled `tfl`, `logibra-engine` and `logibra-lsp` artifacts with
 provenance and dependency notices. Add any further platform in its own step.
 On a machine without OCaml, opam or Dune,
 check install, bare-name discovery outside the repository, the tutorial, execution and
 testing of a multi-file variable-and-recursion program, proof replay for every stable
 profile, reproduction of the comparisons and clean uninstall.
+[Distribution](docs/distribution.md) and [checks](LOG.md#step-383).
 
 **38.4** Run all unit, conformance, property, oracle, differential, fuzz, integration,
 example and application suites. Verify consistent Logibra naming, package metadata,

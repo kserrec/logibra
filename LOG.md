@@ -4829,3 +4829,25 @@ SH
   Checked all 24 usage lines against `tfl --help`, the unknown-class error
   and recovery after a declaration, and 172 local links in the manual,
   README, command reference and changed guide text. Step 38.3 is next.
+
+### Step 38.3
+
+- Selected Ubuntu 24.04 on x86-64 as the first binary target. The
+  [builder](release/build.py) packages the three public commands, tour,
+  comparison workers, offline inputs, manual, locked versions, dependency
+  notices, revision and checksums. No new dependency in either opam
+  graph. Dune binaries are read-only, so strip into a separate output.
+  The first link conversion missed source references. The checked
+  version preserves fenced examples and keeps the historical reports.
+- Rehearsed from an isolated tracked source snapshot. Both opam files
+  passed lint. The archive had 152 files and eleven locked build entries.
+  Checked the manual's local targets, byte equality of its code blocks,
+  four component notices, exact evidence fixtures and the six executables'
+  library declarations. The [install check](release/check.sh) passed in
+  an unprivileged, offline Ubuntu container with no OCaml, opam, Dune
+  or Python. Tested bare names, engine and LSP, tutorial, recursive
+  project, changed import, 96 new and 52 frozen replays and uninstall.
+- A second disposable run added only a read-only Python 3.12 standard
+  runtime with SQLite for the comparison checks. All recorded checks
+  passed. The normal-install CI job also builds and tests the bundle.
+  Step 38.4 will check the actual candidate revision. No tag or upload.

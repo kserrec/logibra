@@ -145,9 +145,10 @@ to pass. This check cannot detect unrelated rows omitted from the report.
   `eqaf` and OCaml's base Unix support. Lwt, Cohttp, TLS and Mirage Crypto
   remain outside the installed runtime. Those roughly
   70 packages remain available only for offline tests and manual development of
-  the historical translation client. Phase 38's future precompiled end-user artifacts
-  require a separate release-artifact dependency and provenance audit; this source-package
-  claim must not be presented as that unreleased audit.
+  the historical translation client. The [Linux bundle](docs/distribution.md)
+  has separate checks for locked build inputs, linked libraries, provenance,
+  checksums and installation without developer tools. The optional comparison
+  scripts need Python. The checksum does not authenticate the publisher.
 - The four development-only Mirage Crypto packages have a 2.4.0 floor
   and are locked at 2.4.1 from the opam index. No source pin is needed.
 - GitHub Actions are pinned to full immutable commit hashes, and the workflow

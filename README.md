@@ -262,11 +262,12 @@ the new language contract.
 
 ## Current installation status
 
-Logibra has not published a versioned end-user release yet. The current package is a
-source/development package installed through an opam switch, so working on this checkout
-requires opam, OCaml, and Dune. That is not the version-1 distribution contract: the release
-roadmap requires precompiled `tfl` and `logibra-engine` commands that do not require an end user to
-install OCaml, opam, Dune, or another language toolchain first.
+The [Ubuntu 24.04 x86-64 bundle](release/README.md) includes `tfl`,
+`logibra-engine`, `logibra-lsp`, the tutorial and offline checks. It needs
+no OCaml toolchain. Version 1.0.0 is a candidate pending release approval.
+See the [build and verification procedure](docs/distribution.md) and
+[changelog](CHANGELOG.md). Use the locked source install below for OCaml
+development.
 
 ## Build and test from source
 
@@ -307,7 +308,7 @@ tfl --help
 logibra-engine --help
 ```
 
-The first two commands are the current prerelease source-install mechanism. After the
+After the
 environment activation, `tfl` and `logibra-engine` are the actual installed command names;
 `opam exec --` and `dune exec` are development-environment launchers, not parts of either
 public command name. Other tools also install a command called `tfl`. If multiple
