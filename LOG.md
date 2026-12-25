@@ -4867,3 +4867,16 @@ SH
   Reproduced both, documented the envelope and checked timeout and
   cancellation in the CLI suite. All 75 tests passed. The revised
   archive passed both isolated installations and all comparison checks.
+
+### Step 38.4 reproducibility
+
+- A second reviewer checked `e40e52d`, the 166 archive members, all
+  165 internal hashes, the guide links and code blocks, all command
+  forms and the 148 replays. No further issues in those checks.
+- Two independent builds on this host differed at bytes 873–892 of
+  the six executables. ELF inspection identified the GNU build ID.
+  Removing only that note from the stripped copies made all pairs
+  identical. Repeating both builds from scratch with that packaging
+  change produced identical archives. The clean installations passed
+  again. CI now requires this comparison. The checksums identify
+  packaged bytes and `BUILD.json` identifies the commit.

@@ -149,4 +149,6 @@ jobs:
         run: |
           out="$RUNNER_TEMP/logibra-release"
           opam exec -- python3 -ESB release/build.py "$out"
+          opam exec -- python3 -ESB release/build.py "$out-repeat"
+          cmp "$out/logibra-1.0.0-linux-x86_64.tar.gz" "$out-repeat/logibra-1.0.0-linux-x86_64.tar.gz"
           bash release/check.sh "$out" "$GITHUB_SHA" comparisons

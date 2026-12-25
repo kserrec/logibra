@@ -27,7 +27,9 @@ Three commands go in `bin`. A tour and two comparison workers go in
 No test client, solver, network library or compiler is installed by
 the three-file copy.
 
-The builder strips debug information into separate files. It verifies
+The builder writes separate copies without debug information or the
+variable GNU build ID. Use the commit in `BUILD.json` and the hash of
+the actual packaged bytes to identify a binary. The builder verifies
 that each ELF file declares only `libc.so.6` and `libm.so.6` as needed
 libraries and rejects embedded library search paths. These libraries
 and the system loader come from the host. The checks concern declared
@@ -43,8 +45,9 @@ dependencies. They cannot certify the whole host or compiler.
 Keep the archive, adjacent SHA-256 file and tested commit together.
 The archive contains the project license, component notices, a build
 record and internal checksums. The builder fixes archive ordering,
-modes, ownership and timestamps. Binary identity can still depend on
-the toolchain and host. A checksum identifies bytes. Check provenance
+modes, ownership and timestamps. CI requires two fresh builds on the
+same runner to produce identical archives. Binary identity across
+different toolchains or hosts remains unverified. A checksum identifies bytes. Check provenance
 through a trusted distribution channel before running any program.
 The archive contains no signature.
 

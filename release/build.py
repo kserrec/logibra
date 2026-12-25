@@ -122,8 +122,10 @@ def package(src, files, commit, versions):
     libraries = {}
     for name, target in PROGRAMS.items():
         binary = src / Path(target).stem
-        subprocess.run(["strip", "--strip-debug", "-o", binary,
-                        src / "_build/default" / target], check=True)
+        # The linker's ID varied between temporary roots even when
+        # every other byte of the stripped executables was identical.
+        subprocess.run(["strip", "--strip-debug", "--remove-section=.note.gnu.build-id",
+                        "-o", binary, src / "_build/default" / target], check=True)
         dynamic = output("readelf", "-d", binary)
         libs = sorted(re.findall(r"\(NEEDED\).*?\[(.*?)\]", dynamic))
         if libs != ["libc.so.6", "libm.so.6"] or re.search(r"\((?:RPATH|RUNPATH)\)", dynamic):

@@ -1,17 +1,17 @@
 # Graph Report - logibra  (2026-12-24)
 
 ## Corpus Check
-- 480 files · ~919,000 words
+- 480 files · ~919,205 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 48 file(s) not represented in the graph (top: (none) 19, .jsonl 11, .tfl 11)
 
 ## Summary
 - 14342 nodes · 24859 edges · 1395 communities (530 shown, 865 thin omitted)
-- Extraction: 49% EXTRACTED · 51% INFERRED · 0% AMBIGUOUS · INFERRED: 12763 edges (avg confidence: 0.55)
+- Extraction: 49% EXTRACTED · 51% INFERRED · 0% AMBIGUOUS · INFERRED: 12763 edges (avg confidence: 0.56)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `abc30cbb`
+- Built from commit: `e40e52d3`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -2775,11 +2775,11 @@ Nodes (3): value, Known, Need
   docs/lit-sweep-2026-08-01/sweep-3-description-logic-argumentation.md · relation: conceptually_related_to
 - `Åqvist dyadic deontic systems` → `Köll 2025 SMT-Based Automated Reasoning for Åqvist’s Deontic Logics`  [AMBIGUOUS]
   docs/expressiveness-literature.md · relation: conceptually_related_to
-- `Compiler floor stated in the security document as OCaml 4.14.4` → `OCaml 4.14.5, opam and Dune source workflow`  [AMBIGUOUS]
+- `OCaml 4.14.5, opam and Dune source workflow` → `Compiler floor stated in the security document as OCaml 4.14.4`  [AMBIGUOUS]
   SECURITY.md · relation: conceptually_related_to
 
 ## Knowledge Gaps
-- **1208 isolated node(s):** `diagnostic`, `Session`, `usage`, `repl_help`, `M` (+1203 more)
+- **1208 isolated node(s):** `argument`, `claim`, `profile`, `source`, `actual` (+1203 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 8103 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **865 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -2787,15 +2787,15 @@ Nodes (3): value, Known, Need
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `finish` connect `consume_work` to `test_modules.ml`, `test_fidelity_set.ml`, `test_real_text_audit.ml`, `test_infer.ml`, `Prompt example checks`, `test_rule_engine.ml`, `test_support_integrity.ml`, `test_rule_alternatives.ml`, `test_restricted.ml`, `test_exact_shares.ml`, `test_source_file.ml`, `test_numerical_rules.ml`, `test_support_facts.ml`, `test_ground_runtime.ml`, `test_szabolcsi.ml`, `test_replay.ml`, `test_poly_ground.ml`, `test_joint.ml`, `Relational inference tests`, `test_rule_boundary.ml`, `test_declarations.ml`, `test_session_history.ml`, `Verification round trips`, `test_exact_comparisons.ml`, `test_relation_census.ml`, `Translation classification tests`, `test_binary_scope.ml`, `test_filters.ml`, `rewrites`, `test_backcheck.ml`, `test_statements.ml`, `test_import.ml`, `saturate`, `Verification case tests`, `test_proportions.ml`, `scan`, `test_finite.ml`, `test_session_integrity.ml`, `test_ground_terms.ml`, `test_relevance.ml`, `test_existence_models.ml`, `test_relation_query.ml`, `test_scoped.ml`, `test_binary.ml`, `parse`, `test_synthetic.ml`, `test_named_query.ml`, `test_projects.ml`, `test_rule_feedback.ml`, `Ground`, `test_signed_derivation.ml`, `test_score.ml`, `cfr.ml`, `test_polyadic.ml`, `test_ask.ml`, `test_exact_counts.ml`, `test_rule_syntax.ml`, `test_support_rules.ml`, `test_numerical_models.ml`, `test_rule_recursion.ml`, `test_modal.ml`, `test_signed_terms.ml`, `test_support_query.ml`, `test_support_policy.ml`, `test_counted_rules.ml`, `test_statement_scope.ml`, `test_ground_reference.ml`, `test_atomic_reference.ml`, `test_rule_plan.ml`, `test_counted_general.ml`, `check_eq`, `test_signed_runtime.ml`, `test_session.ml`, `test_runtime.ml`, `finish`, `test_schema.ml`, `test_counted_finite.ml`, `test_answer_policy.ml`, `test_free_terms.ml`, `test_numerical.ml`, `test_counted.ml`, `test_bindings.ml`, `test_modal_tableau.ml`, `test_decide.ml`, `test_program.ml`, `test_evidence.ml`, `paper_cases.ml`, `test_finite_structure.ml`, `test_readings.ml`?**
-  _High betweenness centrality (0.205) - this node is a cross-community bridge._
+  _High betweenness centrality (0.154) - this node is a cross-community bridge._
 - **Are the 178 inferred relationships involving `map` (e.g. with `request` and `solve`) actually correct?**
   _`map` has 178 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `diagnostic`, `Session`, `usage` to the rest of the system?**
+- **What connects `argument`, `claim`, `profile` to the rest of the system?**
   _1208 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_modules.ml` be split into smaller, more focused modules?**
   _Cohesion score 0.028985507246376812 - nodes in this community are weakly interconnected._
 - **Why does `map` connect `runtime_json.ml` to `test_modules.ml`, `request`, `runtime.ml`, `validate_utf8`, `Guarded parsing and inference`, `query_term_detailed`, `explain_trace.ml`, `rule_syntax.ml`, `run`, `evaluate_using`, `scoped.ml`, `diagnostic_of_safe`, `compile_validated`, `replay`, `reject`, `tuple`, `test_tfl_command.ml`, `cmd_why`, `find`, `test_data_import.ml`, `instantiate`, `index`, `saturate`, `sprintf`, `scan`, `step_with`, `polyadic.ml`, `consume_work`, `trim`, `test_relevance.ml`, `test_moss.ml`, `run`, `parse`, `module_graph.ml`, `length`, `reading_club.ml`, `tour_database.ml`, `to_string`, `read_entry`, `tfl_command.ml`, `embedding_json.ml`, `parse`, `parse_with`, `test_rule_plan.ml`, `search_closure`, `Ground`, `read`, `restrictions`, `test_cli.ml`, `check_eq`, `support_view.ml`, `prop_to_json`, `tfl_lsp.ml`, `tfl_command.ml`, `test_operation.ml`, `render`, `editor.ml`, `ground_terms.ml`, `associate`, `expand`, `test_lsp.ml`, `mutate`, `run`, `relation_query.ml`, `database.ml`, `imported_records`, `sample`, `why_not_commands`, `benchmark`, `parse`, `records`, `search`, `module_link.ml`, `compile_inner`, `run`, `consumer.ml`, `modal_tableau.ml`, `read_frame`, `signed_replay.ml`, `load`, `binary_form.ml`, `issue`, `declarations`, `verify_tuples`, `fingerprint`, `load`, `test_evidence.ml`, `named_query`?**
-  _High betweenness centrality (0.135) - this node is a cross-community bridge._
+  _High betweenness centrality (0.152) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._
