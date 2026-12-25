@@ -17,9 +17,11 @@ Printed page numbers are used where the source has them.
 - J.-M. Castro-Manzano, [Is Szabolcsi's Logic a Fuzzy Logic?](https://doi.org/10.21555/top.v710.2825),
   *Tópicos* 71, 2025, pp. 345–362, §3 and Tables 1–8. A secondary account of
   L. Szabolcsi and G. Englebretsen, *Numerical Term Logic* (2008).
-- Access gaps: the 2008 book, Peterson (1979, 2000) and Thompson
-  (1982, 1986) were not read. A claim about Szabolcsi below means the 2025
-  account. Check the book before attributing anything more to him.
+- At Step 10.1 the 2008 book, Peterson (1979, 2000) and Thompson
+  (1982, 1986) had not been read. The [release review](v1-literature.md#existing-profiles-and-access-gaps)
+  checked selected passages of the 1979, 1982 and 1986 papers. Peterson
+  (2000) and the 2008 book remain unverified. A claim about Szabolcsi
+  below means the 2025 account.
 
 ## The readings side by side
 

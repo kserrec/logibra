@@ -137,8 +137,12 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Next is [Step 38.1](#phase-38--documentation-packaging-and-version-1)**.
-Set a literature cutoff, refresh primary sources and apply the admission test.
+**Phase 38 is in progress.** The [24 December 2026 literature review](docs/v1-literature.md)
+keeps the agreed version 1 scope. See the [checks](LOG.md#step-381).
+
+**Next is [Step 38.2](#phase-38--documentation-packaging-and-version-1)**.
+Complete the references, tutorial, embedding and error guides, compatibility
+and migration policy, and list of limitations.
 
 Phases 1–5 shipped
 as development features. Step 6.1 repaired the relational witness error in A.
@@ -1278,7 +1282,7 @@ Statistical or probabilistic syllogistic, induction, abduction, defeasibility, d
 or temporal logic, mass terms and unrestricted discourse anaphora remain candidates.
 For each record the missing source, interpretation, implementable procedure, independent
 check or fit to TFL. Apply the same test at release. Explicit scoped proterms in 7E
-are already part of the main plan.
+are already part of the main plan. See the [release decisions](docs/v1-literature.md).
 
 ## Milestone VII — Programs larger than one file
 
@@ -1591,9 +1595,10 @@ reasons. Following one selected proof did not suffice.
 
 ### Phase 38 — Documentation, packaging and version 1
 
-**38.1** Record a literature cutoff, refresh primary sources and apply the admission
-test. Give each newly mature in-scope candidate its own step or a reasoned post-v1
-disposition. Do not silently change the agreed baseline.
+**38.1 · Literature cutoff and admission. ✅ COMPLETE.** The
+[review through 24 December 2026](docs/v1-literature.md) records primary
+sources, access gaps, admission tests and reasons for deferral. No new
+profile qualified. The agreed baseline stands. [Checks](LOG.md#step-381).
 
 **38.2** Complete the language and command references, tutorial, embedding and error
 guides, compatibility and migration policy, and an exact list of limitations.

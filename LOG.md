@@ -4765,3 +4765,37 @@ OCaml 4.14.5. No runtime or test code changed.
   six native wires, six receipts and six ZEN traces excluding timings.
   The existing CI comparison target includes this test. No package,
   inference or historical recording changes. Phase 38 remains unstarted.
+
+### Step 38.1
+
+- The [literature review](docs/v1-literature.md) at `e3e04fd` sets the
+  cutoff at 24 December 2026 Pacific time. Retain the version 1 baseline.
+  It records the admission decisions, sources checked and remaining
+  access gaps. Updated the [quantity source history](docs/quantities.md#sources).
+- Tables 5 and 9 of the 2024 statistical tableaux paper differ on the
+  conclusion's sign. The [four-person check](docs/v1-literature.md#a-sign-that-changes-the-answer)
+  and a separate enumeration with Boolean tuples gave the same result.
+  Of 256 assignments, 55 meet the premises at σ = 2. All 55 satisfy the
+  negative conclusion and 46 satisfy the positive one. This tests the
+  stated reading only. Statistical inference remains outside version 1.
+- All 23 focused test executables passed. Reproduce from the repository
+  root with the following POSIX shell commands. This step changes only
+  documentation. No inference, dependency or test suite changes.
+  Step 38.2 is next.
+
+```sh
+sh -e <<'SH'
+suites='anaphora scoped free_terms restricted import numerical_models numerical_rules
+szabolcsi proportions exact_counts exact_comparisons exact_shares counted
+counted_finite counted_rules counted_general modal modal_tableau relevance
+synthetic moss support_rules support_policy'
+set --
+for suite in $suites; do
+  set -- "$@" "test/test_$suite.exe"
+done
+opam exec -- dune build -j 3 "$@"
+for file in "$@"; do
+  "_build/default/$file"
+done
+SH
+```
