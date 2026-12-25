@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798232555.5658598,
-    "seen": 1798232585.5117245,
-    "ast_hash": "6ac7b98c3db1a557ba22197e06c4a85c",
+    "mtime": 1798234185.0357242,
+    "seen": 1798234262.6509588,
+    "ast_hash": "d9938c7e4235a9b5cb70a4824284b289",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3910,6 +3910,66 @@
     "mtime": 1798232488.996207,
     "seen": 1798232585.5159216,
     "ast_hash": "313c87659eed0f2cfde1fb8a6e49cb68",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy_builds.py": {
+    "mtime": 1798233394.7503252,
+    "seen": 1798234262.5741985,
+    "ast_hash": "6f34a30416f45252f60e3927b6e3148c",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy_columns.ml": {
+    "mtime": 1798233324.0631335,
+    "seen": 1798234262.5742111,
+    "ast_hash": "55c949017d71aa3d44c112edeea7205f",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy_extra.ml": {
+    "mtime": 1798233630.7075553,
+    "seen": 1798234262.574236,
+    "ast_hash": "4c82b368b36dacf55bdb90f05602ae51",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy_repeat.py": {
+    "mtime": 1798233950.9327695,
+    "seen": 1798234262.5742476,
+    "ast_hash": "35f29c3c0af6cca1321dde99860e1691",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy_report.py": {
+    "mtime": 1798234109.4582179,
+    "seen": 1798234262.574258,
+    "ast_hash": "7462b117c128f1333c2571b9a3a7926b",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy_trial.py": {
+    "mtime": 1798233696.5694597,
+    "seen": 1798234262.5742695,
+    "ast_hash": "9213dc9cff29fd99a250cbb012451702",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_lazy.py": {
+    "mtime": 1798233991.8227952,
+    "seen": 1798234262.5904272,
+    "ast_hash": "646f1b2c74e971f21bdd4e5c430f4337",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy-protocol.md": {
+    "mtime": 1798233293.4701781,
+    "seen": 1798234262.6581476,
+    "ast_hash": "8df38cdfa4a235e808921a9a05a43bd2",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy-repeat.md": {
+    "mtime": 1798233934.1357791,
+    "seen": 1798234262.6581554,
+    "ast_hash": "3bf824cf30d1c583951671c38e25d6a3",
+    "semantic_hash": ""
+  },
+  "bench/performance/lazy.md": {
+    "mtime": 1798234154.7335012,
+    "seen": 1798234262.6581616,
+    "ast_hash": "6d0d17cef585b3c00362b4035b4aff94",
     "semantic_hash": ""
   }
 }

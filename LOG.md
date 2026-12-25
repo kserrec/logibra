@@ -6429,3 +6429,54 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Checked the five result tables against the recordings. Updated
   the code graph. No inference changes or new long inference runs.
   Next is [Step 43.2](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.2
+
+- Registered the [lazy column trial](bench/performance/lazy-protocol.md)
+  at `519f7321f596cda527cdedf40b7728c35f138987`. Built 39.1, the parent,
+  the private prototype, an observer and two capacity copies from clean
+  release exports. Matched the lock, frozen 53 records and process
+  controls. All four private builds had different fingerprints and
+  rejected the original approval. No public code, signature, allowance,
+  dependency, installation or prior recording changed.
+- The [prototype](bench/performance/lazy_columns.ml) tests a bounded
+  prefix for an early model. It charges skipped columns by partitioning
+  membership assignments per row, or abandons the attempt with the
+  entire budget intact. Widths 12 and 13 completed two columns instead
+  of 8,192 and 16,384 at identical work. Widths 14 and 15 fell back
+  and stopped at the same unfinished columns. Widths 16 and 32 still
+  refused the reservation. Verification always used the original path.
+- The [checks](bench/performance/lazy/check.jsonl) took 75.85 s.
+  All 50 previous cases matched byte for byte, including thresholds,
+  records and diagnostics. Rechecked 600,022 populations and all
+  closures. Enumerated all 256 assignments per signed singleton for
+  256 patterns. Saw 16 hits and 240 fallbacks. A nested complement
+  exhausted the partition allowance. Four finite comparison and share
+  controls were open and rejected unrestricted domains. Checked
+  51 explicit budgets including 41 refusals. The [report](bench/performance/lazy.md)
+  clarifies the final branch setup charge in the frozen collector.
+- In the separate 64-million-unit experiment both copies returned
+  open at width 16 for 47,094,905 units. The same 5,311-byte record
+  replayed under the ordinary limit in all four other builds.
+  Verification took 7,305 units. The public cap stayed at eight million.
+- The [original timings](bench/performance/lazy/cost.jsonl) took
+  104.81 s over 828 launches. Both primary cases cut allocation and
+  peak resident memory. Only width 13 cleared the wall-time rule.
+  Width 12 exceeded the noise veto. Width 14 and tight six had
+  adverse process observations. Registered a [larger-batch follow-up](bench/performance/lazy-repeat.md)
+  before its [360 launches](bench/performance/lazy/repeat.jsonl)
+  in 141.95 s. Both targets again ran faster in every pair but failed
+  the timing noise rule. Tight six flagged verification and replay
+  costs outside the shortcut. Keep the results separate and retain
+  the existing solver.
+- Parent and prototype each passed 153 checks in seven release suites
+  for numerical terms, models, rules, exact counts, comparisons, shares
+  and evidence. The offline performance suite ran 212 tests in 118.928 s.
+  Ran both tests in its skipped native class separately against 39.1
+  paired with each of the other five builds. All 11 [new tests](bench/performance/test_lazy.py)
+  passed on a clean export and reproduced the report byte for byte.
+  Checked all four data tables against the recordings.
+  Six fresh builds reproduced all 360 deterministic check rows
+  in 101.28 s of comparisons. Updated the code graph. No changes
+  to existing inference behavior or new long inference runs.
+  Next is [Step 43.3](PLAN.md#phase-43--numerical-and-other-procedures).

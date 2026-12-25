@@ -137,11 +137,17 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.2 is complete locally.** The [private prototype](bench/performance/lazy.md)
+generated two columns instead of 16,384 on the open 13-credential
+question, with identical evidence and work. Keep the existing solver.
+The timing rule did not clear both targets, some controls slowed down
+and the compiler fingerprint changed. Next is
+[Step 43.3](#phase-43--numerical-and-other-procedures).
+
 **Step 43.1 is complete locally.** The [exact counting profiles](bench/performance/regions.md)
 put 99.73% of CPU in matrix generation for the open 13-credential
 case. The sharp bound at six credentials spent 50.94% in search
-and 47.44% checking the proof. Keep the current limits. Next is
-[Step 43.2](#phase-43--numerical-and-other-procedures).
+and 47.44% checking the proof. Keep the current limits.
 
 **Phase 42 is complete locally.** The [application histories](bench/performance/history.md)
 matched fresh evaluation across 6,528 events. Exact repeats reused all
@@ -2020,7 +2026,10 @@ three-count control. Record visited regions, states, integer size and
 certificate bytes. Reject any inference from a projected optimum to
 a general decision.
 
-**43.2 · Reduce equivalent regions. NEXT.** Prototype sparse or lazy columns
+**43.2 · Reduce equivalent regions. ✅ COMPLETE (local).**
+[Protocol](bench/performance/lazy-protocol.md),
+[findings](bench/performance/lazy.md) and [checks](LOG.md#step-432).
+Prototype sparse or lazy columns
 and proved pruning at the largest 43.1 cost. Start with the matrix
 before the single-region test at widths 12 and 13. Check the partial
 expansion stops at 14 and 15 and the initial reservation at 16.
@@ -2032,8 +2041,9 @@ Measure generated columns, peak storage and checked latency. Separately
 test 16 credentials with new private allowances only if bounded.
 Reject shortcuts without a checked applicability condition.
 
-**43.3 · Eliminate repeated search states.** Compare exact state
-memoization or decomposition against 43.2 in `region_automaton.ml`
+**43.3 · Eliminate repeated search states. NEXT.** Compare exact state
+memoization or decomposition against the solver retained in 43.2.
+Focus on `region_automaton.ml`
 where states recur. The baseline already queues each state at most
 once per search. Distinguish duplicate successor attempts from
 repeated expansion and separate proof checking. Check collisions, branch order, reconstruction and
