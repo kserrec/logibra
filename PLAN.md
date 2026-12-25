@@ -137,7 +137,7 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
-**Step 40.4 is complete locally.** The [performance baseline](bench/performance/baseline.md)
+**Step 40.5 is complete locally.** The [performance baseline](bench/performance/baseline.md)
 identifies repeated rendering of ground keys in recursive support. The
 [independent checks](bench/performance/review.md) confirm the allocation
 estimate. The [private prototype](bench/performance/ground.md) removes
@@ -146,9 +146,11 @@ The changed compiler fingerprint prevents strict v1 integration.
 The [rule comparison](bench/performance/rule-oracle.md) now checks
 830 selections and detects all five deliberate traversal errors.
 The [private binding plan](bench/performance/bindings.md) saved a further
-21.81% of solve allocation on path 8. It still visited all 4,608
-assignments. Next is [Step 40.5](#phase-40--recursive-support), an
-experiment with indexed joins that preserve observation and proof order.
+21.81% of solve allocation on path 8. The [private join](bench/performance/joins.md)
+reduced visits from 4,608 to 168 and solve time by about 90% relative
+to that plan. The full pipeline timing was inconclusive. Next is
+[Step 40.6](#phase-40--recursive-support), testing propagation of new
+support while preserving round snapshots and alternative proofs.
 
 **Step 39.1 is available on the development branch.** Project questions,
 export and supplied replay can [require a specific build](docs/projects.md#checking-a-saved-fingerprint).
@@ -1793,7 +1795,9 @@ fixed terms. Measure grounding calls, preparation, retained bytes and
 break-even assignments. Drop the plan if setup dominates or scales
 with the unvisited product.
 
-**40.5 · Join on supported terms. NEXT.** With 40.3–4 controls, compare a
+**40.5 · Join on supported terms. ✅ COMPLETE (private).**
+[Results](bench/performance/joins.md) and [validation](LOG.md#step-405).
+With 40.3–4 controls, compare a
 snapshot index keyed by sign, relation and bound positions with exhaustive
 `Support.fire`. Enumerate in original assignment order or prove order
 restored before commit. Retain full reads for observers. Prove checked
@@ -1802,7 +1806,7 @@ boundary. Compare sparse and dense fan-out, both signs, aliases and
 absent terms. Count candidate visits, probes, bytes and checked time.
 Reject a missed reason, adverse memory growth or mere relocation of scans.
 
-**40.6 · Propagate new support.** Compare dependency worklists and
+**40.6 · Propagate new support. NEXT.** Compare dependency worklists and
 semi-naive rounds in `Support.saturate` with synchronous 40.5 and the
 reference. Read one snapshot per round, keep the newest eligible proof,
 all alternative applications, duplicate suppression, ordering and the

@@ -5335,3 +5335,70 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Discovery skips the separately run native class.
 - Next is [Step 40.5](PLAN.md#phase-40--recursive-support). Preserve
   ordered observations and work when comparing indexed joins.
+
+### Step 40.5
+
+- On `feature/project-fingerprints` from
+  `73beb22289f36854866a6fccb6612348a9017caf`, verified identical release
+  inputs with `c409677`. Froze the [protocol](bench/performance/join-protocol.md)
+  before implementing the private signed index. [Results, reasoning,
+  commands and raw records](bench/performance/joins.md). Built the
+  reference, two independent 40.4 control copies (`7b716f1`) and the
+  new disposable fixture (`55036b3`). The latter IDs belong to the
+  scratch repository. All four inferred Support signatures matched.
+  The changed project ID failed strict v1 as expected.
+- The index applies to unobserved closure for one binary condition or
+  two joined edges. Public observers and session reuse retain full
+  reads. Checked the projected charges and used the original scan
+  before possible first failure. An initial control command indexed a
+  Python Path as a dictionary and stopped before launching. Corrected
+  the runner to join the directory and build name. No measured rows
+  from that failed setup.
+- Matched the 830 frozen comparisons, 272 additional signed and alias
+  cases, process controls, 53 frozen records per build, expected-request
+  replays and adjacent limits. On each build the direct tests matched
+  the parent at 8,753 stops and completions including 4,893 refusals
+  with partially updated databases. The 4,427 observer comparisons
+  and two overflow controls also passed. Both 40.2 native selection
+  tests passed against each private variant. Discarding sign, reversing
+  mask order, dropping aliases and adding one to a debit each failed
+  at the expected proof or work comparison. Removing the reserve
+  gate changed the failure at 2,890 units. Restoring each passed.
+- In a disposable archive of the parent with the indexed Support file
+  (SHA-256 `2c096866d709b9229c9c69f066f6b8f838eddfbe4c062e796d1279fb125574a1`),
+  `opam exec -- dune build --root . -j 3` passed in 58 seconds and
+  `opam exec -- dune runtest --root . -j 3 --force` passed in 140
+  seconds. This included 7 rule, 6 session integrity, 79 evidence,
+  78 command, 409 CLI checks and 102,000 adversarial inputs. The
+  forced copy-sandbox build of `@examples/offline @bench/trials/recorded @bench/compare/verify`
+  passed in 34 seconds.
+- Three profiles per graph per variant agreed with the frozen answers
+  and an independent count of probes, key traversal, mask branches and
+  visits. Path 8 changed from 4,608 to 168 visits and 8,473 to 49
+  parent reads. The index scanned 260 keys, made 392 row updates and
+  reached 2,320 bytes for one row table. Dense 8 retained 1,008 visits.
+  The 72 rotating samples showed 16 extra bytes on the smallest solve
+  and no allocation, live-heap or peak memory alert above 5%. Path 16
+  still refused. People 64 still checked only 22 names.
+- The grid and 288 grouped samples took 235 seconds after setup.
+  Relative to 40.4, path-8 solve elapsed fell 90.44% and 90.45% across
+  the two orders. Solve allocation fell 91.58% and complete pipeline
+  allocation fell 74.60%. Full pipeline elapsed and CPU controls
+  exceeded 10% noise. Keep both timing results inconclusive despite
+  lower means in all 18 blocks. Recomputed the grid, profiles and six
+  paired results from raw observations. Keep the join for private
+  evaluation. No capacity change.
+- The plan calls for “focused positive and adversarial tests”. The
+  first reader accepted a one-byte row table and an altered mutation
+  description. Independent review then demonstrated that an aligned
+  but impossible 224-byte table still passed. An independent OCaml
+  layout probe measured 38 empty words and nine per row through 32
+  rows. Bound the reader to that locked layout for the measured grid.
+  In-memory omissions of the layout check, edit check, row updates,
+  grid outcomes and paired order or proofs all failed focused tests.
+  Clean restoration passed. The six new offline tests passed twice
+  and with all 28 earlier offline performance tests. Discovery skips
+  the native class exercised separately above.
+- No shipping code, signature, dependency or historical trial changes.
+  No live competitors, separate long inference gates, remote CI, push
+  or release in this private step. Next is [Step 40.6](PLAN.md#phase-40--recursive-support).
