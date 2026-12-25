@@ -6480,3 +6480,51 @@ The release tag stays on the tested sources. Phase 38 is complete.
   in 101.28 s of comparisons. Updated the code graph. No changes
   to existing inference behavior or new long inference runs.
   Next is [Step 43.3](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.3
+
+- Registered the [state lookup protocol](bench/performance/states-protocol.md)
+  against 39.1 and `bee45bf6c1672e9f3af4a53dbcf396e175cdd8c0`.
+  Built the fixed and parent releases, a [private prototype](bench/performance/states_memo.ml),
+  a variant forcing every vector into one slot and a separate observer.
+  The 53 frozen records and process controls passed. Each private build
+  changed the compiler fingerprint and rejected the original approval.
+  No runtime, API, dependency, installation, work limit or previous
+  recording changed.
+- The [checks](bench/performance/states/check.jsonl) took 36.10 s.
+  All 50 prior cases matched including proof bytes, work, replay
+  thresholds and refusals. Revalidated the 600,022 small populations
+  and closures. Eight additional questions reconstructed disjoint
+  counterexamples in two bit steps. Corrected the new reader's order
+  expectation after confirming that model conversion reverses the
+  ascending mask list. Tested altered sizes, order, classes, requests
+  and incomplete proofs. Retained the original recordings.
+- No state expanded twice within a search. At tight six the queue
+  still peaked at 158 states. Of 15,616 successor attempts per pass,
+  12,284 avoided tree lookup during search and 14,454 during fresh
+  automatic checking. The table retained up to 17,224 and 17,416
+  additional bytes respectively. Search encountered 1,941 stale
+  entries with 86 changed charges. Tested 18 neighboring allowances
+  for hits, stale costs and verification. Checked ordered vectors,
+  queue, work balances and reconstruction under forced collisions.
+  At tight eight the same unfinished lookup exhausted the allowance.
+- The [720 launches](bench/performance/states/cost.jsonl) took
+  84.83 s. Checked ask at tight six allocated 59.3% fewer bytes.
+  Each pair ran faster but wall calibration reached 16.99%.
+  Registered a [larger-batch confirmation](bench/performance/states-repeat.md)
+  before [360 more launches](bench/performance/states/repeat.jsonl)
+  in 135.01 s. Separate verification cleared the timing rule there.
+  Ask noise still reached 14.91%. Extra storage exceeded the state
+  index at tight four. Keep the current solver.
+  [Findings and reproduction](bench/performance/states.md).
+- Parent, prototype and collision variant each passed 153 checks
+  in seven native release suites, including all 9,216 bounded
+  comparison questions. The offline performance suite ran 224 tests
+  in 95.463 s. Both tests in the skipped native class passed separately
+  against 39.1 paired with each of the other four builds. A clean
+  export passed all 12 [new tests](bench/performance/test_states.py)
+  and reproduced the report byte for byte. Checked all four tables.
+  Five fresh builds reproduced all 76 deterministic check rows in
+  42.26 s of comparisons. Updated the code graph. No changes to
+  existing inference behavior or new long inference runs.
+  Next is [Step 43.4](PLAN.md#phase-43--numerical-and-other-procedures).

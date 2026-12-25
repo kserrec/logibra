@@ -137,12 +137,17 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.3 is complete locally.** The [state lookup trial](bench/performance/states.md)
+cut allocation by 59.3% at the sharp six-credential bound. The
+search queue stayed the same size. Calibration noise and the changed
+compiler fingerprint block adoption. Keep the current solver. Next
+is [Step 43.4](#phase-43--numerical-and-other-procedures).
+
 **Step 43.2 is complete locally.** The [private prototype](bench/performance/lazy.md)
 generated two columns instead of 16,384 on the open 13-credential
 question, with identical evidence and work. Keep the existing solver.
 The timing rule did not clear both targets, some controls slowed down
-and the compiler fingerprint changed. Next is
-[Step 43.3](#phase-43--numerical-and-other-procedures).
+and the compiler fingerprint changed.
 
 **Step 43.1 is complete locally.** The [exact counting profiles](bench/performance/regions.md)
 put 99.73% of CPU in matrix generation for the open 13-credential
@@ -2041,7 +2046,10 @@ Measure generated columns, peak storage and checked latency. Separately
 test 16 credentials with new private allowances only if bounded.
 Reject shortcuts without a checked applicability condition.
 
-**43.3 · Eliminate repeated search states. NEXT.** Compare exact state
+**43.3 · Eliminate repeated search states. ✅ COMPLETE (local).**
+[Protocol](bench/performance/states-protocol.md),
+[findings](bench/performance/states.md) and [checks](LOG.md#step-433).
+Compare exact state
 memoization or decomposition against the solver retained in 43.2.
 Focus on `region_automaton.ml`
 where states recur. The baseline already queues each state at most
@@ -2051,7 +2059,7 @@ exhaustion against small independent models and exact comparison tests.
 Count distinct states, lookups and retained bytes. Reject a larger
 frontier without end-to-end benefit.
 
-**43.4 · Check the remaining profiles.** From 40.1 instrument the
+**43.4 · Check the remaining profiles. NEXT.** From 40.1 instrument the
 offline tour, conformance cases and mixed generated requests through
 `derive.ml`, finite and general procedures, quantified relations,
 modal, relevance, synthetic and legacy operations. Compare the frozen
