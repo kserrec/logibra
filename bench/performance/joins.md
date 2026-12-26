@@ -1,5 +1,10 @@
 # Term Logibra Step 40.5 · Indexed support joins
 
+> **Later finding in [44.4a](reliability.md#a-rule-the-index-cannot-evaluate).**
+> The fallback described below misses a repeated first variable
+> followed by two new variables. Retire this private version.
+> The original measurements follow.
+
 [Protocol](join-protocol.md) · [Index](join_index.ml) ·
 [Driver](joins.py) · [Raw measurements and counters](joins/samples.jsonl) ·
 [Frozen comparisons](joins/rules.jsonl) · [Additional comparisons](joins/extra.jsonl)

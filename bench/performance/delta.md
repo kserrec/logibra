@@ -1,5 +1,9 @@
 # Term Logibra Step 40.6 · Propagating new support
 
+> **Later finding in [44.4a](reliability.md#a-rule-the-index-cannot-evaluate).**
+> This version inherits the 40.5 admission error and can lose a
+> supported conclusion. Retire it. The original measurements follow.
+
 [Protocol](delta-protocol.md) · [Incremental rows](delta_index.ml) ·
 [Driver](delta.py) · [Reader](delta_report.py) ·
 [Samples and counters](delta/samples.jsonl) · [Validation](../../LOG.md#step-406)

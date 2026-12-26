@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798305227.919084,
-    "seen": 1798305317.3586524,
-    "ast_hash": "64677066a3f7522d99f14e01893e7202",
+    "mtime": 1798308016.8306613,
+    "seen": 1798308033.4130473,
+    "ast_hash": "552154c3a904a1122ad0a61c7abc827f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -3133,9 +3133,9 @@
     "semantic_hash": ""
   },
   "bench/performance/joins.md": {
-    "mtime": 1798179167.2976518,
-    "seen": 1798179268.1953967,
-    "ast_hash": "8205c32efc2ee0dd6a36d1ef529caef7",
+    "mtime": 1798308016.9906645,
+    "seen": 1798308033.423998,
+    "ast_hash": "9046f5a2762312e33bd02e7cf2423038",
     "semantic_hash": ""
   },
   "bench/performance/delta.py": {
@@ -3169,9 +3169,9 @@
     "semantic_hash": ""
   },
   "bench/performance/delta.md": {
-    "mtime": 1798180526.361093,
-    "seen": 1798180841.7394688,
-    "ast_hash": "5d495ae368b286dbbae70e134e1de56f",
+    "mtime": 1798308017.1476676,
+    "seen": 1798308033.420887,
+    "ast_hash": "9b8c040a6ee0110582aea461c0eded53",
     "semantic_hash": ""
   },
   "bench/performance/capacity.py": {
@@ -3283,9 +3283,9 @@
     "semantic_hash": ""
   },
   "bench/performance/phase40-review.md": {
-    "mtime": 1798187602.5974662,
-    "seen": 1798187666.664709,
-    "ast_hash": "b7f567d56a0d7926c429bb4cabbd92d7",
+    "mtime": 1798308017.3216712,
+    "seen": 1798308033.4252124,
+    "ast_hash": "93879671f6bce0339399b5708ca39485",
     "semantic_hash": ""
   },
   "bench/performance/signed_meter.ml": {
@@ -5413,9 +5413,9 @@
     "semantic_hash": ""
   },
   "bench/performance/confirmation_report.py": {
-    "mtime": 1798305095.625602,
-    "seen": 1798305317.2151036,
-    "ast_hash": "0ebfef788a89d3dbe97f4376501a21a0",
+    "mtime": 1798307195.7220526,
+    "seen": 1798308033.2381785,
+    "ast_hash": "9bb0e3858e6b2e605737ef3f90530b08",
     "semantic_hash": ""
   },
   "bench/performance/confirmation_review.py": {
@@ -5443,9 +5443,69 @@
     "semantic_hash": ""
   },
   "bench/performance/confirmation.md": {
-    "mtime": 1798305529.7995718,
-    "seen": 1798305656.2437427,
-    "ast_hash": "5bdc505c7978a180149183284c0535df",
+    "mtime": 1798308017.455674,
+    "seen": 1798308033.4206874,
+    "ast_hash": "d69e2da3e94543b38c279939ad3c4b20",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability/report.json": {
+    "mtime": 1798307864.6268291,
+    "seen": 1798308033.3100488,
+    "ast_hash": "645e3f46e8480e7e8b5cb85f07527b93",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability_clock.py": {
+    "mtime": 1798307764.3915343,
+    "seen": 1798308033.310059,
+    "ast_hash": "3e090ab09954270285ffd9acd61fe691",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability_joins.py": {
+    "mtime": 1798307076.3221345,
+    "seen": 1798308033.3100665,
+    "ast_hash": "b8b2a0d1c1a44bb5820f745fbb1deffc",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability_report.py": {
+    "mtime": 1798307862.1115375,
+    "seen": 1798308033.3100724,
+    "ast_hash": "02329faeadfe64e0138383b39b6f205b",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability_stacks.ml": {
+    "mtime": 1798307442.0556827,
+    "seen": 1798308033.3100781,
+    "ast_hash": "4af979190df35cebb0732f5d7db38def",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_reliability.py": {
+    "mtime": 1798307903.6093807,
+    "seen": 1798308033.3228085,
+    "ast_hash": "b32a476e052497af42444024609124ef",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability-closures.md": {
+    "mtime": 1798307764.2205307,
+    "seen": 1798308033.4310408,
+    "ast_hash": "9db5d0837c195f680a41400630bd14b6",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability-protocol.md": {
+    "mtime": 1798306900.3415139,
+    "seen": 1798308033.4310477,
+    "ast_hash": "a36d9910b102c402144e37f82f68ecd6",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability-stacks.md": {
+    "mtime": 1798307441.7836766,
+    "seen": 1798308033.4310539,
+    "ast_hash": "7e3f88891b6c9e93f4f5ed7660b3f398",
+    "semantic_hash": ""
+  },
+  "bench/performance/reliability.md": {
+    "mtime": 1798307979.3879101,
+    "seen": 1798308033.431061,
+    "ast_hash": "45509a37fcd65ea4c2640ec174b130c9",
     "semantic_hash": ""
   }
 }

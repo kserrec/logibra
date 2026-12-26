@@ -1,5 +1,9 @@
 # Phase 40 follow-up · Which join is worth keeping?
 
+> **Recommendation superseded by [44.4a](reliability.md).**
+> Both private joins failed the new repeated-variable comparison.
+> The review below covers the original inputs.
+
 [Protocol](phase40-review-protocol.md) · [Builds and checks](phase40/run.json) ·
 [Work log](../../LOG.md#step-407a) · [Earlier capacity study](capacity.md)
 

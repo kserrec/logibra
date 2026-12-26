@@ -187,6 +187,14 @@ builds yielded identical measured executables. All 96 timing comparisons
 per reference were inconclusive. Keep the release implementation,
 fingerprint checks and public limits. No further step is scheduled.
 
+**Step 44.4a reviewed that decision locally.** The
+[follow-up](bench/performance/reliability.md) found wrong answers in
+both private joins and confirmed the release on all 72 cases. Retire
+the original 40.5 and 40.6 candidates. All three focused safety runs
+exceeded the one-second CPU assertion. Keep the threshold and work
+limit. The next engineering priority is profiling repeated term
+printing in those searches. No kernel change was made or scheduled.
+
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
 or a miss. Checking the late proof allocated 63.27% less. Timing
@@ -2345,3 +2353,12 @@ Require disposition of every material bottleneck, independent review,
 no unexplained differences or regressions and no weakened safety.
 Document remaining limits and the next credible experiment or reason
 to stop. No release or push.
+
+**44.4a · Review the final measurements and decisions. ✅ COMPLETE (local).**
+[Findings](bench/performance/reliability.md) and [checks](LOG.md#step-444a).
+Follow the [review protocol](bench/performance/reliability-protocol.md).
+Measure the sensitivity of the timing rule, repeat the one-second
+CPU checks under controlled load and challenge the recording readers.
+Independently review the Milestone XI conclusions, including repeated
+variables in private joins. Preserve all historical observations,
+test limits and production behavior. No new performance phase or push.

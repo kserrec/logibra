@@ -7380,3 +7380,52 @@ The release tag stays on the tested sources. Phase 38 is complete.
 - Updated the code graph. This concludes Phase 44 and Milestone XI
   locally. Keep the current release. No next step, push, remote CI
   or publication is scheduled by this milestone.
+
+### Step 44.4a
+
+- [Reviewed Milestone XI](bench/performance/reliability.md) at
+  `308e0cf` under the [local protocol](bench/performance/reliability-protocol.md).
+  A fresh reviewer independently recomputed the 312 timing and
+  memory decisions, regrouped 1,152 earlier observations and found
+  an omitted rule shape. The private 40.5 join discards the first
+  edge's variable names and assumes it binds two variables. With
+  `Direct(x,x)` followed by `Spare(y,z)`, that can quietly lose
+  support. Step 40.6 shares that path.
+- Compared the models and six disposable builds on 72 requests
+  apiece. Release and 40.4 matched. Each original join returned four
+  wrong answers and four internal errors. Declining indexing on a
+  repeated first variable restored all 72 comparisons per copy,
+  including charged work, proof identity and cross-replay. Withdraw
+  the recommendation to start with 40.5. Preserved original code
+  and recordings. Added separate notices linking the earlier reports.
+- Three unchanged `test_safe.exe` runs failed the short compound
+  CPU check at 1.051, 1.118 and 1.169 seconds. Each passed all six
+  generated groups and 15 other fixed checks. All three runs of
+  `test_resource_limits.exe` passed. The separate 72-search crossover
+  gave 72 correct work refusals and 26 CPU overruns on the last two
+  inputs. No positive evidence of thermal throttling within measured
+  blocks. Host load was high and a quiet host was unavailable.
+- [Stack diagnostics](bench/performance/reliability-stacks.md)
+  implicated term printing. Review found 80 visible nested frames
+  missed by the exact rule-name matcher. [Repeated the profile](bench/performance/reliability-closures.md)
+  counting anonymous functions and retained both runs. Neither rule
+  met the attribution threshold. Profile repeated printed keys
+  before considering a kernel change. Keep the one-second check.
+- All historical timing decisions remained inconclusive even with
+  doubled candidate costs. Clean synthetic controls gave the expected
+  decisions. In 90 native launches the allocation measure detected
+  12 and 20 calls against 16. Time controls exceeded 33% noise.
+  Keep the thresholds. No estimate for an isolated machine.
+- The 44.4 reader accepted reversed CPU samples, a swapped image
+  role, excessive CPU time and a series shorter than its constituent
+  processes on fresh input. Added checks for those classes. Cold
+  review of 44.4a found further provenance, duration, contradictory
+  success, offline sensor discovery and test gaps. Fixed and repeated
+  the negative checks. Eight initial reader mutations and four that
+  survived the first tests now fail their targets. Final independent
+  review confirmed the repairs.
+- `python3 -IB` passed 109 tests across ten performance suites,
+  including 12 new ones. Reproduced the 44.4 and 44.4a reports byte
+  for byte. Updated the code graph. Reused 44.4's long inference gates.
+  No changes to the product, maintained OCaml tests, limits, prior
+  raw results or dependencies. Local review only. No push or release.

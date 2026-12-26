@@ -1,0 +1,1470 @@
+{
+  "signature": "fd558336dc70b3e99bf87b3183efa11659e760b3db2ca811ca966232f5514cf8",
+  "revision": "308e0cf7336bdf5fa41575626d7826ac4c6bb301",
+  "joins": {
+    "release": {
+      "counts": {
+        "matched": 72
+      },
+      "discrepancies": []
+    },
+    "slots": {
+      "counts": {
+        "matched": 72
+      },
+      "discrepancies": []
+    },
+    "indexed": {
+      "counts": {
+        "matched": 64,
+        "wrong": 4,
+        "internal": 4
+      },
+      "discrepancies": [
+        "separate-4+10",
+        "separate-4+00",
+        "separate-4-10",
+        "separate-4-00",
+        "separate-5+10",
+        "separate-5+00",
+        "separate-5-10",
+        "separate-5-00"
+      ]
+    },
+    "delta": {
+      "counts": {
+        "matched": 64,
+        "wrong": 4,
+        "internal": 4
+      },
+      "discrepancies": [
+        "separate-4+10",
+        "separate-4+00",
+        "separate-4-10",
+        "separate-4-00",
+        "separate-5+10",
+        "separate-5+00",
+        "separate-5-10",
+        "separate-5-00"
+      ]
+    },
+    "indexed-fallback": {
+      "counts": {
+        "matched": 72
+      },
+      "discrepancies": []
+    },
+    "delta-fallback": {
+      "counts": {
+        "matched": 72
+      },
+      "discrepancies": []
+    }
+  },
+  "observations": {
+    "cpu": 6,
+    "sibling": 2,
+    "suites": [
+      {
+        "test": "test_safe",
+        "seed": 50072545,
+        "exit": 1,
+        "seconds": 51.72699196200119,
+        "failure": "Failure(\"comparison search used 1.051s CPU\")"
+      },
+      {
+        "test": "test_resource_limits",
+        "exit": 0,
+        "seconds": 0.667811747000087
+      },
+      {
+        "test": "test_safe",
+        "seed": 333244374,
+        "exit": 1,
+        "seconds": 49.51044195599388,
+        "failure": "Failure(\"comparison search used 1.118s CPU\")"
+      },
+      {
+        "test": "test_resource_limits",
+        "exit": 0,
+        "seconds": 0.5718672999646515
+      },
+      {
+        "test": "test_safe",
+        "seed": 199789624,
+        "exit": 1,
+        "seconds": 49.58544063498266,
+        "failure": "Failure(\"comparison search used 1.169s CPU\")"
+      },
+      {
+        "test": "test_resource_limits",
+        "exit": 0,
+        "seconds": 0.607869868981652
+      }
+    ],
+    "costs": {
+      "ambient": {
+        "inputs": [
+          {
+            "cpu": [
+              0.315516,
+              0.3587905,
+              0.391114
+            ],
+            "wall": [
+              0.32437367196,
+              0.3775481015035,
+              0.42092420999
+            ],
+            "over": 0
+          },
+          {
+            "cpu": [
+              0.215243,
+              0.2367545,
+              0.28764
+            ],
+            "wall": [
+              0.220417349017,
+              0.27280628599699996,
+              0.296233356989
+            ],
+            "over": 0
+          },
+          {
+            "cpu": [
+              0.939352,
+              1.0830755,
+              1.168018
+            ],
+            "wall": [
+              1.012849250983,
+              1.1180763214945002,
+              1.353068442026
+            ],
+            "over": 5
+          },
+          {
+            "cpu": [
+              0.935253,
+              1.063313,
+              1.195308
+            ],
+            "wall": [
+              0.96447772003,
+              1.161686877982,
+              1.313917057007
+            ],
+            "over": 5
+          }
+        ],
+        "telemetry": {
+          "load": [
+            11.8974609375,
+            12.64111328125,
+            12.9658203125
+          ],
+          "khz": [
+            2299988,
+            2399997.5,
+            2400087
+          ],
+          "temp_mC": [
+            72000,
+            74000.0,
+            76000
+          ],
+          "package_count": 0,
+          "package_ms": 0,
+          "core_count": 0
+        }
+      },
+      "logical": {
+        "inputs": [
+          {
+            "cpu": [
+              0.303208,
+              0.337166,
+              0.382356
+            ],
+            "wall": [
+              0.625013955054,
+              0.703222903481,
+              1.015140413016
+            ],
+            "over": 0
+          },
+          {
+            "cpu": [
+              0.196494,
+              0.216859,
+              0.262891
+            ],
+            "wall": [
+              0.406821201963,
+              0.45036104498999996,
+              0.58863458602
+            ],
+            "over": 0
+          },
+          {
+            "cpu": [
+              0.860225,
+              0.9417625000000001,
+              1.106324
+            ],
+            "wall": [
+              1.800195495016,
+              1.959093584999,
+              2.285730852978
+            ],
+            "over": 2
+          },
+          {
+            "cpu": [
+              0.8882,
+              0.9903115,
+              1.092682
+            ],
+            "wall": [
+              1.846480826032,
+              2.1593792180065,
+              2.377947161964
+            ],
+            "over": 2
+          }
+        ],
+        "telemetry": {
+          "load": [
+            12.06591796875,
+            12.7587890625,
+            12.990234375
+          ],
+          "khz": [
+            2299989,
+            2376818.5,
+            2400008
+          ],
+          "temp_mC": [
+            72000,
+            74000.0,
+            76000
+          ],
+          "package_count": 0,
+          "package_ms": 0,
+          "core_count": 0
+        }
+      },
+      "sibling": {
+        "inputs": [
+          {
+            "cpu": [
+              0.356957,
+              0.38560649999999996,
+              0.403332
+            ],
+            "wall": [
+              0.383547159028,
+              0.40944917700850003,
+              0.547248875955
+            ],
+            "over": 0
+          },
+          {
+            "cpu": [
+              0.223524,
+              0.2356565,
+              0.256429
+            ],
+            "wall": [
+              0.239665722009,
+              0.2618512090415,
+              0.29977463698
+            ],
+            "over": 0
+          },
+          {
+            "cpu": [
+              1.099669,
+              1.1407045,
+              1.187126
+            ],
+            "wall": [
+              1.201520234987,
+              1.2263687675005,
+              1.427580546006
+            ],
+            "over": 6
+          },
+          {
+            "cpu": [
+              1.11762,
+              1.130229,
+              1.192459
+            ],
+            "wall": [
+              1.155113262008,
+              1.2301777174875,
+              1.309019369015
+            ],
+            "over": 6
+          }
+        ],
+        "telemetry": {
+          "load": [
+            12.2412109375,
+            12.743408203125,
+            12.9658203125
+          ],
+          "khz": [
+            2299621,
+            2399969.5,
+            2400017
+          ],
+          "temp_mC": [
+            72000,
+            75000.0,
+            76000
+          ],
+          "package_count": 0,
+          "package_ms": 0,
+          "core_count": 0
+        }
+      }
+    },
+    "sensitivity": {
+      "scores": {
+        "allocated": {
+          "N": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.0,
+                  "eighth": 0.0
+                },
+                {
+                  "median": 0.0,
+                  "eighth": 0.0
+                }
+              ],
+              "noise": 0.0,
+              "margin": 0.05
+            },
+            "series": [
+              {
+                "reference": [
+                  54985984.0,
+                  54985984.0,
+                  54985984.0
+                ],
+                "candidate": [
+                  54985984.0,
+                  54985984.0,
+                  54985984.0
+                ],
+                "median_ratio": 1.0,
+                "lower": 0,
+                "margin": null
+              },
+              {
+                "reference": [
+                  54985984.0,
+                  54985984.0,
+                  54985984.0
+                ],
+                "candidate": [
+                  54985984.0,
+                  54985984.0,
+                  54985984.0
+                ],
+                "median_ratio": 1.0,
+                "lower": 0,
+                "margin": null
+              }
+            ],
+            "decision": "no confirmed gain"
+          },
+          "L": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.0,
+                  "eighth": 0.0
+                },
+                {
+                  "median": 0.0,
+                  "eighth": 0.0
+                }
+              ],
+              "noise": 0.0,
+              "margin": 0.05
+            },
+            "series": [
+              {
+                "reference": [
+                  54985984.0,
+                  54985984.0,
+                  54985984.0
+                ],
+                "candidate": [
+                  41239520.0,
+                  41239520.0,
+                  41239520.0
+                ],
+                "median_ratio": 0.750000581966488,
+                "lower": 9,
+                "margin": null
+              },
+              {
+                "reference": [
+                  54985984.0,
+                  54985984.0,
+                  54985984.0
+                ],
+                "candidate": [
+                  41239520.0,
+                  41239520.0,
+                  41239520.0
+                ],
+                "median_ratio": 0.750000581966488,
+                "lower": 9,
+                "margin": null
+              }
+            ],
+            "decision": "gain"
+          },
+          "H": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.0,
+                  "eighth": 0.0
+                },
+                {
+                  "median": 0.0,
+                  "eighth": 0.0
+                }
+              ],
+              "noise": 0.0,
+              "margin": 0.05
+            },
+            "series": [
+              {
+                "reference": [
+                  54985984.0,
+                  54985984.0,
+                  54985984.0
+                ],
+                "candidate": [
+                  68732448.0,
+                  68732448.0,
+                  68732448.0
+                ],
+                "median_ratio": 1.2499994180335119,
+                "lower": 0,
+                "margin": null
+              },
+              {
+                "reference": [
+                  54985984.0,
+                  54985984.0,
+                  54985984.0
+                ],
+                "candidate": [
+                  68732448.0,
+                  68732448.0,
+                  68732448.0
+                ],
+                "median_ratio": 1.2499994180335119,
+                "lower": 0,
+                "margin": null
+              }
+            ],
+            "decision": "investigate"
+          }
+        },
+        "wall_ms": {
+          "N": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.1887429580896845,
+                  "eighth": 0.4126163343909163
+                },
+                {
+                  "median": 0.12109137431695705,
+                  "eighth": 0.2805560417873245
+                }
+              ],
+              "noise": 0.4126163343909163,
+              "margin": null
+            },
+            "series": [
+              {
+                "reference": [
+                  100.40138295153156,
+                  136.29024202236906,
+                  196.05693698395044
+                ],
+                "candidate": [
+                  110.96564400941133,
+                  138.91797797987238,
+                  160.01865098951384
+                ],
+                "median_ratio": 1.0755496230366302,
+                "lower": 3,
+                "margin": null
+              },
+              {
+                "reference": [
+                  106.30719497567043,
+                  141.5555049898103,
+                  167.680595011916
+                ],
+                "candidate": [
+                  108.79590397235006,
+                  139.098757004831,
+                  160.23566399235278
+                ],
+                "median_ratio": 0.9571253752414914,
+                "lower": 5,
+                "margin": null
+              }
+            ],
+            "decision": "inconclusive"
+          },
+          "L": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.1887429580896845,
+                  "eighth": 0.4126163343909163
+                },
+                {
+                  "median": 0.12109137431695705,
+                  "eighth": 0.2805560417873245
+                }
+              ],
+              "noise": 0.4126163343909163,
+              "margin": null
+            },
+            "series": [
+              {
+                "reference": [
+                  100.40138295153156,
+                  136.29024202236906,
+                  196.05693698395044
+                ],
+                "candidate": [
+                  81.18534798268229,
+                  105.40859698085114,
+                  118.37795900646597
+                ],
+                "median_ratio": 0.7712584955994136,
+                "lower": 8,
+                "margin": null
+              },
+              {
+                "reference": [
+                  106.30719497567043,
+                  141.5555049898103,
+                  167.680595011916
+                ],
+                "candidate": [
+                  76.65015995735303,
+                  106.46683897357434,
+                  123.61532397335395
+                ],
+                "median_ratio": 0.7273144364744354,
+                "lower": 8,
+                "margin": null
+              }
+            ],
+            "decision": "inconclusive"
+          },
+          "H": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.1887429580896845,
+                  "eighth": 0.4126163343909163
+                },
+                {
+                  "median": 0.12109137431695705,
+                  "eighth": 0.2805560417873245
+                }
+              ],
+              "noise": 0.4126163343909163,
+              "margin": null
+            },
+            "series": [
+              {
+                "reference": [
+                  100.40138295153156,
+                  136.29024202236906,
+                  196.05693698395044
+                ],
+                "candidate": [
+                  119.88140700850636,
+                  162.68681298242882,
+                  209.53778800321743
+                ],
+                "median_ratio": 1.2413540256375224,
+                "lower": 2,
+                "margin": null
+              },
+              {
+                "reference": [
+                  106.30719497567043,
+                  141.5555049898103,
+                  167.680595011916
+                ],
+                "candidate": [
+                  131.59977196482942,
+                  167.88674896815792,
+                  209.3136140028946
+                ],
+                "median_ratio": 1.1762342982254628,
+                "lower": 0,
+                "margin": null
+              }
+            ],
+            "decision": "inconclusive"
+          }
+        },
+        "cpu_ms": {
+          "N": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.17128368765497343,
+                  "eighth": 0.3354519717048853
+                },
+                {
+                  "median": 0.1148478883607795,
+                  "eighth": 0.2825278347950488
+                }
+              ],
+              "noise": 0.3354519717048853,
+              "margin": null
+            },
+            "series": [
+              {
+                "reference": [
+                  98.404,
+                  133.409,
+                  156.983
+                ],
+                "candidate": [
+                  107.159,
+                  130.811,
+                  145.571
+                ],
+                "median_ratio": 1.0576587571682274,
+                "lower": 3,
+                "margin": null
+              },
+              {
+                "reference": [
+                  103.97499999999998,
+                  139.25300000000001,
+                  160.77
+                ],
+                "candidate": [
+                  105.59200000000001,
+                  135.87799999999996,
+                  155.389
+                ],
+                "median_ratio": 0.953182678233551,
+                "lower": 5,
+                "margin": null
+              }
+            ],
+            "decision": "inconclusive"
+          },
+          "L": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.17128368765497343,
+                  "eighth": 0.3354519717048853
+                },
+                {
+                  "median": 0.1148478883607795,
+                  "eighth": 0.2825278347950488
+                }
+              ],
+              "noise": 0.3354519717048853,
+              "margin": null
+            },
+            "series": [
+              {
+                "reference": [
+                  98.404,
+                  133.409,
+                  156.983
+                ],
+                "candidate": [
+                  78.372,
+                  102.55399999999997,
+                  114.935
+                ],
+                "median_ratio": 0.7716046143813386,
+                "lower": 8,
+                "margin": null
+              },
+              {
+                "reference": [
+                  103.97499999999998,
+                  139.25300000000001,
+                  160.77
+                ],
+                "candidate": [
+                  75.27399999999999,
+                  103.712,
+                  119.53299999999997
+                ],
+                "median_ratio": 0.7279142941731329,
+                "lower": 8,
+                "margin": null
+              }
+            ],
+            "decision": "inconclusive"
+          },
+          "H": {
+            "control": {
+              "series": [
+                {
+                  "median": 0.17128368765497343,
+                  "eighth": 0.3354519717048853
+                },
+                {
+                  "median": 0.1148478883607795,
+                  "eighth": 0.2825278347950488
+                }
+              ],
+              "noise": 0.3354519717048853,
+              "margin": null
+            },
+            "series": [
+              {
+                "reference": [
+                  98.404,
+                  133.409,
+                  156.983
+                ],
+                "candidate": [
+                  117.41100000000002,
+                  158.98900000000003,
+                  195.95200000000006
+                ],
+                "median_ratio": 1.299892509042314,
+                "lower": 1,
+                "margin": null
+              },
+              {
+                "reference": [
+                  103.97499999999998,
+                  139.25300000000001,
+                  160.77
+                ],
+                "candidate": [
+                  127.94699999999997,
+                  164.24,
+                  188.79900000000004
+                ],
+                "median_ratio": 1.1575045095478012,
+                "lower": 0,
+                "margin": null
+              }
+            ],
+            "decision": "inconclusive"
+          }
+        }
+      },
+      "telemetry": {
+        "load": [
+          11.11572265625,
+          11.63916015625,
+          12.42138671875
+        ],
+        "khz": [
+          2299945,
+          2399986.0,
+          2600004
+        ],
+        "temp_mC": [
+          71000,
+          73000.0,
+          77000
+        ],
+        "package_count": 0,
+        "package_ms": 0,
+        "core_count": 0
+      }
+    }
+  },
+  "historical": {
+    "0.75": {
+      "recorded": {
+        "inconclusive": 192
+      },
+      "ideal": "gain"
+    },
+    "0.9": {
+      "recorded": {
+        "inconclusive": 192
+      },
+      "ideal": "gain"
+    },
+    "1": {
+      "recorded": {
+        "inconclusive": 192
+      },
+      "ideal": "no confirmed gain"
+    },
+    "1.1": {
+      "recorded": {
+        "inconclusive": 192
+      },
+      "ideal": "investigate"
+    },
+    "1.25": {
+      "recorded": {
+        "inconclusive": 192
+      },
+      "ideal": "investigate"
+    },
+    "2": {
+      "recorded": {
+        "inconclusive": 192
+      },
+      "ideal": "investigate"
+    }
+  },
+  "stacks": [
+    [
+      {
+        "total": 136,
+        "paths": {
+          "other": 136
+        },
+        "nearest": [
+          [
+            "Tfl__Infer.canon_term",
+            41
+          ],
+          [
+            "Tfl__Notation.print_term",
+            41
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            20
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            12
+          ]
+        ]
+      },
+      {
+        "total": 99,
+        "paths": {
+          "other": 97,
+          "add": 2
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            31
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            21
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            16
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            13
+          ]
+        ]
+      },
+      {
+        "total": 539,
+        "paths": {
+          "other": 537,
+          "donate": 2
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            327
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            66
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            32
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            31
+          ]
+        ]
+      },
+      {
+        "total": 515,
+        "paths": {
+          "other": 513,
+          "add": 2
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            308
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            50
+          ],
+          [
+            "Tfl__Infer.node_count",
+            39
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            30
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "total": 177,
+        "paths": {
+          "other": 177
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            75
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            36
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            27
+          ],
+          [
+            "Tfl__Infer.node_count",
+            10
+          ]
+        ]
+      },
+      {
+        "total": 105,
+        "paths": {
+          "other": 102,
+          "add": 2,
+          "donate": 1
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            36
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            20
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            15
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            11
+          ]
+        ]
+      },
+      {
+        "total": 451,
+        "paths": {
+          "other": 451
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            265
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            50
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            35
+          ],
+          [
+            "Tfl__Infer.node_count",
+            33
+          ]
+        ]
+      },
+      {
+        "total": 410,
+        "paths": {
+          "other": 408,
+          "donate": 1,
+          "add": 1
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            244
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            50
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            24
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            22
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "total": 148,
+        "paths": {
+          "other": 148
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            49
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            38
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            24
+          ],
+          [
+            "Tfl__Derive.saturate.(fun).push",
+            9
+          ]
+        ]
+      },
+      {
+        "total": 112,
+        "paths": {
+          "other": 112
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            38
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            23
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            17
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            13
+          ]
+        ]
+      },
+      {
+        "total": 454,
+        "paths": {
+          "other": 453,
+          "add": 1
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            266
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            58
+          ],
+          [
+            "Tfl__Infer.node_count",
+            25
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            24
+          ]
+        ]
+      },
+      {
+        "total": 515,
+        "paths": {
+          "other": 513,
+          "add": 2
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            303
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            54
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            37
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            34
+          ]
+        ]
+      }
+    ]
+  ],
+  "closures": [
+    [
+      {
+        "total": 194,
+        "paths": {
+          "other": 86,
+          "add": 11,
+          "donate": 97
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            74
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            36
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            35
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            16
+          ]
+        ]
+      },
+      {
+        "total": 134,
+        "paths": {
+          "other": 53,
+          "donate": 60,
+          "add": 21
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            45
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            31
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            15
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            14
+          ]
+        ]
+      },
+      {
+        "total": 489,
+        "paths": {
+          "other": 190,
+          "add": 40,
+          "donate": 259
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            294
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            62
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            31
+          ],
+          [
+            "Tfl__Infer.node_count",
+            29
+          ]
+        ]
+      },
+      {
+        "total": 591,
+        "paths": {
+          "other": 245,
+          "donate": 283,
+          "add": 63
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            346
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            77
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            39
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            39
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "total": 170,
+        "paths": {
+          "other": 68,
+          "donate": 92,
+          "add": 10
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            80
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            35
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            26
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            8
+          ]
+        ]
+      },
+      {
+        "total": 117,
+        "paths": {
+          "other": 55,
+          "add": 17,
+          "donate": 45
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            41
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            22
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            17
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            11
+          ]
+        ]
+      },
+      {
+        "total": 423,
+        "paths": {
+          "other": 177,
+          "donate": 215,
+          "add": 31
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            251
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            47
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            30
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            25
+          ]
+        ]
+      },
+      {
+        "total": 391,
+        "paths": {
+          "other": 174,
+          "add": 28,
+          "donate": 189
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            251
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            40
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            25
+          ],
+          [
+            "Tfl__Infer.node_count",
+            23
+          ]
+        ]
+      }
+    ],
+    [
+      {
+        "total": 143,
+        "paths": {
+          "other": 57,
+          "add": 10,
+          "donate": 76
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            59
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            37
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            15
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            9
+          ]
+        ]
+      },
+      {
+        "total": 90,
+        "paths": {
+          "other": 42,
+          "donate": 40,
+          "add": 8
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            37
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            14
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            10
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            9
+          ]
+        ]
+      },
+      {
+        "total": 434,
+        "paths": {
+          "other": 198,
+          "add": 48,
+          "donate": 188
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            250
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            39
+          ],
+          [
+            "Tfl__Infer.canon_term.(fun)",
+            39
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            33
+          ]
+        ]
+      },
+      {
+        "total": 435,
+        "paths": {
+          "other": 199,
+          "add": 27,
+          "donate": 209
+        },
+        "nearest": [
+          [
+            "Tfl__Notation.print_term",
+            245
+          ],
+          [
+            "Tfl__Infer.canon_term",
+            47
+          ],
+          [
+            "Tfl__Derive.saturate.(fun)",
+            28
+          ],
+          [
+            "Tfl__Infer.node_count",
+            25
+          ]
+        ]
+      }
+    ]
+  ]
+}

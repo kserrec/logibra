@@ -57,6 +57,12 @@ def series(folder,name,token,limit):
     key = "order" if name in profile.ORDERS else "mode"
     require(head[key]==name and head["builds"]==token and end.get("completed") is True
             and number(end["seconds"],True) and end["seconds"]<limit,"series or deadline")
+    if name=="applications":
+        # The transcript and cell clients launch one after another.
+        # This excludes history checks, cross-replay and driver overhead.
+        elapsed = sum(cost["process_ms" if "stage" in row else "wall_ms"]
+                      for row in rows[1:-1] for cost in row.get("costs",{}).values())
+        require(elapsed<=1000*end["seconds"],"applications shorter than processes")
     return head,rows[1:-1],end["seconds"]
 
 
@@ -125,7 +131,7 @@ def cells(rows,prior):
         for cost in row["costs"].values():
             previous.old.metrics(cost)
             require(0<cost["peak_kib"]<=768*1024 and
-                    cost["wall_ms"]<=cost["process_ms"]<=12000,"cell resources")
+                    max(cost["wall_ms"],cost["cpu_ms"])<=cost["process_ms"]<=12000,"cell resources")
     return Counter(r["output"]["status"] for r in rows)
 
 
@@ -225,14 +231,27 @@ def environment(meta):
             and set(meta["builds"])==set(meta["images"])==set(profile.REVISIONS)
             and len(set(meta["images"].values()))==1 and hex_id(meta["images"]["A"]),
             "profiling inputs")
+    owners = {}
     for name,revision in profile.REVISIONS.items():
         check_builds([meta["builds"][name]],[revision],REFERENCE)
+        check_images(meta["builds"][name]["executables"],REFERENCE["executables"],owners)
+
+
+def placement(head,cpus):
+    ticks = head["ticks"]
+    require(cpus==head["allowed"] and cpus and cpus==sorted(set(cpus)) and len(ticks)==2
+            and all(set(snapshot)==set(map(str,cpus)) and all(len(row)==8 and
+                    all(type(t) is int and t>=0 for t in row) for row in snapshot.values())
+                    for snapshot in ticks),"CPU counters")
+    for key,start in ticks[0].items():
+        end = ticks[1][key]
+        elapsed = sum(end)-sum(start)
+        require(elapsed>0 and 0<=end[3]-start[3]<=elapsed,"CPU interval")
+    require(head["selected"]==profile.editor_recheck.select_cpu(ticks,cpus),"profiling CPU")
 
 
 def samples(head,rows,meta,order):
-    cpus = head["allowed"]
-    require(cpus==meta["affinity"] and head["selected"]==
-            profile.editor_recheck.select_cpu(head["ticks"],cpus),"profiling CPU")
+    placement(head,meta["affinity"])
     ref = baseline()
     result = {}
     records = iter(rows)

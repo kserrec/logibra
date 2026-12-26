@@ -1,5 +1,10 @@
 # Step 44.4 · Term Logibra final comparison
 
+> **Follow-up in [44.4a](reliability.md).** The release decision
+> stands. The private join recommendation below is withdrawn.
+> The one-second CPU assertion also failed in three later focused
+> runs. The results below describe the original confirmation.
+
 [Protocol](confirmation-protocol.md) · [Long checks](confirmation-gates.md)
 · [Machine-readable report](confirmation/report.json)
 · [Reader](confirmation_report.py) · [Validation](../../LOG.md#step-444)
