@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798244076.185163,
-    "seen": 1798245192.1988075,
-    "ast_hash": "10099be6bf83cc0d66f64d12f5d9b6d2",
+    "mtime": 1798245369.0335782,
+    "seen": 1798246541.5761988,
+    "ast_hash": "4c186d8ac7a25778373eae280efd15d4",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798245118.8205826,
-    "seen": 1798245192.1988683,
-    "ast_hash": "84344371a9a410dd1b2a0d1d782a4830",
+    "mtime": 1798246533.009953,
+    "seen": 1798246541.5763545,
+    "ast_hash": "0f2ffe25edb320f6b64c2d0c98d5e5a6",
     "semantic_hash": ""
   },
   "README.md": {
@@ -4327,9 +4327,75 @@
     "semantic_hash": ""
   },
   "bench/performance/pairs.md": {
-    "mtime": 1798245106.0892642,
-    "seen": 1798245192.2020812,
-    "ast_hash": "85949727fd395754b2746fcaf5696291",
+    "mtime": 1798245257.4309607,
+    "seen": 1798246541.5830808,
+    "ast_hash": "1f6f90a349a45f5973e6d667d431c660",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_transitions.py": {
+    "mtime": 1798246365.935212,
+    "seen": 1798246541.543657,
+    "ast_hash": "1527d1502ea3dd9540c1a07b6d711440",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions_builds.py": {
+    "mtime": 1798246028.0767992,
+    "seen": 1798246541.5436678,
+    "ast_hash": "d073befa50e12047db5bbb3a35d0bbb3",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions_cache.ml": {
+    "mtime": 1798245932.1153424,
+    "seen": 1798246541.5436747,
+    "ast_hash": "108b4860f589e1f06a27d0de9cb1f2a2",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions_cases.py": {
+    "mtime": 1798246068.9445932,
+    "seen": 1798246541.543685,
+    "ast_hash": "5a6415ae17cc7d8d20004c0b49b34180",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions_checks.ml": {
+    "mtime": 1798245993.1482186,
+    "seen": 1798246541.5436943,
+    "ast_hash": "1ca2e98f7891b496dcd479e3142a5bc8",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions_oracle.py": {
+    "mtime": 1798246199.4549727,
+    "seen": 1798246541.5436988,
+    "ast_hash": "b9315111f999201ecae7ea0f64c705f0",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions_report.py": {
+    "mtime": 1798246332.205995,
+    "seen": 1798246541.5437026,
+    "ast_hash": "ca1a4ad72a76b163e1d8b9c221e80c2e",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions_trace.ml": {
+    "mtime": 1798245932.2373483,
+    "seen": 1798246541.5437057,
+    "ast_hash": "c2f75bd71c358140c48df5523515f7ff",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions_trial.py": {
+    "mtime": 1798246199.7599847,
+    "seen": 1798246541.5437093,
+    "ast_hash": "31f1ba452663048e40830bcd18d7ab92",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions-protocol.md": {
+    "mtime": 1798245891.9893649,
+    "seen": 1798246541.5899966,
+    "ast_hash": "be0274170bc978008d0c467c4fb63dee",
+    "semantic_hash": ""
+  },
+  "bench/performance/transitions.md": {
+    "mtime": 1798246458.388443,
+    "seen": 1798246541.5900013,
+    "ast_hash": "e199c66d1e8a7b6a2fe5f6e0571f873b",
     "semantic_hash": ""
   }
 }

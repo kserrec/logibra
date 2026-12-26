@@ -137,12 +137,17 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.8 is complete locally.** The [counter transition trial](bench/performance/transitions.md)
+saved 5.37% of ask allocation at bound 32. Two small cases allocated
+over 7% more, the repeat flagged slower replay and the compiler
+fingerprint changed. Keep the release solver. Phase 43 remains open
+for two private trials. Next is
+[Step 43.9](#phase-43--numerical-and-other-procedures).
+
 **Step 43.7 is complete locally.** The [saturation trial](bench/performance/pairs.md)
 reduced allocation on two bounded misses by 13.79% and 38.92%.
 Timing remained inconclusive, one process slowdown needs investigation
 and the compiler fingerprint changed. Keep the release solver.
-Phase 43 remains open for three private trials. Next is
-[Step 43.8](#phase-43--numerical-and-other-procedures).
 
 **Step 43.6 is complete locally.** The [cancellation trial](bench/performance/cancel.md)
 preserved the 500,000-visit stop with two search calls on the long
@@ -2138,7 +2143,9 @@ inferences, contradictory and unknown cases, tiny proofs and exact
 line, size and work cutoffs. Compare full ordered traces, proof replay,
 allocation and checked latency on the conformance and distractor grid.
 
-**43.8 · Reduce general count expansion costs. NEXT.**
+**43.8 · Reduce general count expansion costs. ✅ COMPLETE (local).**
+[Protocol](bench/performance/transitions-protocol.md),
+[results](bench/performance/transitions.md) and [checks](LOG.md#step-438).
 From 43.4, separate transition construction, map comparisons and tree
 storage in `Counted_general.expand`. Compare bounded reuse of identical
 counter transitions within one expansion. Preserve comparisons and
@@ -2149,7 +2156,7 @@ negated relations, wrong roles, damaged layers and cutoff neighbors.
 Compare with direct small trees, split out search and checking, and
 measure memory and latency across the bound grid.
 
-**43.9 · Reduce allocation during relevance proof checking.**
+**43.9 · Reduce allocation during relevance proof checking. NEXT.**
 From 43.4, isolate path validation and occurrence classification in
 `Relevance.replay`. Test compact per-proof tracking of used occurrences
 against ordered flag sets. Keep replay independent, including missing

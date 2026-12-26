@@ -6756,3 +6756,58 @@ The release tag stays on the tested sources. Phase 38 is complete.
   process controls and native tests, then reproduced the complete
   deterministic body in 27.00 s. Updated the code graph. Next is
   [Step 43.8](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.8
+
+- Registered the [comparison](bench/performance/transitions-protocol.md)
+  against 39.1 and `d507dcf`. The [private prototype](bench/performance/transitions_cache.ml)
+  reuses vectors at the same depth with the same child and complete
+  input counts. It discards the 128-slot table after every expansion.
+  No API, installation, release, dependency or earlier study changes.
+- Two preflight repairs preceded collection. The tracing script
+  looked for `counters` at a call site using `counts`. Matched the
+  original call and parsed all generated variants. Removing either
+  of two identical adjacent proof layers produced the same mutation
+  at every original bound. Check each proposed edit changes the
+  evidence, then count distinct records per request. Added regression
+  tests for the call sites and duplicate alterations.
+- Five builds agreed on the public counted interface and passed
+  process controls with 53 frozen records each. Parent and candidate
+  each passed 110 native tests including 9,604 binary comparisons.
+  The [deterministic recording](bench/performance/transitions/check.jsonl)
+  took 10.79 s. Direct enumeration of 377 ordered matrices confirmed
+  324 questions and 1,116 witness trees. The 19 named cases agreed
+  on answers, charged work, ordered expansion events, layers and
+  witnesses. Checked separate reconstruction, exception bounds,
+  exact counts, negations, conflicting premises, wrong roles, the
+  bit cutoff, adjacent budgets and same-process recovery.
+- All 16 records survived cross-replay. Checked wrong external
+  requests and 131 altered records. Independently ran
+  `tfl replay --json` on each original then its alterations in
+  case order. The three uninstrumented builds agreed on statuses
+  and bytes. SHA-256 of each build's concatenated stdout was
+  `1af60d2195e6534db02c450759e06bc77b1446f3450ea148a349bd4c3742099e`.
+- [108 heap probes](bench/performance/transitions/live.jsonl) took
+  6.57 s. Held deltas matched and released deltas returned to zero.
+  The [36 split profiles](bench/performance/transitions/split.jsonl)
+  took 2.71 s. At 32 the cache avoided 808 of 1,141 constructions
+  per expansion, keeping 5,562 vector comparisons and 50,264 units.
+  Search and automatic reconstruction each saved 33,336 bytes.
+- The [864 launches](bench/performance/transitions/cost.jsonl) took
+  64.13 s. All six primary wall comparisons were inconclusive,
+  triggering a [144-launch repeat](bench/performance/transitions/repeat.jsonl)
+  in 22.52 s. Only ask and check allocation at 32 qualified twice.
+  The [report](bench/performance/transitions.md) retains the small
+  ask regressions, process and replay alerts, higher pre-collection
+  snapshot and changed compiler identity. Keep the release solver.
+- The offline suite ran 315 tests in 102.628 s with one native class
+  skipped. Its two tests passed separately on 39.1 with each other
+  build. A clean export passed all 18 focused tests and reproduced
+  the report byte for byte. Five fresh builds reproduced the complete
+  deterministic body in 9.92 s. Verified all 50 table rows.
+- Independent review confirmed both preflight repairs, matrix
+  checks, 131 distinct alterations and all six alerts. Corrected
+  double rounding of a process-time change in the report prose.
+  Ordered events require recollection for direct comparison.
+  Updated the code graph. Next is
+  [Step 43.9](PLAN.md#phase-43--numerical-and-other-procedures).
