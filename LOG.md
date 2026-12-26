@@ -7120,3 +7120,43 @@ The release tag stays on the tested sources. Phase 38 is complete.
   No long inference gates required for this isolated interface work.
   Continue with [Step 44.2](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
   Local only, no push, release or remote CI.
+
+### Step 44.2
+
+- Froze the [protocol](bench/performance/boundary-protocol.md) and
+  compared `c409677`, parent `8840a32` and a private
+  [writer](bench/performance/boundary_writer.ml). The original
+  normalizes every string and allocates a separate Yojson buffer
+  for every scalar. Tried encoding directly into the private
+  reply buffer when the conservative bound fits. Kept fallback
+  encoding, final length checks, framing and publication in place.
+- Preflight showed the empty engine's wait4 peak equalling the
+  Python driver's high water at all three driver sizes. Documented
+  the failed method and its replacement before pairing. Used
+  process VmHWM or a separate same-output run under GNU time.
+- Each locked release build passed 14 operation tests, 409 engine
+  checks, 78 command tests, four embedding tests and 30 editor tests.
+  Matched the 40.1 CLI, engine, project pin and 53 frozen evidence
+  controls. Verified ordered scalar and statement bytes, adjacent
+  bounds through the 32 MiB cap, rejection and recovery, cancellation
+  after rendering, and all nine paused pipe cases.
+- Retained all [1,584 measurements](bench/performance/boundary/samples.jsonl)
+  and [90 decisions](bench/performance/boundary/report.json).
+  Allocation fell 70.51% and 81.30% on the two target serializers.
+  All 44 timing controls were inconclusive. Four peak memory
+  comparisons flagged increases, including the persistent engine.
+  There was no evidence of a build-specific cost to tune.
+- Froze a [diagnostic follow-up](bench/performance/boundary-memory-protocol.md)
+  and collected [162 separate observations](bench/performance/boundary/memory.jsonl).
+  At 32 large engine requests the median peak rose from 14,024 to
+  15,380 KiB. The trial renderer collected less often with nearly
+  identical live words after collection. This does not establish
+  cause. [Keep the writer experimental](bench/performance/boundary.md).
+- All 42 tests across baseline, ground, bindings, traversal and
+  boundary modules passed. The 11 new tests include a separate
+  reconstruction of paired decisions and peak medians. Reproduced
+  both reports byte for byte. No changes to the release, compiler,
+  inference, dependencies, public limits or historical studies.
+  No long inference runs needed for this isolated interface trial.
+  Next is [Step 44.3](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
+  Local only, no push, release or remote CI.

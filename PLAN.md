@@ -149,8 +149,13 @@ and incomplete reports. Keep the release solver and limits.
 **Step 44.1 is complete locally.** The [source traversal trial](bench/performance/traversal.md)
 cut warm hover time by about 70% and definition time by about 60%
 on two 48 KiB comment workloads. The repeated-edit memory control
-exceeded the noise ceiling. Keep the index experimental. Next is
-[boundary overhead, Step 44.2](#phase-44--whole-application-costs-and-final-comparison).
+exceeded the noise ceiling. Keep the index experimental.
+
+**Step 44.2 is complete locally.** The [JSON rendering trial](bench/performance/boundary.md)
+reduced allocation by about 71% for a tiny reply and 81% for
+a 512-statement reply. Both timing controls exceeded the noise
+ceiling. Keep the current writer. Next is [integration and stress,
+Step 44.3](#phase-44--whole-application-costs-and-final-comparison).
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
@@ -2236,7 +2241,10 @@ profitable. Test formatter idempotence, protocol positions and error
 ordering. Count rescanned bytes and allocation. Reject small-file or
 memory regressions and changed spans.
 
-**44.2 · Reduce boundary overhead. NEXT.** Profile `bin/runtime_json.ml`,
+**44.2 · Reduce boundary overhead. ✅ COMPLETE (local).**
+[Protocol](bench/performance/boundary-protocol.md),
+[results](bench/performance/boundary.md) and [checks](LOG.md#step-442).
+Profile `bin/runtime_json.ml`,
 `tfl_cli.ml`, `tfl_command.ml` and the REPL under tiny calls, large
 answers and blocked peers. Separate launch, rendering and transport
 from solving. Compare fewer intermediate buffers to current serialization.
@@ -2244,7 +2252,7 @@ Check human and JSON bytes, framing, cancellation, limits and subsequent
 requests. Measure throughput, RSS and startup separately. Reject altered
 publication or portability. Test build tuning privately only if material.
 
-**44.3 · Integrate and stress.** Run all retained changes and each
+**44.3 · Integrate and stress. NEXT.** Run all retained changes and each
 isolated contribution against 40.1 on the full Phase 32 paired controls,
 original Phase 37 grid and live alternatives, approval histories and
 new mixed and holdout sets. Keep recorded checks separate. Stress
