@@ -195,6 +195,13 @@ exceeded the one-second CPU assertion. Keep the threshold and work
 limit. The next engineering priority is profiling repeated term
 printing in those searches. No kernel change was made or scheduled.
 
+**Step 44.4b is complete locally.** The [short-search trials](bench/performance/short-search.md)
+found a private bounded writer cut median paired CPU time by
+28–37% on both hard inputs. Reject the structural cache. Neither
+control reproduced the earlier overruns. Step 40.2 separately
+matched all 72 new rule cases. Keep the installed code. Integration
+requires allowing new compiler IDs and fresh project approvals.
+
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
 or a miss. Checking the late proof allocated 63.27% less. Timing
@@ -2362,3 +2369,16 @@ CPU checks under controlled load and challenge the recording readers.
 Independently review the Milestone XI conclusions, including repeated
 variables in private joins. Preserve all historical observations,
 test limits and production behavior. No new performance phase or push.
+
+**44.4b · Diagnose repeated work in the one-second check. ✅ COMPLETE (local).**
+[Protocol](bench/performance/short-search-protocol.md),
+[findings](bench/performance/short-search.md) and [checks](LOG.md#step-444b).
+Count construction of keys in the four fixed searches. If there is
+substantial redundant work, isolate one bounded remedy and compare
+it with unmodified builds under the same load. After rejecting the first
+cache, [diagnose the cost](bench/performance/short-replay-protocol.md)
+and [test one independent alternative](bench/performance/short-writer-protocol.md).
+Keep the existing test, search order, charges, limits and compiler
+approval rules. Keep changed
+compiler IDs private. Separately recheck 40.2 against the missed
+join shapes before recommending any next step. No push or release.

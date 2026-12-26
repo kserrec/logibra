@@ -7429,3 +7429,51 @@ The release tag stays on the tested sources. Phase 38 is complete.
   for byte. Updated the code graph. Reused 44.4's long inference gates.
   No changes to the product, maintained OCaml tests, limits, prior
   raw results or dependencies. Local review only. No push or release.
+
+### Step 44.4b
+
+- [Investigated the short compound failures](bench/performance/short-search.md)
+  from `b4eead2` in disposable builds. Two launches agreed on all
+  counts. Each of inputs 3 and 4 visited 1,833,086 atoms and printed
+  466,997 wide-compound sort keys with only 407 distinct spellings.
+- Rejected the structural cache. Input 2 slowed 18.03–34.04% despite
+  lower allocation. In replay, even with free replacement strings,
+  table lookup cost more than printing on this input. The replay
+  probe's initial counter parsed outside the intended OCaml branch.
+  Bound the unit expression explicitly before collecting the data.
+- A separate bounded writer reduced paired median CPU on inputs
+  3 and 4 by 28.27–36.55% and allocation by 37.09%. All 72 hard
+  pairs favored it over A, 71 over B. No material adverse control.
+  All 864 calls across both experiments returned the precise work
+  refusal within one CPU second, including both unmodified controls.
+  Host load differed from 44.4a. Package throttle counters rose in
+  22 writer triplets. Keep the earlier failures open.
+- Each prototype matched 1,655,816 bytes of board traces, 35,168
+  direct observations and the inferred public signature. Five
+  mutations were detected. Both passed notation, inference,
+  conformance, resource and three safety runs each. Release clients
+  matched on 53 frozen records per build. Correctly changed project
+  fingerprints and rejected foreign approvals in both directions.
+- Rechecked 40.2 alone on 72 new rule cases against both models,
+  the release and cross-replay. Ordered answers, step counts,
+  charges and evidence agreed. Each build passed 27,660 direct
+  comparisons. The old timing result remains specific to path 8.
+- Fixed a new reporting error. Subtracting one from a rounded
+  ratio let an exact 5% tie clear the gate. Use exact fractions
+  for decisions and test both signs at the floor and wider margins.
+  Review also identified reversed CPU samples, impossible readings,
+  swapped images, contradictory statuses and missed replay or test
+  failures in fresh runs. Added checks for these cases.
+- GNU time could exit on timeout with a live child. Reproduced
+  with a short sleeper, isolated the process group and checked
+  termination plus two successful launches. No recorded timeout.
+  Pinned the development profile and confirmed all six binary
+  digests. Added support for CPU ranges. A clean export with the
+  new files passed 52 tests across five performance suites and
+  reproduced the 44.4, 44.4a and 44.4b reports byte for byte.
+  Final independent review passed all nine focused tests and
+  confirmed the timing, allocation, refusal and grounding results.
+  Updated the code graph. Reused 44.4's long gates for the release.
+  No changes to the installed implementation, maintained OCaml
+  tests, thresholds, older results or dependencies. No push or
+  publication. Integration and new compiler IDs remain separate.
