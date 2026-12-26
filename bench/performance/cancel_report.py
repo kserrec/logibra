@@ -5,6 +5,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+import phase43_roles as roles
 import cancel_trial as trial
 from cancel_trial import BUILDS,builds,digest,encode,oracle,run,report,require
 from regions_report import key,same,bind
@@ -52,7 +53,7 @@ def header(meta,mode):
     del strict["profile_fingerprint"]
     private = {n:dict(compiler=s,fingerprint=run.identity.fingerprint(s),old_pin="different_build")
                for n,s in STAMPS.items()}
-    require(meta["mode"]==mode and meta["sources"]==trial.sources() and meta["flags"]==run.FLAGS
+    require(meta["mode"]==mode and roles.sources(meta["sources"],trial.sources()) and meta["flags"]==run.FLAGS
             and meta["signature"]==SIGNATURE and same(meta["strict"],strict)
             and same(meta["private"],private)
             and all(isinstance(meta[k],str) and meta[k] for k in ("cpu","python")),"metadata")
@@ -61,7 +62,7 @@ def header(meta,mode):
     for n in BUILDS[2:]:
         report.check_builds([images[b] for b in (*BUILDS[:2],n)],
                             [run.BASE,builds.PARENT,builds.PARENT],frozen[1]["builds"][0])
-    owners = records.known().copy()
+    owners = roles.known().copy()
     for n in BUILDS:
         tools = dict(images[n]["executables"])
         tools[trial.CLIENT] = meta["clients"][n]

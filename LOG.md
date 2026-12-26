@@ -6999,3 +6999,80 @@ The release tag stays on the tested sources. Phase 38 is complete.
   was checked separately by the author.
 - [Step 44.1](PLAN.md#phase-44--whole-application-costs-and-final-comparison)
   is next. Local review only. No push, release or remote CI.
+
+### Step 43.11a
+
+- Registered the [review](bench/performance/phase43-audit-protocol.md)
+  against `1f13e2b1a921927698be2642c4085782d1a62ee9`. Verified
+  release inputs, the test tree and JavaScript against 43.10,
+  which ran the [43.11 gates](bench/performance/phase43/gates.json).
+  Reused those results. No change to installed code, public limits,
+  dependencies, protocols, original records or earlier decisions.
+- Ran all 177 Phase 43 tests before repairs in 33.938, 33.075 and
+  52.564 s. All three runs passed. The existing retention client
+  emitted the OCaml warning about an ignored partial application
+  while linking. The warning did not prevent the native comparison.
+- Rebuilt the strict reference, integrated 43.11 and all eight
+  uninstrumented prototypes in separate locked exports. The
+  [three passes](bench/performance/phase43-audit/comparison.jsonl)
+  took 43.07, 47.02 and 51.23 s. Compared 216 distinct requests
+  on ten builds each time. All 6,480 responses agreed. The 72
+  additional predictions matched, including underived synthetic
+  conclusions and incomplete relevance reports.
+  These are variations on existing families.
+- [Recounted](bench/performance/phase43_recount.py) all 14,724
+  cost observations and the two profiling studies. Matched 1,851
+  controls, 18 separate capacity comparisons and all 1,670 public-limit
+  candidate metrics with 17 possible regressions and 990 inconclusive
+  decisions. A test initially expected one outlier to change the
+  eighth of nine deviations. Confirmed that two are needed in the
+  chosen series of equal controls and tested both sides.
+- The gate reader accepted missing exception output, incorrect skip
+  counts, an omitted QCheck summary and impossible durations. It
+  compared only the earlier assertions and successful groups.
+  Bound fixed-seed outcomes and durations to the pinned comparison,
+  allowing clock changes. Isolated mutations showed that a whitespace
+  edit stopped at envelope validation and the recorded duration
+  masked the individual process cap. Added independent tests of
+  the exact answer digest and the cap. Corrected an initial test
+  probe that skipped class setup and reran through unittest.
+- Reassigned the wider numerical client in fresh copies of all
+  four cumulative files. The reader passed them because the known
+  image set stopped at Phase 41. [Shared checks](bench/performance/phase43_roles.py)
+  now bind known paths and compilers for the Phase 43 readers and
+  distinguish historical and updated source sets. All 57 original
+  reassignment probes failed before repair and now reject the
+  changed inputs. Fixed an import-order error exposed by running
+  the new test file in isolation.
+- Independent review found an omitted timing client, a way auxiliary
+  data could hide conflicting assignments, and a literal header
+  comparison that misclassified reformatted copies as fresh runs.
+  Reproduced each, checked both directions and also rejected
+  previously unseen hashes assigned inconsistent roles across files.
+  All 345 distinct Phase 43 image hashes are accounted for. Added
+  a positive test for varied printed group times. The reviewer
+  recomputed the decisions and replayed the collector in memory,
+  verifying all 6,480 calls. The [instructions](bench/performance/phase43-audit.md)
+  save a transcript for failures before recording starts.
+- A second review reproduced the role checks and found a rounding
+  issue. Subtracting half a printed unit for every group gave
+  impossible negative times to groups displayed as zero. Using
+  only the oracle total also lost the enclosing process limit.
+  Reproduced three impossible runs. Sum nonnegative lower bounds
+  and retain both upper bounds. Isolated mutations of either rule
+  now fail. The positive examples allow ordinary clock variations.
+- Compared the outputs of all eleven original readers with a
+  separate export of the pre-review commit. Each JSON report matched
+  byte for byte. A clean export passed the 16 cumulative review tests
+  and 13 follow-up tests, and reproduced the cumulative report,
+  comparison and recalculated measurements. Checked the eight
+  comparison rows against the raw counts and verified the links.
+- Final independent review checked 4,788 combinations against
+  inclusive rounding bounds. We deliberately allow equality at
+  the half-unit endpoints across different clocks, even when
+  rounding a particular exact tie would select the adjacent number.
+- The completed performance suite passed 381 tests across 30
+  modules in 178.392 s, including both native selections on the
+  two strict builds. Refreshed the code graph. Keep the solver
+  and limits. Continue with [Step 44.1](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
+  Local only. No push, release or remote CI.

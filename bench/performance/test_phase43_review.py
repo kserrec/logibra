@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -92,13 +93,20 @@ class Holdouts(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fresh.verify(spec,dict(row["result"],wire=encode(report)))
 
-    def test_unchanged_prediction_and_wire_pin(self):
+    def test_envelope_and_exact_answer_pin(self):
         for mode,original in self.data.items():
             rows = deepcopy(original)
             answer = rows[0]["result"]
             answer["wire"] += " "
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError,"envelope"):
                 reader.questions(mode,rows)
+            # Plausible work counters survive fixture-level validation.
+            # Only the binding to the exact results can reject these.
+            for field in ("work","verify_work"):
+                rows = deepcopy(original)
+                rows[0]["result"][field] += 1
+                with self.assertRaisesRegex(ValueError,"changed answers"):
+                    reader.questions(mode,rows)
 
 
 class Cumulative(unittest.TestCase):
@@ -172,6 +180,11 @@ class Complete(unittest.TestCase):
             reader.costs(items,cases,answers,costs[-1]["seconds"])
         self.assertEqual(len(rows),144)
         validate(rows)
+        # Give the series enough time so only the per-process cap applies.
+        for ms in (0,True,12000.01):
+            sample = [dict(rows[0],process_ms=ms),*rows[1:]]
+            with self.assertRaisesRegex(ValueError,"process duration"):
+                reader.costs(sample,cases,answers,60)
         for bad in (rows[:-1],rows[::-1],[dict(rows[0],response="0"*64),*rows[1:]],
                     [dict(rows[0],stages={}),*rows[1:]],
                     [*rows[:-1],dict(rows[-1],words=[True,22,11])]):
@@ -181,15 +194,80 @@ class Complete(unittest.TestCase):
     def test_gate_failures_and_omitted_groups(self):
         original = json.loads(gates.ARCHIVE.read_bytes())
         for name in gates.COMMANDS:
-            for kind in ("fail","omit"):
+            for kind in ("fail","omit","one missing","duration"):
                 data = deepcopy(original)
                 check = data["checks"][name]
                 if kind=="fail":
                     check["exit"] = 1
-                else:
+                elif kind=="omit":
                     check["output"] = []
-                with self.assertRaises((ValueError,IndexError)):
+                elif kind=="duration":
+                    check["seconds"] = True
+                else:
+                    marker = {"runtest":"success (ran","oracle":"✓","differential":"[✓]"}[name]
+                    lines = check["output"]
+                    lines.remove(next(s for s in lines if s.startswith(marker)))
+                with self.subTest(name=name,kind=kind), self.assertRaises(ValueError):
                     gates.validate(data)
+
+    def test_seeded_gate_requires_all_exception_counts(self):
+        original = json.loads(gates.ARCHIVE.read_bytes())
+        lines = original["checks"]["differential"]["output"]
+        first = lines.index("success (ran 18 tests)")+1
+        for i in range(first,len(lines)):
+            for replacement in ([],[lines[i],lines[i]],[lines[i]+"0"]):
+                data = deepcopy(original)
+                data["checks"]["differential"]["output"][i:i+1] = replacement
+                with self.subTest(i=i,replacement=replacement), self.assertRaises(ValueError):
+                    gates.validate(data)
+
+    def test_gate_times_can_vary_but_must_fit_the_process(self):
+        original = json.loads(gates.ARCHIVE.read_bytes())
+        for name in ("oracle","differential"):
+            data = deepcopy(original)
+            row = data["checks"][name]
+            # Fixed seeds constrain outcomes, but group times and
+            # the runner's column padding can differ on another run.
+            lines = row["output"]
+            if name=="oracle":
+                lines[1] = lines[1].replace("52.4s","42.4s")
+                lines[-1] = lines[-1].replace("2268.4s","2258.4s")
+            else:
+                lines[7] = lines[7].replace("95.2s"," 5.2s")
+            self.assertNotEqual(lines,original["checks"][name]["output"])
+            row["seconds"] += 1
+            gates.validate(data)
+            row["seconds"] = 1
+            with self.assertRaises(ValueError):
+                gates.validate(data)
+        lines = original["checks"]["oracle"]["output"]
+        lines[-1] = "total 0.0s"
+        with self.assertRaises(ValueError):
+            gates.validate(original)
+
+    def test_group_rounding_cannot_borrow_time_from_other_groups(self):
+        # A process printed as 1s can run for at most 1.5s. Each group
+        # is rounded independently to tenths. Zero has no negative tail.
+        for name,n in (("oracle",7),("differential",18)):
+            for first,other,valid in ((1.4,0.0,True),(1.9,0.0,False),
+                                      (1.3,0.1,False),(0.1,0.1,True)):
+                data = gates.reference()
+                row = data["checks"][name]
+                row["seconds"] = 1
+                lines = row["output"]
+                indices = [i for i,s in enumerate(lines) if s.startswith(("✓","[✓]"))]
+                self.assertEqual(len(indices),n)
+                for i in indices:
+                    t = first if i==indices[0] else other
+                    lines[i] = re.sub(r"[0-9]+\.[0-9]s",f"{t}s",lines[i],count=1)
+                if name=="oracle":
+                    lines[-1] = "total 1.5s"
+                with self.subTest(name=name,first=first,other=other):
+                    if valid:
+                        gates.validate(data)
+                    else:
+                        with self.assertRaisesRegex(ValueError,"group durations"):
+                            gates.validate(data)
 
     def test_validated_summary(self):
         data = reader.validate(ARCHIVE)

@@ -41,6 +41,36 @@ def collect(folder):
                 oracle_seed=20260704,differential_seed=431143,checks=rows)
 
 
+def reference():
+    raw = ARCHIVE.read_bytes()
+    require(run.digest(raw)==PIN,"changed local gates")
+    return json.loads(raw,object_pairs_hook=run.report.unique)
+
+
+def seeded_output(name,row,expected):
+    # Only the clocks vary for these two fixed seeds. In particular, keep
+    # the exclusions and normalization counters printed after QCheck exits.
+    clock = re.compile(r" +([0-9]+\.[0-9])s(?= differential:|\)?$)")
+    def split(lines):
+        times = []
+        def take(match):
+            times.append(int(match[1].replace(".","")))
+            return " <time>"
+        return [clock.sub(take,s) for s in lines],times
+    text,times = split(row["output"])
+    original,slots = split(expected)
+    require(text==original and len(times)==len(slots),name+" groups or coverage")
+    # Group times are rounded to tenths and the containing process to
+    # seconds. Work in twentieths to allow half a unit per reading.
+    upper = 20*row["seconds"]+10
+    if name=="oracle":
+        total = times.pop()
+        require(2*total<=upper+1,"oracle duration")
+        upper = min(upper,2*total+1)
+    minimum = sum(max(0,2*t-1) for t in times)
+    require(minimum<=upper,name+" group durations")
+
+
 def validate(data):
     require(data["protocol"]==run.digest((HERE/"phase43-gates.md").read_bytes())
             and data["parent"]==PARENT and data["oracle_seed"]==20260704
@@ -48,34 +78,25 @@ def validate(data):
     checks = data["checks"]
     for name,row in checks.items():
         require(row["command"]==COMMANDS[name] and type(row["exit"]) is int and row["exit"]==0
-                and 0<row["seconds"]<=CAPS[name] and run.report.hex_id(row["sha256"]),
+                and type(row["seconds"]) is int and 0<row["seconds"]<=CAPS[name]
+                and run.report.hex_id(row["sha256"]),
                 "gate failure "+name)
-    reference = json.loads((HERE/"profiles/gates.json").read_bytes())["checks"]
+    saved = reference()["checks"]
     suite = checks["runtest"]["output"]
-    require(Counter(s for s in suite if "passed" in s)==Counter(reference[0]["output"])
+    def summaries(lines):
+        return Counter(s for s in lines if "passed" in s or s.startswith("success (ran"))
+    require(summaries(suite)==summaries(saved["runtest"]["output"])
             and not any("[✗]" in s for s in suite),"maintained suite coverage")
-    oracle = checks["oracle"]["output"]
-    def untimed(lines):
-        return [re.sub(r"\d+\.\d+s","",s) for s in lines]
-    require(untimed(oracle)==untimed(reference[1]["output"]),"oracle groups or coverage")
-    diff = checks["differential"]["output"]
-    groups = [s for s in diff if s.startswith("[✓]")]
-    require(diff[0]=="random seed: 431143" and diff[1:6]==reference[2]["output"][1:6]
-            and len(groups)==18 and "success (ran 18 tests)" in diff,"differential assertions")
-    total = 0
-    for line,old in zip(groups,(s for s in reference[2]["output"] if s.startswith("[✓]")),strict=True):
-        fields = line.split()
-        require(fields[1:7]==old.split()[1:7] and fields[2:4]==["0","0"] and
-                line.split("differential: ",1)[1]==old.split("differential: ",1)[1],"generated coverage")
-        total += int(fields[1])
-    return dict(seconds={n:r["seconds"] for n,r in checks.items()},summaries=len(reference[0]["output"]),
+    for name in ("oracle","differential"):
+        seeded_output(name,checks[name],saved[name]["output"])
+    groups = [s for s in checks["differential"]["output"] if s.startswith("[✓]")]
+    total = sum(int(line.split()[1]) for line in groups)
+    return dict(seconds={n:r["seconds"] for n,r in checks.items()},summaries=sum("passed" in s for s in suite),
                 oracle_groups=7,differential_groups=len(groups),generated=total)
 
 
 def archived():
-    raw = ARCHIVE.read_bytes()
-    require(run.digest(raw)==PIN,"changed local gates")
-    return validate(json.loads(raw,object_pairs_hook=run.report.unique))
+    return validate(reference())
 
 
 def rerun(folder):

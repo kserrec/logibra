@@ -6,6 +6,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+import phase43_roles as roles
 import profiles_trial as trial
 import profiles_supplement as extra
 from profiles_trial import cases,digest,report,review,oracle,run,BUILDS,require,encode
@@ -52,13 +53,13 @@ def read(directory,mode):
 
 def header(meta,mode):
     report.check_environment(meta)
-    require(meta["mode"]==mode and meta["sources"]==trial.sources()
+    require(meta["mode"]==mode and roles.sources(meta["sources"],trial.sources())
             and all(isinstance(meta[k],str) and meta[k] for k in ("cpu","python","node")),"metadata")
     images(meta,STAMPS)
     return {k:v for k,v in meta.items() if k not in ("mode","load")}
 
 
-def images(meta,stamps):
+def images(meta,stamps,owners=None):
     report.check_load(meta)
     frozen = report.baseline()
     controls = dict(frozen[2]["controls"])
@@ -73,27 +74,19 @@ def images(meta,stamps):
     for n in BUILDS[2:]:
         report.check_builds([builds[k] for k in (*BUILDS[:2],n)],
                             [run.BASE,cases.PARENT,cases.PARENT],frozen[1]["builds"][0])
-    owners = records.known().copy()
-    for n in BUILDS:
-        tools = dict(builds[n]["executables"])
-        tools[trial.CLIENT] = meta["clients"][n]
-        if n in BUILDS[:2]:
-            tools[trial.builds.TOUR] = meta["tours"][n]
-            if "live" in meta:
-                tools[extra.LIVE] = meta["live"][n]
-        if n=="timed":
-            tools[trial.builds.CLOCK] = meta["clock"]
-        for path,image in tools.items():
-            role = path,stamps.get(n,records.ORIGINAL)
-            require(report.hex_id(image) and owners.setdefault(image,role)==role,"image role")
+    roles.collect(roles.known().copy() if owners is None else owners,"profiles",meta)
 
 
-def cumulative(rows,meta):
+def cumulative(rows,meta,owners=None):
     info = rows[0]
-    require(info["seed"]==cases.SEED and info["sources"]==review.sources()
+    require(info["seed"]==cases.SEED and roles.sources(info["sources"],review.sources())
             and same(info["strict"],meta["strict"]) and set(info["clients"])==set(BUILDS[:2])
             and same(info["builds"],{n:meta["builds"][n] for n in BUILDS[:2]}),"review build")
+    if owners is None:
+        owners = roles.known().copy()
+    roles.collect(owners,"profiles",meta)
     for clients in info["clients"].values():
+        roles.register(owners,clients)
         require(set(clients)=={review.states.CLIENT,review.lazy.EXTRA,review.projects.CLIENT,
                                review.projects.h.CLIENT} and all(map(report.hex_id,clients.values())),
                 "review clients")
@@ -285,11 +278,11 @@ def assess(summary,empty):
     return dict(hits=hits,inspect=large,empty=empty)
 
 
-def supplement(rows,summary):
+def supplement(rows,summary,owners=None):
     meta = rows[0]
-    require(meta["parent"]==cases.PARENT and meta["sources"]==extra.sources() and
+    require(meta["parent"]==cases.PARENT and roles.sources(meta["sources"],extra.sources()) and
             set(meta["live"])==set(BUILDS[:2]),"supplement metadata")
-    images(meta,SPLIT)
+    images(meta,SPLIT,owners)
     elapsed = 0
     for (_,spec),row in zip(extra.schedule(),rows[1:-1],strict=True):
         name = spec["name"]
@@ -326,7 +319,8 @@ def validate(directory):
     check = read(directory,"check")
     meta = header(check[0],"check")
     summary = answers(check[1:-1])
-    prior = cumulative(read(directory,"review"),meta)
+    owners = roles.known().copy()
+    prior = cumulative(read(directory,"review"),meta,owners)
     elapsed = dict(check=check[-1]["seconds"])
     for mode in ("profile","cost"):
         rows = read(directory,mode)
@@ -338,7 +332,7 @@ def validate(directory):
             costs(rows[1:-1],summary,elapsed[mode])
     if directory.resolve()==HERE/"profiles" or (directory/"supplement.jsonl").is_file():
         rows = read(directory,"supplement")
-        supplement(rows,summary)
+        supplement(rows,summary,owners)
         elapsed["supplement"] = rows[-1]["seconds"]
     return dict(assessment=assess(summary,empty),seconds=elapsed,cumulative=prior,cases=summary)
 

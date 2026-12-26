@@ -5,6 +5,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+import phase43_roles as roles
 import states_trial as trial
 import states_repeat as repeat
 from states_trial import BUILDS,builds,digest,report,require,run
@@ -51,14 +52,14 @@ def header(meta,mode):
     del strict["profile_fingerprint"]
     private = {n:dict(compiler=c,fingerprint=run.identity.fingerprint(c),old_pin="different_build")
                for n,c in STAMPS.items()}
-    require(meta["mode"]==mode and meta["flags"]==run.FLAGS and meta["sources"]==trial.sources()
+    require(meta["mode"]==mode and meta["flags"]==run.FLAGS and roles.sources(meta["sources"],trial.sources())
             and all(isinstance(meta[k],str) and meta[k] for k in ("cpu","python"))
             and same(meta["strict"],strict) and same(meta["private"],private),"metadata")
     binaries = meta["builds"]
     require(set(binaries)==set(meta["clients"])==set(BUILDS),"missing client")
     order = ("original","reviewed","seen","memo","collide")
     report.check_builds([binaries[n] for n in order],[run.BASE]+[builds.PARENT]*4,frozen[1]["builds"][0])
-    owners = records.known().copy()
+    owners = roles.known().copy()
     for n in BUILDS:
         images = dict(binaries[n]["executables"])
         images[trial.CLIENT] = meta["clients"][n]

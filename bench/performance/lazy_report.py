@@ -6,6 +6,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+import phase43_roles as roles
 import lazy_trial as trial
 import lazy_repeat as repeat
 from lazy_trial import BUILDS,builds,earlier,digest,encode,report,run,require
@@ -51,7 +52,7 @@ def header(meta,mode):
     del strict["profile_fingerprint"]
     private = {name:dict(compiler=c,fingerprint=run.identity.fingerprint(c),old_pin="different_build")
                for name,c in STAMPS.items()}
-    require(meta["mode"]==mode and meta["flags"]==run.FLAGS and meta["sources"]==trial.sources()
+    require(meta["mode"]==mode and meta["flags"]==run.FLAGS and roles.sources(meta["sources"],trial.sources())
             and all(isinstance(meta[k],str) and meta[k] for k in ("cpu","python"))
             and same(meta["strict"],strict) and same(meta["private"],private),"metadata")
     binaries = meta["builds"]
@@ -59,7 +60,7 @@ def header(meta,mode):
             and set(meta["extra"])==set(trial.NORMAL),"missing client")
     order = ("original","reviewed","seen","lazy","wide","wide_lazy")
     report.check_builds([binaries[n] for n in order],[run.BASE]+[builds.PARENT]*5,frozen[1]["builds"][0])
-    owners = records.known().copy()
+    owners = roles.known().copy()
     for n in BUILDS:
         images = dict(binaries[n]["executables"])
         images[trial.CLIENT] = meta["clients"][n]

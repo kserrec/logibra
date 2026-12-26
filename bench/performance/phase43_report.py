@@ -7,6 +7,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+import phase43_roles as roles
 import phase43_review as trial
 import phase43_gates as gates
 import phase41_records as records
@@ -64,13 +65,13 @@ def header(info,mode):
     ref = report.baseline()
     controls = dict(ref[2]["controls"])
     del controls["profile_fingerprint"]
-    require(info["mode"]==mode and info["seed"]==seed and info["sources"]==builds.sources()
+    require(info["mode"]==mode and info["seed"]==seed and roles.sources(info["sources"],builds.sources())
             and info["history"]==HISTORY and info["flags"]==run.FLAGS
             and set(info["builds"])==set(info["tools"])==set(STRICT)
             and same(info["strict"],controls)
             and all(isinstance(info[k],str) and info[k] for k in ("cpu","node","python")),"metadata")
     report.check_builds([info["builds"][n] for n in STRICT],[run.BASE,builds.PARENT],ref[1]["builds"][0])
-    owners = records.known().copy()
+    owners = roles.known().copy()
     for n in STRICT:
         require(set(info["tools"][n])==set(builds.TOOLS),"missing client")
         for path,image in {**info["tools"][n],**info["builds"][n]["executables"]}.items():

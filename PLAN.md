@@ -141,7 +141,11 @@ proof from all sufficient reasons for a decision.
 matched Step 39.1 on 1,108 comparison rows and 144 fresh requests.
 All eight private prototypes saved allocation on selected cases.
 Each changed compiler identity and none qualified for integration.
-Keep the release solver and limits. Next is [source traversal,
+The [follow-up review](bench/performance/phase43-audit.md) matched
+216 requests across ten builds in three passes and reproduced all
+1,670 per-metric decisions. It tightened checks for changed binaries
+and incomplete reports. Keep the release solver and limits.
+Next is [source traversal,
 Step 44.1](#phase-44--whole-application-costs-and-final-comparison).
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
@@ -2205,6 +2209,15 @@ fixed reference, cumulative checks, relevant long gates and
 independent review under the Milestone XI rules. Reconcile the
 private trials with the integrated build and record any remaining
 blockers. Keep this review local.
+
+**43.11a · Cross-check the Phase 43 prototypes and readers. ✅ COMPLETE (local).**
+Follow the [review protocol](bench/performance/phase43-audit-protocol.md).
+Run the same requests on the two releases and all eight private
+changes separately, including new predictions. Recompute paired
+decisions from the original samples and challenge the checks for
+incomplete or mismatched records. Preserve historical evidence,
+thresholds, public behavior and work limits. Keep the review local.
+[Findings](bench/performance/phase43-audit.md) and [checks](LOG.md#step-4311a).
 
 ### Phase 44 — Whole application costs and final comparison
 

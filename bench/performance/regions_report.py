@@ -6,6 +6,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
+import phase43_roles as roles
 import regions_trial as trial
 from regions_trial import BUILDS,cases,oracle,report,run,require
 import regions_clock as clock
@@ -66,7 +67,7 @@ def header(meta,mode):
     for n in BUILDS[2:]:
         report.check_builds([builds[k] for k in (*BUILDS[:2],n)],
                             [run.BASE,trial.builds.PARENT,trial.builds.PARENT],frozen[1]["builds"][0])
-    owners = records.known().copy()
+    owners = roles.known().copy()
     for n in BUILDS:
         images = dict(builds[n]["executables"])
         images[trial.CLIENT] = meta["clients"][n]
@@ -205,6 +206,9 @@ def overhead(rows,meta):
             first["affinity"]==meta["affinity"] and
             first["sources"]=={name:run.digest((HERE/name).read_bytes()) for name in clock.SOURCES},
             "clock client")
+    owners = roles.known().copy()
+    roles.collect(owners,"regions",meta)
+    roles.register(owners,{roles.CLOCK:first["client"]},first["compiler"])
     samples = rows[1:-1]
     for i,row in zip(range(9),samples,strict=True):
         require(row["first"]==("wrapped" if i%2 else "plain") and row["plain"]["inside_us"]==0,
