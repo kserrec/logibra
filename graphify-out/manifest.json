@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798261131.284894,
-    "seen": 1798261174.737406,
-    "ast_hash": "ef813c17b3383f36c4093a7fa7a877c4",
+    "mtime": 1798268937.5992985,
+    "seen": 1798268940.5462718,
+    "ast_hash": "7fdb3fb661d459c6e0582062339d8330",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798266569.25958,
-    "seen": 1798266830.5846827,
-    "ast_hash": "883d1523415d62ee04a623e82fbf749b",
+    "mtime": 1798268896.8353634,
+    "seen": 1798268940.5464747,
+    "ast_hash": "543ca8afbbf04e446ad64d6bc6b0772d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -5056,6 +5056,48 @@
     "mtime": 1798266691.0093966,
     "seen": 1798266830.59399,
     "ast_hash": "989afa846255577fd4f0ca4418ad1b80",
+    "semantic_hash": ""
+  },
+  "bench/performance/editor-recheck/report.json": {
+    "mtime": 1798268811.4506803,
+    "seen": 1798268940.457053,
+    "ast_hash": "fb0852227a618876b78ac44be86e5910",
+    "semantic_hash": ""
+  },
+  "bench/performance/editor_recheck.py": {
+    "mtime": 1798268248.7885964,
+    "seen": 1798268940.457061,
+    "ast_hash": "3e8db8ec866e1b3b5baf2bacee659bd2",
+    "semantic_hash": ""
+  },
+  "bench/performance/editor_recheck_report.py": {
+    "mtime": 1798268819.408362,
+    "seen": 1798268940.4570658,
+    "ast_hash": "29a3252b9e761291aa958ff4517ac9d7",
+    "semantic_hash": ""
+  },
+  "bench/performance/editor_sessions.py": {
+    "mtime": 1798268516.6857538,
+    "seen": 1798268940.4570718,
+    "ast_hash": "6e82eebd39bbc87db45ea99fc0663a58",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_editor_recheck.py": {
+    "mtime": 1798268662.1691084,
+    "seen": 1798268940.4876106,
+    "ast_hash": "5e2178afd80f30e70096f3e5bafaf86e",
+    "semantic_hash": ""
+  },
+  "bench/performance/editor-recheck-protocol.md": {
+    "mtime": 1798268248.5145943,
+    "seen": 1798268940.552311,
+    "ast_hash": "f641fd68f51dc4acf4a6bb19ba3f5903",
+    "semantic_hash": ""
+  },
+  "bench/performance/editor-recheck.md": {
+    "mtime": 1798268896.614518,
+    "seen": 1798268940.5523188,
+    "ast_hash": "7c8a84f8261a52f7c717be1f09aa22cb",
     "semantic_hash": ""
   }
 }

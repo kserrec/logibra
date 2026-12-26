@@ -7203,3 +7203,39 @@ The release tag stays on the tested sources. Phase 38 is complete.
   historical study or inference change. Final long gates, installation
   and independent phase review remain in 44.4. Next is [44.3a](PLAN.md#phase-44--whole-application-costs-and-final-comparison)
   on the editor index. Local only, no push or remote CI.
+
+### Step 44.3a
+
+- Froze the [editor recheck](bench/performance/editor-recheck-protocol.md).
+  Built locked exports of `c409677`, parent `4a5256b` and the exact
+  44.1 private editor on that parent. All three matched the prior
+  editor hashes for their roles. Each passed 145 source, program,
+  notation, formatter and editor tests plus two notation properties.
+  Verified the CLI, engine, project pin, project record and 53 frozen
+  replays. No compiler, dependency or inference changes.
+- Reproduced all 19 earlier answers and the 124-response transcript.
+  Added two seeded documents and eight independent position cases.
+  The combined checks covered 11,515 positions and 13,730 cursors.
+  Retained [1,512 measurements](bench/performance/editor-recheck/calls.jsonl)
+  across both starting orders with the original thresholds.
+- The 32-sequence edit batches narrowed peak RSS calibration noise
+  from the 44.1 result of 31.77% to 1.80%. The trial used 27.37%
+  fewer allocated bytes and raised peak memory 9.22% and 9.20%.
+  Its six major collections per sample compare with 11 or 12 in the
+  controls. This association does not establish causation. Small
+  inspections remained unresolved even at eightfold batch lengths.
+- All 72 [real server runs](bench/performance/editor-recheck/sessions.jsonl)
+  and their separate heap observers matched 578 responses apiece,
+  including ordered errors, invalidation, repair and reopen at the
+  same URI and version. Peak memory stayed within the margin on
+  that workload. All 18,432 live samples were recorded. The final
+  closed heap matched the first closed heap in every session.
+- The [decision](bench/performance/editor-recheck.md) ends the private
+  index experiment. No candidate retained. No release or historical
+  trial changes. Ran 61 offline tests across baseline, ground, bindings,
+  traversal, boundary, integration and editor recheck. The nine new
+  tests include a separate reconstruction of all 116 decisions.
+  Reproduced the 44.1 and 44.3a reports byte for byte. Updated the
+  code graph. Final long gates and independent phase review remain
+  in 44.4. Next is [44.3b](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
+  Local only, no release, push or remote CI.

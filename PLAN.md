@@ -160,8 +160,13 @@ ceiling. Keep the current writer.
 reproduced 60 complete, four partial and ten refused scale cases,
 all 6,528 historical observations and the new seeded cases. Both
 exports recovered through 7,750 exchanges apiece. No optimization
-has qualified for strict v1. Next is the [editor memory and small-file
-recheck, Step 44.3a](#phase-44--whole-application-costs-and-final-comparison).
+has qualified for strict v1.
+
+**Step 44.3a is complete locally.** The [editor recheck](bench/performance/editor-recheck.md)
+resolved the repeated-edit memory control. The private index raised
+peak resident memory by about 9.2% in both orders. Server peaks
+stayed within the margin and small-call timing remained inconclusive.
+Keep the installed editor. Next is [Step 44.3b on UTF-8 normalization](#phase-44--whole-application-costs-and-final-comparison).
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
@@ -2271,8 +2276,11 @@ retention and proof equivalence under identical allowances. Reject
 unexplained drift. Insert another focused step for each credible
 remaining win, then repeat this comparison.
 
-**44.3a · Resolve the editor index controls. NEXT.** Re-test the
-unchanged private 44.1 index against the parent and fixed reference.
+**44.3a · Resolve the editor index controls. ✅ COMPLETE (local).**
+[Protocol](bench/performance/editor-recheck-protocol.md),
+[results](bench/performance/editor-recheck.md) and [checks](LOG.md#step-443a).
+Re-test the unchanged private 44.1 index against the parent and
+fixed reference.
 Predeclare fresh documents and longer batches for tiny calls and
 repeated edits. Compare the original cases in both orders, measure
 whole-process peak memory and sample live heap across long edit,
@@ -2282,7 +2290,7 @@ Keep the original noise, gain and regression gates. Require a clear
 small-file and memory result before considering integration. Preserve
 inconclusive controls and stop this line if they remain unresolved.
 
-**44.3b · Isolate UTF-8 normalization.** Test only skipping the copy
+**44.3b · Isolate UTF-8 normalization. NEXT.** Test only skipping the copy
 of an already valid string in the existing JSON writer. Keep Yojson
 scalar rendering, malformed byte escaping, bounds and publication
 unchanged. Compare with the parent and 40.1 on the 44.2 workloads,
