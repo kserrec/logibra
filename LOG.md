@@ -6695,3 +6695,64 @@ The release tag stays on the tested sources. Phase 38 is complete.
   and the identical post-collection deltas. Labeled the smaller
   case table as ask measurements. Updated the code graph. Next is
   [Step 43.7](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.7
+
+- Registered the [donation experiment](bench/performance/pairs-protocol.md)
+  against 39.1 and `45cbc0e`. A [private guard](bench/performance/pairs_guard.ml)
+  skips empty donor lists and single readings absent from prepared
+  targets, after charging. It keeps uncached traversal, both
+  directions, Add and the duplicate check. No release, dependency,
+  installation or earlier study changes.
+- In preflight the new Python client expected a literal backslash
+  and `n` after the JSON success string. The OCaml client wrote a
+  newline. Compared the reply and the byte constant directly,
+  corrected the comparison before recording and exercised both
+  clients across all 14 legacy records. The retained heap client
+  emits OCaml warning 5 while keeping the solver closure live.
+- All five builds agreed on the inferred `Derive` interface, passed
+  process controls and replayed and re-exported 53 frozen records
+  apiece. Parent and candidate each passed 189 native tests in
+  five suites. The [recording](bench/performance/pairs/check.jsonl)
+  took 28.42 s. Ordered streams agreed on 47 restricted searches
+  and 42 end-to-end cases including all 26 conformance assertions.
+  Checked first hits, parents, signed targets, aliases, streaming,
+  line, size and work boundaries and same-process recovery.
+  All four abstentions remained unknown. The distributed case
+  refused at 8,000,000 units without evidence.
+- The evidence clients rejected changed requests and 38 record
+  alterations. Separately, `tfl replay --json` on 14 originals
+  and those alterations returned identical statuses and bytes on
+  the three uninstrumented builds. In case order, original then
+  alterations, SHA-256 of each concatenated stdout was
+  `5a78abb777af7b47e89b0c4ece86b9f5cc2eeee2dff795c2260b3da821a84420`.
+- The [216 heap probes](bench/performance/pairs/live.jsonl) took
+  21.45 s. Held deltas matched and released deltas were zero after
+  collection. The [first 1,728 launches](bench/performance/pairs/cost.jsonl)
+  took 221.31 s. All seven primary wall comparisons exceeded the
+  noise ceiling, as did all seven on the [216-launch repeat](bench/performance/pairs/repeat.jsonl)
+  in 139.99 s. All seven allocation comparisons passed twice.
+- On zero and eight distractors the bounded misses allocated
+  13.79% and 38.92% less per ask. Total process time with two
+  distractors rose 11.54% in one order against an 8.67% margin.
+  The [report](bench/performance/pairs.md) retains that alert, higher
+  pre-collection snapshots and the changed project fingerprint.
+  Keep the release solver.
+- The offline suite ran 297 tests in 101.768 s with one native
+  class skipped. Its two tests passed separately on 39.1 paired
+  with each of the other builds. A clean export passed the 19
+  focused tests and reproduced the report byte for byte.
+  Independent review reproduced the 52 table rows, negative control
+  counts and process alert. Ordered streams require recollection
+  to compare directly. The archive keeps summaries and digests.
+- A separate fresh reproduction stopped in the parent native suite
+  before collecting records. `_build/default/test/test_relational.exe`
+  exceeded 12 seconds while other checks ran. That executable had
+  the same SHA-256 as the original passing parent binary,
+  `a8830400c7afe009fc166024c33556c2f70d2cbd0c2180d5fe7efa56d16ef948`.
+  Two isolated runs took 10.242 and 10.351 s, each passing 32 tests
+  and checking 135,900 satisfying models. Cause unconfirmed.
+  A further five fresh builds with the same limits passed all
+  process controls and native tests, then reproduced the complete
+  deterministic body in 27.00 s. Updated the code graph. Next is
+  [Step 43.8](PLAN.md#phase-43--numerical-and-other-procedures).

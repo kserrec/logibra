@@ -137,13 +137,18 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.7 is complete locally.** The [saturation trial](bench/performance/pairs.md)
+reduced allocation on two bounded misses by 13.79% and 38.92%.
+Timing remained inconclusive, one process slowdown needs investigation
+and the compiler fingerprint changed. Keep the release solver.
+Phase 43 remains open for three private trials. Next is
+[Step 43.8](#phase-43--numerical-and-other-procedures).
+
 **Step 43.6 is complete locally.** The [cancellation trial](bench/performance/cancel.md)
 preserved the 500,000-visit stop with two search calls on the long
 chains. Keep the release solver. Two short cases exceeded the
 allocation regression threshold, timing was inconclusive and the
-compiler fingerprint changed. Phase 43
-remains open for four private trials. Next is
-[Step 43.7](#phase-43--numerical-and-other-procedures).
+compiler fingerprint changed.
 
 **Step 43.5 is complete locally.** The [finite rank trial](bench/performance/ranks.md)
 cut allocation by 63.72% on visits and 59.19% on counted relations
@@ -2121,7 +2126,9 @@ the original search. Compare verdict, literal order, proof bytes, work,
 cost of a full check and replay. Reject a new display where the
 original stopped.
 
-**43.7 · Reduce unproductive saturation work. NEXT.**
+**43.7 · Reduce unproductive saturation work. ✅ COMPLETE (local).**
+[Protocol](bench/performance/pairs-protocol.md),
+[results](bench/performance/pairs.md) and [checks](LOG.md#step-437).
 From 43.4, separate donation, addition and deduplication in
 `Derive.saturate`. Test an exact guard for impossible donor and host
 pairs against the existing prepared terms. Keep both directions,
@@ -2131,7 +2138,7 @@ inferences, contradictory and unknown cases, tiny proofs and exact
 line, size and work cutoffs. Compare full ordered traces, proof replay,
 allocation and checked latency on the conformance and distractor grid.
 
-**43.8 · Reduce general count expansion costs.**
+**43.8 · Reduce general count expansion costs. NEXT.**
 From 43.4, separate transition construction, map comparisons and tree
 storage in `Counted_general.expand`. Compare bounded reuse of identical
 counter transitions within one expansion. Preserve comparisons and
