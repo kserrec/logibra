@@ -7160,3 +7160,46 @@ The release tag stays on the tested sources. Phase 38 is complete.
   No long inference runs needed for this isolated interface trial.
   Next is [Step 44.3](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
   Local only, no push, release or remote CI.
+
+### Step 44.3
+
+- Froze the [integration protocol](bench/performance/integration-protocol.md).
+  Compared clean locked Linux exports of `c409677` and `f4440d1`.
+  The release inputs agree. No strict optimization survived earlier
+  trials, so there is no isolated contribution to measure. Kept
+  recorded checks, native comparisons and live alternatives separate.
+- Both builds passed CLI, engine, approval, 53 frozen record,
+  project pin and 29 cumulative controls. Both passed
+  `@bench/trials/recorded`, `@bench/compare/verify`, planner, model,
+  operation, engine and command suites. All four Phase 32 streams
+  matched at 354,635 bytes. The first collector compared different
+  documented replay labels. Preserved the stop and checked each full
+  plan against its own expected text before repeating all seven pairs.
+- All 74 historical Logibra scale cells reproduced the 60 complete
+  answers, four partial prefixes and ten work refusals. The 60 new
+  requests completed. Compared raw replies and cross-replayed the
+  124 available proofs per build with their requests. Verified 6,528
+  historical and 640 new history observations. Six heap runs ended
+  at 19,126 live words. See [measurements and limits](bench/performance/integration.md).
+- Ran all twelve original cases and the Phase 37 scale grid live
+  on both exports. Repeated stronger baselines, 38 policy cases,
+  24 historical holdouts, six explanations and both 256-mask payment
+  populations on the reviewed export. The [memory-limited follow-up](bench/performance/integration-limits.md)
+  reproduced the results of drivers that only enforced timeouts.
+  Retained all nine SQLite timeouts. The dense 128-node workload
+  finished in all six [separate repeats](bench/performance/integration/repeat.jsonl).
+  Overlapping studies and host load preclude a speed decision.
+- The first stress schedule reset every 1,000 controls, losing one
+  interrupt per client. Kept that recording, counted across blocks,
+  checked exact totals and repeated both builds. Each completed 7,750
+  exchanges, including 750 timeouts, 500 rejected edits and 500
+  interrupts. All follow-ups matched. Workers were reaped, all 48
+  samples had three descriptors and all six supervisor-loss cases
+  reached EOF with the worker collected.
+- `python3 -IB` ran 73 tests across integration, baseline, ground,
+  bindings, history, signed scan, traversal and boundary. Reconstructed
+  the [report](bench/performance/integration/report.json) byte for byte.
+  Updated the local code graph. No release, public limit, dependency,
+  historical study or inference change. Final long gates, installation
+  and independent phase review remain in 44.4. Next is [44.3a](PLAN.md#phase-44--whole-application-costs-and-final-comparison)
+  on the editor index. Local only, no push or remote CI.

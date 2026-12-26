@@ -154,8 +154,14 @@ exceeded the noise ceiling. Keep the index experimental.
 **Step 44.2 is complete locally.** The [JSON rendering trial](bench/performance/boundary.md)
 reduced allocation by about 71% for a tiny reply and 81% for
 a 512-statement reply. Both timing controls exceeded the noise
-ceiling. Keep the current writer. Next is [integration and stress,
-Step 44.3](#phase-44--whole-application-costs-and-final-comparison).
+ceiling. Keep the current writer.
+
+**Step 44.3 is complete locally.** The [integration comparison](bench/performance/integration.md)
+reproduced 60 complete, four partial and ten refused scale cases,
+all 6,528 historical observations and the new seeded cases. Both
+exports recovered through 7,750 exchanges apiece. No optimization
+has qualified for strict v1. Next is the [editor memory and small-file
+recheck, Step 44.3a](#phase-44--whole-application-costs-and-final-comparison).
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
@@ -2252,7 +2258,10 @@ Check human and JSON bytes, framing, cancellation, limits and subsequent
 requests. Measure throughput, RSS and startup separately. Reject altered
 publication or portability. Test build tuning privately only if material.
 
-**44.3 · Integrate and stress. NEXT.** Run all retained changes and each
+**44.3 · Integrate and stress. ✅ COMPLETE (local).**
+[Protocol](bench/performance/integration-protocol.md),
+[results](bench/performance/integration.md) and [checks](LOG.md#step-443).
+Run all retained changes and each
 isolated contribution against 40.1 on the full Phase 32 paired controls,
 original Phase 37 grid and live alternatives, approval histories and
 new mixed and holdout sets. Keep recorded checks separate. Stress
@@ -2262,7 +2271,34 @@ retention and proof equivalence under identical allowances. Reject
 unexplained drift. Insert another focused step for each credible
 remaining win, then repeat this comparison.
 
-**44.4 · Final confirmation.** After 44.3 use untouched seeds, clean
+**44.3a · Resolve the editor index controls. NEXT.** Re-test the
+unchanged private 44.1 index against the parent and fixed reference.
+Predeclare fresh documents and longer batches for tiny calls and
+repeated edits. Compare the original cases in both orders, measure
+whole-process peak memory and sample live heap across long edit,
+invalidation, close and reopen sequences. Check the actual server's
+framing, spans and ordering as well as the independent position model.
+Keep the original noise, gain and regression gates. Require a clear
+small-file and memory result before considering integration. Preserve
+inconclusive controls and stop this line if they remain unresolved.
+
+**44.3b · Isolate UTF-8 normalization.** Test only skipping the copy
+of an already valid string in the existing JSON writer. Keep Yojson
+scalar rendering, malformed byte escaping, bounds and publication
+unchanged. Compare with the parent and 40.1 on the 44.2 workloads,
+both orders, fresh strings, blocked peers and the adverse batch
+lengths. Check exact bytes, interruption, recovery, timing, allocation,
+peak and retained memory in the real engine. Keep the direct writer
+rejected. Reject this smaller change on any uncontained regression or
+unresolved gate. Do not tune garbage collection for the fixtures.
+
+**44.3c · Repeat integration and stress.** Freeze new seeds and
+repeat 44.3 against both references after 44.3a–b. Include each
+retained change alone and together. Compare the affected real clients,
+all historical controls, fresh cases, complete stop counts and the
+memory-limited alternatives. Resolve discrepancies before 44.4.
+
+**44.4 · Final confirmation.** After 44.3c use untouched seeds, clean
 locked builds, both long gates, Phase 38 installation and public clients.
 Compare the final profile against both baselines. Publish a local
 engineering report in `bench/performance` with per-case distributions,
