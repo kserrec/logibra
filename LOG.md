@@ -6641,3 +6641,57 @@ The release tag stays on the tested sources. Phase 38 is complete.
   four archives and decision. No blocking findings. The independent
   decoder covers only the two example vocabularies. Updated the code
   graph. Next is [Step 43.6](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.6
+
+- Registered the [comparison](bench/performance/cancel-protocol.md)
+  against 39.1 and `391fa9e`. In disposable builds the [candidate](bench/performance/cancel_skip.ml)
+  skips descendants when a nonzero coefficient has no remaining
+  occurrence. It charges their complete tree size up to the remaining
+  shared budget. No release, prior experiment, dependency or installation
+  changes.
+- The first observer build needed an explicit integer type for
+  its mutable debit log. The parent safety suite exceeded the 12 s
+  child cap. Both isolated reruns timed out during nesting generation
+  after passing the 16 unit checks. Preserved [all three stops](bench/performance/cancel/safe-probes.jsonl)
+  and registered a [separate standalone limit](bench/performance/cancel-safety.md).
+  Both parent and candidate passed 151 unit checks and 102,000
+  generated safety cases each. The comparison kept its 12 s cap.
+- All five inferred `Decide` interfaces were identical. All five
+  builds passed process controls and 53 frozen records apiece. The
+  [checks](bench/performance/cancel/check.jsonl) took 28.65 s.
+  Independent predictions matched both observers on 10,897 direct
+  searches. The 17 arguments matched in verdict, ordered literals,
+  exported bytes and replay. Checked the ordered debit streams,
+  adjacent budgets, 54 proof alterations, changed requests and
+  recovery. At the production cap only the solution at 499,999
+  appeared. Both builds withheld the solutions at 500,000 and
+  500,001. The observers confirmed their positions at adjacent caps.
+- [90 heap probes](bench/performance/cancel/live.jsonl) took 15.47 s.
+  Held deltas agreed and the released answers returned to baseline.
+  The [first 720 launches](bench/performance/cancel/cost.jsonl)
+  took 302.14 s. Noise exceeded 10% for all nine primary wall
+  comparisons, triggering the registered [216-launch confirmation](bench/performance/cancel/repeat.jsonl)
+  in 465.82 s. All nine were still inconclusive. Both series qualified
+  on allocation for solving, checking and replay at 8, 16 and 32 links.
+- At 16 and 32 links two executed nodes accounted for 500,000 logical
+  visits. The [report](bench/performance/cancel.md) also records
+  higher allocation on one-link asks and checks and repeated-path
+  asks. Those regressions and the changed compiler fingerprint each
+  rule out adoption. Keep the release solver.
+- The offline suite ran 278 tests in 112.771 s with the native
+  class skipped. Its two tests passed separately against 39.1 paired
+  with each other build. A clean export passed all 20 focused tests
+  and reproduced the report byte for byte. Five fresh builds repeated
+  the deterministic checks. Verified the 54 table rows from raw data.
+- Separately ran `tfl replay --json` on all 17 originals and their
+  54 mutations. The three uninstrumented builds agreed on exit codes
+  and exact output. In case order, original then mutations, the SHA-256
+  of each build's concatenated stdout was
+  `008b70dde156b59e623650197f561e8e6befa93cf7a0c971505805fd6759c0d0`.
+- Independent review confirmed the decisions and flagged the need
+  to distinguish the extra heap snapshot from retention. Verified
+  and documented the 9.19% increase before collection on `wild-1`
+  and the identical post-collection deltas. Labeled the smaller
+  case table as ask measurements. Updated the code graph. Next is
+  [Step 43.7](PLAN.md#phase-43--numerical-and-other-procedures).
