@@ -166,7 +166,13 @@ has qualified for strict v1.
 resolved the repeated-edit memory control. The private index raised
 peak resident memory by about 9.2% in both orders. Server peaks
 stayed within the margin and small-call timing remained inconclusive.
-Keep the installed editor. Next is [Step 44.3b on UTF-8 normalization](#phase-44--whole-application-costs-and-final-comparison).
+Keep the installed editor.
+
+**Step 44.3b is complete locally.** The [UTF-8 trial](bench/performance/utf8.md)
+saved 16.59% and 18.39% of allocation on the tiny and large JSON
+replies. Peak resident memory rose about 6% for two large engine
+requests and 19% for JSON output in the REPL. Keep the current writer.
+Next is [Step 44.3c on integration and stress](#phase-44--whole-application-costs-and-final-comparison).
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
@@ -2290,7 +2296,10 @@ Keep the original noise, gain and regression gates. Require a clear
 small-file and memory result before considering integration. Preserve
 inconclusive controls and stop this line if they remain unresolved.
 
-**44.3b · Isolate UTF-8 normalization. NEXT.** Test only skipping the copy
+**44.3b · Isolate UTF-8 normalization. ✅ COMPLETE (local).**
+[Protocol](bench/performance/utf8-protocol.md),
+[results](bench/performance/utf8.md) and [checks](LOG.md#step-443b).
+Test only skipping the copy
 of an already valid string in the existing JSON writer. Keep Yojson
 scalar rendering, malformed byte escaping, bounds and publication
 unchanged. Compare with the parent and 40.1 on the 44.2 workloads,
@@ -2300,9 +2309,9 @@ peak and retained memory in the real engine. Keep the direct writer
 rejected. Reject this smaller change on any uncontained regression or
 unresolved gate. Do not tune garbage collection for the fixtures.
 
-**44.3c · Repeat integration and stress.** Freeze new seeds and
-repeat 44.3 against both references after 44.3a–b. Include each
-retained change alone and together. Compare the affected real clients,
+**44.3c · Repeat integration and stress. NEXT.** Freeze new seeds and
+repeat 44.3 against both references after 44.3a–b. Neither trial
+qualified for integration. Compare the unchanged real clients,
 all historical controls, fresh cases, complete stop counts and the
 memory-limited alternatives. Resolve discrepancies before 44.4.
 

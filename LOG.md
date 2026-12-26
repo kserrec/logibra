@@ -7239,3 +7239,41 @@ The release tag stays on the tested sources. Phase 38 is complete.
   code graph. Final long gates and independent phase review remain
   in 44.4. Next is [44.3b](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
   Local only, no release, push or remote CI.
+
+### Step 44.3b
+
+- Froze the [UTF-8 protocol](bench/performance/utf8-protocol.md).
+  Compared locked exports of `c409677`, parent `f957a08` and the
+  parent with a single early return for valid strings. Kept the
+  original malformed-byte path and Yojson scalar rendering. Each
+  build passed 14 operation, 409 CLI boundary, 78 command, four
+  embedding and 30 editor protocol checks. Compared process and
+  project records, compiler identity and 53 frozen replays per build.
+- Repeated the 44.2 byte, signed work, evidence, 32 MiB output,
+  interruption and recovery checks. All nine paused pipes filled
+  to 4,096 bytes and recovered. Compared 526 generated strings
+  with Python's independent UTF-8 decoding on all three builds,
+  including nested duplicate keys and adjacent output limits.
+  Checked a late invalid byte, genuine replacement text, source
+  locations and follow-up replies.
+- Recorded [1,584 original](bench/performance/utf8/primary.jsonl)
+  and [1,224 additional](bench/performance/utf8/lengths.jsonl)
+  measurements across both launch orders. The tiny and large
+  serializers allocated 16.59% and 18.39% less and both cleared
+  the wall criterion. Peak resident memory rose 5.93% and 6.01%
+  for two large engine requests and 18.87% and 18.77% for the
+  JSON REPL. Keep the release writer. No trial retained.
+- [648 separate engine observations](bench/performance/utf8/heap.jsonl)
+  all ended with 14,629 live words after collection. Lower cumulative
+  allocation and equal retained heaps do not rule out higher peaks.
+  The [report](bench/performance/utf8.md) details five adverse
+  decisions and the unresolved controls, with reproduction commands.
+- Ran 74 offline tests with `python3 -IB` across baseline, ground,
+  bindings, traversal, boundary, integration, editor recheck and
+  UTF-8. The 13 new tests include independent pairing and scoring
+  of 179 decisions. Reproduced both historical 44.2 reports and
+  the new report byte for byte. Updated the code graph. No change
+  to product code, limits, dependencies or prior trials. Next is
+  [44.3c](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
+  Long gates and independent phase review remain in 44.4.
+  Local only, no release, push or remote CI.

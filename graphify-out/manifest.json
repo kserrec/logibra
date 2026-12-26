@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798268896.8353634,
-    "seen": 1798268940.5464747,
-    "ast_hash": "543ca8afbbf04e446ad64d6bc6b0772d",
+    "mtime": 1798299095.5664425,
+    "seen": 1798299101.0486348,
+    "ast_hash": "dc1b501062a620415edebc3aaf4bfc82",
     "semantic_hash": ""
   },
   "README.md": {
@@ -5098,6 +5098,66 @@
     "mtime": 1798268896.614518,
     "seen": 1798268940.5523188,
     "ast_hash": "7c8a84f8261a52f7c717be1f09aa22cb",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_utf8_trial.py": {
+    "mtime": 1798298676.17936,
+    "seen": 1798299100.984008,
+    "ast_hash": "f16eda3d1f996e1cb8ea21e8c7283561",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8/report.json": {
+    "mtime": 1798298933.0956476,
+    "seen": 1798299100.9882174,
+    "ast_hash": "f125deb5e793760c3d1615a63182333d",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8_cases.py": {
+    "mtime": 1798298474.3662682,
+    "seen": 1798299100.9882443,
+    "ast_hash": "922f52a3ee06f05c5817c8b8accd0447",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8_engine.py": {
+    "mtime": 1798298514.286068,
+    "seen": 1798299100.9882536,
+    "ast_hash": "bed88f197f9c549298b5a08ef0785449",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8_observer.ml": {
+    "mtime": 1798298437.3884306,
+    "seen": 1798299100.98826,
+    "ast_hash": "ff518536bfa1a12d6fb3ac9bb7121b4a",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8_report.py": {
+    "mtime": 1798298940.9856527,
+    "seen": 1798299100.9882658,
+    "ast_hash": "9527a0c23241c61c4c3ca1e173fbe2de",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8_strings.ml": {
+    "mtime": 1798298437.2554274,
+    "seen": 1798299100.9882722,
+    "ast_hash": "6d3ec320a6ab9a091696494d85b2a1c5",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8_trial.py": {
+    "mtime": 1798298364.573482,
+    "seen": 1798299100.9882777,
+    "ast_hash": "710ec5f6b944dff0f41629bb8747af7e",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8-protocol.md": {
+    "mtime": 1798298326.673295,
+    "seen": 1798299101.0704792,
+    "ast_hash": "6507fad86894f5ef962e8736fe894bb9",
+    "semantic_hash": ""
+  },
+  "bench/performance/utf8.md": {
+    "mtime": 1798299062.4525335,
+    "seen": 1798299101.070488,
+    "ast_hash": "b3987b7d57dc64595e386bf8894911c0",
     "semantic_hash": ""
   }
 }
