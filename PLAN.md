@@ -145,8 +145,12 @@ The [follow-up review](bench/performance/phase43-audit.md) matched
 216 requests across ten builds in three passes and reproduced all
 1,670 per-metric decisions. It tightened checks for changed binaries
 and incomplete reports. Keep the release solver and limits.
-Next is [source traversal,
-Step 44.1](#phase-44--whole-application-costs-and-final-comparison).
+
+**Step 44.1 is complete locally.** The [source traversal trial](bench/performance/traversal.md)
+cut warm hover time by about 70% and definition time by about 60%
+on two 48 KiB comment workloads. The repeated-edit memory control
+exceeded the noise ceiling. Keep the index experimental. Next is
+[boundary overhead, Step 44.2](#phase-44--whole-application-costs-and-final-comparison).
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
@@ -2221,7 +2225,10 @@ thresholds, public behavior and work limits. Keep the review local.
 
 ### Phase 44 — Whole application costs and final comparison
 
-**44.1 · Reduce source traversal. NEXT.** From 40.1 and 42.3 trace
+**44.1 · Reduce source traversal. ✅ COMPLETE (local).**
+[Protocol](bench/performance/traversal-protocol.md),
+[results](bench/performance/traversal.md) and [checks](LOG.md#step-441).
+From 40.1 and 42.3 trace
 `source.ml`, `notation.ml`, `program.ml` and `bin/editor.ml` with
 short, long, Unicode, malformed and repeatedly edited documents.
 Compare a bounded single-pass position index with existing scans if
@@ -2229,7 +2236,7 @@ profitable. Test formatter idempotence, protocol positions and error
 ordering. Count rescanned bytes and allocation. Reject small-file or
 memory regressions and changed spans.
 
-**44.2 · Reduce boundary overhead.** Profile `bin/runtime_json.ml`,
+**44.2 · Reduce boundary overhead. NEXT.** Profile `bin/runtime_json.ml`,
 `tfl_cli.ml`, `tfl_command.ml` and the REPL under tiny calls, large
 answers and blocked peers. Separate launch, rendering and transport
 from solving. Compare fewer intermediate buffers to current serialization.

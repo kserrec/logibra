@@ -7076,3 +7076,47 @@ The release tag stays on the tested sources. Phase 38 is complete.
   two strict builds. Refreshed the code graph. Keep the solver
   and limits. Continue with [Step 44.1](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
   Local only. No push, release or remote CI.
+
+### Step 44.1
+
+- Froze the [protocol](bench/performance/traversal-protocol.md) before
+  collection. The fixed reference `c409677` and parent `7fae2a5`
+  have the same library, commands and five selected test sources.
+  The cache wording in the protocol refers to the code present
+  during 42.3. History places the single-document cache in the
+  Phase 35 follow-up `7a9f6ac`. Step 42.3 measured project builds.
+- Counted UTF-8 validation, line counting and splitting, decoding,
+  length and position scans, line preprocessing and editor visits
+  in two disposable exports. Confirmed repeated full decoding on
+  each target before the [index trial](bench/performance/traversal_sparse.ml).
+  The OCaml compiler initially rejected the new counter table's
+  unconstrained key type. Specified string keys and integer totals.
+  After building just that client, confirmed the observer was the
+  only scratch tree without the server and built all five binaries.
+- The [collector](bench/performance/traversal.py) rebuilt all five
+  copies from Git with the locked OCaml 4.14.5 release profile.
+  Each strict copy passed 12 source-file, 26 program, 71 notation,
+  6 formatter and 30 editor tests and two 10,000-case notation
+  properties. The property seeds are recorded separately from the
+  deterministic trial. All five matched on 7,613 position values,
+  9,050 cursors and 124 stdio messages. Checked refusal, recovery,
+  error order, idempotence, CLI, engine, project pins and 53 frozen
+  evidence replays. Only the counter builds changed compiler identity.
+- Kept all 2,304 measurements in the [recording](bench/performance/traversal/samples.jsonl).
+  The two 48 KiB comment cases cleared both targets, with 97.38%
+  and 88.54% less allocation. The four-edit sample had 31.77%
+  calibration noise on peak memory. Thirteen timed workloads
+  qualified for the one fourfold repeat. Twenty-three timing
+  decisions remained inconclusive, including both tiny cases.
+  [Keep the index private](bench/performance/traversal.md).
+- Added eight offline tests, including a separate reconstruction
+  of all 160 first-pass and repeat decisions, mutations of answers,
+  counters, timing envelopes and executable assignments, and exact
+  reproduction of the [report](bench/performance/traversal/report.json).
+  Passed all 62 tests across the baseline, ground, bindings,
+  project trial, Phase 43 audit and traversal modules. Checked the
+  linked files and anchors and refreshed the local code graph.
+  No release, inference, limit, dependency or historical study changes.
+  No long inference gates required for this isolated interface work.
+  Continue with [Step 44.2](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
+  Local only, no push, release or remote CI.
