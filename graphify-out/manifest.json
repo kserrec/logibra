@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798299133.011313,
-    "seen": 1798301015.3891618,
-    "ast_hash": "e52aa452108d71039e5c905a2cfefb0f",
+    "mtime": 1798305530.0335753,
+    "seen": 1798305656.229933,
+    "ast_hash": "c23ed7d71abcfb37d9bf37201485706a",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798301006.7535357,
-    "seen": 1798301015.3892436,
-    "ast_hash": "3319bff9d085af89aa4a15578e5e1c75",
+    "mtime": 1798305227.919084,
+    "seen": 1798305317.3586524,
+    "ast_hash": "64677066a3f7522d99f14e01893e7202",
     "semantic_hash": ""
   },
   "README.md": {
@@ -5362,6 +5362,90 @@
     "mtime": 1798301006.5945194,
     "seen": 1798301015.3978932,
     "ast_hash": "04066bba1732f92e8b690c61d6215c8c",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation/builds.json": {
+    "mtime": 1798302324.2519443,
+    "seen": 1798305317.2149813,
+    "ast_hash": "cbddf7df15274ec45ffecf2bc85249e3",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation/gates.json": {
+    "mtime": 1798304111.4336545,
+    "seen": 1798305317.2150428,
+    "ast_hash": "8139cd7956f593c7e3cc31e619b3a3bb",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation/profile.json": {
+    "mtime": 1798302324.2529318,
+    "seen": 1798305317.215056,
+    "ast_hash": "f2f751a5c649996d1c695d4f00a44cba",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation/report.json": {
+    "mtime": 1798305088.6436923,
+    "seen": 1798305317.2150657,
+    "ast_hash": "6fb3df6b87be80f61e29e5e375bb6d87",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation_cases.py": {
+    "mtime": 1798301501.3333426,
+    "seen": 1798305317.2150736,
+    "ast_hash": "8e847ef40fed298d9ed8af312e43ccaf",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation_gates.py": {
+    "mtime": 1798301292.1199765,
+    "seen": 1798305317.2150831,
+    "ast_hash": "a5bd00072911ce61ab32c1c444dca7d1",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation_install.py": {
+    "mtime": 1798301681.6470692,
+    "seen": 1798305317.215092,
+    "ast_hash": "ea853dd9f8729181e330951f55cc0023",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation_profile.py": {
+    "mtime": 1798301770.6386435,
+    "seen": 1798305317.2150981,
+    "ast_hash": "4c2d12c1c3f09e580a54021e59483918",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation_report.py": {
+    "mtime": 1798305095.625602,
+    "seen": 1798305317.2151036,
+    "ast_hash": "0ebfef788a89d3dbe97f4376501a21a0",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation_review.py": {
+    "mtime": 1798301710.1319778,
+    "seen": 1798305317.2151113,
+    "ast_hash": "be2970a34396d10b563eb9a2ad575180",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_confirmation.py": {
+    "mtime": 1798305495.7690697,
+    "seen": 1798305529.4046245,
+    "ast_hash": "128efbea5de3154546c4657e3ce4cb25",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation-gates.md": {
+    "mtime": 1798301291.9429734,
+    "seen": 1798305317.3698313,
+    "ast_hash": "7054decab15a71a5fc5a13b204f9bbeb",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation-protocol.md": {
+    "mtime": 1798301451.913624,
+    "seen": 1798305317.3698423,
+    "ast_hash": "fc896abb5591be0d1c5cf41e76e2d566",
+    "semantic_hash": ""
+  },
+  "bench/performance/confirmation.md": {
+    "mtime": 1798305529.7995718,
+    "seen": 1798305656.2437427,
+    "ast_hash": "5bdc505c7978a180149183284c0535df",
     "semantic_hash": ""
   }
 }

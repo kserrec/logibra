@@ -178,7 +178,14 @@ matched all 134 earlier native outcomes and 7,168 history observations.
 Both releases passed 60 fresh native requests, 640 new history
 observations and 7,750 stress exchanges apiece. The six dense SQLite
 timeouts at 256 nodes remain operational stops. No optimization retained.
-Next is [Step 44.4 on final confirmation](#phase-44--whole-application-costs-and-final-comparison).
+
+**Phase 44 and Milestone XI are complete locally.** The
+[final comparison](bench/performance/confirmation.md) reproduced the
+published tag, installed clients, 1,108 cumulative rows and all
+8,448 history observations. Both long gates passed. Four separate
+builds yielded identical measured executables. All 96 timing comparisons
+per reference were inconclusive. Keep the release implementation,
+fingerprint checks and public limits. No further step is scheduled.
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
@@ -2324,7 +2331,10 @@ qualified for integration. Compare the unchanged real clients,
 all historical controls, fresh cases, complete stop counts and the
 memory-limited alternatives. Resolve discrepancies before 44.4.
 
-**44.4 · Final confirmation. NEXT.** After 44.3c use untouched seeds, clean
+**44.4 · Final confirmation. ✅ COMPLETE (local).**
+[Protocol](bench/performance/confirmation-protocol.md),
+[results](bench/performance/confirmation.md) and [checks](LOG.md#step-444).
+After 44.3c use untouched seeds, clean
 locked builds, both long gates, Phase 38 installation and public clients.
 Compare the final profile against both baselines. Publish a local
 engineering report in `bench/performance` with per-case distributions,

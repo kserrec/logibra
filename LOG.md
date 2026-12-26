@@ -7318,3 +7318,65 @@ The release tag stays on the tested sources. Phase 38 is complete.
   [44.4](PLAN.md#phase-44--whole-application-costs-and-final-comparison)
   is next with the final seed, long gates, installation and independent
   review. Local only, no release, push or remote CI.
+
+### Step 44.4
+
+- Froze the [final comparison](bench/performance/confirmation-protocol.md)
+  and [gate schedule](bench/performance/confirmation-gates.md) before
+  collecting results. The six Phase 44 revisions through `9517464`
+  match the fixed `c409677` release inputs. The integration linker
+  also builds a metrics client from `bench/database.ml`, omitted
+  by the package manifest. Initial setup stopped before sampling.
+  Exported the exact committed file on each side for the clean run.
+- Rebuilt v1.0.0 at `45080b7` with its published archive checksum.
+  All six packaged executables matched between 39.1 and two copies
+  of the parent. Both parent archives were identical. Clean offline
+  Ubuntu and host comparison checks passed on all three revisions,
+  including install, tutorial, 96 tour records, 52 frozen records
+  and removal. The external OCaml consumer ran against each prefix.
+  All nine project replay pairs accepted the intended question and
+  rejected a different one. Both later clients rejected stale pins.
+- Reproduced 1,108 cumulative rows including 1,213 rejected evidence
+  edits per build. Matched 216 previous questions and the predictions
+  for 144 new ones. Checked 254 native cases with 240 complete, four
+  partial and ten refused. Replayed the available records on the
+  other build. Matched 7,808 earlier history observations and added
+  640 new observations across 80 histories. Checked five editor and
+  five engine sessions per build. Reproduced the reports for 44.3,
+  44.3a, 44.3b and 44.3c byte for byte.
+- [Clean gates](bench/performance/confirmation/gates.json) passed.
+  One-job Dune suite 927 s, oracle 2,793 s with seven groups of
+  20,000 iterations, mass differential 1,890 s with 18 groups and
+  884,000 generated cases. Seeded coverage, sampling and exclusions
+  reproduced the Phase 43 counts. Full suite success here does not
+  close the previously observed one-second CPU risk.
+- After the heavy checks, ran 576 measured children in two orders
+  from four identical stripped probe images and 504 cross-replays.
+  All work, outcomes and record identities matched. For each reference,
+  all 96 timing comparisons were inconclusive. The 44 allocation
+  measures and eight live-word counts matched exactly. Peak medians
+  stayed inside the margin on all eight workloads. Independently
+  regrouped and checked all 312 decisions. The [engineering report](bench/performance/confirmation.md)
+  records the costs, capacity limits, rejected experiments and
+  minimum contract decisions for any later work.
+- Ran 444 existing performance tests across 36 suites in 373 seconds
+  with the native selections enabled. Added 14 offline tests. A
+  synthetic 100 ms child passed separate clock sums despite requiring
+  at least 129.28 ms. Applied the existing Phase 41 sequential check
+  in the new reader. Twelve isolated reader mutations each failed
+  the intended test and passed after restoration. No historical
+  results, product sources, dependencies or public limits changed.
+- Independent review reproduced all 312 decisions, the paired
+  medians, ranges and improving-pair counts. It distinguished direct
+  editor peaks from server peaks and the extra enumeration cap
+  from the compulsory size-four check. The reviewer also found
+  that the clean-install negative test left its temporary file
+  damaged. Omitting comparison-mode validation still passed that
+  test. Restoring the file between cases made removal of either
+  mode fail separately. Four narrower omissions for just the tag
+  or just the reference still passed. The test now substitutes each
+  archive separately in each mode. All six single omissions failed.
+  The corrected tests and report passed again.
+- Updated the code graph. This concludes Phase 44 and Milestone XI
+  locally. Keep the current release. No next step, push, remote CI
+  or publication is scheduled by this milestone.
