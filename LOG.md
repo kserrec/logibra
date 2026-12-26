@@ -6930,3 +6930,72 @@ The release tag stays on the tested sources. Phase 38 is complete.
   measured results. Clarified which builds contained tracing.
   Updated the code graph. The required fresh holdout and cumulative
   review have their own pass before Phase 44, [Step 43.11](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.11
+
+- Registered the [long checks](bench/performance/phase43-gates.md)
+  and [cumulative comparison](bench/performance/phase43-protocol.md)
+  against 39.1 and `2071ef3e46422fec601557df37210891c905f988`.
+  Compared release inputs, frozen JavaScript and maintained gate
+  sources at each of the ten commits in order. Both integrated
+  exports passed process controls and 53 frozen records. Their
+  example project fingerprints matched. No solver, dependency,
+  installation or prior trial changes.
+- Preflight applied a whole-row digest to 43.4. Its published digest
+  covers the answer map and standalone tour outputs. Reproduced the
+  original value, used the earlier validator and tested the map,
+  tour and changed output. The original timeout data remains pinned
+  by the full archive digest.
+- The [first holdout](bench/performance/phase43/stopped.jsonl)
+  stopped at request 42. The new checker confused input positions
+  with the extracted proof's renumbered parent lines. Verified
+  `Derive.extract` against both identical outputs, corrected the
+  checker and tested both source orders, gaps, wrong dependencies
+  and altered evidence. Registered a [new seed](bench/performance/phase43-recheck.md)
+  before reevaluation. Kept every original prediction and response.
+- The [original set](bench/performance/phase43/holdout.jsonl)
+  took 7.45 s. Its first 42 results reproduced the stopped prefix.
+  [Reconfirmation](bench/performance/phase43/recheck.jsonl) took
+  7.46 s. All 144 distinct cases matched, including open and
+  conflicting results, partial relevance and underived synthetic
+  conclusions. Neither set overlapped earlier named or count inputs.
+- The [1,108-row comparison](bench/performance/phase43/review.jsonl)
+  took 313.86 s. Matched the 787 earlier rows and 317 named jobs,
+  both standalone tour outputs and three direct batches. The latter
+  covered 1,558 default-cap cancellations, 47 restricted boards and
+  324 small relation pairs. Each build rejected 1,213 serialized
+  edits across 171 records. A second clean pair reproduced all
+  deterministic rows byte for byte in 354.52 s, 7.05 s and 5.77 s
+  for the comparison and the two sets respectively.
+- Revalidated the original studies with their own readers. All
+  eight prototype compilers changed identity. Preserve the strict
+  build and the public limits. Keep the wider private capacity
+  experiment separate. The existing offline suite ran 350 tests
+  in 159.792 s with one native class skipped. Both tests in that
+  class passed separately on the strict builds.
+- The [local gates](bench/performance/phase43/gates.json) passed on
+  clean exports. `opam exec -- dune runtest --root . -j 1` took
+  610 s with 102 summaries. Ran `test_oracle.exe -n 20000` with
+  default seed 20260704 in 2,269 s and `test_differential.exe -mass
+  -seed 431143` in 1,430 s. All seven oracle and 18 differential
+  groups passed. See the [review](bench/performance/phase43.md)
+  for bounds, sampling, normalization and exclusions.
+- After the gates, the [diagnostic batches](bench/performance/phase43/cost.jsonl)
+  took 5.78 s. All 144 measurements agreed on allocation by stage
+  between the two builds. All 96 separate retention checks returned
+  to baseline. The 48 credential snapshots measured held results
+  only. No new speed decision.
+- `python3 -IB bench/performance/test_phase43_review.py` passed
+  13 tests. Verified the eight study rows and report links. A
+  clean export passed the tests and reproduced the JSON report
+  byte for byte. Updated the code graph.
+- Independent review found no blocking issues. The reviewer checked
+  the ten source comparisons, the original 43.4 digest, all 42
+  saved results and both parent orders across 16 substitution
+  proofs. They verified the comparison rows, distinct requests,
+  diagnostic ranges, eight study examples and archived gate counts,
+  and ran the 13 tests. The independent review relied on saved
+  measurements and gate outputs. The second pair of clean builds
+  was checked separately by the author.
+- [Step 44.1](PLAN.md#phase-44--whole-application-costs-and-final-comparison)
+  is next. Local review only. No push, release or remote CI.

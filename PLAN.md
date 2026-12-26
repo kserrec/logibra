@@ -137,12 +137,18 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Phase 43 is complete locally.** The [cumulative review](bench/performance/phase43.md)
+matched Step 39.1 on 1,108 comparison rows and 144 fresh requests.
+All eight private prototypes saved allocation on selected cases.
+Each changed compiler identity and none qualified for integration.
+Keep the release solver and limits. Next is [source traversal,
+Step 44.1](#phase-44--whole-application-costs-and-final-comparison).
+
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
 or a miss. Checking the late proof allocated 63.27% less. Timing
 remained inconclusive and the compiler fingerprint changed.
-Keep the release solver. Next is the [cumulative Phase 43 review,
-Step 43.11](#phase-43--numerical-and-other-procedures).
+Keep the release solver.
 
 **Step 43.9 is complete locally.** The [relevance trial](bench/performance/flags.md)
 reduced analysis allocation by 13.99% and 9.29% at four and eight
@@ -2191,7 +2197,9 @@ Test role permutations, repeated premises, successes and misses across
 profiles and adjacent budgets, including replay of changed evidence.
 Measure checked cost and retention on tiny and distracted cases.
 
-**43.11 · Repeat the cumulative Phase 43 review. NEXT.**
+**43.11 · Repeat the cumulative Phase 43 review. ✅ COMPLETE (local).**
+[Protocol](bench/performance/phase43-protocol.md),
+[review](bench/performance/phase43.md) and [checks](LOG.md#step-4311).
 Before Phase 44, cover Steps 43.1–10 with a fresh holdout, the
 fixed reference, cumulative checks, relevant long gates and
 independent review under the Milestone XI rules. Reconcile the
@@ -2200,7 +2208,7 @@ blockers. Keep this review local.
 
 ### Phase 44 — Whole application costs and final comparison
 
-**44.1 · Reduce source traversal.** From 40.1 and 42.3 trace
+**44.1 · Reduce source traversal. NEXT.** From 40.1 and 42.3 trace
 `source.ml`, `notation.ml`, `program.ml` and `bin/editor.ml` with
 short, long, Unicode, malformed and repeatedly edited documents.
 Compare a bounded single-pass position index with existing scans if

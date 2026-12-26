@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798247696.8576822,
-    "seen": 1798248547.133405,
-    "ast_hash": "8d4ce087a6a9cb2e6171d2c1166ccd8e",
+    "mtime": 1798248708.542735,
+    "seen": 1798251366.8880048,
+    "ast_hash": "19901d38cc9fec980250b27229a1b5cb",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -4534,6 +4534,72 @@
     "mtime": 1798247966.0332186,
     "seen": 1798248547.1533797,
     "ast_hash": "ff1714bc9e5fc125c0a2ff4583c23751",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43/gates.json": {
+    "mtime": 1798251212.7265337,
+    "seen": 1798251366.840038,
+    "ast_hash": "b8fab54b9d1aba96565e3d40c53d7d92",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43_builds.py": {
+    "mtime": 1798249413.0183206,
+    "seen": 1798251366.8400464,
+    "ast_hash": "cd569545f205172e30ec9382c7116c7d",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43_cases.py": {
+    "mtime": 1798249393.1572158,
+    "seen": 1798251366.8400528,
+    "ast_hash": "34b5adc61af9c9b823bd5f4556d859e0",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43_gates.py": {
+    "mtime": 1798251220.6217902,
+    "seen": 1798251366.8400588,
+    "ast_hash": "c8597bd36f8bd3e409dbd55f8823c5fa",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43_report.py": {
+    "mtime": 1798251313.7907524,
+    "seen": 1798251366.8400643,
+    "ast_hash": "1857b11f214975d0bae80660bdfe396b",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43_review.py": {
+    "mtime": 1798249413.1213212,
+    "seen": 1798251366.8400695,
+    "ast_hash": "fba2cf37083a5e7b4e2e900b006d4efe",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_phase43_review.py": {
+    "mtime": 1798249891.2696433,
+    "seen": 1798251366.8511899,
+    "ast_hash": "e992dbf2d12b7d028de3930c83c3ca65",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43-gates.md": {
+    "mtime": 1798248925.7073958,
+    "seen": 1798251366.8936667,
+    "ast_hash": "09fdaa3e095ccad48c2938e849c78c6c",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43-protocol.md": {
+    "mtime": 1798249219.1054952,
+    "seen": 1798251366.8936713,
+    "ast_hash": "b11773bbdf3f8c05b81fc988b82390db",
+    "semantic_hash": ""
+  },
+  "bench/performance/phase43-recheck.md": {
+    "mtime": 1798249412.89832,
+    "seen": 1798251366.8936741,
+    "ast_hash": "0f5b6a7169449a286149252fdde9a019",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples.md": {
+    "mtime": 1798248708.3917365,
+    "seen": 1798251366.8975432,
+    "ast_hash": "7c41fa221dc3ee779fa6ffa3030bf0c7",
     "semantic_hash": ""
   }
 }
