@@ -6811,3 +6811,58 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Ordered events require recollection for direct comparison.
   Updated the code graph. Next is
   [Step 43.9](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.9
+
+- Registered the [comparison](bench/performance/flags-protocol.md)
+  against 39.1 and `b4f5e9c`. The [private prototype](bench/performance/flags_compact.ml)
+  uses a fresh byte array per classification with the conclusion in
+  slot zero. Replay validates paths first and recomputes all flags,
+  missing indices and defects. No release, dependency, installation
+  or earlier study changes.
+- Two preflight script insertions wrote literal backslash-n pairs in
+  the observer source. Corrected the escaping, checked the generated
+  lines and type-checked all three generated variants with the existing
+  Yojson package. The offline test covers both insertion points.
+- Five builds passed process controls and 53 frozen records each
+  against the same public relevance interface. Parent and candidate
+  passed 18 relevance and 79 evidence tests apiece. The [31-case run](bench/performance/flags/check.jsonl)
+  took 24.73 s. Independent enumeration matched all 1,475 returned
+  proofs across requests, defects, coverage and first uses. Ordered
+  charges matched. Eight copies gave an unresolved prefix at 256
+  and complete irrelevance at 1,024. The branching case exhausted
+  8,000,000 units. Kept proof, premise and language refusals separate.
+- Checked every returned proof individually with adjacent work
+  limits, six valid alternatives outside reported prefixes and 593
+  rejected single-proof mutations across cases. Checked stale requests,
+  altered proof caps, report limits, recovery and byte-exact replay.
+  Separately ran `tfl replay --json` on 26 originals and 215 mutations.
+  All three uninstrumented builds agreed on exit statuses and bytes.
+  In case order, original then mutations, SHA-256 of each build's
+  concatenated stdout was
+  `1875b2cec5457aaae7530081008c28dd5af1ab62bcfc73d4690344eb0c99fcf6`.
+- [81 retention probes](bench/performance/flags/live.jsonl) took
+  5.29 s. Held deltas matched, released deltas returned to zero.
+  [24 split profiles](bench/performance/flags/split.jsonl) took
+  6.68 s with 16,384 proofs per stage. At four and eight copies
+  classification saved 50,048 and 82,368 bytes per checked list.
+  Path allocation stayed identical.
+- The [648 launches](bench/performance/flags/cost.jsonl) took 68.02 s.
+  All six primary wall comparisons were inconclusive. The [144-launch
+  repeat](bench/performance/flags/repeat.jsonl) took 63.65 s with the
+  same decisions. Every primary analysis pair favored the candidate.
+  Allocation qualified twice on analysis and check. Serialized replay
+  saved only 2.13% and 1.63%. The [report](bench/performance/flags.md)
+  includes adverse times, a larger pre-collection heap snapshot and
+  the changed compiler fingerprint. Keep the release solver.
+- The offline suite ran 334 tests in 139.380 s with a native class
+  skipped. Its two tests passed separately against 39.1 paired with
+  each other build. A clean export passed 19 focused tests and
+  reproduced the report byte for byte. Five fresh builds reproduced
+  the deterministic body in 29.27 s. Verified all 41 table rows.
+- Independent review confirmed the observer repair, compact bounds,
+  path enumeration and measurement decisions. It also recomputed
+  preparation costs for all 26 reports and standalone cutoffs for
+  all 1,475 proofs. The archive retains event digests and counts.
+  Raw streams require recollection. Updated the code graph. Next is
+  [Step 43.10](PLAN.md#phase-43--numerical-and-other-procedures).

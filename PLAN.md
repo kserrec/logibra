@@ -137,12 +137,17 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.9 is complete locally.** The [relevance trial](bench/performance/flags.md)
+reduced analysis allocation by 13.99% and 9.29% at four and eight
+copies. Serialized replay saved under 3%, timing remained inconclusive
+and the compiler fingerprint changed. Keep the release solver.
+Phase 43 has one private trial left before review.
+Next is [Step 43.10](#phase-43--numerical-and-other-procedures).
+
 **Step 43.8 is complete locally.** The [counter transition trial](bench/performance/transitions.md)
 saved 5.37% of ask allocation at bound 32. Two small cases allocated
 over 7% more, the repeat flagged slower replay and the compiler
-fingerprint changed. Keep the release solver. Phase 43 remains open
-for two private trials. Next is
-[Step 43.9](#phase-43--numerical-and-other-procedures).
+fingerprint changed. Keep the release solver.
 
 **Step 43.7 is complete locally.** The [saturation trial](bench/performance/pairs.md)
 reduced allocation on two bounded misses by 13.79% and 38.92%.
@@ -2156,7 +2161,9 @@ negated relations, wrong roles, damaged layers and cutoff neighbors.
 Compare with direct small trees, split out search and checking, and
 measure memory and latency across the bound grid.
 
-**43.9 · Reduce allocation during relevance proof checking. NEXT.**
+**43.9 · Reduce allocation during relevance proof checking. ✅ COMPLETE (local).**
+[Protocol](bench/performance/flags-protocol.md),
+[results](bench/performance/flags.md) and [checks](LOG.md#step-439).
 From 43.4, isolate path validation and occurrence classification in
 `Relevance.replay`. Test compact per-proof tracking of used occurrences
 against ordered flag sets. Keep replay independent, including missing
@@ -2167,7 +2174,7 @@ every proof, usage and replay result with direct path enumeration on
 small cases. Measure allocation, check time and retention on the
 duplicate grid with sufficiently coarse timing spans.
 
-**43.10 · Avoid redundant synthetic premise checks.**
+**43.10 · Avoid redundant synthetic premise checks. NEXT.**
 From 43.4, measure failed major and minor pairs before substitution.
 Compare skipping all substitutions when the pair alone forces failure
 in `Synthetic.instantiate`. Account exactly for every skipped charge
