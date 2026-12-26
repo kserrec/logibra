@@ -6866,3 +6866,67 @@ The release tag stays on the tested sources. Phase 38 is complete.
   all 1,475 proofs. The archive retains event digests and counts.
   Raw streams require recollection. Updated the code graph. Next is
   [Step 43.10](PLAN.md#phase-43--numerical-and-other-procedures).
+
+### Step 43.10
+
+- Registered the [comparison](bench/performance/triples-protocol.md)
+  against 39.1 and `f749f57`. [The private loop](bench/performance/triples_guard.ml)
+  collects the remaining equal charges after a rejected pair when
+  they fit. Near exhaustion it runs the ordinary tail. Only temporary
+  builds changed the synthetic procedure or selected a profile in
+  the earlier client. No release, dependency or prior trial changes.
+- In preflight, both expanded event streams ended with (27,27,27)
+  on the late miss, but the candidate summary still reported the
+  first substitution of its final group. Updated the summary to
+  advance through the last expanded slot. Added terminal group tests
+  for 2, 3, 27 and 64 premises, plus changed counts, order, amounts
+  and balances. Rechecked the miss and budget exhaustion before
+  collecting any series.
+- Five builds passed process checks and 53 frozen records each.
+  Identical public synthetic interface. Parent and candidate passed
+  19 synthetic and 79 evidence tests each. The [94 requests](bench/performance/triples/check.jsonl)
+  took 46.85 s. Matched 67 proofs, 24 open misses, two resource
+  refusals and one profile refusal. All six role orders passed in
+  all eight profiles. Matched expanded debits, replay and the first
+  unpaid slot, including 15 extra limits around rejected pairs.
+  At 24 distractions the late success visited 700 of 18,198 slots
+  and the miss visited 755 of 19,683. Work stayed exact.
+- Both observers checked adjacent budgets and recovery, and rejected
+  stale requests, 1,730 individual proof edits and 712 altered
+  records. Separately checked `tfl replay --json` on all 91 originals
+  and 712 mutations. All three uninstrumented builds agreed on bytes
+  and exits. In case order, original then mutations, SHA-256 of each
+  build's concatenated stdout was
+  `319890d3d1423aa9a7d320cb397851b8c57d526a64f0d1e6f0a022bb6b900b1b`.
+- The [108 retention samples](bench/performance/triples/live.jsonl)
+  took 5.69 s. Held deltas matched and released deltas were zero.
+  [864 launches](bench/performance/triples/cost.jsonl) took 69.38 s.
+  The [144-launch repeat](bench/performance/triples/repeat.jsonl)
+  took 23.52 s. All six primary allocation comparisons qualified
+  twice. The repeat saved 63.27% and 66.19% on checking, 40.95%
+  and 46.66% on serialized replay. All primary wall times favored
+  the candidate in every pair but noise exceeded 10% twice.
+  [Results](bench/performance/triples.md) include small adverse
+  costs and the compiler fingerprint change. Keep the release solver.
+- As an additional command-line check, ran all 91 originals on
+  the same three builds at work minus one, exact work and work
+  plus one with `tfl replay --json --max-work`. All 273 responses
+  matched per build, with resource refusals only below the cutoff.
+  In case and ascending limit order each stdout stream hashed to
+  `140eba9b541e8769f143530f8c659ba9436e81a32de37ec696fe9f7992cd7ce4`.
+  Recomputed all 67 direct verification cutoffs from statement
+  lengths, role lookups, canonical weights, world trials and both
+  participation scans where applicable.
+- The offline suite ran 350 tests in 159.927 s with one native
+  class skipped. Its two tests passed separately on 39.1 paired
+  with each of the four other builds. Five fresh builds reproduced
+  the entire deterministic body in 50.62 s after rebuilding and
+  rerunning native suites. A clean export passed the 16 focused
+  tests and reproduced the report byte for byte. Verified all
+  42 published table rows.
+- Recomputed 159 stage decisions directly from the raw pairs.
+  Independent review verified terminal groups for sizes 2 through
+  64, reproduced all 16 refusal trace digests and checked the
+  measured results. Clarified which builds contained tracing.
+  Updated the code graph. The required fresh holdout and cumulative
+  review have their own pass before Phase 44, [Step 43.11](PLAN.md#phase-43--numerical-and-other-procedures).

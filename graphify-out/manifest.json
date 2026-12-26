@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798246599.5111272,
-    "seen": 1798247666.2161195,
-    "ast_hash": "e0257cf23940c25c091ac62e02d420a7",
+    "mtime": 1798247696.8576822,
+    "seen": 1798248547.133405,
+    "ast_hash": "8d4ce087a6a9cb2e6171d2c1166ccd8e",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798247598.9580328,
-    "seen": 1798247666.2162144,
-    "ast_hash": "904edfb17a8de6f4685931454e203ab9",
+    "mtime": 1798248519.8521576,
+    "seen": 1798248547.1336007,
+    "ast_hash": "b08f381ba2498a03dda7d2076d8b2719",
     "semantic_hash": ""
   },
   "README.md": {
@@ -4465,9 +4465,75 @@
     "semantic_hash": ""
   },
   "bench/performance/flags.md": {
-    "mtime": 1798247627.658811,
-    "seen": 1798247666.2221143,
-    "ast_hash": "a9cf951604b8ffb728312d688652f0ea",
+    "mtime": 1798247696.6866777,
+    "seen": 1798248547.143329,
+    "ast_hash": "2fbf1d4ec6900150b83e50403bf49e32",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_triples.py": {
+    "mtime": 1798248306.78302,
+    "seen": 1798248547.0759277,
+    "ast_hash": "f98e1e54cbe95fc59a7babd1f744b3d4",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_builds.py": {
+    "mtime": 1798248007.2601833,
+    "seen": 1798248547.0783322,
+    "ast_hash": "bf42182dae9b397a16bd1732b193dd5b",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_cases.py": {
+    "mtime": 1798248139.4511626,
+    "seen": 1798248547.0783386,
+    "ast_hash": "362fc2711ee1c8ebaa7da24315c7e3eb",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_checks.ml": {
+    "mtime": 1798248040.2909465,
+    "seen": 1798248547.0783443,
+    "ast_hash": "2b0f29cc3832c759ef3785617a180908",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_guard.ml": {
+    "mtime": 1798248006.6572256,
+    "seen": 1798248547.0783489,
+    "ast_hash": "96f6c62ebfa2d8ddf6976383419f6509",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_oracle.py": {
+    "mtime": 1798248215.1045713,
+    "seen": 1798248547.0783541,
+    "ast_hash": "c2460c03d5f0ec93a637b3bc04c5ec04",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_report.py": {
+    "mtime": 1798248424.1665385,
+    "seen": 1798248547.0783598,
+    "ast_hash": "8c056294dc2c19a39805ef1ff84bdc5e",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_trace.ml": {
+    "mtime": 1798248006.836213,
+    "seen": 1798248547.0783632,
+    "ast_hash": "1c95df4844b71ef62ebf8715de005325",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_trace.py": {
+    "mtime": 1798248173.3364737,
+    "seen": 1798248547.0783682,
+    "ast_hash": "2e0835910809a907b54a4f74f97f9d31",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples_trial.py": {
+    "mtime": 1798248139.3431683,
+    "seen": 1798248547.0783718,
+    "ast_hash": "b87a41728e8c8247ec8f108a79dabe94",
+    "semantic_hash": ""
+  },
+  "bench/performance/triples-protocol.md": {
+    "mtime": 1798247966.0332186,
+    "seen": 1798248547.1533797,
+    "ast_hash": "ff1714bc9e5fc125c0a2ff4583c23751",
     "semantic_hash": ""
   }
 }

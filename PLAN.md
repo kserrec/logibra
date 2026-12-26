@@ -137,12 +137,17 @@ explanation checks, scale, engineering effort and the remaining adoption hypothe
 The [payment follow-up](bench/compare/dispute.md) distinguishes a valid
 proof from all sufficient reasons for a decision.
 
+**Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
+skipped over 96% of attempts with 24 distractions before a proof
+or a miss. Checking the late proof allocated 63.27% less. Timing
+remained inconclusive and the compiler fingerprint changed.
+Keep the release solver. Next is the [cumulative Phase 43 review,
+Step 43.11](#phase-43--numerical-and-other-procedures).
+
 **Step 43.9 is complete locally.** The [relevance trial](bench/performance/flags.md)
 reduced analysis allocation by 13.99% and 9.29% at four and eight
 copies. Serialized replay saved under 3%, timing remained inconclusive
 and the compiler fingerprint changed. Keep the release solver.
-Phase 43 has one private trial left before review.
-Next is [Step 43.10](#phase-43--numerical-and-other-procedures).
 
 **Step 43.8 is complete locally.** The [counter transition trial](bench/performance/transitions.md)
 saved 5.37% of ask allocation at bound 32. Two small cases allocated
@@ -2174,7 +2179,9 @@ every proof, usage and replay result with direct path enumeration on
 small cases. Measure allocation, check time and retention on the
 duplicate grid with sufficiently coarse timing spans.
 
-**43.10 · Avoid redundant synthetic premise checks. NEXT.**
+**43.10 · Avoid redundant synthetic premise checks. ✅ COMPLETE (local).**
+[Protocol](bench/performance/triples-protocol.md),
+[results](bench/performance/triples.md) and [checks](LOG.md#step-4310).
 From 43.4, measure failed major and minor pairs before substitution.
 Compare skipping all substitutions when the pair alone forces failure
 in `Synthetic.instantiate`. Account exactly for every skipped charge
@@ -2184,8 +2191,12 @@ Test role permutations, repeated premises, successes and misses across
 profiles and adjacent budgets, including replay of changed evidence.
 Measure checked cost and retention on tiny and distracted cases.
 
-Repeat the cumulative Phase 43 review with a fresh holdout and
-independent review before Phase 44.
+**43.11 · Repeat the cumulative Phase 43 review. NEXT.**
+Before Phase 44, cover Steps 43.1–10 with a fresh holdout, the
+fixed reference, cumulative checks, relevant long gates and
+independent review under the Milestone XI rules. Reconcile the
+private trials with the integrated build and record any remaining
+blockers. Keep this review local.
 
 ### Phase 44 — Whole application costs and final comparison
 
