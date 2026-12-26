@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798268937.5992985,
-    "seen": 1798268940.5462718,
-    "ast_hash": "7fdb3fb661d459c6e0582062339d8330",
+    "mtime": 1798299133.011313,
+    "seen": 1798301015.3891618,
+    "ast_hash": "e52aa452108d71039e5c905a2cfefb0f",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798299095.5664425,
-    "seen": 1798299101.0486348,
-    "ast_hash": "dc1b501062a620415edebc3aaf4bfc82",
+    "mtime": 1798301006.7535357,
+    "seen": 1798301015.3892436,
+    "ast_hash": "3319bff9d085af89aa4a15578e5e1c75",
     "semantic_hash": ""
   },
   "README.md": {
@@ -5158,6 +5158,210 @@
     "mtime": 1798299062.4525335,
     "seen": 1798299101.070488,
     "ast_hash": "b3987b7d57dc64595e386bf8894911c0",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration.py": {
+    "mtime": 1798299441.2214003,
+    "seen": 1798301015.3426669,
+    "ast_hash": "701fe8c900a43055f584e6ee5544cdd5",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/alternatives.json": {
+    "mtime": 1798300913.549093,
+    "seen": 1798301015.3426728,
+    "ast_hash": "2697b98c953d546941276ba5ce189d84",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/builds.json": {
+    "mtime": 1798300913.5486224,
+    "seen": 1798301015.3426766,
+    "ast_hash": "bd1de5074fbd58750b38ee902e130b6e",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-extended/baselines.json": {
+    "mtime": 1798300913.5560892,
+    "seen": 1798301015.3426828,
+    "ast_hash": "99aa4ba94734fcd173d0ee177a595bce",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-extended/holdout.json": {
+    "mtime": 1798300913.5567126,
+    "seen": 1798301015.3426886,
+    "ast_hash": "6f695b8d7c65fbdad82e18258e05a894",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-extended/policies.json": {
+    "mtime": 1798300913.5563023,
+    "seen": 1798301015.3426943,
+    "ast_hash": "ffc4c2961b9bb72429a90e36c7f1be3f",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-extended/trust.json": {
+    "mtime": 1798300913.556513,
+    "seen": 1798301015.3426998,
+    "ast_hash": "7d48ba47bac48658e8498e3c9be448e6",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-original/classes.json": {
+    "mtime": 1798300913.5550718,
+    "seen": 1798301015.3427043,
+    "ast_hash": "fb0ebeb90ced229328b8410d2ec6cd68",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-original/counts.json": {
+    "mtime": 1798300913.5554333,
+    "seen": 1798301015.3427088,
+    "ast_hash": "db9804261f13fa44d5a9f04d3ad9985b",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-original/routes.json": {
+    "mtime": 1798300913.5552602,
+    "seen": 1798301015.342712,
+    "ast_hash": "c3d643e924218339e7c0a6e8c1f9284b",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-reviewed/classes.json": {
+    "mtime": 1798300913.555594,
+    "seen": 1798301015.3427162,
+    "ast_hash": "bb9859623f2b18db69e114b65c06405b",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-reviewed/counts.json": {
+    "mtime": 1798300913.5559185,
+    "seen": 1798301015.3427205,
+    "ast_hash": "1f7cc76d81b10d00db7842d7c5dcd650",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/limited-reviewed/routes.json": {
+    "mtime": 1798300913.5557544,
+    "seen": 1798301015.3427236,
+    "ast_hash": "8374ee8e40f930d899aeabe68032f695",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/original/classes.json": {
+    "mtime": 1798300913.5517924,
+    "seen": 1798301015.3427274,
+    "ast_hash": "1a76b9d177cae27ea012233a050e5500",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/original/counts.json": {
+    "mtime": 1798300913.5523016,
+    "seen": 1798301015.342731,
+    "ast_hash": "801d2d1bc3d4a5cb897ddd30f6730c77",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/original/routes.json": {
+    "mtime": 1798300913.5520506,
+    "seen": 1798301015.342734,
+    "ast_hash": "f484890ef74d292d5edf0dc29aa4a753",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/original/scale.json": {
+    "mtime": 1798300913.5514808,
+    "seen": 1798301015.342738,
+    "ast_hash": "b17a338bc3e6308c26467f5880972fa6",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/recorded.json": {
+    "mtime": 1798300913.5489104,
+    "seen": 1798301015.3427422,
+    "ast_hash": "2c5626178abf08d838af87c9c62f4d83",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/report.json": {
+    "mtime": 1798300913.5603917,
+    "seen": 1798301015.3427472,
+    "ast_hash": "2070486237404dc9e71856ce978dbfee",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/baselines.json": {
+    "mtime": 1798300913.5532558,
+    "seen": 1798301015.342753,
+    "ast_hash": "8453a6e05a6149ec56192247ab5b7830",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/classes.json": {
+    "mtime": 1798300913.5527358,
+    "seen": 1798301015.3427563,
+    "ast_hash": "7c7b48db3c6b7842391c6bd092621887",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/counts.json": {
+    "mtime": 1798300913.5530703,
+    "seen": 1798301015.342759,
+    "ast_hash": "7f888050b92af400c49aab7fef99150d",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/dispute.json": {
+    "mtime": 1798300913.5540848,
+    "seen": 1798301015.3427618,
+    "ast_hash": "848572a16b0156e68cf142be45240bb1",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/dispute_summary.json": {
+    "mtime": 1798300913.5543132,
+    "seen": 1798301015.342765,
+    "ast_hash": "d8a16868eed5867ed1a1fd0de298253c",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/holdout.json": {
+    "mtime": 1798300913.5538728,
+    "seen": 1798301015.3427682,
+    "ast_hash": "c1acc576e18c7dc60d12a04b3730716c",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/policies.json": {
+    "mtime": 1798300913.5534675,
+    "seen": 1798301015.3427715,
+    "ast_hash": "8b2fa3f43d0559b6d4888d6231ef2402",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/routes.json": {
+    "mtime": 1798300913.552903,
+    "seen": 1798301015.3427744,
+    "ast_hash": "1314f7fd8979b5190889ed7897dc5bbd",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/scale.json": {
+    "mtime": 1798300913.5525272,
+    "seen": 1798301015.3427773,
+    "ast_hash": "fff187a40a67d4b1ca6205c72fc84fa7",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration/reviewed/trust.json": {
+    "mtime": 1798300913.5536716,
+    "seen": 1798301015.3427806,
+    "ast_hash": "2aab9de448cd10680f5563b36d99bec4",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration_new.py": {
+    "mtime": 1798299564.191325,
+    "seen": 1798301015.342784,
+    "ast_hash": "928a60bc2e65e081173d8e14e6b55a3e",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration_report.py": {
+    "mtime": 1798300921.5329938,
+    "seen": 1798301015.3427868,
+    "ast_hash": "377fbf3f28288e22a41746817ca930e3",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_reintegration.py": {
+    "mtime": 1798300255.906626,
+    "seen": 1798301015.348428,
+    "ast_hash": "4c6aa7a4f6f07b78bb1d030a2e08ef89",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration-protocol.md": {
+    "mtime": 1798299408.4706619,
+    "seen": 1798301015.3978887,
+    "ast_hash": "e8b6cf1b0a99da01115f85f7bebe5bec",
+    "semantic_hash": ""
+  },
+  "bench/performance/reintegration.md": {
+    "mtime": 1798301006.5945194,
+    "seen": 1798301015.3978932,
+    "ast_hash": "04066bba1732f92e8b690c61d6215c8c",
     "semantic_hash": ""
   }
 }

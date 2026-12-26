@@ -7277,3 +7277,44 @@ The release tag stays on the tested sources. Phase 38 is complete.
   [44.3c](PLAN.md#phase-44--whole-application-costs-and-final-comparison).
   Long gates and independent phase review remain in 44.4.
   Local only, no release, push or remote CI.
+
+### Step 44.3c
+
+- Froze the [integration repeat protocol](bench/performance/reintegration-protocol.md)
+  and two new seeds before measuring. The locked exports of `c409677`
+  and `a35c6dc` have identical release inputs. Neither 44.3a nor
+  44.3b qualified. Both reproduced the recorded checks, five suites,
+  compiler and project controls, 53 frozen replays and 29 cumulative
+  cases. Repeated all ten Phase 32 cases, both plans and seven
+  alternating pairs per export. All four record streams matched.
+- Matched all 134 prior native results and cross-replayed the 124
+  available records per build. Each live grid reproduced 60 complete,
+  four partial and ten refused cases. All 45 Z3 projections per
+  build completed. SQLite timed out on all six dense 256-node runs.
+  All six 128-node grid runs and six isolated repeats finished,
+  with more headroom than expected. Preserved the earlier timeouts.
+- Repeated the twelve original comparison cases on both builds and
+  the stronger baselines, policy, trust, holdout and payment trials
+  on the parent. Repeated all three additional memory-limited
+  groups. The restricted complete methods each found 37 violations
+  across 62 edits. These studies and history measurements overlapped.
+  The grids, Phase 32, stress and isolated SQLite runs were separate.
+  No speed claim between releases.
+- All 7,168 prior history observations matched. Added 60 complete
+  native cases and 640 graph observations from 80 new histories.
+  Checked the earlier and both new editor and Unicode transcripts
+  on real clients. Each build completed 7,750 stress exchanges,
+  including 750 timeouts, 500 rejected edits and 500 interrupts.
+  The 48 descriptor samples and six supervisor-loss checks passed.
+- The initial freshness test counted 72 distinct grid requests
+  against all 132 prior inputs. Counted the 30 mixed and 30 holdout
+  requests separately and checked disjointness against the union.
+  No measurements changed. Ran 107 offline tests with `python3 -IB`
+  across eleven suites. The 12 new tests include changed evidence,
+  stop schedules, replies and archive checks. Reproduced the 44.3,
+  44.3a, 44.3b and [44.3c reports](bench/performance/reintegration.md)
+  byte for byte. Updated the code graph.
+- No product, dependency, public limit or earlier trial changes.
+  [44.4](PLAN.md#phase-44--whole-application-costs-and-final-comparison)
+  is next with the final seed, long gates, installation and independent
+  review. Local only, no release, push or remote CI.

@@ -172,7 +172,13 @@ Keep the installed editor.
 saved 16.59% and 18.39% of allocation on the tiny and large JSON
 replies. Peak resident memory rose about 6% for two large engine
 requests and 19% for JSON output in the REPL. Keep the current writer.
-Next is [Step 44.3c on integration and stress](#phase-44--whole-application-costs-and-final-comparison).
+
+**Step 44.3c is complete locally.** The [integration repeat](bench/performance/reintegration.md)
+matched all 134 earlier native outcomes and 7,168 history observations.
+Both releases passed 60 fresh native requests, 640 new history
+observations and 7,750 stress exchanges apiece. The six dense SQLite
+timeouts at 256 nodes remain operational stops. No optimization retained.
+Next is [Step 44.4 on final confirmation](#phase-44--whole-application-costs-and-final-comparison).
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
@@ -2309,13 +2315,16 @@ peak and retained memory in the real engine. Keep the direct writer
 rejected. Reject this smaller change on any uncontained regression or
 unresolved gate. Do not tune garbage collection for the fixtures.
 
-**44.3c · Repeat integration and stress. NEXT.** Freeze new seeds and
+**44.3c · Repeat integration and stress. ✅ COMPLETE (local).**
+[Protocol](bench/performance/reintegration-protocol.md),
+[results](bench/performance/reintegration.md) and [checks](LOG.md#step-443c).
+Freeze new seeds and
 repeat 44.3 against both references after 44.3a–b. Neither trial
 qualified for integration. Compare the unchanged real clients,
 all historical controls, fresh cases, complete stop counts and the
 memory-limited alternatives. Resolve discrepancies before 44.4.
 
-**44.4 · Final confirmation.** After 44.3c use untouched seeds, clean
+**44.4 · Final confirmation. NEXT.** After 44.3c use untouched seeds, clean
 locked builds, both long gates, Phase 38 installation and public clients.
 Compare the final profile against both baselines. Publish a local
 engineering report in `bench/performance` with per-case distributions,
