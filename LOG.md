@@ -8155,3 +8155,18 @@ The release tag stays on the tested sources. Phase 38 is complete.
   by blocking only the paths cited in the native evidence. Preserve
   the distinction between changing one sign and reversing permission.
   No new release behavior, reserved inputs or comparative timing.
+
+### Step 45.13 source search
+
+- Freeze [collection](bench/northstar/collect_edits.py) and
+  [subset search](bench/northstar/edits.py). Use the existing closed
+  graph reader to exclude order-dependent expressions. Supply fresh
+  reports for every destination. Compare each successful edit with
+  all proper subsets for all five effects together.
+- `opam exec -- dune build @bench/northstar/edit-controls --sandbox=copy --force`
+  passed six controls including all 256 two-report action tables,
+  the read-only bit, unequal solution sizes, a smaller successful
+  subset below unsuccessful immediate predecessors and work refusal.
+  A separate unassigned two-row graph exercised the optional ZEN
+  child and returned all 64 inputs and 64 searches including a mixed
+  reversal. No assigned version run yet.

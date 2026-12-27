@@ -282,6 +282,11 @@
        (alias logibra) (alias alternatives)))
 
 (rule
+ (alias edit-controls)
+ (deps edits.py test_edits.py)
+ (action (run python3 -ESB test_edits.py)))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias history) (alias symbolic) (alias reasons)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
