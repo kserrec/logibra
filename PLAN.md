@@ -6,11 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.19 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Reproduce the full study offline and test the reader against missing,
-swapped and failed records. The [paired timings](bench/northstar/timing.md)
-and [maintenance exercise](bench/northstar/maintenance.md) give no
-reason to replace indexed Python on these policies.
+**Next up is Step 45.20 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+The [Northstar study](bench/northstar/study.md) regenerates offline
+from the retained records. Reproduce it from a clean checkout with
+the frozen tools, obtain independent review and decide whether to
+continue. Follow the phase completion checks on `next`.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2440,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.18. Reproducibility is next.** Use the reviewed compiler at
+**Complete through Step 45.19. Independent review and the decision are next.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2882,7 +2882,15 @@ Count changed files, edits, duplicated policy logic, dependencies
 and reusable versus task-specific code. Do not convert
 these counts into estimates of developer productivity.
 
-**45.19 · Make results reproducible.** Save local commands, pinned
+**45.19 · Make results reproducible. ✅ COMPLETE (local).**
+[Offline procedure](bench/northstar/study-protocol.md),
+[report](bench/northstar/study.md), [JSON](bench/northstar/study.json)
+and [checks](LOG.md#step-4519). Rebuilt 19 grades for all 15 task
+rows. Both outputs matched byte for byte in a fresh build. The reader
+keeps partial detections, timeouts and work refusals visible. No new
+measurements or changes to the registered decisions.
+
+Save local commands, pinned
 inputs, environment, raw observations, a machine-readable summary and
 a report that a second reviewer can regenerate offline. Check the
 expected case list against the records. Test the reader against

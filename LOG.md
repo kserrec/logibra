@@ -8586,3 +8586,44 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Confirmed the old policies, reviewers and compiler against `136902c`
   and the raw maintenance files against `6c0afa0`. Updated the code
   graph. No public API or release changes. Step 45.19 is next.
+
+### Step 45.19
+
+- Committed the [offline reconstruction design](bench/northstar/study-protocol.md)
+  at `a969025` against `4bfcac6`. The original forced Northstar
+  verification passed 192 tests in 26 suites in an empty build
+  directory. All 19 regenerated component grades matched their
+  retained files byte for byte.
+- Added an [archive check](bench/northstar/reproduce.py) covering
+  23 named inputs and 1,136 files in 18 trees, including 25 environment
+  records. Matched the [pins](bench/northstar/study-pins.json) against
+  all 1,159 Git blobs from the starting revision. On a disposable
+  copy, swapped the two review environments, removed the maintenance
+  replay and appended an extra scale attempt in separate checks.
+  Each failed in the expected directory. These pins rely on a trusted
+  checkout. They cannot authenticate a collector or clock.
+- Added a [reader](bench/northstar/study.py) and [17 tests](bench/northstar/test_study.py).
+  The reader joins rebuilt grades to all 15 matrix rows, checks
+  regenerated assignments, recounts the reserved groups and reapplies
+  the timing rule. A method swap can leave success rates identical
+  even after regrouping. The pinned component bytes detect that case.
+  A completed sample can be inconclusive. A timed-out search can
+  contain a source-confirmed breach. The [report](bench/northstar/study.md)
+  and [JSON](bench/northstar/study.json) retain both distinctions.
+- Recounted directly from raw attempts without the grader imports.
+  Both sets had 72 completed review stages and 32 Logibra discovery
+  timeouts apiece. All 5,184 measured calls and 2,592 warm-ups
+  completed. The per-round sums yielded the same median reductions,
+  self-comparison margins and wins. Warm slowdowns withheld all three
+  timing verdicts. Confirmed the eight graph refusals, four scale
+  refusals, eight dependent unattempted calls and 120 completed
+  maintenance stages. The original negative results stand.
+- Built `bench/northstar/study.actual.json` and
+  `bench/northstar/study.actual.md` before saving either study output.
+  Then `python3 -ESB bench/northstar/reproduce.py` passed all 209 tests
+  in 27 suites, both archive comparisons and the byte comparisons
+  in a second fresh Dune directory with caching disabled. Checked
+  report links and updated the code graph. No new dependencies,
+  compiler changes, benchmark collections or release changes.
+  Clean-checkout reproduction with optional tools, independent review
+  and the phase decision remain for Step 45.20.

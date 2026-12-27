@@ -596,3 +596,36 @@
     (run python3 -ESB dispatch_oracle.py))
    (diff fixtures/dispatch.jsonl dispatch.actual)
    (run python3 -ESB test_dispatch.py))))
+
+(rule
+ (targets study.actual.json study.actual.md)
+ (deps test_study.py study.py study_cases.py study_report.py reproduce.py study-pins.json tasks.csv
+       graph-inputs.actual zen.actual history.actual challenge.actual controls.actual
+       baseline.actual logibra.actual symbolic.actual graphs.actual alternatives.actual
+       reasons.actual edits.actual external.actual hybrid.actual
+       discovery-heldout.actual review-heldout.actual
+       discovery-confirmation.actual review-confirmation.actual timing.actual maintenance.actual
+       timing_rule.py timing_cases.py maintenance_cases.py maintenance_policy.py maintenance/pilot.csv
+       grade_reserved.py reserved_cases.py reserved_search.py reserved_review.py
+       check_challenge.py challenge_reference.py challenge_cases.py dispatch_oracle.py
+       history.py history_cases.py policy_map.py zen_graph.py check_zen.py zen_cases.py
+       baseline_inputs.py check_python.py check_symbolic.py grade_symbolic.py grade_python.py
+       symbolic_cases.py grade_hybrid.py hybrid_cases.py hybrid_check.py collect_hybrid.py
+       grade_external.py check_external.py collect_external.py external_cases.py
+       history_trace.py logibra_records.py review_native.py review_source.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv reserved_run/freeze.txt
+       reserved_run/review/heldout/inputs.jsonl)
+ (action
+  (progn
+   (run python3 -ESB test_study.py)
+   (run python3 -ESB study.py))))
+
+(rule
+ (alias verify)
+ (action
+  (progn
+   (diff study.json study.actual.json)
+   (diff study.md study.actual.md))))
