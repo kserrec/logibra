@@ -7970,3 +7970,13 @@ The release tag stays on the tested sources. Phase 38 is complete.
   adapter tests passed. Replayed all 252 answers from saved assertions.
   The final summary reproduced byte for byte. No new packages, compiler
   changes, final cases or maintenance inputs. Step 45.10 is next.
+
+### Step 45.10 registration
+
+- Registered the [graph design and predictions](bench/northstar/graph-protocol.md)
+  for all 35 public graphs. Match shared paths to forks at the same
+  width. Remove the sole report on every ring. Check every signed pair
+  and the complete set of immediate grounds separately.
+- Compare indexed Python with native named support under the existing
+  budgets. No ZEN execution or claim about ZEN. Reserve the same inputs
+  for the additional systems in Step 45.11.
