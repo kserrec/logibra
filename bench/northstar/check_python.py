@@ -182,7 +182,7 @@ def check_verdict(job, result, models):
             break
     same(result["first"].get("violation"), first, "first violating order")
     expected = ("violation" if first is not None else
-                "preserved_on_grid" if job["method"] == "python" else "inconclusive")
+                "preserved_on_grid" if job["method"] in ("python", "logibra") else "inconclusive")
     same(result["decision"], expected, "contract verdict")
 
 

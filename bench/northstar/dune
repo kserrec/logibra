@@ -1,3 +1,8 @@
+(executable
+ (name support_driver)
+ (modules support_driver)
+ (libraries tfl yojson unix))
+
 ; Offline reference answers, authored policies and recorded ZEN traces.
 ; No engine or third-party Python packages required.
 (rule

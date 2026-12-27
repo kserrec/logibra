@@ -7853,3 +7853,16 @@ The release tag stays on the tested sources. Phase 38 is complete.
   and replay operations and the exact 45.7 search. The compiler sources
   and Dune project match `631163e`. The 35 public and development
   batches use the original limits. No hybrid or reserved inputs.
+
+### Step 45.8 adapter
+
+- Added a private OCaml driver and Python translation, archive,
+  collection and replay programs. Extended the two exact-search
+  verdict branches to include `logibra`. Reused the Python search,
+  explanation and edit operations and the separate table scan.
+- `timeout 600s opam exec -- dune build bench/northstar/support_driver.exe`
+  and the forced `@bench/northstar/python-baseline` check passed.
+  All 11 adapter tests passed on synthetic inputs. A separate six-row
+  policy exercised timed collection, replay and witness confirmation.
+  A one-unit allowance stopped both asking and replay. The next normal
+  call succeeded in each case. Freeze the adapter before collection.

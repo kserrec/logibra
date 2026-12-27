@@ -191,9 +191,9 @@ def grade(job, output, truth):
         first = expected_first(job, output)
         same(output["first"], first, "confirmed event positions")
         expected = ("violation" if "violation" in first else
-                    "preserved_on_grid" if method == "python" else "inconclusive")
+                    "preserved_on_grid" if method in ("python", "logibra") else "inconclusive")
         same(output["decision"], expected, "coverage claim")
-        if method == "python":
+        if method in ("python", "logibra"):
             require((expected == "violation") == truth, "incorrect exact result")
     else:
         require(not output["first"], "unexpected discovery claim")
