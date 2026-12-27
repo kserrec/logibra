@@ -8473,3 +8473,10 @@ The release tag stays on the tested sources. Phase 38 is complete.
   set from the source references alone. Both native binaries match
   the 45.16 hashes. Freeze the collector and paired rule before the
   registered run. Use the same build, ZEN 2.1.8 and Python 3.12.3.
+
+### Step 45.17 recordings
+
+- Ran the serial collector once at `5eaf434`. Recorded 1,296
+  sequences in each reserved set and 60 public sequences. Kept
+  assignment bytes, observations, factored artifacts and environment
+  records together before inspecting the results or scoring.
