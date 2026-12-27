@@ -7902,3 +7902,15 @@ The release tag stays on the tested sources. Phase 38 is complete.
   passed in a fresh build directory with `--cache=disabled`. All 78
   tests passed and the offline summary reproduced. No compiler or
   release changes. No withheld inputs. Step 45.9 is next.
+
+### Step 45.9 registration
+
+- Registered [symbolic change search](bench/northstar/symbolic-protocol.md)
+  on the 16 development and two shipping pairs. The optional benchmark
+  environment has CPython 3.12.3, Z3 5.5.0 from `z3-solver==5.5.0.0`
+  and `zen-engine==2.1.8`. A toy integer query returned both satisfiable
+  and unsatisfiable results with work statistics. No new dependency.
+- Compare both permission inclusions, each sign and state, the intended
+  scope, reasons alone and the contract. Seal the recordings before
+  comparing with finite reference tables. Keep the solver's replay
+  separate from the independent business checks.
