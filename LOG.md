@@ -7766,3 +7766,14 @@ The release tag stays on the tested sources. Phase 38 is complete.
   passed, also in a fresh build directory with caching disabled. All 50
   tests passed, including 12 challenge tests. No core behavior or
   dependency changes. Next is Step 45.7, the Python baseline.
+
+### Step 45.7 design
+
+- Registered the [Python comparison](bench/northstar/python-protocol.md)
+  after `4808577`. Separate discovery inputs, source confirmation and
+  grading. Keep the diagnostic controls outside the review denominator.
+  No candidate run before this registration.
+- The optional wheels were unavailable as a complete offline set.
+  Installed the existing ZEN 2.1.8, Hypothesis 6.178.0 and
+  sortedcontainers 2.4.0 pins in a temporary Python 3.12.3 environment.
+  No core dependency changes.
