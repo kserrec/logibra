@@ -6,10 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.15 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Isolate what Logibra contributes to a ZEN review. Compare substitution
-and addition against the complete Python workflow. Check a translation
-that drops a requirement, with and without a change in permission.
+**Next up is Step 45.16 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Rehearse and freeze the implementations before generating either
+reserved comparison set. Run discovery first and seal the outputs
+before examining labels. Follow the [selection protocol](bench/northstar/protocol.md#selection-and-independence).
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2439,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.14. External requests checked. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.15. Matched reviews checked. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2797,8 +2797,16 @@ uncited route with consistent numbering. Include valid controls.
 Require rejection at the layer responsible for each claim. Removing
 an alternative can leave one valid proof while defeating completeness.
 
-**45.15 · Isolate the contribution of Logibra.** Compare two reviews
-of the same ZEN decisions, one using Python and one using Logibra
+**45.15 · Isolate the contribution of Logibra. ✅ COMPLETE (local).**
+[Registration](bench/northstar/hybrid-protocol.md), [results](bench/northstar/hybrid.md)
+and [checks](LOG.md#step-4515). All three ZEN workflows matched on
+2,176 versioned inputs. Substitution took 33.706 s against 15.369 s
+for ZEN with Python. Addition cost another 20.502 s and caught no
+additional errors on eleven challenges. Both translation checks caught
+the missing Director condition even when the order was unaffected.
+Keep this rehearsal separate from the reserved comparisons.
+
+Compare two reviews of the same ZEN decisions, one using Python and one using Logibra
 in place of the work it can perform. Hold trace access, requested
 outputs, common analysis and scoring fixed. Separately add Logibra
 to the complete Python workflow and count additional errors caught

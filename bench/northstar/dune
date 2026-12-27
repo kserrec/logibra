@@ -364,8 +364,37 @@
   (run python3 -ESB test_hybrid.py %{exe:support_driver.exe} %{exe:review_replay.exe})))
 
 (rule
+ (alias hybrid-records)
+ (deps (alias hybrid-controls) grade_external.py collect_external.py
+       hybrid_cases.py hybrid_check.py collect_hybrid.py grade_hybrid.py test_hybrid_score.py
+       check_external.py review_source.py review_native.py external_cases.py
+       check_python.py check_zen.py zen_cases.py logibra_records.py history_trace.py
+       zen_graph.py policy_map.py baseline_inputs.py
+       fixtures/dispatch.jsonl zen_run/original.json zen_run/director.json zen_run/bypass.json
+       challenge_run/answers.jsonl challenge_run/controls/answers.jsonl
+       challenge_run/review/inputs.jsonl challenge_run/controls/inputs.jsonl
+       python_run/dispatch-python-dispatch.json
+       (glob_files python_run/review-python-ns-????????????????.json)
+       (glob_files python_run/controls-python-ns-????????????????.json)
+       logibra_run/dispatch-logibra-dispatch.jsonl
+       (glob_files logibra_run/review-logibra-ns-????????????????.jsonl)
+       (glob_files logibra_run/controls-logibra-ns-????????????????.jsonl)
+       external_run/summary.json hybrid_run/environment.json
+       (glob_files hybrid_run/*.jsonl))
+ (action
+  (progn
+   (run python3 -ESB test_hybrid_score.py)
+   (with-stdout-to hybrid.actual
+    (run python3 -ESB grade_hybrid.py hybrid_run %{exe:review_replay.exe}))
+   (diff hybrid_run/summary.json hybrid.actual))))
+
+(alias
+ (name hybrid)
+ (deps (alias hybrid-records) (alias external)))
+
+(rule
  (alias verify)
- (deps (alias policies) (alias history) (alias symbolic) (alias external)
+ (deps (alias policies) (alias history) (alias symbolic) (alias hybrid)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

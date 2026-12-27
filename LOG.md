@@ -8323,3 +8323,45 @@ The release tag stays on the tested sources. Phase 38 is complete.
   fixture builds and 56 evidence units. All returned results, with
   no repeated executions or raised limits. The 54 trace and review
   files total 17,605,417 bytes. Retain them with individual measures.
+
+### Step 45.15
+
+- [Report](bench/northstar/hybrid.md) and [scores](bench/northstar/hybrid_run/summary.json).
+  All three ZEN workflows completed 1,024 public, 192 development
+  and 128 separate control comparisons correctly. Independent subsets
+  and both earlier direct results agreed. A separate byte comparison
+  matched all 2,176 independently issued proof pairs.
+- The 13 shared trace batches took 7.692 s. Including that cost once
+  per workflow, ZEN with indexed Python took 15.369 s, substitution
+  33.706 s and addition 35.871 s. The removed indexed calls took
+  0.051 s. The add-on cost 20.502 s and caught no errors missed by
+  the complete baseline on the eleven public challenges. Keep
+  timing descriptive until the reserved comparisons and noise checks.
+- All five methods passed their eleven controls and rejected all
+  eleven challenged claims. Dropping Director left every receipt field
+  unchanged on order 15 and wrongly permitted 23. Both proofs passed
+  embedded replay and failed replay for the original expected inputs.
+  The indexed reviewer needed an explicit comparison of eligible
+  bodies to detect the omission on 15. The earlier receipts alone
+  lack that field. No change to the earlier trial scores.
+- An initial trace test edited an object shared across restored nodes
+  and triggered the input check first. Isolated the second table's
+  copy and checked that exact handoff.
+- Independent review found that the grader checked only the sum of
+  worker times and skipped accounting for stops. This allowed a
+  completed zero-duration worker to pass.
+  Check individual times, shared charges, deadlines, process counts
+  and outcomes for stages and evidence. A follow-up probe showed a
+  partial replay or solver failure could still lose its native child.
+  Count it when the worker reports a reply. A worker killed before
+  reporting still gives only a lower bound. Added tests for both
+  cases and for stops before launch. No recorded attempt was affected.
+- All twelve scoring tests passed. A fresh reviewer checked 75 cases
+  involving partial results and interrupted workers. The offline
+  grader reproduced the summary byte for byte after the corrections.
+  `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed with caching disabled. The fresh build and the rerun of
+  the revised scoring suite covered 165 tests across 21 suites.
+  Checked all 24 report and protocol links and updated the code graph.
+  No changes to the runtime, dependencies or released formats.
+  Step 45.16 is next. Neither reserved set has been generated here.
