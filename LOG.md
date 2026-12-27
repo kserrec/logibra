@@ -8293,3 +8293,20 @@ The release tag stays on the tested sources. Phase 38 is complete.
   waiver route in translation only. Predict unchanged behavior on
   order 15 and unintended permission on 23. Check even unused rows.
   Keep earlier results and do not derive withheld cases.
+
+### Step 45.15 matched review freeze
+
+- Added the [three derivation paths](bench/northstar/hybrid_worker.py),
+  [fresh checks](bench/northstar/hybrid_check.py), deterministic
+  [assignments](bench/northstar/hybrid_cases.py) and [collector](bench/northstar/collect_hybrid.py).
+  The added check compares new native evidence to the completed
+  baseline, reusing its trace validation and full explanation.
+- The first unassigned test setup treated a temporary path string as
+  a directory object. The waiver control then expected an omitted
+  application diagnosis where an extra D02 lacked its required parent.
+  Corrected both tests. A pre-launch timeout counted planned processes
+  even when none started. Count actual workers and reported children,
+  and test zero child and artifact counts on exhausted budget.
+- All six stages ran on a separate 64-order synthetic graph. Both
+  focused controls and all four tests in `@bench/northstar/hybrid-controls`
+  passed with the copy sandbox. Freeze before the assigned runs.

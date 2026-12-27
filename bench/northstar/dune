@@ -354,6 +354,16 @@
  (deps (alias external-records) (alias edits)))
 
 (rule
+ (alias hybrid-controls)
+ (deps test_hybrid.py hybrid_cases.py hybrid_check.py collect_hybrid.py hybrid_worker.py
+       check_external.py review_source.py review_native.py external_cases.py
+       check_python.py check_zen.py zen_cases.py logibra_bridge.py logibra_records.py
+       python_model.py python_worker.py python_search.py history_trace.py
+       zen_graph.py policy_map.py baseline_inputs.py)
+ (action
+  (run python3 -ESB test_hybrid.py %{exe:support_driver.exe} %{exe:review_replay.exe})))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias history) (alias symbolic) (alias external)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
