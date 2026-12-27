@@ -234,6 +234,14 @@
    (diff alternatives_run/summary.json alternatives.actual))))
 
 (rule
+ (alias reason-controls)
+ (deps reasons.py reason_tables.py reason_graphs.py test_reasons.py
+       graph_cases.py graph_receipts.py graph_methods.py collect_graphs.py
+       logibra_bridge.py logibra_records.py baseline_inputs.py check_python.py
+       check_zen.py history_trace.py python_model.py policy_map.py zen_graph.py zen_cases.py)
+ (action (run python3 -ESB test_reasons.py %{exe:support_driver.exe} %{exe:graph_driver.exe})))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias zen) (alias history) (alias challenge) (alias python-baseline)
        (alias logibra) (alias symbolic) (alias alternatives)

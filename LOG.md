@@ -8098,3 +8098,17 @@ The release tag stays on the tested sources. Phase 38 is complete.
   and Prolog receipts identify matching rules or edges. Construct
   their single witness in host code. No new engine run for scoring,
   policy edits, final cases or intervention analysis.
+
+### Step 45.12 extraction
+
+- Added [shared reconstruction](bench/northstar/reasons.py), source
+  row and proof readers for policies and graphs, and a bounded offline
+  collector. Keep the actual cited IDs separate from the family of
+  reasons available for each signed prerequisite. Report every unmet
+  condition on the upstream policy rows. Test the metadata rename in
+  the indexed reader without modifying the registered sources.
+- `opam exec -- dune build @bench/northstar/reason-controls --sandbox=copy --force`
+  passed eight controls. They exercise actual native proof bytes,
+  duplicate occurrences, invalid references, blocked requirements,
+  late alternatives, shared conjuncts, context alone, a cycle and
+  work exhaustion. Freeze before processing the recorded population.
