@@ -6,11 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.8 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Evaluate Logibra on the same requests and candidate orders as the
-[Python baseline](bench/northstar/python.md). Preserve the separate
-[development inputs](bench/northstar/challenge.md), [registered protocol](bench/northstar/protocol.md)
-and [additional activation checks](bench/northstar/challenge-controls.md).
+**Next up is Step 45.9 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Compare symbolic change search with Z3 on the [development cases](bench/northstar/challenge.md).
+Keep the [registered protocol](bench/northstar/protocol.md),
+[Python baseline](bench/northstar/python.md) and [direct Logibra results](bench/northstar/logibra.md)
+separate from the later withheld comparison.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2440,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.7. Python rehearsal recorded. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.8. Direct Logibra rehearsal recorded. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2681,7 +2681,12 @@ Reproduce each reported witness by running the same input through
 both original versions. A clean sample leaves the unsearched domain
 unresolved.
 
-**45.8 · Evaluate Logibra on the same requests.** Use the existing
+**45.8 · Evaluate Logibra on the same requests. ✅ COMPLETE (local).**
+[Registration](bench/northstar/logibra-protocol.md), [results and limits](bench/northstar/logibra.md)
+and [checks](LOG.md#step-458). All eight violations had confirmed
+witnesses. All 16 discovery batches timed out during replay. The
+192 development reviews agreed with Python under offline grading.
+Use the existing
 public support operations and checked evidence. Preserve rule IDs,
 bindings, signs and source occurrences through translation. Compare
 intermediate conclusions with source traces and independent predicates.

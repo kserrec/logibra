@@ -110,8 +110,58 @@
    (diff python_run/summary.json baseline.actual))))
 
 (rule
+ (alias support-controls)
+ (deps test_logibra.py logibra_bridge.py logibra_records.py logibra_worker.py
+       check_logibra.py check_python.py check_zen.py history_trace.py
+       python_model.py python_worker.py python_search.py policy_map.py zen_cases.py zen_graph.py)
+ (action (run python3 -ESB test_logibra.py %{exe:support_driver.exe})))
+
+(rule
+ (alias logibra)
+ (deps (alias support-controls)
+       logibra_bridge.py logibra_records.py collect_logibra.py check_logibra.py grade_logibra.py
+       intermediate_reference.py history.py history_reference.py challenge_cases.py challenge_reference.py
+       test_logibra_score.py
+       baseline_inputs.py python_model.py python_search.py check_python.py grade_python.py
+       dispatch_oracle.py check_zen.py zen_cases.py zen_graph.py policy_map.py history_cases.py history_trace.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv fixtures/dispatch.jsonl
+       zen_run/original.json zen_run/director.json zen_run/bypass.json
+       zen_run/original.jsonl zen_run/director.jsonl zen_run/bypass.jsonl
+       history_run/graphs.jsonl history_run/records.jsonl
+       challenge_run/answers.jsonl challenge_run/summary.json
+       challenge_run/discovery/inputs.jsonl challenge_run/review/inputs.jsonl
+       challenge_run/controls/inputs.jsonl challenge_run/controls/answers.jsonl
+       (glob_files challenge_run/discovery/ns-????????????????.jsonl)
+       (glob_files challenge_run/review/ns-????????????????.jsonl)
+       (glob_files challenge_run/controls/ns-????????????????.jsonl)
+       python_run/shipping-source.jsonl
+       (glob_files python_run/discovery-python-ns-????????????????.json)
+       (glob_files python_run/shipping-python-shipping-?.json)
+       (glob_files python_run/review-python-ns-????????????????.json)
+       (glob_files python_run/controls-python-ns-????????????????.json)
+       (glob_files python_run/history-python-history-??.json)
+       python_run/dispatch-python-dispatch.json
+       logibra_run/attempts.jsonl logibra_run/environment.json
+       (glob_files logibra_run/discovery-logibra-ns-????????????????.jsonl)
+       (glob_files logibra_run/shipping-logibra-shipping-?.jsonl)
+       (glob_files logibra_run/review-logibra-ns-????????????????.jsonl)
+       (glob_files logibra_run/controls-logibra-ns-????????????????.jsonl)
+       (glob_files logibra_run/history-logibra-history-??.jsonl)
+       logibra_run/dispatch-logibra-dispatch.jsonl)
+ (action
+  (progn
+   (run python3 -ESB test_logibra_score.py)
+   (with-stdout-to logibra.actual
+    (run python3 -ESB grade_logibra.py logibra_run %{exe:support_driver.exe}))
+   (diff logibra_run/summary.json logibra.actual))))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias zen) (alias history) (alias challenge) (alias python-baseline)
+       (alias logibra)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

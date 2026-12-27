@@ -7866,3 +7866,39 @@ The release tag stays on the tested sources. Phase 38 is complete.
   policy exercised timed collection, replay and witness confirmation.
   A one-unit allowance stopped both asking and replay. The next normal
   call succeeded in each case. Freeze the adapter before collection.
+
+### Step 45.8
+
+- Collected [35 batches](bench/northstar/logibra_run/attempts.jsonl)
+  once with the [registered limits](bench/northstar/logibra-protocol.md),
+  [adapter](bench/northstar/logibra_worker.py) at `1b78d3f` and the
+  existing optional ZEN pin. Sealed all 37 raw files in `95b4fb2`
+  before grading. [Results and reproduction](bench/northstar/logibra.md)
+  include timings, translations, shared host work and limitations.
+- All 16 development discovery producers finished and all 16 fresh
+  checks timed out. 9,302 of 18,432 versioned proofs replayed within
+  the deadline. Both versions of every first violation were among
+  them. ZEN confirmed all 37 discovery witnesses and five shipping
+  witnesses on both sides. The other 19 batches completed in time.
+- The first offline scoring draft treated every discovery timeout as
+  a miss on a violating pair and marked all 16 pairs inconclusive.
+  That aggregated by final process status alone, losing the confirmed
+  partial detections required by the original [scoring rule](bench/northstar/protocol.md#scoring).
+  Count the eight confirmed violations separately from completion.
+  Zero misses, eight inconclusive compliant pairs, zero complete
+  discovery checks. Added four scoring regressions. The recorded
+  statuses, measurements and evidence are intact. No candidate rerun.
+- All 21,024 proofs replayed offline. All source row matches and
+  signed intermediate checks agreed. Offline grading matched all 192
+  development reviews, 128 controls, 1,024 dispatch comparisons and
+  176 sampled history pairs. The [summary](bench/northstar/logibra_run/summary.json)
+  separates timed outcomes from offline checks.
+- A fresh reviewer checked all 35 recordings, replayed 155 selected
+  proofs, confirmed all 84 source witness traces and verified the
+  corrected scoring. An altered reason or action reversal passed the
+  timed scan and failed offline grading. Independent verification of
+  these lists within budget remains open for the later evidence study.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed in a fresh build directory with `--cache=disabled`. All 78
+  tests passed and the offline summary reproduced. No compiler or
+  release changes. No withheld inputs. Step 45.9 is next.
