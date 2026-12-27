@@ -7713,3 +7713,14 @@ The release tag stays on the tested sources. Phase 38 is complete.
   tests passed, including 11 new checks for date selection, guard
   boundaries, scope, stale requests, invalid amendments and altered traces.
   Next is Step 45.6, preparing the change challenge.
+
+### Step 45.6 design
+
+- Registered [development contracts and selection](bench/northstar/challenge-ledger.md)
+  after `9391931`, before generating edits or executing the challenge.
+  The eight discovery families require 16 pairs of 576 orders. Three
+  separate review pairs cover 192 orders. Preserve whole snapshots and
+  keep labels, witnesses and review data out of discovery inputs.
+- Reserved distinct schedules and rule structures for the two final
+  sets. Their seed commit does not exist yet. Keep the maintenance
+  request separate. No changes to the protocol or historical trials.
