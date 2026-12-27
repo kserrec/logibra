@@ -50,8 +50,28 @@
    (diff history_run/summary.json history.actual))))
 
 (rule
+ (alias challenge)
+ (deps challenge_cases.py challenge_reference.py check_challenge.py test_challenge.py
+       dispatch_oracle.py check_zen.py zen_cases.py zen_graph.py
+       history.py history_cases.py policy_map.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv challenge_run/answers.jsonl
+       challenge_run/discovery/inputs.jsonl challenge_run/discovery/environment.json
+       challenge_run/review/inputs.jsonl challenge_run/review/environment.json
+       (glob_files challenge_run/discovery/ns-????????????????.jsonl)
+       (glob_files challenge_run/review/ns-????????????????.jsonl))
+ (action
+  (progn
+   (run python3 -ESB test_challenge.py)
+   (with-stdout-to challenge.actual
+    (run python3 -ESB check_challenge.py challenge_run))
+   (diff challenge_run/summary.json challenge.actual))))
+
+(rule
  (alias verify)
- (deps (alias policies) (alias zen) (alias history)
+ (deps (alias policies) (alias zen) (alias history) (alias challenge)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

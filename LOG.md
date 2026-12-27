@@ -7724,3 +7724,21 @@ The release tag stays on the tested sources. Phase 38 is complete.
 - Reserved distinct schedules and rule structures for the two final
   sets. Their seed commit does not exist yet. Keep the maintenance
   request separate. No changes to the protocol or historical trials.
+
+### Step 45.6 initial recording and activation check
+
+- Under `28b9a01` recorded discovery first and review second, then
+  checked both against the [business predicates](bench/northstar/challenge_reference.py).
+  All 18,816 native executions agreed. Eight contracts held over their
+  grids and eight had counterexamples. In 192 reviews there were four
+  permission changes, 16 state changes and another 24 changes to reasons.
+- Inspected matching consumers on the maximal masks. Two domains
+  exercise only one department's use of each shared intermediate.
+  The [addendum](bench/northstar/challenge-controls.md) records why,
+  freezes two additional controls and strengthens the final admission
+  check before any new run. Preserve both initial sets and denominators.
+- `opam exec -- dune build @bench/northstar/challenge --sandbox=copy --force`
+  passed all 11 checks. The first negative test substituted six empty
+  tables for an already empty result. Corrected the test to add a
+  spurious match and require each substitution to change the record.
+  No original execution or expected result changed.
