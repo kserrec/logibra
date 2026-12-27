@@ -8464,3 +8464,12 @@ The release tag stays on the tested sources. Phase 38 is complete.
   fresh indexed edit search to both methods and independent serialized
   checks to each. Retain the original selection, caps, self comparisons
   and decision thresholds. Keep earlier scores and maintenance separate.
+
+### Step 45.17 timing harness
+
+- Rehearsed all six paths on smaller synthetic graphs, including
+  fresh native replay, external source checks and a warm repeat.
+  Six protocol tests passed. Reconstructed 1,296 sequences per final
+  set from the source references alone. Both native binaries match
+  the 45.16 hashes. Freeze the collector and paired rule before the
+  registered run. Use the same build, ZEN 2.1.8 and Python 3.12.3.
