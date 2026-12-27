@@ -8239,3 +8239,13 @@ The release tag stays on the tested sources. Phase 38 is complete.
   tests and all nine `@bench/northstar/external-controls` tests passed
   with the copy sandbox. A fresh process also accepted the unassigned
   example in both native modes. Freeze before the 96 assigned units.
+
+### Step 45.14 observations
+
+- Built `bench/northstar/review_replay.exe` with Dune. Ran
+  `opam exec -- python3 -ESB bench/northstar/collect_external.py bench/northstar/external_run _build/default/bench/northstar/review_replay.exe`
+  at `6fd17e4`. [Host, limits and executable](bench/northstar/external_run/environment.json).
+  Sealed the [attempts](bench/northstar/external_run/attempts.jsonl)
+  before grading. The ordered schedule reconciled to 96 completed
+  units with 2,195 checker responses per method. No retry. Completion
+  here counts returned results, including rejections.
