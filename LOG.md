@@ -7671,3 +7671,14 @@ The release tag stays on the tested sources. Phase 38 is complete.
   passed, including eight new controls for graph, request and trace
   integrity. Recounted every hit from the final native outputs.
   Next is Step 45.5, the monthly revision history.
+
+### Step 45.5 design
+
+- After `6e206bd`, registered the [ledger](bench/northstar/history-ledger.md),
+  15 dated amendments and [reference predicates](bench/northstar/history_reference.py)
+  before executing the revision history. Preserve January as the base.
+  Use its undated rules throughout the year and keep explicit date guards.
+- Checked catalog size, amendment IDs and [assignment generation](bench/northstar/history_cases.py)
+  with Python 3.12.3. Eleven groups each have 16 distinct orders. Keep
+  13 extra controls on three days separate from the registered sample.
+  No fault generation, engine execution or scoring in this registration.

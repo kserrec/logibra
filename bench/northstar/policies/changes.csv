@@ -1,0 +1,16 @@
+effective,action,id,requires,min_cents,before_cents,from_day,before_day,conclusion,requirement
+2025-02-01,replace,MA01,waiver_signed waiver_scoped,,7501,2025-02-01,,credit_waiver.support,Renew named manager waivers through 7500 cents from February
+2025-02-01,replace,MA03,promotion_code campaign_approved,,,2025-02-01,,promotion.support,Reopen the approved code campaign from February
+2025-02-01,replace,MA09,buyer_delegated request_signed,,9001,2025-02-01,,delegated_purchase.support,Reappoint delegated buyers for signed requests through 9000 cents from February
+2025-03-01,replace,MA06,freight_signed freight_scoped,,5500,,,freight_waiver.support,Allow a signed scoped freight exception below 5500 cents
+2025-03-01,replace,SH08,sale.support serviceable.support,5500,,,,free_shipping.support,Raise the standard freight allowance floor to 5500 cents
+2025-04-01,replace,SA12,case_pack,4500,8000,,,volume_band.support,Start the middle band at 4500 cents for case packs
+2025-05-01,replace,CO02,bond_verified carrier_contract,,,,,coverage.support,Require carrier terms to accept a verified bond
+2025-06-01,replace,MA01,waiver_signed waiver_scoped,,6501,2025-02-01,,credit_waiver.support,Reduce the named manager waiver ceiling to 6500 cents
+2025-06-01,replace,MA02,director_credit waiver_scoped,6501,,,,credit_waiver.support,Require a scoped director waiver starting at 6501 cents
+2025-07-01,add,SA19,quote.support framework_calloff case_pack campaign_approved,,4500,,,discount.support,Offer a campaign discount on quoted framework cases below the volume floor
+2025-08-01,replace,PR05,standing_mandate,,8001,,,purchase_authority.support,Extend the standing mandate through 8000 cents
+2025-09-01,replace,FI11,invoice_disputed,1000,,,,payment.opposition,Hold disputed invoices starting at 1000 cents
+2025-10-01,add,CO14,island_route pallet_pack,,,,,destination_block.support,Block island delivery for pallet loads
+2025-11-01,replace,SH02,arrival_confirmed crossdock_reserved,,,,,allocated.support,Check arrival before the cross-dock reservation in the printed checklist
+2025-12-01,add,MA18,dispatch.support crossdock_reserved,9000,,,,escalation.support,Review supported expedited releases with a cross-dock reservation from 9000 cents
