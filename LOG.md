@@ -8170,3 +8170,14 @@ The release tag stays on the tested sources. Phase 38 is complete.
   A separate unassigned two-row graph exercised the optional ZEN
   child and returned all 64 inputs and 64 searches including a mixed
   reversal. No assigned version run yet.
+
+### Step 45.13 source recordings
+
+- Ran `python -EB collect_edits.py edit_run` in `bench/northstar`
+  using the earlier optional ZEN 2.1.8 environment and collector
+  `927655d`. All [13 cold children](bench/northstar/edit_run/attempts.jsonl)
+  completed once within budget. The [host record](bench/northstar/edit_run/environment.json)
+  reports 4,578,627,425 ns overall. The largest child used 31,904 KiB
+  peak resident memory. No retries or limit changes.
+- Checked assignment digests, file sizes and record counts. Seal the
+  2,176 requests and responses and 2,176 searches before grading.
