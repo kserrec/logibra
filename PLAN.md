@@ -6,11 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.17 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Measure end-to-end costs using the [frozen implementations](bench/northstar/reserved_run/freeze.txt)
-and [paired timing rule](bench/northstar/protocol.md#timing-and-decision-rule).
-Both primary reviewers reached full coverage in all three families.
-Keep the maintenance change reserved for 45.18.
+**Next up is Step 45.18 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Measure the reserved maintenance change starting from the
+[45.16 freeze](bench/northstar/reserved_run/freeze.txt).
+Both primary reviewers reached full coverage. The [paired timings](bench/northstar/timing.md)
+gave no reason to switch from indexed Python. Keep the prior records intact.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2440,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.16. Both reserved sets scored. Timing decision pending.** Use the reviewed compiler at
+**Complete through Step 45.17. Both reserved sets scored. Maintenance is next.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2846,7 +2846,16 @@ every claimed counterexample in both original versions. Give each
 material disagreement a reproducible small example. Retain original
 scores. Any correction after exposure needs fresh cases for confirmation.
 
-**45.17 · Measure end-to-end cost.** Use the frozen code and identical
+**45.17 · Measure end-to-end cost. ✅ COMPLETE (local).**
+[Registration](bench/northstar/timing-protocol.md), [results](bench/northstar/timing.md)
+and [verification](LOG.md#step-4517). All 5,184 timed reviews and
+2,592 warm-ups checked. Logibra won zero of 54 cold rounds. Warm
+slowdowns exceeded both sets' calibrated margins in every family,
+withholding the timing verdict. Both Logibra workflows reached the
+work limit at 200 and 400 rules in the chain series and completed
+400 rules with a short chain. No change to the compiler or budgets.
+
+Use the frozen code and identical
 requests. Measure total time from request to checked result. Also
 separate answer, explanation, export, replay and independent checking
 costs. Include cold startup, preparation, repeated queries, single-rule

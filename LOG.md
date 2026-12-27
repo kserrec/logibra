@@ -8480,3 +8480,42 @@ The release tag stays on the tested sources. Phase 38 is complete.
   sequences in each reserved set and 60 public sequences. Kept
   assignment bytes, observations, factored artifacts and environment
   records together before inspecting the results or scoring.
+
+### Step 45.17
+
+- [End-to-end costs](bench/northstar/timing.md) and
+  [summary](bench/northstar/timing_run/summary.json). Preserved the
+  original 45.16 batches and results. Selected 48 orders from original
+  ZEN row IDs alone. All 5,184 timed calls and 2,592 excluded warm-ups
+  completed with correct receipts and independent checks. No timeouts.
+  The 31 other editable destinations are evaluated anew with Python
+  in both workflows. Each checker reconstructs all 64 states per side.
+- No reason to switch from indexed Python on these requests. Logibra
+  won 0/9 cold and 0/9 warm rounds in each family on each set.
+  Cold paired totals took 15.7–19.5% longer. Warm totals took
+  90.2–113.3% longer, beyond every calibrated margin. The registered
+  rule withholds the timing verdict. A separate calculation grouped
+  consecutive raw pairs and reproduced all 12 medians, margins,
+  win counts and slowdown decisions. These single-host measurements
+  say nothing about demand for the additional proof.
+- All ten public size cases matched untraced ZEN. The two Logibra
+  paths stopped in the first ask at 200 and 400 rules in the chain
+  series. Retained four work refusals and eight dependent skips.
+  Both completed at 400 with unrelated growth. The 400-rule chain
+  took 5.185 s with ZEN and Python, including 4.179 s packing and
+  checking traces. No limit changes or benchmark optimizations.
+- Sealed raw results at `f967a26`. Restored the per-call bytes from
+  139 stored payloads and rechecked all 152 distinct successful
+  assignment and payload combinations. Native evidence and full
+  claims matched the batch records. An adversarial skip test exposed
+  an elapsed-time lookup before skip validation in the new grader.
+  Validate the required measurement first. The focused test passed.
+  Checked all 16 paired and scale table rows against the JSON.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed in a fresh build directory with caching disabled. All 182 tests
+  in 24 suites passed. The timing summary and the four earlier reserved
+  summaries matched byte for byte. Confirmed the timer files match
+  `5eaf434`, the recorded data match `f967a26` and the previous
+  reserved data and compiler match `bd2a37c`. Updated the code graph.
+  No change to public behavior, dependencies or release artifacts.
+  Step 45.18 is next. The maintenance change remains reserved.

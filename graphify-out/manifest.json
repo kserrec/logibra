@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798390740.123533,
-    "seen": 1798390844.2970877,
-    "ast_hash": "02ac1ac9794ff89e5c9725153cd9ffaa",
+    "mtime": 1798395228.4424565,
+    "seen": 1798395575.1984365,
+    "ast_hash": "8abd365b1027a367821d23cd9c7088f3",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -9226,6 +9226,72 @@
     "mtime": 1798390796.0440419,
     "seen": 1798390844.3004797,
     "ast_hash": "a95316aedc79d9a887f5ea3cf496a03d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/collect_timing.py": {
+    "mtime": 1798392298.7644095,
+    "seen": 1798395574.9678354,
+    "ast_hash": "2122f0b5319e3193792b2f54c446d057",
+    "semantic_hash": ""
+  },
+  "bench/northstar/grade_timing.py": {
+    "mtime": 1798395253.3459141,
+    "seen": 1798395574.9713771,
+    "ast_hash": "45a5684736aa1f07a4c8ddae5e92b3cd",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_timing.py": {
+    "mtime": 1798392329.7024777,
+    "seen": 1798395575.0764725,
+    "ast_hash": "b67f2bb7cf4b9b8cd85c42e27bf06577",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_timing_records.py": {
+    "mtime": 1798395241.8921778,
+    "seen": 1798395575.0764818,
+    "ast_hash": "9e0ea6103f6ac71204326190b607ef55",
+    "semantic_hash": ""
+  },
+  "bench/northstar/timing_cases.py": {
+    "mtime": 1798392137.9755616,
+    "seen": 1798395575.0766764,
+    "ast_hash": "88c01569fe2da8bbdf3630bca227a425",
+    "semantic_hash": ""
+  },
+  "bench/northstar/timing_check.py": {
+    "mtime": 1798392299.093059,
+    "seen": 1798395575.0766854,
+    "ast_hash": "eadabf233d3425e353753d8b332fafc9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/timing_rule.py": {
+    "mtime": 1798392329.5132358,
+    "seen": 1798395575.0766916,
+    "ast_hash": "070806bf599522bc20eacaeeb4f150a3",
+    "semantic_hash": ""
+  },
+  "bench/northstar/timing_run/environment.json": {
+    "mtime": 1798395213.4986637,
+    "seen": 1798395575.0766969,
+    "ast_hash": "15de72d86618120886f5f7987200a39e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/timing_run/summary.json": {
+    "mtime": 1798395339.3178678,
+    "seen": 1798395575.076701,
+    "ast_hash": "5f5c85345298bcc15d20a22ff3733b51",
+    "semantic_hash": ""
+  },
+  "bench/northstar/timing_worker.py": {
+    "mtime": 1798392298.904418,
+    "seen": 1798395575.0767057,
+    "ast_hash": "10956b0476807f0373692b2559f15d4f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/timing-protocol.md": {
+    "mtime": 1798392084.5058098,
+    "seen": 1798395575.2065167,
+    "ast_hash": "bfe094a576439f145586bf7d90c40e49",
     "semantic_hash": ""
   }
 }

@@ -521,9 +521,39 @@
    (diff reserved_run/review-confirmation.json review-confirmation.actual))))
 
 (rule
+ (alias timing)
+ (deps grade_timing.py collect_timing.py timing_cases.py timing_check.py
+       timing_worker.py timing_rule.py test_timing.py test_timing_records.py
+       challenge_cases.py history.py history_cases.py policy_map.py
+       zen_graph.py zen_cases.py check_zen.py python_search.py python_worker.py
+       python_model.py logibra_bridge.py check_python.py baseline_inputs.py
+       check_external.py external_cases.py hybrid_cases.py hybrid_check.py
+       history_trace.py logibra_records.py review_native.py review_source.py
+       hybrid_run/summary.json reserved_run/freeze.txt
+       reserved_run/review-heldout.json reserved_run/review/heldout/inputs.jsonl
+       (glob_files reserved_run/reference-review/heldout/ns-????????????????.jsonl)
+       (glob_files reserved_run/review/heldout/ns-????????????????-*-index.jsonl)
+       (glob_files reserved_run/review/heldout/ns-????????????????-*-replace.jsonl)
+       reserved_run/review-confirmation.json reserved_run/review/confirmation/inputs.jsonl
+       (glob_files reserved_run/reference-review/confirmation/ns-????????????????.jsonl)
+       (glob_files reserved_run/review/confirmation/ns-????????????????-*-index.jsonl)
+       (glob_files reserved_run/review/confirmation/ns-????????????????-*-replace.jsonl)
+       timing_run/environment.json timing_run/artifacts.jsonl
+       timing_run/heldout/inputs.jsonl timing_run/heldout/attempts.jsonl
+       timing_run/confirmation/inputs.jsonl timing_run/confirmation/attempts.jsonl
+       timing_run/public/inputs.jsonl timing_run/public/attempts.jsonl)
+ (action
+  (progn
+   (run python3 -ESB test_timing.py)
+   (run python3 -ESB test_timing_records.py)
+   (with-stdout-to timing.actual
+    (run python3 -ESB grade_timing.py timing_run %{exe:review_replay.exe}))
+   (diff timing_run/summary.json timing.actual))))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias history) (alias symbolic) (alias hybrid)
-       (alias reserved-controls) (alias reserved-records)
+       (alias reserved-controls) (alias reserved-records) (alias timing)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn
