@@ -1,0 +1,17 @@
+id,requires,min_cents,before_cents,from_day,before_day,conclusion,requirement
+PR01,supplier_listed certificate.support,,,,,supplier.support,Accept an accredited supplier on the purchasing roster
+PR02,emergency_source.support certificate.support,,,,,supplier.support,Accept a certified emergency source with authorization
+PR03,supplier_suspended,,,,,supplier.opposition,Retain a suspension even for an approved supplier
+PR04,certificate.opposition,,,,,supplier.opposition,Carry adverse audit evidence to the supplier
+PR05,standing_mandate,,7501,,,purchase_authority.support,Use the standing mandate through 7500 cents
+PR06,delegated_purchase.support,,,,,purchase_authority.support,Accept an order-specific delegated approval
+PR07,mandate_revoked,,,,,purchase_authority.opposition,Flag a withdrawal of buying authority
+PR08,supplier.support purchase_authority.support,,,,,purchase.support,Require an approved source and authority to buy
+PR09,supplier.opposition,,,,,purchase.opposition,Reject sourcing from a disputed supplier
+PR10,purchase_authority.opposition,,,,,purchase.opposition,Respect withdrawn authority even when a mandate remains on file
+PR11,restock_need.support purchase.support funding.support,,,,,replenishment.support,Authorize a funded purchase against a stock request
+PR12,purchase.opposition,,,,,replenishment.opposition,Keep supplier and authority objections on the stock request
+PR13,funding.opposition,,,,,replenishment.opposition,Respect a freeze on purchasing funds
+PR14,sale.opposition,,,,,replenishment.opposition,Stop replenishment for an opposed sale
+PR15,purchase_outstanding,,,,,replenishment.opposition,Avoid a second order for the same shortfall
+PR16,request_cancelled,,,,,replenishment.opposition,Honor cancellation of the stock request

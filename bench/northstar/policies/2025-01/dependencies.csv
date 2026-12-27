@@ -1,0 +1,101 @@
+id,source,stage,conclusion,reports,possible_parents,witness_cents,witness_day
+CO01,compliance.csv:2,1,coverage.support,insurance_confirmed,,0,2025-01-01
+CO02,compliance.csv:3,1,coverage.support,bond_verified,,0,2025-01-01
+CO03,compliance.csv:4,1,coverage.opposition,insurance_adverse,,0,2025-01-01
+CO04,compliance.csv:5,1,coverage.opposition,policy_expired,,0,2025-01-01
+CO05,compliance.csv:6,1,trade_block.support,restricted_buyer,,0,2025-01-01
+CO06,compliance.csv:7,1,trade_block.support,restricted_item,,0,2025-01-01
+CO07,compliance.csv:8,1,trade_block.support,recall_notice,,0,2025-01-01
+CO08,compliance.csv:9,1,destination_block.support,export_stop,,0,2025-01-01
+CO09,compliance.csv:10,1,destination_block.support,address_rejected,,0,2025-01-01
+CO10,compliance.csv:11,1,destination_block.support,route_embargo,,0,2025-01-01
+CO11,compliance.csv:12,1,certificate.support,supplier_audit_passed,,0,2025-01-01
+CO12,compliance.csv:13,1,certificate.opposition,certificate_expired,,0,2025-01-01
+CO13,compliance.csv:14,1,certificate.opposition,audit_withdrawn,,0,2025-01-01
+FI01,finance.csv:2,1,credit.support,account_current,,0,2025-01-01
+FI03,finance.csv:4,1,credit.opposition,overdue_balance,,0,2025-01-01
+FI04,finance.csv:5,1,credit.opposition,credit_frozen,,0,2025-01-01
+FI05,finance.csv:6,1,credit.opposition,limit_exceeded,,0,2025-01-01
+FI09,finance.csv:10,1,payment.opposition,manual_hold,,0,2025-01-01
+FI10,finance.csv:11,1,payment.opposition,settlement_reversed,,0,2025-01-01
+FI11,finance.csv:12,1,payment.opposition,invoice_disputed,,0,2025-01-01
+FI12,finance.csv:13,1,margin_block.support,below_margin,,0,2025-01-01
+FI13,finance.csv:14,1,margin_block.support,discount_fund_empty,,0,2025-01-01
+FI14,finance.csv:15,1,funding.support,restock_budget,,0,2025-01-01
+FI16,finance.csv:17,1,funding.opposition,purchasing_freeze,,0,2025-01-01
+MA01,management.csv:2,1,credit_waiver.support,waiver_signed waiver_scoped,,0,2025-01-01
+MA02,management.csv:3,1,credit_waiver.support,director_credit waiver_scoped,,7501,2025-01-01
+MA03,management.csv:4,1,promotion.support,promotion_code campaign_approved,,0,2025-01-10
+MA04,management.csv:5,1,promotion.support,director_promotion,,0,2025-01-01
+MA05,management.csv:6,1,island_authority.support,carrier_contract island_approved,,0,2025-01-01
+MA06,management.csv:7,1,freight_waiver.support,freight_signed freight_scoped,,0,2025-01-01
+MA07,management.csv:8,1,reserve_release.support,reserve_signed reserve_scoped,,0,2025-01-01
+MA08,management.csv:9,1,emergency_source.support,emergency_declared emergency_supplier_signed,,0,2025-01-01
+MA09,management.csv:10,1,delegated_purchase.support,buyer_delegated request_signed,,0,2025-01-01
+MA10,management.csv:11,1,delegated_purchase.support,buyer_delegated director_purchase,,9001,2025-01-01
+MA17,management.csv:18,1,escalation.support,review_requested,,0,2025-01-01
+PR03,procurement.csv:4,1,supplier.opposition,supplier_suspended,,0,2025-01-01
+PR05,procurement.csv:6,1,purchase_authority.support,standing_mandate,,0,2025-01-01
+PR07,procurement.csv:8,1,purchase_authority.opposition,mandate_revoked,,0,2025-01-01
+PR15,procurement.csv:16,1,replenishment.opposition,purchase_outstanding,,0,2025-01-01
+PR16,procurement.csv:17,1,replenishment.opposition,request_cancelled,,0,2025-01-01
+SA01,sales.csv:2,1,contract.support,signed_contract buyer_verified,,0,2025-01-01
+SA02,sales.csv:3,1,contract.support,framework_calloff buyer_verified,,0,2025-01-01
+SA03,sales.csv:4,1,contract.opposition,contract_cancelled,,0,2025-01-01
+SA08,sales.csv:9,1,quote.opposition,catalog_stop,,0,2025-01-01
+SA11,sales.csv:12,1,sale.opposition,order_cancelled,,0,2025-01-01
+SA12,sales.csv:13,1,volume_band.support,case_pack,,5000,2025-01-01
+SA13,sales.csv:14,1,volume_band.support,pallet_pack,,8000,2025-01-01
+SA18,sales.csv:19,1,discount.opposition,fixed_price,,0,2025-01-01
+SH01,shipping.csv:2,1,allocated.support,stock_reserved,,0,2025-01-01
+SH02,shipping.csv:3,1,allocated.support,crossdock_reserved arrival_confirmed,,0,2025-01-01
+SH03,shipping.csv:4,1,allocated.opposition,stock_mismatch,,0,2025-01-01
+SH04,shipping.csv:5,1,serviceable.support,mainland_route,,0,2025-01-01
+SH07,shipping.csv:8,1,serviceable.opposition,carrier_stop,,0,2025-01-01
+SH12,shipping.csv:13,1,free_shipping.opposition,special_handling,,0,2025-01-01
+SH18,shipping.csv:19,1,dispatch.opposition,express_cutoff_missed,,0,2025-01-01
+FI02,finance.csv:3,2,credit.support,,MA01 MA02,0,2025-01-01
+FI07,finance.csv:8,2,payment.opposition,,FI03 FI04 FI05,0,2025-01-01
+FI15,finance.csv:16,2,funding.support,,MA07,0,2025-01-01
+PR01,procurement.csv:2,2,supplier.support,supplier_listed,CO11,0,2025-01-01
+PR02,procurement.csv:3,2,supplier.support,,CO11 MA08,0,2025-01-01
+PR04,procurement.csv:5,2,supplier.opposition,,CO12 CO13,0,2025-01-01
+PR06,procurement.csv:7,2,purchase_authority.support,,MA09 MA10,0,2025-01-01
+PR10,procurement.csv:11,2,purchase.opposition,,PR07,0,2025-01-01
+PR13,procurement.csv:14,2,replenishment.opposition,,FI16,0,2025-01-01
+SA04,sales.csv:5,2,quote.support,listed_item,SA01 SA02,0,2025-01-01
+SA05,sales.csv:6,2,quote.support,substitute_accepted,SA01 SA02,0,2025-01-01
+SA06,sales.csv:7,2,quote.opposition,,SA03,0,2025-01-01
+SA07,sales.csv:8,2,quote.opposition,,CO05 CO06 CO07,0,2025-01-01
+SA16,sales.csv:17,2,discount.opposition,,FI12 FI13,0,2025-01-01
+SH05,shipping.csv:6,2,serviceable.support,island_route,MA05,0,2025-01-01
+SH06,shipping.csv:7,2,serviceable.opposition,,CO08 CO09 CO10,0,2025-01-01
+SH15,shipping.csv:16,2,dispatch.opposition,,SH03,0,2025-01-01
+SH17,shipping.csv:18,2,dispatch.opposition,,CO03 CO04,0,2025-01-01
+MA11,management.csv:12,3,escalation.support,,SA04 SA05 SA06 SA07 SA08,0,2025-01-01
+PR08,procurement.csv:9,3,purchase.support,,PR01 PR02 PR05 PR06,0,2025-01-01
+PR09,procurement.csv:10,3,purchase.opposition,,PR03 PR04,0,2025-01-01
+SA09,sales.csv:10,3,sale.support,order_accepted,SA04 SA05,0,2025-01-01
+SA10,sales.csv:11,3,sale.opposition,order_accepted,SA06 SA07 SA08,0,2025-01-01
+SA14,sales.csv:15,3,discount.support,,SA04 SA05 SA12 SA13,5000,2025-01-01
+SA15,sales.csv:16,3,discount.support,,MA03 MA04 SA04 SA05,0,2025-01-01
+SA17,sales.csv:18,3,discount.opposition,,SA06 SA07 SA08,0,2025-01-01
+SH10,shipping.csv:11,3,free_shipping.opposition,,SH06 SH07,0,2025-01-01
+SH16,shipping.csv:17,3,dispatch.opposition,,SH06 SH07,0,2025-01-01
+FI06,finance.csv:7,4,payment.support,,FI01 FI02 SA09,0,2025-01-01
+FI08,finance.csv:9,4,payment.opposition,,SA10 SA11,0,2025-01-01
+MA12,management.csv:13,4,escalation.support,,SA14 SA15 SA16 SA17 SA18,0,2025-01-01
+PR12,procurement.csv:13,4,replenishment.opposition,,PR09 PR10,0,2025-01-01
+PR14,procurement.csv:15,4,replenishment.opposition,,SA10 SA11,0,2025-01-01
+SH08,shipping.csv:9,4,free_shipping.support,,SA09 SH04 SH05,5000,2025-01-01
+SH09,shipping.csv:10,4,free_shipping.support,,MA06 SA09 SH04 SH05,0,2025-01-01
+SH11,shipping.csv:12,4,free_shipping.opposition,,SA10 SA11,0,2025-01-01
+SH19,shipping.csv:20,4,restock_need.support,below_reorder_point,SA09,0,2025-01-01
+SH20,shipping.csv:21,4,restock_need.support,backorder,SA09,0,2025-01-01
+MA13,management.csv:14,5,escalation.support,,FI06 FI07 FI08 FI09 FI10 FI11,0,2025-01-01
+MA14,management.csv:15,5,escalation.support,,SH08 SH09 SH10 SH11 SH12,0,2025-01-01
+PR11,procurement.csv:12,5,replenishment.support,,FI14 FI15 PR08 SH19 SH20,0,2025-01-01
+SH13,shipping.csv:14,5,dispatch.support,,CO01 CO02 FI06 SH01 SH02 SH04 SH05,0,2025-01-01
+SH14,shipping.csv:15,5,dispatch.opposition,,FI07 FI08 FI09 FI10 FI11,0,2025-01-01
+MA15,management.csv:16,6,escalation.support,,SH13 SH14 SH15 SH16 SH17 SH18,0,2025-01-01
+MA16,management.csv:17,6,escalation.support,,PR11 PR12 PR13 PR14 PR15 PR16,0,2025-01-01

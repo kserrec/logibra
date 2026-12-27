@@ -6,10 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.3 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Write Northstar's first departmental policies and trace an order
-across owners. The [protocol](bench/northstar/protocol.md) and
-[dispatch reference](bench/northstar/dispatch.md) are ready.
+**Next up is Step 45.4 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Execute the [January policies](bench/northstar/policies/2025-01/README.md)
+in GoRules ZEN. Check the traces against the hand calculation and
+[dispatch reference](bench/northstar/dispatch.md) under the
+[registered protocol](bench/northstar/protocol.md).
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.2. No competitors scored.** Use the reviewed compiler at
+**Complete through Step 45.3. No competitors scored.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2597,8 +2598,11 @@ toy domain all nine reports may vary. Cross-check missing, redundant,
 conflicting and unrelated observations by hand. Detect a dropped
 condition and a missing alternative even when the action agrees.
 
-**45.3 · Write the initial departmental policies.** Start with one
-snapshot covering the six owners. Include end-to-end decisions,
+**45.3 · Write the initial departmental policies. ✅ COMPLETE (local).**
+[January snapshot and hand trace](bench/northstar/policies/2025-01/README.md),
+[dependency map](bench/northstar/policies/2025-01/dependencies.csv) and
+[checks](LOG.md#step-453). Start with one snapshot covering the six
+owners. Include end-to-end decisions,
 exceptions, two independent routes to one conclusion and a prerequisite
 shared across departments. Keep authored policy separate from
 generated scale fixtures. Map each requirement to source rows.

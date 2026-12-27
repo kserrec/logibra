@@ -7612,3 +7612,28 @@ The release tag stays on the tested sources. Phase 38 is complete.
   alternatives on both sides and ineffective or nonminimal edits.
   Updated the code graph. No inference or protocol changes.
 - Next is Step 45.3, the initial departmental policies.
+
+### Step 45.3
+
+- Authored the [January 2025 snapshot](bench/northstar/policies/2025-01/README.md)
+  for all six departments. The 100 source rows use 71 report fields
+  and answer seven questions. The [dependency map](bench/northstar/policies/2025-01/dependencies.csv)
+  records six stages and 128 possible links, 81 across owners.
+  Checked 25 combinations of amount and date intervals. Every row
+  can fire and reach a decision under the same conditions.
+- Hand-traced [NS-1042](bench/northstar/fixtures/order_1042.json).
+  Checked the [30 expected hits](bench/northstar/fixtures/order_1042_expected.json)
+  and all non-hits. A hold opposes payment and dispatch despite two
+  credit routes. The stock purchase retains independent authorization.
+  Removing the hold clears both disputes without affecting the purchase.
+- A synthetic change exposed a gap in the initial map check. Raising
+  FI02 to 7,501 cents left its MA01 route unusable even though both
+  rows could fire separately. Propagated feasible intervals backward
+  from the questions as well as forward. Tests cover incompatible
+  dates and amounts, missing observations, wrong signs, cycles,
+  disconnected rows and omitted or spurious hits.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed. A fresh build directory with caching disabled repeated all
+  10 policy checks and nine dispatch checks and reproduced the map
+  and dispatch answers. No candidate execution or inference changes.
+  Next is Step 45.4, the original GoRules ZEN execution.

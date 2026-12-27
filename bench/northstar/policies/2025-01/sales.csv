@@ -1,0 +1,19 @@
+id,requires,min_cents,before_cents,from_day,before_day,conclusion,requirement
+SA01,signed_contract buyer_verified,,,,,contract.support,Recognize signed terms for a verified buyer
+SA02,framework_calloff buyer_verified,,,,,contract.support,Accept a call against an existing framework for a verified buyer
+SA03,contract_cancelled,,,,,contract.opposition,Record cancellation even if signed terms remain on file
+SA04,contract.support listed_item,,,,,quote.support,Quote a listed item under qualified terms
+SA05,contract.support substitute_accepted,,,,,quote.support,Allow an agreed substitute under the same terms
+SA06,contract.opposition,,,,,quote.opposition,Oppose a quote against cancelled terms
+SA07,trade_block.support,,,,,quote.opposition,Stop a restricted transaction at quotation
+SA08,catalog_stop,,,,,quote.opposition,Honor a withdrawal of the item from sale
+SA09,quote.support order_accepted,,,,,sale.support,Qualify an accepted order against a supported quote
+SA10,quote.opposition order_accepted,,,,,sale.opposition,Carry objections into the accepted order
+SA11,order_cancelled,,,,,sale.opposition,Record cancellation of an individual order
+SA12,case_pack,5000,8000,,,volume_band.support,Qualify a full case in the middle price band
+SA13,pallet_pack,8000,,,,volume_band.support,Require pallet volume in the upper price band
+SA14,quote.support volume_band.support,,,,,discount.support,Offer a volume concession on a qualified quote
+SA15,quote.support promotion.support,,,,,discount.support,Offer a separately authorized promotion on a qualified quote
+SA16,margin_block.support,,,,,discount.opposition,Respect the Finance objection to a concession
+SA17,quote.opposition,,,,,discount.opposition,Carry quote objections into concessions
+SA18,fixed_price,,,,,discount.opposition,Protect a negotiated fixed price from further discounts

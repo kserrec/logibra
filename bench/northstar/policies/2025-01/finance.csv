@@ -1,0 +1,17 @@
+id,requires,min_cents,before_cents,from_day,before_day,conclusion,requirement
+FI01,account_current,,,,,credit.support,Clear accounts reported current
+FI02,credit_waiver.support,,,,,credit.support,Accept an authorized waiver for this order
+FI03,overdue_balance,,,,,credit.opposition,Flag an unpaid past due balance
+FI04,credit_frozen,,,,,credit.opposition,Honor a freeze on new credit
+FI05,limit_exceeded,,,,,credit.opposition,Retain a credit limit objection even with a waiver
+FI06,sale.support credit.support,,,,,payment.support,Approve invoicing a qualifying sale on cleared credit
+FI07,credit.opposition,,,,,payment.opposition,Propagate all objections to credit
+FI08,sale.opposition,,,,,payment.opposition,Block invoicing on an opposed sale
+FI09,manual_hold,,,,,payment.opposition,Apply an order-specific payment hold
+FI10,settlement_reversed,,,,,payment.opposition,Stop release after a settlement reversal
+FI11,invoice_disputed,,,,,payment.opposition,Stop release during a billing dispute
+FI12,below_margin,,,,,margin_block.support,Report a breach of the gross margin floor
+FI13,discount_fund_empty,,,,,margin_block.support,Report an exhausted concession budget
+FI14,restock_budget,,,,,funding.support,Use ordinary replenishment funds
+FI15,reserve_release.support,,,,,funding.support,Accept a specific release of contingency funds
+FI16,purchasing_freeze,,,,,funding.opposition,Retain a purchasing freeze despite an available balance

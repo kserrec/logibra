@@ -1,7 +1,22 @@
-; Offline reference answers only. No candidate engine or optional package.
+; Offline reference answers and authored policy checks. No candidate engines.
+(rule
+ (alias policies)
+ (deps policy_map.py test_policy_map.py
+       fixtures/order_1042.json fixtures/order_1042_expected.json
+       policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv)
+ (action
+  (progn
+   (with-stdout-to dependencies.actual
+    (run python3 -ESB policy_map.py))
+   (diff policies/2025-01/dependencies.csv dependencies.actual)
+   (run python3 -ESB test_policy_map.py))))
+
 (rule
  (alias verify)
- (deps dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
+ (deps (alias policies) dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn
    (with-stdout-to dispatch.actual

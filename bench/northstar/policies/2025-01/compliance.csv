@@ -1,0 +1,14 @@
+id,requires,min_cents,before_cents,from_day,before_day,conclusion,requirement
+CO01,insurance_confirmed,,,,,coverage.support,Accept a positive insurer report for this load
+CO02,bond_verified,,,,,coverage.support,Allow a verified freight bond as separate cover
+CO03,insurance_adverse,,,,,coverage.opposition,Retain an adverse insurer report independently of coverage
+CO04,policy_expired,,,,,coverage.opposition,Flag a lapse in insurance
+CO05,restricted_buyer,,,,,trade_block.support,Stop trade with a restricted buyer
+CO06,restricted_item,,,,,trade_block.support,Stop trade in a restricted item
+CO07,recall_notice,,,,,trade_block.support,Stop trade in a recalled batch
+CO08,export_stop,,,,,destination_block.support,Flag a shipment-specific export stop
+CO09,address_rejected,,,,,destination_block.support,Reject a destination that failed address checks
+CO10,route_embargo,,,,,destination_block.support,Honor an embargo on the destination route
+CO11,supplier_audit_passed,,,,,certificate.support,Recognize a passed supplier audit
+CO12,certificate_expired,,,,,certificate.opposition,Flag expired supplier certification
+CO13,audit_withdrawn,,,,,certificate.opposition,Retain withdrawal of a previously favorable audit

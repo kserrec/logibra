@@ -1,0 +1,21 @@
+id,requires,min_cents,before_cents,from_day,before_day,conclusion,requirement
+SH01,stock_reserved,,,,,allocated.support,Use stock reserved for this order
+SH02,crossdock_reserved arrival_confirmed,,,,,allocated.support,Count a cross-dock reservation only after arrival confirmation
+SH03,stock_mismatch,,,,,allocated.opposition,Dispute an allocation after an inventory discrepancy
+SH04,mainland_route,,,,,serviceable.support,Offer service on an ordinary mainland route
+SH05,island_route island_authority.support,,,,,serviceable.support,Accept an authorized island route
+SH06,destination_block.support,,,,,serviceable.opposition,Respect restrictions on the destination
+SH07,carrier_stop,,,,,serviceable.opposition,Respect a carrier suspension for the lane
+SH08,sale.support serviceable.support,5000,,,,free_shipping.support,Waive freight on qualifying orders from 5000 cents
+SH09,sale.support serviceable.support freight_waiver.support,,,,,free_shipping.support,Accept a freight exception on an eligible route
+SH10,serviceable.opposition,,,,,free_shipping.opposition,Do not promise free delivery on an opposed route
+SH11,sale.opposition,,,,,free_shipping.opposition,Carry sale objections into the freight offer
+SH12,special_handling,,,,,free_shipping.opposition,Exclude loads requiring a handling surcharge
+SH13,payment.support allocated.support serviceable.support coverage.support,,,,,dispatch.support,Expedite only with invoicing approval and insured allocated stock on a served route
+SH14,payment.opposition,,,,,dispatch.opposition,Carry payment holds and disputes into release
+SH15,allocated.opposition,,,,,dispatch.opposition,Stop dispatch on a disputed allocation
+SH16,serviceable.opposition,,,,,dispatch.opposition,Stop dispatch on a disputed route
+SH17,coverage.opposition,,,,,dispatch.opposition,Stop dispatch on adverse insurance evidence
+SH18,express_cutoff_missed,,,,,dispatch.opposition,Decline expedited service after the carrier cutoff
+SH19,sale.support below_reorder_point,,,,,restock_need.support,Replace stock when an accepted sale draws down safety stock
+SH20,sale.support backorder,,,,,restock_need.support,Request replenishment for the outstanding part of a qualifying sale

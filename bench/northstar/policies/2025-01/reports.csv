@@ -1,0 +1,72 @@
+report,owner,meaning
+signed_contract,Sales,The buyer signed individual terms
+buyer_verified,Sales,The account belongs to this buyer
+framework_calloff,Sales,The buyer ordered under a framework agreement
+contract_cancelled,Sales,The terms office reported cancellation
+listed_item,Sales,The requested item appears on the contract list
+substitute_accepted,Sales,The buyer agreed to the listed substitute
+catalog_stop,Sales,The catalog team withdrew the item from sale
+order_accepted,Sales,The buyer accepted the quote
+order_cancelled,Sales,The buyer reported cancelling the order
+case_pack,Sales,The quantity qualifies as a full case
+pallet_pack,Sales,The quantity qualifies as a pallet
+fixed_price,Sales,The negotiated price prohibits another reduction
+account_current,Finance,The ledger reports the account current
+overdue_balance,Finance,Collections reports a past due balance
+credit_frozen,Finance,The credit desk froze further borrowing
+limit_exceeded,Finance,The proposed invoice exceeds the credit limit
+manual_hold,Finance,The controller placed this invoice on hold
+settlement_reversed,Finance,The bank reversed a settlement
+invoice_disputed,Finance,The buyer disputes the invoice
+below_margin,Finance,The proposed concession breaches the margin floor
+discount_fund_empty,Finance,The concession fund is exhausted
+restock_budget,Finance,Ordinary replenishment funds are available
+purchasing_freeze,Finance,New purchasing is frozen
+stock_reserved,Shipping,The warehouse reserved the ordered units
+crossdock_reserved,Shipping,The transfer desk reserved an inbound consignment
+arrival_confirmed,Shipping,Receiving confirmed the consignment arrived
+stock_mismatch,Shipping,A physical count disagrees with the reservation
+mainland_route,Shipping,The carrier offers a mainland route
+island_route,Shipping,The carrier offers an island route
+carrier_stop,Shipping,The carrier suspended the route
+special_handling,Shipping,The consignment requires a surcharge
+express_cutoff_missed,Shipping,The express booking window has closed
+below_reorder_point,Shipping,The reservation takes stock below its reorder point
+backorder,Shipping,A balance remains on backorder
+supplier_listed,Procurement,The proposed supplier appears on the roster
+supplier_suspended,Procurement,Procurement suspended the supplier
+standing_mandate,Procurement,The item is covered by a standing buying mandate
+mandate_revoked,Procurement,An authority revocation applies to this purchase
+purchase_outstanding,Procurement,A previous order covers this shortfall
+request_cancelled,Procurement,The warehouse cancelled the stock request
+insurance_confirmed,Compliance,The carrier insurer confirmed coverage
+bond_verified,Compliance,The freight bond covers the load
+insurance_adverse,Compliance,The insurer reported an exclusion
+policy_expired,Compliance,The insurance term lapsed
+restricted_buyer,Compliance,The buyer appears on the internal restriction list
+restricted_item,Compliance,The item is restricted from sale
+recall_notice,Compliance,A recall covers the batch
+export_stop,Compliance,The review desk placed an export stop
+address_rejected,Compliance,The destination failed address checks
+route_embargo,Compliance,The route is subject to an embargo
+supplier_audit_passed,Compliance,The supplier passed certification
+certificate_expired,Compliance,The supplier certificate expired
+audit_withdrawn,Compliance,The auditor withdrew a favorable report
+waiver_signed,Management,A manager signed a credit waiver
+waiver_scoped,Management,The credit waiver identifies this order
+director_credit,Management,A director signed the large-order credit waiver
+promotion_code,Management,The order carries the winter campaign code
+campaign_approved,Management,Management authorized the winter campaign
+director_promotion,Management,A director authorized an individual promotion
+carrier_contract,Management,A carrier agreement covers island delivery
+island_approved,Management,Management authorized delivery to this island
+freight_signed,Management,A manager signed a freight exception
+freight_scoped,Management,The freight exception identifies this order
+reserve_signed,Management,Management signed a contingency release
+reserve_scoped,Management,The release identifies the proposed purchase
+emergency_declared,Management,Management declared a shortage
+emergency_supplier_signed,Management,A director named this emergency supplier
+buyer_delegated,Management,The employee has a buying delegation
+request_signed,Management,The delegated employee signed the request
+director_purchase,Management,A director countersigned the purchase
+review_requested,Management,A department requested management review

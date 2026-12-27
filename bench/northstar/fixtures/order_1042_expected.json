@@ -1,0 +1,21 @@
+{
+  "version": "2025-01",
+  "order": "NS-1042",
+  "rows": [
+    "SA01", "SA04", "SA09", "SA12", "SA14", "SA15",
+    "FI01", "FI02", "FI06", "FI09", "FI15",
+    "SH01", "SH04", "SH08", "SH13", "SH14", "SH19",
+    "PR01", "PR05", "PR06", "PR08", "PR11",
+    "CO01", "CO11",
+    "MA01", "MA03", "MA07", "MA09", "MA13", "MA15"
+  ],
+  "states": {
+    "quote": "support-only",
+    "discount": "support-only",
+    "payment": "both",
+    "free_shipping": "support-only",
+    "dispatch": "both",
+    "replenishment": "support-only",
+    "escalation": "support-only"
+  }
+}

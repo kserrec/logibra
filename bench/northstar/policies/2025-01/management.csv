@@ -1,0 +1,18 @@
+id,requires,min_cents,before_cents,from_day,before_day,conclusion,requirement
+MA01,waiver_signed waiver_scoped,,7501,2025-01-01,2025-01-21,credit_waiver.support,Accept the temporary manager waiver through 7500 cents for its named order
+MA02,director_credit waiver_scoped,7501,,,,credit_waiver.support,Require a director waiver on larger orders
+MA03,promotion_code campaign_approved,,,2025-01-10,2025-01-25,promotion.support,Honor the approved winter campaign code during its offer window
+MA04,director_promotion,,,,,promotion.support,Honor an individual promotion authorized by a director
+MA05,carrier_contract island_approved,,,,,island_authority.support,Require carrier terms and permission for island service
+MA06,freight_signed freight_scoped,,5000,,,freight_waiver.support,Allow an order-specific freight waiver below the normal threshold
+MA07,reserve_signed reserve_scoped,,,,,reserve_release.support,Release contingency funds for the named purchase only
+MA08,emergency_declared emergency_supplier_signed,,,,,emergency_source.support,Name a backup supplier during an approved shortage
+MA09,buyer_delegated request_signed,,9001,2025-01-01,2025-01-26,delegated_purchase.support,Recognize a delegated buyer through 9000 cents during the temporary appointment
+MA10,buyer_delegated director_purchase,9001,,,,delegated_purchase.support,Require director countersignature above the delegated cap
+MA11,quote.support quote.opposition,,,,,escalation.support,Refer a disputed quote to management
+MA12,discount.support discount.opposition,,,,,escalation.support,Refer a disputed concession to management
+MA13,payment.support payment.opposition,,,,,escalation.support,Refer disputed invoicing to management
+MA14,free_shipping.support free_shipping.opposition,,,,,escalation.support,Refer a disputed freight promise to management
+MA15,dispatch.support dispatch.opposition,,,,,escalation.support,Refer a disputed release to management
+MA16,replenishment.support replenishment.opposition,,,,,escalation.support,Refer a disputed purchase to management
+MA17,review_requested,,,,,escalation.support,Honor an explicit request for review even without conflicting reports
