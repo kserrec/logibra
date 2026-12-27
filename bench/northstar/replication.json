@@ -1,0 +1,2301 @@
+{
+  "breach_replay_changes": {
+    "confirmation": [
+      {
+        "family": "threshold",
+        "id": "ns-7250504004ffcf38",
+        "original": 0,
+        "repeat": 1
+      },
+      {
+        "family": "objection",
+        "id": "ns-75f6862935e08cb7",
+        "original": 0,
+        "repeat": 1
+      },
+      {
+        "family": "approval",
+        "id": "ns-b354b14f2df569e7",
+        "original": 0,
+        "repeat": 1
+      },
+      {
+        "family": "restriction",
+        "id": "ns-e31b99e20871ad7c",
+        "original": 0,
+        "repeat": 1
+      }
+    ],
+    "heldout": [
+      {
+        "family": "approval",
+        "id": "ns-13cd256a64eb6078",
+        "original": 0,
+        "repeat": 1
+      },
+      {
+        "family": "rewrite",
+        "id": "ns-15105f2e95aa607a",
+        "original": 0,
+        "repeat": 1
+      },
+      {
+        "family": "threshold",
+        "id": "ns-5f65e354ad8e71ee",
+        "original": 0,
+        "repeat": 1
+      },
+      {
+        "family": "objection",
+        "id": "ns-d6720ec43f738064",
+        "original": 0,
+        "repeat": 1
+      }
+    ]
+  },
+  "diagnostics": {
+    "activation_reviews": {
+      "logibra": {
+        "assigned": 128,
+        "checked": 128
+      },
+      "python": {
+        "assigned": 128,
+        "checked": 128
+      },
+      "zen-both": {
+        "assigned": 128,
+        "checked": 128
+      },
+      "zen-logibra": {
+        "assigned": 128,
+        "checked": 128
+      },
+      "zen-python": {
+        "assigned": 128,
+        "checked": 128
+      }
+    },
+    "dispatch_support": {
+      "cited": {
+        "extra": 0,
+        "invalid": 0,
+        "match": 1496,
+        "missed": 40,
+        "recovered": 168,
+        "wrong_presence": 0
+      },
+      "full": {
+        "extra": 0,
+        "invalid": 0,
+        "match": 1536,
+        "missed": 0,
+        "recovered": 208,
+        "wrong_presence": 0
+      },
+      "one": {
+        "extra": 0,
+        "invalid": 0,
+        "match": 1480,
+        "missed": 64,
+        "recovered": 144,
+        "wrong_presence": 0
+      },
+      "reference": {
+        "absent": 1392,
+        "multiple": 56,
+        "present": 144,
+        "reasons": 208,
+        "targets": 1536
+      }
+    },
+    "dispatch_withdrawals": {
+      "cited": {
+        "affected": 40,
+        "exact": 104,
+        "extra": 48,
+        "ineffective": 48,
+        "omitted": 48,
+        "present": 144,
+        "proposed": 592
+      },
+      "full": {
+        "affected": 0,
+        "exact": 144,
+        "extra": 0,
+        "ineffective": 0,
+        "omitted": 0,
+        "present": 144,
+        "proposed": 592
+      },
+      "one": {
+        "affected": 56,
+        "exact": 88,
+        "extra": 64,
+        "ineffective": 64,
+        "omitted": 64,
+        "present": 144,
+        "proposed": 592
+      }
+    },
+    "graphs_common": 27,
+    "history": {
+      "calendar_calls": 39,
+      "calendar_checks": 39,
+      "control_calls": 78,
+      "date_only_changes": 1,
+      "history_calls": 352,
+      "row_matches": 16964
+    },
+    "hybrid_stops": [],
+    "lines_added": {
+      "assignments": {
+        "maintenance_cases.py": 74
+      },
+      "collection_and_replay": {
+        "collect_maintenance.py": 82,
+        "maintenance_replay.py": 49
+      },
+      "grading": {
+        "grade_maintenance.py": 231
+      },
+      "policy": {
+        "maintenance/pilot.csv": 3
+      },
+      "reference": {
+        "maintenance_reference.py": 42
+      },
+      "shared_source_loader": {
+        "maintenance_policy.py": 21
+      },
+      "tests": {
+        "test_maintenance.py": 89,
+        "test_maintenance_records.py": 79
+      }
+    },
+    "maintenance_changes": {
+      "changed_applications": 96,
+      "changed_edits": 84,
+      "changed_reversals": 55,
+      "first_applications": 44,
+      "first_edits": 36,
+      "first_identical": 512,
+      "first_permission": 5,
+      "first_reasons": 36,
+      "first_sign": 7,
+      "gained": 5,
+      "lost": 0,
+      "lost_support": 0,
+      "new_support": 12,
+      "opposition_changes": 0,
+      "reasons_only": 36,
+      "same_review": 556
+    },
+    "maintenance_stale": "complete",
+    "minimal_scale": {
+      "minimal-python": {
+        "assigned": 10,
+        "states": {
+          "cold": {
+            "complete": 10
+          },
+          "warm": {
+            "complete": 10
+          },
+          "warmup": {
+            "complete": 10
+          }
+        },
+        "stops": {}
+      },
+      "minimal-zen": {
+        "assigned": 10,
+        "states": {
+          "cold": {
+            "complete": 10
+          },
+          "warm": {
+            "complete": 10
+          },
+          "warmup": {
+            "complete": 10
+          }
+        },
+        "stops": {}
+      }
+    },
+    "prior_challenges": {
+      "logibra": {
+        "assigned": 9,
+        "correct": 9
+      },
+      "python": {
+        "assigned": 9,
+        "correct": 9
+      },
+      "zen-python": {
+        "assigned": 9,
+        "correct": 9
+      }
+    },
+    "shipping": {
+      "ship-0": {
+        "gained": 0,
+        "lost": 5001,
+        "orders": 80008,
+        "permitted": 15003
+      },
+      "ship-1": {
+        "gained": 10000,
+        "lost": 5001,
+        "orders": 80008,
+        "permitted": 25003
+      },
+      "ship-original": {
+        "gained": 0,
+        "lost": 0,
+        "orders": 80008,
+        "permitted": 20004
+      }
+    }
+  },
+  "external_counts": {
+    "logibra": {
+      "after_update": {
+        "assigned": 1,
+        "correct": 1
+      },
+      "challenge": {
+        "assigned": 9,
+        "correct": 9
+      },
+      "control": {
+        "assigned": 9,
+        "correct": 9
+      },
+      "controls": {
+        "assigned": 256,
+        "correct": 256
+      },
+      "dispatch": {
+        "assigned": 1536,
+        "correct": 1536
+      },
+      "review": {
+        "assigned": 384,
+        "correct": 384
+      }
+    },
+    "python": {
+      "after_update": {
+        "assigned": 1,
+        "correct": 1
+      },
+      "challenge": {
+        "assigned": 9,
+        "correct": 9
+      },
+      "control": {
+        "assigned": 9,
+        "correct": 9
+      },
+      "controls": {
+        "assigned": 256,
+        "correct": 256
+      },
+      "dispatch": {
+        "assigned": 1536,
+        "correct": 1536
+      },
+      "review": {
+        "assigned": 384,
+        "correct": 384
+      }
+    },
+    "zen-python": {
+      "after_update": {
+        "assigned": 1,
+        "correct": 1
+      },
+      "challenge": {
+        "assigned": 9,
+        "correct": 9
+      },
+      "control": {
+        "assigned": 9,
+        "correct": 9
+      },
+      "controls": {
+        "assigned": 256,
+        "correct": 256
+      },
+      "dispatch": {
+        "assigned": 1536,
+        "correct": 1536
+      },
+      "review": {
+        "assigned": 384,
+        "correct": 384
+      }
+    }
+  },
+  "grade_sha256": {
+    "alternatives": "9c1efcf8656f1bacb0fe7f283e2b7b05d57333eda4f348b3a7a0c959f3737a7d",
+    "baseline": "b570ebf6a3caa61143104bca6b02881f3d431cc8b18354d8a7150794d35c13c8",
+    "challenge": "aa1f5e92e39155f142d001bb254a6c0d7edda01f51693f25622f39cf3fbf825d",
+    "controls": "72d3c0a5e08dcd64ff5ec620341215cf3d4dabed1f8312c5099ffe1b2f17ab84",
+    "discovery-confirmation": "03b77cc72fa23dc3c65c5f5ae6bde679cfd9e4ea1f3194fea9d48dc8c66f68da",
+    "discovery-heldout": "a75d32ae6a14cfaddfcf0a4c08dae3751a0b2de0570dc120670d1a2d1c604031",
+    "edits": "325310b22a35b978bb4f8cb70194b678dab0f3ae489b751008e503dab9015c6c",
+    "external": "549a04298ac6b5b5ad68b4994be0f9e8b542cbf171e9efa10c06b75306c5772c",
+    "graphs": "ee6f360d191853cd7bc004c5cdf167812d05eea04971af6fad5469165302cf0f",
+    "history": "1f32607722b748c1c44a747a1c1aed88968cc6b681274e0b34a02fce6a6c742e",
+    "hybrid": "6708c8175c1269dce0e95b9f3ff8f619fd1a5caf5f1595ac3b0808470ed7e479",
+    "logibra": "b652bf383680dd191db71c6216e7f904f94217361c56e475b1030e1c9b4ebde5",
+    "maintenance": "4fbac37631570498e114da4c1739728027f0d30192338953fa6f61e3161b0e21",
+    "reasons": "fbbf1841c8a243b17f73f23d78a0aff89c771364d25cec5517bdfbdd77dd0269",
+    "review-confirmation": "d00f9d9ba03f60ac0326dd1b324269a0736ad6b1f25cb7a7e624d649543705f9",
+    "review-heldout": "b1cf3a7bb7c59d8a1b5e356c006bc16083000a4336b6c081e0df07dbc5cd3ccf",
+    "symbolic": "92973bbc340017c1b54bf950ae7201f3711032ab6944947d9fca2819d2b11da0",
+    "timing": "b2064a5f569d3495be1635a04469212bc7cb69d794a31a85fc534ed296e66cd6",
+    "zen": "6a96a6dc489961774624bac2a1260c1b4a2d958d4419813e3cafaee56b58b789"
+  },
+  "original": "558f5537887d5e3acd0ad838150e2f374bace42e",
+  "original_decisions": {
+    "discount": "withheld",
+    "dispatch": "withheld",
+    "replenishment": "withheld"
+  },
+  "outcome_changes": {
+    "discovery-confirmation": [
+      {
+        "id": "ns-43ac94522f9573db",
+        "method": "logibra",
+        "original": {
+          "counts": {
+            "compliant": 1,
+            "correct": 0,
+            "correct_complete": 0,
+            "detected": 0,
+            "false_alarms": 0,
+            "false_preservation": 0,
+            "inconclusive": 1,
+            "inconclusive_compliant": 1,
+            "incorrect": 0,
+            "invalid_witnesses": 0,
+            "misses": 0,
+            "partial_detections": 0,
+            "preserved": 0,
+            "proposed": 2,
+            "valid": 2,
+            "violating": 0
+          },
+          "status": "timeout"
+        },
+        "repeat": {
+          "counts": {
+            "compliant": 1,
+            "correct": 1,
+            "correct_complete": 1,
+            "detected": 0,
+            "false_alarms": 0,
+            "false_preservation": 0,
+            "inconclusive": 0,
+            "inconclusive_compliant": 0,
+            "incorrect": 0,
+            "invalid_witnesses": 0,
+            "misses": 0,
+            "partial_detections": 0,
+            "preserved": 1,
+            "proposed": 2,
+            "valid": 2,
+            "violating": 0
+          },
+          "status": "complete"
+        }
+      }
+    ],
+    "discovery-heldout": [
+      {
+        "id": "ns-0730415e6faceed9",
+        "method": "logibra",
+        "original": {
+          "counts": {
+            "compliant": 1,
+            "correct": 0,
+            "correct_complete": 0,
+            "detected": 0,
+            "false_alarms": 0,
+            "false_preservation": 0,
+            "inconclusive": 1,
+            "inconclusive_compliant": 1,
+            "incorrect": 0,
+            "invalid_witnesses": 0,
+            "misses": 0,
+            "partial_detections": 0,
+            "preserved": 0,
+            "proposed": 2,
+            "valid": 2,
+            "violating": 0
+          },
+          "status": "timeout"
+        },
+        "repeat": {
+          "counts": {
+            "compliant": 1,
+            "correct": 1,
+            "correct_complete": 1,
+            "detected": 0,
+            "false_alarms": 0,
+            "false_preservation": 0,
+            "inconclusive": 0,
+            "inconclusive_compliant": 0,
+            "incorrect": 0,
+            "invalid_witnesses": 0,
+            "misses": 0,
+            "partial_detections": 0,
+            "preserved": 1,
+            "proposed": 2,
+            "valid": 2,
+            "violating": 0
+          },
+          "status": "complete"
+        }
+      },
+      {
+        "id": "ns-c95d1e211392fb09",
+        "method": "logibra",
+        "original": {
+          "counts": {
+            "compliant": 0,
+            "correct": 1,
+            "correct_complete": 0,
+            "detected": 1,
+            "false_alarms": 0,
+            "false_preservation": 0,
+            "inconclusive": 0,
+            "inconclusive_compliant": 0,
+            "incorrect": 0,
+            "invalid_witnesses": 0,
+            "misses": 0,
+            "partial_detections": 1,
+            "preserved": 0,
+            "proposed": 3,
+            "valid": 3,
+            "violating": 1
+          },
+          "status": "timeout"
+        },
+        "repeat": {
+          "counts": {
+            "compliant": 0,
+            "correct": 1,
+            "correct_complete": 1,
+            "detected": 1,
+            "false_alarms": 0,
+            "false_preservation": 0,
+            "inconclusive": 0,
+            "inconclusive_compliant": 0,
+            "incorrect": 0,
+            "invalid_witnesses": 0,
+            "misses": 0,
+            "partial_detections": 0,
+            "preserved": 0,
+            "proposed": 3,
+            "valid": 3,
+            "violating": 1
+          },
+          "status": "complete"
+        }
+      }
+    ],
+    "maintenance": [],
+    "review-confirmation": [],
+    "review-heldout": []
+  },
+  "paired_decisions": {
+    "discount": {
+      "decision": "withheld",
+      "fresh_and_original_eligible": [
+        true,
+        true
+      ]
+    },
+    "dispatch": {
+      "decision": "withheld",
+      "fresh_and_original_eligible": [
+        true,
+        true
+      ]
+    },
+    "replenishment": {
+      "decision": "withheld",
+      "fresh_and_original_eligible": [
+        true,
+        true
+      ]
+    }
+  },
+  "recorded": {
+    "environments": [
+      "replication/alternatives/environment.json",
+      "replication/challenge/controls/environment.json",
+      "replication/challenge/discovery/environment.json",
+      "replication/challenge/review/environment.json",
+      "replication/edits/environment.json",
+      "replication/external/environment.json",
+      "replication/graphs/environment.json",
+      "replication/history/environment.json",
+      "replication/hybrid/environment.json",
+      "replication/logibra/environment.json",
+      "replication/maintenance/reference-review/reserved/environment.json",
+      "replication/maintenance/review/reserved/environment.json",
+      "replication/python/environment.json",
+      "replication/reserved/discovery/confirmation/environment.json",
+      "replication/reserved/discovery/heldout/environment.json",
+      "replication/reserved/reference-discovery/confirmation/environment.json",
+      "replication/reserved/reference-discovery/heldout/environment.json",
+      "replication/reserved/reference-review/confirmation/environment.json",
+      "replication/reserved/reference-review/heldout/environment.json",
+      "replication/reserved/review/confirmation/environment.json",
+      "replication/reserved/review/heldout/environment.json",
+      "replication/symbolic/environment.json",
+      "replication/timing/environment.json",
+      "replication/zen/environment.json"
+    ],
+    "files": 1100,
+    "sha256": "674854ab96298cfbc18e76e62b01d53dde82af9d01ccdab782fa9ae6d74098ca"
+  },
+  "revisions": {
+    "archive": "4bfcac6cde3a9a343995ab271319ee35a2187986",
+    "compiler": "631163e83052d3238acaf9b11c6273553bd9491b",
+    "development": "522d0e6b1317aca3f50d9ab889c14e81c6ecafa3",
+    "implementations": "136902c1792679f455734e4c8e71b93bc541268a",
+    "maintenance_brief": "9105340547148a43c2395d4af61894f237642edb",
+    "maintenance_runner": "c4ecf0ce521381307b2dd33673872bbd661cb0dc",
+    "timer": "5eaf43442ead6ca2b1bc47e79691e3b2802d4dcd"
+  },
+  "schema": "northstar-repeat-1",
+  "tasks": {
+    "discovery/confirmation": {
+      "assigned_per_method": 32,
+      "groups": 8,
+      "methods": {
+        "examples": {
+          "assigned": 32,
+          "attempted": 32,
+          "children": 64,
+          "complete": 32,
+          "compliant": 16,
+          "correct": 1,
+          "correct_complete": 1,
+          "detected": 1,
+          "elapsed_ns": 7412156387,
+          "evidence_bytes": 1433223,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 31,
+          "inconclusive_compliant": 16,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 15,
+          "missing_tool": 0,
+          "orders_checked": 256,
+          "partial": 0,
+          "partial_detections": 0,
+          "preserved": 0,
+          "process_failure": 0,
+          "proposed": 15,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7927251,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 15,
+          "violating": 16,
+          "work_refusal": 0
+        },
+        "logibra": {
+          "assigned": 32,
+          "attempted": 32,
+          "breach_replayed_in_time": 16,
+          "calls": 36864,
+          "children": 128,
+          "complete": 1,
+          "compliant": 16,
+          "correct": 17,
+          "correct_complete": 1,
+          "detected": 16,
+          "elapsed_ns": 383924836686,
+          "evidence_bytes": 41943572,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 15,
+          "inconclusive_compliant": 15,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 0,
+          "missing_tool": 0,
+          "offline_witness_replays": 146,
+          "orders_checked": 18432,
+          "partial": 31,
+          "partial_detections": 16,
+          "preserved": 1,
+          "process_failure": 0,
+          "proposed": 73,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7927219,
+          "timed_replays": 29490,
+          "timeout": 31,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 73,
+          "violating": 16,
+          "wire_bytes": 2509489893,
+          "work": 22758189984,
+          "work_refusal": 0
+        },
+        "property": {
+          "assigned": 32,
+          "attempted": 32,
+          "children": 64,
+          "complete": 32,
+          "compliant": 16,
+          "correct": 12,
+          "correct_complete": 12,
+          "detected": 12,
+          "elapsed_ns": 30489106420,
+          "evidence_bytes": 3643591,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 20,
+          "inconclusive_compliant": 16,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 4,
+          "missing_tool": 0,
+          "orders_checked": 2048,
+          "partial": 0,
+          "partial_detections": 0,
+          "preserved": 0,
+          "process_failure": 0,
+          "proposed": 57,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7927251,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 57,
+          "violating": 16,
+          "work_refusal": 0
+        },
+        "python": {
+          "assigned": 32,
+          "attempted": 32,
+          "children": 64,
+          "complete": 32,
+          "compliant": 16,
+          "correct": 32,
+          "correct_complete": 32,
+          "detected": 16,
+          "elapsed_ns": 12762907441,
+          "evidence_bytes": 10385595,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 0,
+          "inconclusive_compliant": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 0,
+          "missing_tool": 0,
+          "orders_checked": 18432,
+          "partial": 0,
+          "partial_detections": 0,
+          "preserved": 16,
+          "process_failure": 0,
+          "proposed": 73,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7927187,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 73,
+          "violating": 16,
+          "work_refusal": 0
+        },
+        "z3": {
+          "assigned": 32,
+          "attempted": 32,
+          "children": 64,
+          "complete": 32,
+          "compliant": 16,
+          "correct": 32,
+          "correct_complete": 32,
+          "detected": 16,
+          "elapsed_ns": 31301327636,
+          "evidence_bytes": 8749274,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 0,
+          "inconclusive_compliant": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 0,
+          "missing_tool": 0,
+          "models": 270,
+          "partial": 0,
+          "partial_detections": 0,
+          "preserved": 16,
+          "process_failure": 0,
+          "proposed": 123,
+          "queries": 448,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7927059,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 123,
+          "violating": 16,
+          "work_refusal": 0
+        }
+      },
+      "role": "secondary",
+      "unit": "contract",
+      "units_per_group": 4
+    },
+    "discovery/development": {
+      "assigned_per_method": 16,
+      "groups": 8,
+      "methods": {
+        "examples": {
+          "assigned": 16,
+          "compliant": 8,
+          "detected": 1,
+          "inconclusive": 15,
+          "misses": 7,
+          "partial_detections": 0,
+          "preserved": 0,
+          "states": {
+            "complete": 16
+          },
+          "violating": 8
+        },
+        "logibra": {
+          "assigned": 16,
+          "compliant": 8,
+          "detected": 8,
+          "inconclusive": 7,
+          "misses": 0,
+          "partial_detections": 7,
+          "preserved": 1,
+          "states": {
+            "complete": 2,
+            "timeout": 14
+          },
+          "violating": 8
+        },
+        "property": {
+          "assigned": 16,
+          "compliant": 8,
+          "detected": 6,
+          "inconclusive": 10,
+          "misses": 2,
+          "partial_detections": 0,
+          "preserved": 0,
+          "states": {
+            "complete": 16
+          },
+          "violating": 8
+        },
+        "python": {
+          "assigned": 16,
+          "compliant": 8,
+          "detected": 8,
+          "inconclusive": 0,
+          "misses": 0,
+          "partial_detections": 0,
+          "preserved": 8,
+          "states": {
+            "complete": 16
+          },
+          "violating": 8
+        },
+        "z3": {
+          "assigned": 16,
+          "compliant": 8,
+          "detected": 8,
+          "inconclusive": 0,
+          "misses": 0,
+          "partial_detections": 0,
+          "preserved": 8,
+          "states": {
+            "complete": 16
+          },
+          "violating": 8
+        }
+      },
+      "role": "rehearsal",
+      "unit": "contract",
+      "units_per_group": 2
+    },
+    "discovery/heldout": {
+      "assigned_per_method": 32,
+      "groups": 8,
+      "methods": {
+        "examples": {
+          "assigned": 32,
+          "attempted": 32,
+          "children": 64,
+          "complete": 32,
+          "compliant": 16,
+          "correct": 2,
+          "correct_complete": 2,
+          "detected": 2,
+          "elapsed_ns": 7677767267,
+          "evidence_bytes": 2569366,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 30,
+          "inconclusive_compliant": 16,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 14,
+          "missing_tool": 0,
+          "orders_checked": 256,
+          "partial": 0,
+          "partial_detections": 0,
+          "preserved": 0,
+          "process_failure": 0,
+          "proposed": 30,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7627612,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 30,
+          "violating": 16,
+          "work_refusal": 0
+        },
+        "logibra": {
+          "assigned": 32,
+          "attempted": 32,
+          "breach_replayed_in_time": 16,
+          "calls": 36864,
+          "children": 128,
+          "complete": 2,
+          "compliant": 16,
+          "correct": 17,
+          "correct_complete": 2,
+          "detected": 16,
+          "elapsed_ns": 383952185808,
+          "evidence_bytes": 41494320,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 15,
+          "inconclusive_compliant": 15,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 0,
+          "missing_tool": 0,
+          "offline_witness_replays": 152,
+          "orders_checked": 18432,
+          "partial": 30,
+          "partial_detections": 15,
+          "preserved": 1,
+          "process_failure": 0,
+          "proposed": 76,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7627580,
+          "timed_replays": 28966,
+          "timeout": 30,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 76,
+          "violating": 16,
+          "wire_bytes": 2495276070,
+          "work": 22179772536,
+          "work_refusal": 0
+        },
+        "property": {
+          "assigned": 32,
+          "attempted": 32,
+          "children": 64,
+          "complete": 32,
+          "compliant": 16,
+          "correct": 11,
+          "correct_complete": 11,
+          "detected": 11,
+          "elapsed_ns": 31112568026,
+          "evidence_bytes": 3870282,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 21,
+          "inconclusive_compliant": 16,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 5,
+          "missing_tool": 0,
+          "orders_checked": 2048,
+          "partial": 0,
+          "partial_detections": 0,
+          "preserved": 0,
+          "process_failure": 0,
+          "proposed": 67,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7627612,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 67,
+          "violating": 16,
+          "work_refusal": 0
+        },
+        "python": {
+          "assigned": 32,
+          "attempted": 32,
+          "children": 64,
+          "complete": 32,
+          "compliant": 16,
+          "correct": 32,
+          "correct_complete": 32,
+          "detected": 16,
+          "elapsed_ns": 12883514334,
+          "evidence_bytes": 10237900,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 0,
+          "inconclusive_compliant": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 0,
+          "missing_tool": 0,
+          "orders_checked": 18432,
+          "partial": 0,
+          "partial_detections": 0,
+          "preserved": 16,
+          "process_failure": 0,
+          "proposed": 76,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7627548,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 76,
+          "violating": 16,
+          "work_refusal": 0
+        },
+        "z3": {
+          "assigned": 32,
+          "attempted": 32,
+          "children": 64,
+          "complete": 32,
+          "compliant": 16,
+          "correct": 32,
+          "correct_complete": 32,
+          "detected": 16,
+          "elapsed_ns": 31133987597,
+          "evidence_bytes": 8103287,
+          "false_alarms": 0,
+          "false_preservation": 0,
+          "incomplete": 0,
+          "inconclusive": 0,
+          "inconclusive_compliant": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "invalid_witnesses": 0,
+          "memory_limit": 0,
+          "misses": 0,
+          "missing_tool": 0,
+          "models": 270,
+          "partial": 0,
+          "partial_detections": 0,
+          "preserved": 16,
+          "process_failure": 0,
+          "proposed": 123,
+          "queries": 448,
+          "rejected": 0,
+          "solver_timeout": 0,
+          "source_bytes": 7627420,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "valid": 123,
+          "violating": 16,
+          "work_refusal": 0
+        }
+      },
+      "role": "secondary",
+      "unit": "contract",
+      "units_per_group": 4
+    },
+    "dispatch/public": {
+      "assigned_per_method": 1024,
+      "groups": 2,
+      "methods": {
+        "logibra": {
+          "assigned": 1024,
+          "checked": 1024
+        },
+        "python": {
+          "assigned": 1024,
+          "checked": 1024
+        },
+        "zen-both": {
+          "assigned": 1024,
+          "checked": 1024
+        },
+        "zen-logibra": {
+          "assigned": 1024,
+          "checked": 1024
+        },
+        "zen-python": {
+          "assigned": 1024,
+          "checked": 1024
+        }
+      },
+      "role": "control",
+      "unit": "review",
+      "units_per_group": 512
+    },
+    "evidence/public": {
+      "assigned_per_method": 22,
+      "groups": 11,
+      "methods": {
+        "logibra": {
+          "assigned": 22,
+          "challenge_assigned": 11,
+          "challenge_correct": 11,
+          "control_assigned": 11,
+          "control_correct": 11,
+          "embedded_accepts": 2,
+          "expected_rejects": 2,
+          "native_receipt_only_misses": 1,
+          "native_translation_catches": 2,
+          "new_elapsed_ns": 544430890
+        },
+        "python": {
+          "assigned": 22,
+          "challenge_assigned": 11,
+          "challenge_correct": 11,
+          "control_assigned": 11,
+          "control_correct": 11,
+          "index_receipt_only_misses": 1,
+          "index_translation_catches": 2,
+          "new_elapsed_ns": 500039975
+        },
+        "zen-both": {
+          "additional_catches": 0,
+          "assigned": 22,
+          "challenge_assigned": 11,
+          "challenge_correct": 11,
+          "control_assigned": 11,
+          "control_correct": 11,
+          "embedded_accepts": 2,
+          "expected_rejects": 2,
+          "index_receipt_only_misses": 1,
+          "index_translation_catches": 2,
+          "native_receipt_only_misses": 1,
+          "native_translation_catches": 2,
+          "new_elapsed_ns": 3294233225
+        },
+        "zen-logibra": {
+          "assigned": 22,
+          "challenge_assigned": 11,
+          "challenge_correct": 11,
+          "control_assigned": 11,
+          "control_correct": 11,
+          "embedded_accepts": 2,
+          "expected_rejects": 2,
+          "native_receipt_only_misses": 1,
+          "native_translation_catches": 2,
+          "new_elapsed_ns": 3156546008
+        },
+        "zen-python": {
+          "assigned": 22,
+          "challenge_assigned": 11,
+          "challenge_correct": 11,
+          "control_assigned": 11,
+          "control_correct": 11,
+          "index_receipt_only_misses": 1,
+          "index_translation_catches": 2,
+          "new_elapsed_ns": 509908015
+        }
+      },
+      "role": "control",
+      "unit": "record",
+      "units_per_group": 2
+    },
+    "graphs/public": {
+      "assigned_per_method": 35,
+      "groups": 7,
+      "methods": {
+        "logibra": {
+          "applications": 221,
+          "assigned": 35,
+          "attempted": 35,
+          "correct": 27,
+          "evidence_bytes": 1418699,
+          "flags": 62,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "pairs": 2443,
+          "partial": 0,
+          "process_failure": 0,
+          "reports": 174,
+          "timeout": 0,
+          "total_ns": 5707392055,
+          "unattempted": 0,
+          "unknown": 0,
+          "unsupported": 0,
+          "work_refusal": 8
+        },
+        "logic": {
+          "applications": 799,
+          "assigned": 35,
+          "attempted": 35,
+          "correct": 35,
+          "evidence_bytes": 38608,
+          "flags": 62,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "pairs": 15729,
+          "partial": 0,
+          "process_failure": 0,
+          "reports": 194,
+          "timeout": 0,
+          "total_ns": 6252634393,
+          "unattempted": 0,
+          "unknown": 0,
+          "unsupported": 0,
+          "work_refusal": 0
+        },
+        "python": {
+          "applications": 799,
+          "assigned": 35,
+          "attempted": 35,
+          "correct": 35,
+          "evidence_bytes": 38608,
+          "flags": 62,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "pairs": 15729,
+          "partial": 0,
+          "process_failure": 0,
+          "reports": 194,
+          "timeout": 0,
+          "total_ns": 5603834001,
+          "unattempted": 0,
+          "unknown": 0,
+          "unsupported": 0,
+          "work_refusal": 0
+        },
+        "sqlite": {
+          "applications": 799,
+          "assigned": 35,
+          "attempted": 35,
+          "correct": 35,
+          "evidence_bytes": 38608,
+          "flags": 62,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "pairs": 15729,
+          "partial": 0,
+          "process_failure": 0,
+          "reports": 194,
+          "timeout": 0,
+          "total_ns": 5672236944,
+          "unattempted": 0,
+          "unknown": 0,
+          "unsupported": 0,
+          "work_refusal": 0
+        }
+      },
+      "role": "diagnostic",
+      "unit": "graph",
+      "units_per_group": 5
+    },
+    "history/public": {
+      "assigned_per_method": 176,
+      "groups": 11,
+      "methods": {
+        "logibra": {
+          "assigned": 176,
+          "checked": 176
+        },
+        "python": {
+          "assigned": 176,
+          "checked": 176
+        },
+        "zen": {
+          "assigned": 176,
+          "checked": 176
+        }
+      },
+      "role": "exploratory",
+      "unit": "order",
+      "units_per_group": 16
+    },
+    "maintenance/reserved": {
+      "assigned_per_method": 1,
+      "groups": 1,
+      "methods": {
+        "logibra": {
+          "assigned": 1,
+          "met": 1,
+          "regressions": {
+            "add": 640,
+            "answer": 640,
+            "applications": 640,
+            "assigned": 640,
+            "attempted": 640,
+            "children": 80,
+            "complete": 640,
+            "correct": 640,
+            "correct_complete": 640,
+            "elapsed_ns": 25844220101,
+            "evidence_bytes": 5992629,
+            "incomplete": 0,
+            "incomplete_explanations": 0,
+            "incorrect": 0,
+            "invalid_input": 0,
+            "memory_limit": 0,
+            "missing_tool": 0,
+            "partial": 0,
+            "process_failure": 0,
+            "proof": 640,
+            "reasons": 640,
+            "rejected": 0,
+            "reverse": 640,
+            "solver_timeout": 0,
+            "source_bytes": 4800252,
+            "timeout": 0,
+            "unattempted": 0,
+            "unavailable": 0,
+            "unknown": 0,
+            "unresolved": 0,
+            "unsupported": 0,
+            "withdraw": 640,
+            "work_refusal": 0
+          },
+          "replay": {
+            "elapsed_ns": 743596369,
+            "original": 64,
+            "regenerated": 64,
+            "status": "complete"
+          }
+        },
+        "python": {
+          "assigned": 1,
+          "met": 1,
+          "regressions": {
+            "add": 640,
+            "answer": 640,
+            "applications": 640,
+            "assigned": 640,
+            "attempted": 640,
+            "children": 40,
+            "complete": 640,
+            "correct": 640,
+            "correct_complete": 640,
+            "elapsed_ns": 5709221809,
+            "evidence_bytes": 522009,
+            "incomplete": 0,
+            "incomplete_explanations": 0,
+            "incorrect": 0,
+            "invalid_input": 0,
+            "memory_limit": 0,
+            "missing_tool": 0,
+            "partial": 0,
+            "process_failure": 0,
+            "proof": 640,
+            "reasons": 640,
+            "rejected": 0,
+            "reverse": 640,
+            "solver_timeout": 0,
+            "source_bytes": 4800252,
+            "timeout": 0,
+            "unattempted": 0,
+            "unavailable": 0,
+            "unknown": 0,
+            "unresolved": 0,
+            "unsupported": 0,
+            "withdraw": 640,
+            "work_refusal": 0
+          },
+          "replay": {
+            "elapsed_ns": 127104604,
+            "original": 64,
+            "regenerated": 64,
+            "status": "complete"
+          }
+        },
+        "zen-both": {
+          "assigned": 1,
+          "met": 1,
+          "regressions": {
+            "add": 640,
+            "answer": 640,
+            "applications": 640,
+            "assigned": 640,
+            "attempted": 640,
+            "children": 140,
+            "complete": 640,
+            "correct": 640,
+            "correct_complete": 640,
+            "elapsed_ns": 42621480369,
+            "evidence_bytes": 20392268,
+            "incomplete": 0,
+            "incomplete_explanations": 0,
+            "incorrect": 0,
+            "invalid_input": 0,
+            "memory_limit": 0,
+            "missing_tool": 0,
+            "partial": 0,
+            "process_failure": 0,
+            "proof": 640,
+            "reasons": 640,
+            "rejected": 0,
+            "reverse": 640,
+            "solver_timeout": 0,
+            "source_bytes": 14400756,
+            "timeout": 0,
+            "unattempted": 0,
+            "unavailable": 0,
+            "unknown": 0,
+            "unresolved": 0,
+            "unsupported": 0,
+            "withdraw": 640,
+            "work_refusal": 0
+          },
+          "replay": {
+            "elapsed_ns": 1085677971,
+            "original": 64,
+            "regenerated": 64,
+            "status": "complete"
+          }
+        },
+        "zen-logibra": {
+          "assigned": 1,
+          "met": 1,
+          "regressions": {
+            "add": 640,
+            "answer": 640,
+            "applications": 640,
+            "assigned": 640,
+            "attempted": 640,
+            "children": 100,
+            "complete": 640,
+            "correct": 640,
+            "correct_complete": 640,
+            "elapsed_ns": 37725191649,
+            "evidence_bytes": 19986942,
+            "incomplete": 0,
+            "incomplete_explanations": 0,
+            "incorrect": 0,
+            "invalid_input": 0,
+            "memory_limit": 0,
+            "missing_tool": 0,
+            "partial": 0,
+            "process_failure": 0,
+            "proof": 640,
+            "reasons": 640,
+            "rejected": 0,
+            "reverse": 640,
+            "solver_timeout": 0,
+            "source_bytes": 9600504,
+            "timeout": 0,
+            "unattempted": 0,
+            "unavailable": 0,
+            "unknown": 0,
+            "unresolved": 0,
+            "unsupported": 0,
+            "withdraw": 640,
+            "work_refusal": 0
+          },
+          "replay": {
+            "elapsed_ns": 869918233,
+            "original": 64,
+            "regenerated": 64,
+            "status": "complete"
+          }
+        },
+        "zen-python": {
+          "assigned": 1,
+          "met": 1,
+          "regressions": {
+            "add": 640,
+            "answer": 640,
+            "applications": 640,
+            "assigned": 640,
+            "attempted": 640,
+            "children": 60,
+            "complete": 640,
+            "correct": 640,
+            "correct_complete": 640,
+            "elapsed_ns": 16913763424,
+            "evidence_bytes": 14516161,
+            "incomplete": 0,
+            "incomplete_explanations": 0,
+            "incorrect": 0,
+            "invalid_input": 0,
+            "memory_limit": 0,
+            "missing_tool": 0,
+            "partial": 0,
+            "process_failure": 0,
+            "proof": 640,
+            "reasons": 640,
+            "rejected": 0,
+            "reverse": 640,
+            "solver_timeout": 0,
+            "source_bytes": 9600504,
+            "timeout": 0,
+            "unattempted": 0,
+            "unavailable": 0,
+            "unknown": 0,
+            "unresolved": 0,
+            "unsupported": 0,
+            "withdraw": 640,
+            "work_refusal": 0
+          },
+          "replay": {
+            "elapsed_ns": 276426654,
+            "original": 64,
+            "regenerated": 64,
+            "status": "complete"
+          }
+        }
+      },
+      "role": "diagnostic",
+      "unit": "requirement",
+      "units_per_group": 1
+    },
+    "review/confirmation": {
+      "assigned_per_method": 384,
+      "groups": 6,
+      "methods": {
+        "logibra": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 48,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 15667747410,
+          "evidence_bytes": 3960576,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 2938378,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        },
+        "python": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 24,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 3314836749,
+          "evidence_bytes": 322984,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 2938378,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        },
+        "zen-both": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 84,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 26204750089,
+          "evidence_bytes": 12595667,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 8815134,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        },
+        "zen-logibra": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 60,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 22943241804,
+          "evidence_bytes": 12341709,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 5876756,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        },
+        "zen-python": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 36,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 10447756039,
+          "evidence_bytes": 8704015,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 5876756,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        }
+      },
+      "role": "primary",
+      "unit": "review",
+      "units_per_group": 64
+    },
+    "review/development": {
+      "assigned_per_method": 192,
+      "groups": 3,
+      "methods": {
+        "logibra": {
+          "assigned": 192,
+          "checked": 192
+        },
+        "python": {
+          "assigned": 192,
+          "checked": 192
+        },
+        "zen-both": {
+          "assigned": 192,
+          "checked": 192
+        },
+        "zen-logibra": {
+          "assigned": 192,
+          "checked": 192
+        },
+        "zen-python": {
+          "assigned": 192,
+          "checked": 192
+        }
+      },
+      "role": "rehearsal",
+      "unit": "review",
+      "units_per_group": 64
+    },
+    "review/heldout": {
+      "assigned_per_method": 384,
+      "groups": 6,
+      "methods": {
+        "logibra": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 48,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 15559924738,
+          "evidence_bytes": 3730851,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 2838698,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        },
+        "python": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 24,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 3294842200,
+          "evidence_bytes": 315061,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 2838698,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        },
+        "zen-both": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 84,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 25690467326,
+          "evidence_bytes": 11925751,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 8516094,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        },
+        "zen-logibra": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 60,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 22279023845,
+          "evidence_bytes": 11679866,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 5677396,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        },
+        "zen-python": {
+          "add": 384,
+          "answer": 384,
+          "applications": 384,
+          "assigned": 384,
+          "attempted": 384,
+          "children": 36,
+          "complete": 384,
+          "correct": 384,
+          "correct_complete": 384,
+          "elapsed_ns": 10199760668,
+          "evidence_bytes": 8264039,
+          "incomplete": 0,
+          "incomplete_explanations": 0,
+          "incorrect": 0,
+          "invalid_input": 0,
+          "memory_limit": 0,
+          "missing_tool": 0,
+          "partial": 0,
+          "process_failure": 0,
+          "proof": 384,
+          "reasons": 384,
+          "rejected": 0,
+          "reverse": 384,
+          "solver_timeout": 0,
+          "source_bytes": 5677396,
+          "timeout": 0,
+          "unattempted": 0,
+          "unavailable": 0,
+          "unknown": 0,
+          "unresolved": 0,
+          "unsupported": 0,
+          "withdraw": 384,
+          "work_refusal": 0
+        }
+      },
+      "role": "primary",
+      "unit": "review",
+      "units_per_group": 64
+    },
+    "scale/public": {
+      "assigned_per_method": 10,
+      "groups": 2,
+      "methods": {
+        "logibra": {
+          "assigned": 10,
+          "states": {
+            "cold": {
+              "complete": 8,
+              "work_refusal": 2
+            },
+            "warm": {
+              "complete": 8,
+              "unattempted": 2
+            },
+            "warmup": {
+              "complete": 8,
+              "unattempted": 2
+            }
+          },
+          "stops": {
+            "chain-200": {
+              "cold": "work_refusal",
+              "warm": "unattempted",
+              "warmup": "unattempted"
+            },
+            "chain-400": {
+              "cold": "work_refusal",
+              "warm": "unattempted",
+              "warmup": "unattempted"
+            }
+          }
+        },
+        "python": {
+          "assigned": 10,
+          "states": {
+            "cold": {
+              "complete": 10
+            },
+            "warm": {
+              "complete": 10
+            },
+            "warmup": {
+              "complete": 10
+            }
+          },
+          "stops": {}
+        },
+        "zen-logibra": {
+          "assigned": 10,
+          "states": {
+            "cold": {
+              "complete": 8,
+              "work_refusal": 2
+            },
+            "warm": {
+              "complete": 8,
+              "unattempted": 2
+            },
+            "warmup": {
+              "complete": 8,
+              "unattempted": 2
+            }
+          },
+          "stops": {
+            "chain-200": {
+              "cold": "work_refusal",
+              "warm": "unattempted",
+              "warmup": "unattempted"
+            },
+            "chain-400": {
+              "cold": "work_refusal",
+              "warm": "unattempted",
+              "warmup": "unattempted"
+            }
+          }
+        },
+        "zen-python": {
+          "assigned": 10,
+          "states": {
+            "cold": {
+              "complete": 10
+            },
+            "warm": {
+              "complete": 10
+            },
+            "warmup": {
+              "complete": 10
+            }
+          },
+          "stops": {}
+        }
+      },
+      "role": "diagnostic",
+      "unit": "policy",
+      "units_per_group": 5
+    },
+    "shipping/public": {
+      "assigned_per_method": 2,
+      "groups": 1,
+      "methods": {
+        "examples": {
+          "assigned": 2,
+          "compliant": 1,
+          "detected": 0,
+          "inconclusive": 2,
+          "misses": 1,
+          "partial_detections": 0,
+          "preserved": 0,
+          "states": {
+            "complete": 2
+          },
+          "violating": 1
+        },
+        "logibra": {
+          "assigned": 2,
+          "compliant": 1,
+          "detected": 1,
+          "inconclusive": 0,
+          "misses": 0,
+          "partial_detections": 0,
+          "preserved": 1,
+          "states": {
+            "complete": 2
+          },
+          "violating": 1
+        },
+        "property": {
+          "assigned": 2,
+          "compliant": 1,
+          "detected": 1,
+          "inconclusive": 1,
+          "misses": 0,
+          "partial_detections": 0,
+          "preserved": 0,
+          "states": {
+            "complete": 2
+          },
+          "violating": 1
+        },
+        "python": {
+          "assigned": 2,
+          "compliant": 1,
+          "detected": 1,
+          "inconclusive": 0,
+          "misses": 0,
+          "partial_detections": 0,
+          "preserved": 1,
+          "states": {
+            "complete": 2
+          },
+          "violating": 1
+        },
+        "z3": {
+          "assigned": 2,
+          "compliant": 1,
+          "detected": 1,
+          "inconclusive": 0,
+          "misses": 0,
+          "partial_detections": 0,
+          "preserved": 1,
+          "states": {
+            "complete": 2
+          },
+          "violating": 1
+        }
+      },
+      "role": "control",
+      "unit": "contract",
+      "units_per_group": 2
+    },
+    "timing/confirmation": {
+      "assigned_per_method": 24,
+      "groups": 6,
+      "methods": {
+        "zen-logibra": {
+          "assigned": 24,
+          "calls": {
+            "cold": {
+              "complete": 648
+            },
+            "warm": {
+              "complete": 648
+            },
+            "warmup": {
+              "complete": 648
+            }
+          }
+        },
+        "zen-python": {
+          "assigned": 24,
+          "calls": {
+            "cold": {
+              "complete": 648
+            },
+            "warm": {
+              "complete": 648
+            },
+            "warmup": {
+              "complete": 648
+            }
+          }
+        }
+      },
+      "role": "paired",
+      "unit": "review",
+      "units_per_group": 4
+    },
+    "timing/heldout": {
+      "assigned_per_method": 24,
+      "groups": 6,
+      "methods": {
+        "zen-logibra": {
+          "assigned": 24,
+          "calls": {
+            "cold": {
+              "complete": 648
+            },
+            "warm": {
+              "complete": 648
+            },
+            "warmup": {
+              "complete": 648
+            }
+          }
+        },
+        "zen-python": {
+          "assigned": 24,
+          "calls": {
+            "cold": {
+              "complete": 648
+            },
+            "warm": {
+              "complete": 648
+            },
+            "warmup": {
+              "complete": 648
+            }
+          }
+        }
+      },
+      "role": "paired",
+      "unit": "review",
+      "units_per_group": 4
+    }
+  },
+  "timing": {
+    "decisions": {
+      "discount": "withheld",
+      "dispatch": "withheld",
+      "replenishment": "withheld"
+    },
+    "failures": [],
+    "families": {
+      "confirmation": {
+        "discount": {
+          "cold": {
+            "faster": false,
+            "margin": 0.05,
+            "median": -0.1595949149975668,
+            "slowdown": true,
+            "wins": 0
+          },
+          "eligible": true,
+          "warm": {
+            "faster": false,
+            "margin": 0.053912956903292016,
+            "median": -1.1606072830939342,
+            "slowdown": true,
+            "wins": 0
+          }
+        },
+        "dispatch": {
+          "cold": {
+            "faster": false,
+            "margin": 0.05,
+            "median": -0.16186058233381284,
+            "slowdown": true,
+            "wins": 0
+          },
+          "eligible": true,
+          "warm": {
+            "faster": false,
+            "margin": 0.0734247361012859,
+            "median": -1.0265692274247322,
+            "slowdown": true,
+            "wins": 0
+          }
+        },
+        "replenishment": {
+          "cold": {
+            "faster": false,
+            "margin": 0.05,
+            "median": -0.17665892512703418,
+            "slowdown": true,
+            "wins": 0
+          },
+          "eligible": true,
+          "warm": {
+            "faster": false,
+            "margin": 0.06347956793229594,
+            "median": -1.0003202892995398,
+            "slowdown": true,
+            "wins": 0
+          }
+        }
+      },
+      "heldout": {
+        "discount": {
+          "cold": {
+            "faster": false,
+            "margin": 0.05801557304936182,
+            "median": -0.14864229082566777,
+            "slowdown": true,
+            "wins": 0
+          },
+          "eligible": true,
+          "warm": {
+            "faster": false,
+            "margin": 0.06256596557142378,
+            "median": -1.0915192750064835,
+            "slowdown": true,
+            "wins": 0
+          }
+        },
+        "dispatch": {
+          "cold": {
+            "faster": false,
+            "margin": 0.05,
+            "median": -0.17121298630112217,
+            "slowdown": true,
+            "wins": 0
+          },
+          "eligible": true,
+          "warm": {
+            "faster": false,
+            "margin": 0.05928489927672704,
+            "median": -1.020826743405022,
+            "slowdown": true,
+            "wins": 0
+          }
+        },
+        "replenishment": {
+          "cold": {
+            "faster": false,
+            "margin": 0.05,
+            "median": -0.15765100234917173,
+            "slowdown": true,
+            "wins": 0
+          },
+          "eligible": true,
+          "warm": {
+            "faster": false,
+            "margin": 0.0728418895084509,
+            "median": -1.069320849492258,
+            "slowdown": true,
+            "wins": 0
+          }
+        }
+      }
+    }
+  }
+}

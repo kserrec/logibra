@@ -8627,3 +8627,81 @@ The release tag stays on the tested sources. Phase 38 is complete.
   compiler changes, benchmark collections or release changes.
   Clean-checkout reproduction with optional tools, independent review
   and the phase decision remain for Step 45.20.
+
+### Step 45.20
+
+- Registered the [repeat and decision checks](bench/northstar/replication-protocol.md)
+  at `a6ad633` before collecting new observations. In a clean clone
+  of `558f553`, `python3 -ESB bench/northstar/reproduce.py` passed
+  209 tests in 27 suites and reproduced all 19 historical grades,
+  the JSON and the report byte for byte. Checked the compiler against
+  `631163e`. A cross-device clone required `--no-hardlinks`. Installed
+  the pinned optional tools in temporary storage when the local
+  cache was insufficient. Neither setup issue involved a trial retry.
+- Repeated discovery, review and reference at `136902c`, sealing
+  both sets in `ddbea78`, `7fa1ef3` and `c6c89de` respectively.
+  Ran the timer at `5eaf434` (`69f20cc`), the pilot at `c4ecf0c`
+  (`b8e9cb3`) and earlier collectors at the final comparison freeze
+  (`bf884df`). Kept 1,100 new [files](bench/northstar/replication/)
+  including 24 environment records and all stops. The draws and
+  assigned requests matched. These are repetitions of known inputs.
+- Fresh executables differed in debug data and build IDs. Comparison
+  copies of all three matched after stripping only those sections.
+  Used unmodified executables throughout. The maintenance collector
+  requires exact historical hashes, so it used the locally retained
+  originals. Offline verification works with rebuilt drivers. The
+  [reproduction notes](bench/northstar/replication.md) give the
+  commands and distinguish earlier inputs held fixed from new runs.
+- Independent review reconstructed the signed outcomes, minimal
+  reasons and edits from policy rows and ZEN hits, applied the eight
+  contracts to 36,864 paired inputs and recounted the timing rounds,
+  graph refusals, evidence challenges and maintenance results.
+  All five methods again checked 768/768 reviews and 640/640 pilot
+  comparisons. Permission changed in 28 reviews. Another 34 changed
+  signed state and 170 more changed reasons alone.
+- Exhaustive Python and Z3 again settled all 64 finite searches.
+  Logibra found the same 32 violations, including 31 partial
+  detections. It finished three expansion searches just before the
+  12 s cap, up from zero. The other 61 stopped during checking.
+  Timely native replay for first breaches rose from 24 to 32.
+  The separate development set had two new completions. No reserved
+  review or maintenance outcome changed.
+- Recounted 5,184 measurements and 2,592 warm-ups per run, including
+  both self-comparisons. Verified all 12 repeated medians, margins
+  and win counts from raw rows. ZEN with Logibra won 0/54 cold and
+  0/54 warm rounds in each run. All three timing verdicts remain
+  withheld for warm slowdown. The load differed. The measurements
+  do not identify the cause of the changes in absolute times.
+- The original reader checks the pinned matrix even where changed
+  units multiply to the same total. Four in-memory changes disabling
+  original reader checks each caused the relevant test to fail.
+  Independent review also showed that a failed warm-up could coexist
+  with a hypothetical timing win. No warm-up failed. The new
+  [reader](bench/northstar/replicate.py) checks every call and the
+  failure ledger, original and repeated eligibility and coverage.
+  Replaced nine inherited historical control pairs with the repeated
+  pairs when combining grades. Reported individual first-breach
+  replay changes so opposite movements cannot cancel.
+- Review caught group-only counts displayed as zero on individual
+  cases. Restricted case output to observed fields and added a
+  regression test. Also distinguished unchanged business results
+  from the changed eligible rules for order 15. A fresh reviewer
+  checked 430 method and case combinations against the corrected
+  output. All 14 [tests](bench/northstar/test_replicate.py) passed.
+  Disabling matrix verification or forcing a favorable verdict in
+  memory caused each of six selected tests to fail as expected.
+- `opam exec -- dune build` and `opam exec -- dune test --force`
+  passed. The `@examples/offline`, `@bench/trials/recorded` and
+  `@bench/compare/verify` targets each passed separately with
+  `--sandbox=copy --force`. Two offline passes of `replicate.py` with
+  separately built drivers produced identical bytes for all 19
+  grades. Regenerated the corrected [summary](bench/northstar/replication.json)
+  from both sets and compared it byte for byte. Rechecked the timing
+  table and links and refreshed the code graph. No changes to
+  inference, package dependencies, frozen graders, limits or original
+  observations.
+- The [decision](bench/northstar/decision.md) is to retain GoRules ZEN with
+  indexed Python for these disputes and exhaustive Python for these
+  finite grids. Stop this adoption effort. No human or customer
+  outcome follows from synthetic cases. No further planned step,
+  promotion to `main` or release.

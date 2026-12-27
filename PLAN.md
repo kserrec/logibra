@@ -6,11 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.20 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-The [Northstar study](bench/northstar/study.md) regenerates offline
-from the retained records. Reproduce it from a clean checkout with
-the frozen tools, obtain independent review and decide whether to
-continue. Follow the phase completion checks on `next`.
+**The last planned step is complete in [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+The [Northstar decision](bench/northstar/decision.md) is to keep
+GoRules ZEN with indexed Python for these reviews and to stop this
+adoption effort. The [independent review and repeat](LOG.md#step-4520)
+found no qualifying gain. No further phase is scheduled.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2440,7 +2440,8 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.19. Independent review and the decision are next.** Use the reviewed compiler at
+**Complete through Step 45.20.** [Decision and limits](bench/northstar/decision.md).
+Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2898,7 +2899,19 @@ missing cases, mismatched versions, swapped implementations and
 failed runs. Rebuild the summary from the retained data and require
 the same classifications, counts and decisions.
 
-**45.20 · Decide whether to continue.** Reproduce the study from a
+**45.20 · Decide whether to continue. ✅ COMPLETE (local).**
+[Registration](bench/northstar/replication-protocol.md),
+[reproduction](bench/northstar/replication.md),
+[repeat results](bench/northstar/replication.json),
+[decision](bench/northstar/decision.md) and [checks](LOG.md#step-4520).
+Each workflow checked all 768 order comparisons in both
+collections. Logibra gained no reviews and won no paired timing rounds.
+Exhaustive Python settled all 64 bounded changes. Logibra found the
+same 32 violations but timed out on 61 searches in the repeat. Keep
+ZEN with indexed Python for review and exhaustive Python on these
+grids. Reopen only with new evidence or a distinct unmet requirement.
+
+Reproduce the study from a
 clean checkout using the frozen revisions, seeds and optional tools.
 Obtain independent review. For every recommendation
 cite the experiment, confidence, limitations and what would change
