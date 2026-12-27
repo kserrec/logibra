@@ -8212,3 +8212,14 @@ The release tag stays on the tested sources. Phase 38 is complete.
   now 134 tests in total. The summary reproduced byte for byte.
   Updated the code graph. No core or dependency changes. Step 45.14
   is next.
+
+### Step 45.14 registration
+
+- [Registered the external review check](bench/northstar/external-protocol.md).
+  The existing native replay rebuilds expected inputs with the producer's
+  translation. Read original collect tables with an independent reader
+  and check complete reviews without the producer or reference answers.
+- Nine paired public challenges per current method, plus intact reviews
+  and replay of old evidence against its own request after an update.
+  The remaining two condition omissions and hybrid methods are in 45.15.
+  Keep prior results and limits. No reserved cases or runtime changes.
