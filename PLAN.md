@@ -6,6 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
+**Next up is [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Use a fictional distributor to test whether Logibra adds value when
+several departments share responsibility for a decision. Start with
+Step 45.1, the comparison protocol. The study has not started.
+
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
 links to the typed APIs and the [final checks](LOG.md#step-7f9).
@@ -215,8 +220,8 @@ reproduced the integrated archive twice, all 254 application cases
 and 536 edit histories. CPU gains held on the eight-node path and
 cycle. Dense graph and catalog CPU results were inconclusive. All
 648 fixed searches stayed under one second on this host, including
-both controls. Keep earlier failures open. No further local step
-is scheduled. Promotion and publication remain separate decisions.
+both controls. Keep earlier failures open. This concludes the
+post-integration performance review.
 
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
@@ -2429,3 +2434,286 @@ the 44.4c compiler identity decision, long checks and saved approvals.
 No changes to production code, public limits, releases or branches
 on the remote. Record adverse and inconclusive results and get an
 independent review.
+
+## Milestone XII — Applications of checked reasoning
+
+### Phase 45 — Applied business-rule verification at Northstar Supply
+
+**Planned. No trials started.** Start with the reviewed compiler at
+`631163e83052d3238acaf9b11c6273553bd9491b`. Can a second person
+reliably reconstruct a disputed decision, find an unintended change
+and verify what would reverse it after the rules have changed?
+Does using Logibra improve that task enough to justify another
+implementation of the policy?
+
+The [Phase 37 assessment](bench/compare/README.md) favors a small
+Python checker for the tested decision tables. In the [payment
+trial](bench/compare/dispute.md), four decisions changed and another
+twelve kept their state but changed their reasons. All three approaches
+could recover the reasons. A single proof path missed alternatives.
+Test whether these findings persist across departments, longer chains,
+shared dependencies and successive edits. The default recommendation
+is to keep the simplest sufficient implementation.
+
+#### One business and a concrete test
+
+Northstar is a fictional wholesale distributor. Give each department
+a versioned policy document, stable rule IDs, source locations and
+a stated purpose for each amendment. Follow an order from quotation
+through dispatch and, when necessary, replenishment.
+
+| Owner | Decisions and dependencies |
+|---|---|
+| Sales | Contract eligibility, discount bands and promotional exceptions |
+| Finance | Credit clearance, overdue accounts, payment approval and holds |
+| Shipping | Free or expedited service, destination and stock requirements |
+| Procurement | Supplier eligibility, replenishment and purchasing authority |
+| Compliance | Insurance reports, restrictions and explicit objections |
+| Management | Delegated authority, waiver scope, expiry and escalation |
+
+Start with expedited dispatch. A qualifying sale, available stock,
+positive insurance and credit clearance together support dispatch.
+A hold or an adverse insurance report independently opposes dispatch.
+Current accounts and approved waivers each establish credit clearance.
+The amendment requires a director's signature on the waiver route only.
+A separate faulty edit lets a promotion bypass credit.
+
+Assume a qualifying sale, stock and positive insurance in each row.
+Only the listed extra observations are present. This table is public
+development material. Each comparison starts from the original version.
+
+| Extra observations | Edit | Expected result |
+|---|---|---|
+| Current, waiver | Director required | Support remains. Withdrawing Current now removes it. |
+| Waiver | Director required | Support alone becomes neither. |
+| Waiver, director, hold | Director required | Both signs remain. The positive route now needs Director. |
+| Promotion | Credit bypass | Neither becomes support alone despite no route to clearance. |
+| Current, adverse insurance | Director required | Both signs remain despite the contradictory reports. |
+
+Also remove the positive insurance report from an otherwise eligible
+order. In the absence of opposition, expect neither. An explicit
+adverse report instead supplies opposition. Keep the operational
+choice to dispatch only on support alone separate from these facts.
+
+#### Rules for this phase
+
+- Work under `bench/northstar/`. Keep previous trials, protocols,
+  recordings, the released package, compiler, evidence format and
+  public limits intact. Use synthetic data, local processes and
+  optional benchmark tools only. No production adapter, hosted
+  service, customer contact or change to language semantics.
+- Use [named support](docs/support.md) for disputed conclusions.
+  Collect every applicable signed rule. An absent observation cannot
+  supply its opposite. Record support alone, opposition alone, both
+  and neither only after complete evaluation. Report invalid input,
+  unsupported constructs, solver uncertainty, partial coverage, work
+  refusal, timeout and process failure separately. Never count any
+  of these as a negative answer or a successful equivalence check.
+- Keep three questions separate. What did each source version do?
+  Did the change meet its written intent? Does the evidence establish
+  the claim for the independently supplied request? A replay of the
+  translated rules answers only what that translation entails.
+- Follow [Working a step](#working-a-step) in order. Commit the study
+  design before observations. Record later amendments before reruns
+  and retain the original results. Update this plan and `LOG.md`
+  with commands, tests, failures and decisions at each step. A
+  negative result completes a comparison. Never optimize the kernel
+  or loosen a limit to rescue a particular workload.
+
+#### Steps
+
+**45.1 · Freeze the questions and scoring.** Write
+`bench/northstar/protocol.md` and a task matrix before building
+the competitors. Specify admissible inputs, source semantics,
+who supplies each fact, effective dates,
+editable observations, outputs, independent checks and exclusions.
+For each comparison state the expected result, what would overturn
+it, the unit of measurement and the minimum useful difference.
+Register fixed and generated samples, seeds, held-out families,
+resource caps, repeat counts and stopping rules. Distinguish exact
+finite coverage from exploratory samples. Include a small decision
+table where Python is expected to suffice and a disputed chain where
+the value of richer evidence is uncertain. Make the primary comparison
+the cost and correctness of a complete dispute review, including
+alternative reasons and verification by a second process. Score
+answering the original question alone separately.
+
+**45.2 · Establish independent answers on the small case.** Turn the
+dispatch example into an exhaustive fixture. Enumerate every allowed
+combination of the independent reports, including contradictory
+ones. Write expected predicates directly from the business brief
+without importing any implementation's rule interpreter, translator
+or search code. Independently enumerate admissible additions and
+withdrawals. Check the table above, conflicting reports, missing
+requirements, redundant routes and an unrelated decision by hand.
+Demonstrate that a dropped condition and a missing alternative are
+detected even when one final answer still agrees.
+
+**45.3 · Write the policies and revision history.** Build twelve monthly
+snapshots with a target of 100–300 interconnected rules across the
+six owners. Include several end-to-end decisions, shared prerequisites,
+exceptions, two independent routes to one conclusion and a case where
+the same dependency matters to multiple departments. Keep authored
+policy separate from generated scale fixtures. Publish a dependency
+map, version differences and a ledger of intent written before the
+faults. Count distinct rules, fields, bindings, reachable rules and
+longest chains. Preserve oversized cases. The [rule field
+check](lib/tfl/rule_syntax.ml) counts heads and body conditions
+together against the [1,024-field limit](lib/tfl/limits.ml). Try each
+whole policy first. Report any partitioning and its cost separately.
+
+**45.4 · Execute the original policies.** Use GoRules ZEN and a
+documented subset of its decision graphs as the source of execution
+for the departmental tables. Start with the [collect-table
+subset](bench/compare/policy_protocol.md). Document and test each
+extension, including data passed between tables. Use integer cents,
+explicit flags and dated snapshots. Reject unmodeled priority,
+defaults, expressions and conversions. Compare intermediate hits and
+final signs with 45.2 and hand-derived boundary cases. Check one cent
+and one day either side of cutoffs. Retain source row IDs, trace
+output and exact requests. Keep recursion outside this comparison
+where the original engine has no corresponding semantics.
+
+**45.5 · Prepare the change challenge.** Generate correct and faulty
+edits from the intent ledger. Include equivalent rewrites, expansion,
+restriction, scoped exceptions, threshold shifts, removed prerequisites,
+changed signs, extra approvals and cross-department effects. Include
+cases with unchanged decisions but altered reasons, and cases where
+gains and losses cancel in aggregate. Establish labels independently
+of mutation names. A syntactic fault can be behaviorally inert.
+Use independent predicates or exhaustive checks on finite cases.
+For larger ones, keep known witnesses separate from claims of
+complete coverage. Never let a competitor grade its own answer.
+Reserve unseen rule structures and combinations of edits as well
+as fresh values. Freeze their generator and selection procedure.
+Where practical, give isolated agents the same brief and separate
+responsibility for adapters and withheld cases.
+Keep expected labels and failing inputs out of discovery requests.
+Record who could see the cases and any limits on blinding.
+
+**45.6 · Establish the Python baseline.** Compare fixed regression
+tests and boundary-aware property tests against direct Python evaluation
+with indexed dependencies and exact finite enumeration or a justified
+partition where feasible. Include the native ZEN trace and a small
+Python record of the decision and source rows that a second program
+can check. Search for newly permitted and newly rejected orders,
+changes in either sign and changes outside the intended scope.
+Reproduce each reported witness by running the same input through
+both original versions. A clean sample leaves the unsearched domain
+unresolved.
+
+**45.7 · Evaluate Logibra on the same requests.** Use the existing
+public support operations and checked evidence. Preserve rule IDs,
+bindings, signs and source occurrences through translation. Compare
+intermediate conclusions with source traces and independent predicates.
+Test missing, duplicated, reordered and conflicting facts, exhausted
+budgets and recovery. Identify every host calculation, including date
+selection, amount partitioning and witness search. Report translation
+losses and unsupported cases. Charge the host work to the approach.
+
+**45.8 · Compare symbolic change search.** Use Z3 on the explicitly
+shared fragment to search for a violating input without an example.
+Represent the two signs independently. Check both inclusion directions,
+scoped edits and preservation of all four states. Compare against
+exhaustive answers on small domains. Recheck models in the source
+engine and identify the assumptions behind each unsatisfiable result.
+Keep unknown and timeout separate. Never infer equivalence of the
+original documents solely from their encodings.
+
+**45.9 · Challenge deeper dependencies.** Vary depth, branching,
+shared paths, duplicated evidence and the number of irrelevant rules
+independently. Include delegated authority with and without a starting
+fact in a cycle. For this finite relation problem compare Logibra,
+indexed Python, recursive SQLite queries and either Soufflé or
+SWI-Prolog where available. Document the choice and inspect native
+explanation features. Compare to an independent finite closure on
+small cases. Require both signed results. Distinguish reachability from
+a complete account of alternative causes. Record any tool or feature
+that cannot participate and why.
+
+**45.10 · Explain decisions and test proposed changes.** For each
+sign distinguish one proof, all applicable rules and all minimal
+sufficient sets of observations. A minimal set loses sufficiency if
+any member is removed. Find minimal withdrawals that eliminate a sign
+and admissible additions that supply a missing one. Check each edit
+by re-execution, including whether the other sign persists. Explain
+absence by identifying unmet conditions on alternative paths.
+A withdrawal removes an observation without asserting its opposite.
+Compare with exhaustive subsets on the small cases. State where
+completeness is unproved or enumeration stops. Search across versions
+for orders whose state is unchanged but whose minimal reasons differ.
+Distinguish a renamed rule from a changed requirement. Produce
+side-by-side explanations with source locations for a dispute, an
+absence, an unintended change and a change to reasons alone.
+
+**45.11 · Test a separate review process.** Compare native traces,
+the Python record, Logibra evidence and a hybrid where ZEN executes
+the policy and Logibra reviews the relevant derivations. Give a fresh
+process the saved artifact and an independently retained policy version,
+source, facts, question and intent. Separate [embedded and expected
+request replay](docs/evidence.md#replay), independent checks of source
+behavior and any [project approval](docs/projects.md#checking-a-saved-fingerprint).
+Keep business document IDs separate from native project fingerprints.
+Identify which fields each checker actually verifies, which code it
+shares and when it reruns the original engine. Charge extraction and
+translation to the hybrid. Replay after serialization and after a
+policy update, keeping the original request available. Reject a
+valid record for the wrong request, a stale version, a changed
+binding, sign or parent, and a missing route when completeness is
+claimed. Include a valid unchanged control for every rejection.
+
+**45.12 · Run the withheld comparison.** Freeze implementations and
+dependencies before revealing the held-out cases. Score the original
+attempts before any corrections. Report results per family and method,
+including coverage of the full population and the common supported
+subset. Count true detections, false alarms, missed violations, false
+claims of preservation, inconclusive cases, invalid witnesses and
+incomplete explanations. Report detection rates with denominators
+and score changes to reasons alone separately from changes to outcomes.
+Verify every claimed counterexample in the original versions.
+Give each material disagreement a reproducible
+small example. Any rerun after seeing the answers is a follow-up.
+
+**45.13 · Measure cost and maintenance.** Use identical requests and
+separate answer, explanation, export, replay and independent checking
+costs. Include cold startup, preparation, repeated queries, single-rule
+edits, memory, work, artifact sizes, refusals and timeouts. Grow cases
+geometrically within the registered budgets. Use paired repetitions
+in both orders, same-build noise controls and the [existing measurement
+rules](bench/performance/README.md). Compare minimal and functionally
+matched implementations separately. Apply the same withheld requirement
+change to each. Count changed files, edits, duplicated policy logic,
+dependencies and reusable versus task-specific code. Do not convert
+these counts into estimates of developer productivity.
+
+**45.14 · Decide whether to continue.** Reproduce the study from a
+clean checkout. Publish local commands, pinned inputs, environment,
+raw observations, a machine-readable summary and a report that a
+second reviewer can regenerate offline. Test the reader against
+missing cases, mismatched versions, swapped implementations and
+failed runs. Obtain independent review. For every recommendation
+cite the experiment, confidence, limitations and what would change
+the decision. Follow the normal phase completion checks on `next`.
+Any promotion to `main` or release is separate.
+
+#### Decision at completion
+
+Prefer the simplest method that meets the declared obligations for
+each workload. Recommend Logibra or the hybrid for an external trial
+only if a repeatable advantage survives a functionally matched baseline
+on held-out cases, the relevant answers and witnesses check out, and
+the cost fits the registered budget. A convincing result could be
+recovering a missed alternative or checking a saved dispute with
+less code that the reviewer must trust. Include the cost of verifying
+that the translation preserves the source policy.
+An unexplained wrong decision or accepted false evidence disqualifies
+that approach for the affected task. Report insufficient evidence
+when coverage or noise prevents a decision.
+
+If ordinary tools suffice, say so and stop. If a specific gap remains,
+identify the smallest engineering experiment that could change the
+result. If richer explanations merit a user study, prepare a separate
+reviewer exercise measuring correct diagnoses, missed conflicts, time
+and successful verification by a second person. Synthetic cases cannot
+establish reviewer preference, production reliability or willingness
+to pay.
