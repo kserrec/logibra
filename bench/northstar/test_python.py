@@ -138,6 +138,17 @@ class Receipts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "boundary"):
             check_points(job, result["records"])
 
+    def test_seeded_sample_cannot_be_shortened_or_substituted(self):
+        job, result = example("shipping", "property", "shipping-1")
+        sample = result["records"]
+        check(job, result)
+        for altered in (sample[:1], sample[::-1], [sample[0]] * len(sample)):
+            with self.assertRaisesRegex(ValueError, "property schedule"):
+                grade(job, dict(result, records=altered, decision="inconclusive",
+                                first={}, replays=[]), True)
+        with self.assertRaisesRegex(ValueError, "property schedule"):
+            check_points(dict(job, seed=job["seed"] + 1), sample)
+
     def test_grade_separately_checks_reasons_and_reversals(self):
         job, result = example("review", "python", "ns-e28111bfc2d27210")
         for key in ("reasons", "reverse", "withdraw", "add"):

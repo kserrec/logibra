@@ -1,23 +1,30 @@
 """Rebuild the development draw manifest from input documents only.
 
-Optional Hypothesis pin. Does not import or execute a candidate or read
-any recording. Digests keep the draw order and multiplicity significant.
+Optional Hypothesis pin. No policy execution or recording reads.
+Digests keep the draw order and multiplicity significant.
 """
 
 from datetime import date
 from hashlib import sha256
 from importlib.metadata import version
 import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 
 from hypothesis import Phase, given, seed, settings, strategies as st
 
 from baseline_inputs import jobs
-from zen_graph import encode
+from zen_graph import decode, encode
 
 
 def schedule(job):
     domain = job["domain"]
-    limits = {"cents": set(), "day_number": set()}
+    # Match the registered row interpretation, including the default
+    # lower price bound. Its immediate neighbor is in the shipping domain.
+    limits = {"cents": {0, 10001},
+              "day_number": {date(2025, 1, 1).toordinal(), date(2026, 1, 1).toordinal()}}
     for source in job["sources"]:
         for node in source["graph"]["nodes"][1:-1]:
             table = node["content"]
@@ -54,6 +61,20 @@ def schedule(job):
 if __name__ == "__main__":
     if version("hypothesis") != "6.178.0":
         raise SystemExit("use the registered Hypothesis release")
-    expected = {job["domain"]["id"]: schedule(job)
-                for task in ("discovery", "shipping") for job in jobs(task)}
+    if sys.argv[1:] == ["one"]:
+        # The pinned Hypothesis provider samples constants from loaded
+        # Python modules. Expose the original search literals to it.
+        # The draws themselves are rebuilt from the graph above.
+        import python_search
+
+        print(encode(schedule(decode(sys.stdin.buffer.read()))))
+        sys.exit(0)
+    expected = {}
+    for task in ("discovery", "shipping"):
+        for job in jobs(task):
+            with TemporaryDirectory(prefix="northstar-draws-") as cwd:
+                out = subprocess.check_output(
+                    [sys.executable, "-EB", str(Path(__file__).resolve()), "one"],
+                    cwd=cwd, input=encode(job).encode(), timeout=12)
+            expected[job["domain"]["id"]] = decode(out)
     print(json.dumps(expected, sort_keys=True, indent=2))

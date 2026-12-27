@@ -1,0 +1,92 @@
+{
+  "ns-09beb7fe10788279": {
+    "count": 64,
+    "digest": "2dbed693b64d1f927f4ac7bb6ee7108164b94a7b6cbf31e8dabc2b879487dd1f",
+    "seed": 4210933029108259178
+  },
+  "ns-1adc4176f9639fcb": {
+    "count": 64,
+    "digest": "c7692aac64c84b91fe159fc6f8154e8a2d68923fe0dec4e3cf761a16dd717684",
+    "seed": 5816926016243977623
+  },
+  "ns-2523055f0a792319": {
+    "count": 64,
+    "digest": "c2cc49c2b2f494e7e5f48524d0cb4a1c0b3e8403b3d5f9b57e4b9cb760b9d5d6",
+    "seed": 7015691763513205438
+  },
+  "ns-2a23eb1a00d505be": {
+    "count": 64,
+    "digest": "0fc054422d2e90c797891f64381827918200d2d2ad561d974bbd4c882bc7f121",
+    "seed": 1196317022478937628
+  },
+  "ns-47dc91280a86bb39": {
+    "count": 64,
+    "digest": "b20891ab996816b5a91cabaddfe6b322782ca53f1ee3c33d71548b8408e21c4c",
+    "seed": 17656176802594259298
+  },
+  "ns-483a12ecc0378f8c": {
+    "count": 64,
+    "digest": "4aefd23a5658dd7947a5f4ba217168a671f0a2a063f88681e92f0c48ca492aac",
+    "seed": 3985279701371223997
+  },
+  "ns-504018de9571a1aa": {
+    "count": 64,
+    "digest": "187daa528d56f53290cf3bd4367d6dc6e9d8cb281924747c559a0a41e1e385bc",
+    "seed": 8348262882529478430
+  },
+  "ns-7cfee4896d9f527d": {
+    "count": 64,
+    "digest": "a80610f1d3ec875df4b8452320ff12d5067ce48fc27dd900ca13ea5dce6cc750",
+    "seed": 17330184828726026621
+  },
+  "ns-8969f04d6f268d67": {
+    "count": 64,
+    "digest": "cf1d910134ec5b197d982708cd7f4a9bbe28d29a3b475701c5296f1e20d934b8",
+    "seed": 1022017108278255587
+  },
+  "ns-8d851f2db96931c0": {
+    "count": 64,
+    "digest": "7082da0839e9268b9c96f36c05269ee0a1ff1a9de3bb167648680199a0990bf0",
+    "seed": 9565187917198825149
+  },
+  "ns-961b200bd498d43f": {
+    "count": 64,
+    "digest": "7e39142d8efb1b7a2c8de6d3baf983fd185bf8191cb36cebf9e0d586db6076b0",
+    "seed": 22517785877754762
+  },
+  "ns-9bc47e8ceaaf3d63": {
+    "count": 64,
+    "digest": "3f8ed8ede9294965bd5a9e5ad462752d263b28f52327b84f5d51c3c3479c8fe8",
+    "seed": 13296562490229444933
+  },
+  "ns-cbcf9fc45b920276": {
+    "count": 64,
+    "digest": "9bcd829a5cb19f536f1d942622f30e00acc3c3d8c5727388563be332647e2129",
+    "seed": 13952646809523773966
+  },
+  "ns-ed787cc8417fd853": {
+    "count": 64,
+    "digest": "6301c560d2258a87e793b4588b11325a7ef751414ce6075e49deca0c67f7e530",
+    "seed": 991440490455078017
+  },
+  "ns-f1bbf18e400857b4": {
+    "count": 64,
+    "digest": "72d9b0a896c74f24769f5c1ae2fe8e861e8fcca5bbe8e1198efecd292ec36aad",
+    "seed": 2740548015883848917
+  },
+  "ns-f33a2945a8904efb": {
+    "count": 64,
+    "digest": "42121efbd787756f7e4fb1c2854ab11981e03b562a59efd30dd055f468eb4853",
+    "seed": 12208909243622276687
+  },
+  "shipping-0": {
+    "count": 64,
+    "digest": "020d174803a2e911b803ba1008ab3c6b4878f64eea2c0a37486f5b024c64dfaa",
+    "seed": 12323668943505245136
+  },
+  "shipping-1": {
+    "count": 64,
+    "digest": "6df65719e253d740c57182cdb4f9d117098102f28c5116a25824fcf3053cc661",
+    "seed": 7351795565971105441
+  }
+}

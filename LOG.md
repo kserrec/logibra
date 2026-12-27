@@ -7816,3 +7816,32 @@ The release tag stays on the tested sources. Phase 38 is complete.
   one-process-per-pair isolation and implicit bounds in the verifier.
   Require exact draw order and multiplicity. Keep the original candidate
   results and do not run any policy again for this check.
+
+### Step 45.7
+
+- Established the [Python baseline](bench/northstar/python.md). In
+  development, fixed examples found 1/8 violations, Hypothesis found
+  6/8 and full Python enumeration found 8/8 and established preservation
+  on the other eight grids. All 90 development witness orders and 15
+  shipping confirmations replayed in both source graphs. No false
+  alarms or false preservation. A clean sample remained inconclusive.
+- Both review paths agreed with all 192 development reviews, 128
+  separate diagnostic orders and 1,024 public dispatch comparisons.
+  Direct Python reproduced all 176 history pairs. Checked shipping
+  labels for 80,008 orders in each of three versions and the guard
+  partition against 120 native reference calls.
+- The [isolated draw replay](bench/northstar/property-replay-isolated.json)
+  matched 14/18 samples. The pinned Hypothesis provider draws from
+  local module constants. Probes confirmed that loading the original
+  search literals reproduced the missing sequences. The [draw verifier](bench/northstar/replay_samples.py)
+  then reproduced all 1,152 draws without evaluating policies. Bound
+  the checker to their [ordered digests](bench/northstar/property-draws.json)
+  and tested short, reordered, substituted and differently seeded samples.
+- A fresh reviewer independently checked all 18 property assignments
+  and confirmed rejection of 54 altered samples, including truncations,
+  reversals and repeated-record substitutions.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed in the working build and a fresh directory with caching disabled.
+  All 63 tests passed. Rechecked the original artifacts from `86c1687`.
+  The original timing excludes subsequent checker improvements. No
+  kernel changes, final cases or Logibra results. Step 45.8 is next.

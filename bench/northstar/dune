@@ -77,7 +77,7 @@
 
 (rule
  (alias python-baseline)
- (deps baseline_inputs.py python_model.py python_search.py check_python.py
+ (deps baseline_inputs.py python_model.py python_search.py check_python.py property-draws.json
        grade_python.py test_python.py dispatch_oracle.py check_zen.py zen_cases.py
        zen_graph.py policy_map.py history_cases.py history_trace.py
        policies/2025-01/reports.csv fixtures/dispatch.jsonl

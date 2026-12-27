@@ -67,6 +67,13 @@ def check_points(job, records):
             same(name, f'{d["id"]}-{day}-{cents}-{mask}', "order binding")
     if method == "property":
         require(1 <= len(points) <= 64, "property sample size")
+        # Validate order and repetitions against the separately replayed
+        # schedule. Neither shortened nor substituted samples are valid.
+        schedules = decode(Path(__file__).with_name("property-draws.json").read_bytes())
+        draws = [p[1:] for p in points]
+        same(dict(count=len(draws), seed=job["seed"],
+                  digest=sha256(encode(draws).encode()).hexdigest()),
+             schedules[d["id"]], "property schedule")
         return
     masks = range(full + 1)
     if method == "examples":

@@ -1,18 +1,18 @@
 # Graph Report - logibra  (2026-12-26)
 
 ## Corpus Check
-- 995 files · ~1,323,155 words
+- 1088 files · ~1,391,619 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 347 file(s) not represented in the graph (top: .jsonl 227, .sha256 71, (none) 21)
-- WARNING: 347 of 1350 files seen (26%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
+- Unclassified: 349 file(s) not represented in the graph (top: .jsonl 229, .sha256 71, (none) 21)
+- WARNING: 349 of 1445 files seen (24%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 19016 nodes · 38636 edges · 1561 communities (600 shown, 961 thin omitted)
-- Extraction: 61% EXTRACTED · 39% INFERRED · 0% AMBIGUOUS · INFERRED: 15253 edges (avg confidence: 0.56)
+- 19122 nodes · 39017 edges · 1571 communities (594 shown, 977 thin omitted)
+- Extraction: 61% EXTRACTED · 39% INFERRED · 0% AMBIGUOUS · INFERRED: 15263 edges (avg confidence: 0.56)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `16aae582`
+- Built from commit: `28e17ecc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -70,9 +70,9 @@
 - test_joint.ml
 - Unicode source positions
 - test_llm_client.ml
-- test_cli.ml
+- to_string
 - test_rule_boundary.ml
-- witness_boundary
+- prop_to_json
 - tfl_verify.ml
 - cancel_oracle.py
 - truths
@@ -90,7 +90,7 @@
 - test_exact_comparisons.ml
 - test_relation_census.ml
 - find
-- prop_to_json
+- zen_graph.py
 - test_data_import.ml
 - Translation classification tests
 - report.py
@@ -103,16 +103,16 @@
 - OCaml inference mechanics
 - read
 - test_import.ml
-- short_search.py
-- phase41_records.py
+- Term Logibra active language roadmap
+- validate
 - support.ml
-- check_challenge.py
+- challenge_cases.py
 - Verification case tests
 - Regulatory sampling protocols
 - Fidelity evaluation history
 - test_proportions.ml
 - Translation prompt assembly
-- rollout.py
+- reintegration_report.py
 - Independent annotation evidence
 - print_term
 - scan
@@ -144,7 +144,7 @@
 - to_string
 - Source position interface
 - flags_report.py
-- Cases
+- profiles_report.py
 - tour_numbers.ml
 - Exact monadic counting
 - Primary source verification
@@ -173,9 +173,9 @@
 - test_polyadic.ml
 - test_ask.ml
 - test_exact_counts.ml
-- test_rule_plan.ml
+- raise
 - coreLit
-- same
+- lazy_trial.py
 - run
 - Signed
 - Build and installation checks
@@ -191,7 +191,7 @@
 - Model budget configuration
 - parse
 - test_rule_syntax.ml
-- scale.py
+- require
 - Term Logibra checked answers
 - ref
 - run_fidelity.ml
@@ -217,7 +217,7 @@
 - module_graph.ml
 - test_signed_terms.ml
 - Finite rules over named facts
-- challenge_cases.py
+- encode
 - integrity.ml
 - test_support_query.ml
 - request
@@ -225,7 +225,7 @@
 - parse_with
 - test_support_policy.ml
 - test_counted_rules.ml
-- tour_database.ml
+- test_session_integrity.ml
 - test_statement_scope.ml
 - Historical regulatory coverage report
 - test_ground_reference.ml
@@ -233,8 +233,8 @@
 - test_atomic_reference.ml
 - Reasoning with disputed facts
 - editor.ml
-- require
-- signed_commands
+- unittest_mock
+- grade_python.py
 - rule
 - compare/README.md
 - test_synthetic.ml
@@ -243,19 +243,19 @@
 - check
 - modules.ml
 - check_equivalence
-- traversal.md
+- Step 44.1 · Source traversal in the editor
 - singleton_refutation
 - points
 - satisfies
 - test_backcheck.ml
 - test_signed_runtime.ml
 - call
-- sort
+- Normative TFL core-0.1 reference
 - test_relevance.ml
 - explain
 - test_dispatch.py
 - test_session.ml
-- support_view.ml
+- decide.ml
 - os
 - test_runtime.ml
 - object_catalog.ml
@@ -272,26 +272,26 @@
 - test_counted_finite.ml
 - counted_general.ml
 - test_relational.ml
-- test_formatter.ml
+- project_cases.py
 - render
-- scale.py
-- request
+- capacity.md
+- support_view.ml
 - name
 - rule
-- decide.ml
+- search_closure
 - proportions.ml
-- utf8_trial.py
-- Engine failure taxonomy and total API
+- Recording
+- Term Logibra security boundaries
 - finish
 - cancel_report.py
 - gen.ml
-- pairs_trial.py
+- boundary_memory.py
 - verify_tuples
 - named_query.ml
 - available
 - V1
-- source_file.ml
-- check_zen.py
+- read_descriptor
+- check_challenge.py
 - tfl_cli.ml
 - data_import.mli
 - counted.mli
@@ -300,8 +300,8 @@
 - read
 - signed_replay.mli
 - fragment
-- run_fidelity.ml
-- why_not_commands
+- Trial
+- read_frame
 - smoke_translate.ml
 - Reuse
 - read_entry
@@ -310,7 +310,7 @@
 - test_safe.ml
 - step_with
 - close
-- sprintf
+- regions_builds.py
 - checker_meter.ml
 - module_fixture.ml
 - evidence.mli
@@ -321,7 +321,7 @@
 - occurrences
 - finite_structure.ml
 - V1
-- check
+- existence.ml
 - outcome
 - profile
 - contents
@@ -343,22 +343,22 @@
 - cls
 - statement
 - quantity
-- withheld.py
-- boundary_probe.ml
+- Archive
+- printf
 - run
 - ranks_oracle.py
-- parse_body
+- run
 - szabolcsi.mli
 - test_program.ml
 - supervise
-- is_fixed_ref
+- tfl/moss.ml
 - evidence_json.ml
 - tfl_command.ml
 - length
 - member
 - consumer.ml
 - modal_tableau.ml
-- load
+- Archive
 - test_semantics.ml
 - grade
 - Scoped proterms
@@ -372,13 +372,13 @@
 - Trace
 - rule_syntax.ml
 - parse
-- render
+- find_cancellation
 - parse
 - Other candidates
 - repl_input.ml
 - read_rows
 - rollout_report.py
-- row_text
+- replay_detailed
 - fragment
 - compiler_stamp.ml
 - test_anaphora.ml
@@ -386,31 +386,30 @@
 - checker_base.ml
 - session.ml
 - binary_form.ml
-- existence.ml
-- load
-- verify_tuples
+- satisfies
+- test_exact_shares.ml
 - test_score.ml
 - rule
 - regions_cases.py
 - consistent
-- transitions_cases.py
+- profiles_cases.py
 - position
 - relation_query.ml
-- bounds
+- Baseline
 - session.mli
 - stop
 - Proofs
-- to_string
+- project_edit.ml
 - triples_oracle.py
 - join
-- run
+- reference
 - save
 - verify
 - Murphree's Numerical Term Logic in Term Logibra
 - source_case
 - rules.mli
 - Term Logibra agent guidance
-- fails
+- source_file.ml
 - escape_terminal_field
 - replace
 - test_evidence.ml
@@ -427,10 +426,10 @@
 - Quantified relations
 - test_finite_structure.ml
 - Numerical relations
-- Step 43.4 · Where the remaining procedures spend time
+- profiles.md
 - reader
 - mutate
-- classify
+- smoke_translate.ml
 - problem
 - test-audit-synthetic.md
 - individual
@@ -443,7 +442,7 @@
 - find
 - backcheck.ml
 - census
-- B_change.py
+- withheld.py
 - Step 43.3 · Repeated successor lookups in exact counting
 - When either reader would trigger the same alert
 - Coordinates
@@ -452,7 +451,7 @@
 - Step 43.8 · Reusing counter transitions in general counting
 - evidence_data.ml
 - describe
-- failure_kind
+- phase43_recount.py
 - find
 - exercise
 - Compound statements
@@ -463,26 +462,26 @@
 - strength
 - ask
 - t
-- Trace
+- run
 - Term Logibra Step 41.1 · Where signed catalog scans spend their time
 - Step 43.6 · Skipping impossible cancellation branches
 - tuple
-- scale.md
-- Reproducible projects in Term Logibra
 - length
-- Step 43.9 · Occurrence tracking in relevance proofs
+- Reproducible projects in Term Logibra
+- dispatch
+- OCaml differential handover report
 - position
 - test_counted.ml
 - Term Logibra ground-key experiment
-- rule
-- Step 43.11 · Cumulative Phase 43 review
+- confirmation_cases.py
+- phase43.md
 - Higher arity
 - Step 43.7 · Skipping impossible donations in bounded search
 - modules.mli
 - Step 44.2 · Rendering and delivering answers
-- names_compatible
+- profiles_meter.ml
 - Relevance in term logic
-- verify_in
+- invoke
 - Comparing quantity systems in Term Logibra
 - Installed
 - Term Logibra decisions and surprises
@@ -493,11 +492,11 @@
 - Term Logibra Step 40.6 · Propagating new support
 - Signed unary class decisions
 - Existence in Term Logibra
-- Phase 29 evidence review
+- reintegration_new.py
 - counted_general.mli
 - Term Logibra session checks
 - Term Logibra Step 40.4 · Preparing repeated bindings
-- performance/README.md
+- confirmation.md
 - Term Logibra offline examples
 - Optional single-file declarations
 - put
@@ -506,45 +505,45 @@
 - product
 - vocabulary
 - compare_models
-- Step 42.2 · Which rule passes survive an edit?
-- short-search.md
+- suffix.md
+- reliability.md
 - Term Logibra at Northstar Supply
 - Results on the two releases
-- Term Logibra baseline at Step 40.1
+- cps_to_string
 - Term Logibra Step 41.6 · Evidence strings and Phase 41 review
-- Step 42.3 · Preparing and checking project questions
+- run
 - Phase 40 follow-up review protocol
 - test_scoped.ml
 - test_binary.ml
 - name
 - score.ml
 - read_file
-- Term Logibra Phase 43 follow-up review
+- utf8_cases.py
 - binary.ml
 - Named rules in Term Logibra
 - record
 - Step 40.3 · Checking recursive rule traversal
 - Phase 32 review of rule plans and indexed replay
-- Trace
-- Step 43.10 · Rejecting synthetic premise pairs
+- flags.md
+- parse_response
 - binary_query.ml
 - canon_term
-- as_world
-- trials
+- candidates_of_with
+- Sharing
 - trace_of_argument
 - coverage
 - main
 - A_change.py
-- B.py
+- validate_utf8
 - Term Logibra 1.0.0 post-release review
-- Measuring database queries
-- transitions_trial.py
+- echo_byte
+- profiles_trial.py
 - Your first Term Logibra program
 - operation_method
 - Term Logibra performance baseline review
-- line
-- ground
-- check.sh
+- Moss compatibility in Term Logibra
+- test-audit-relevance.md
+- distribution.md
 - Northstar Supply through December 2025
 - Phase 40 follow-up · Which join is worth keeping?
 - test_lsp.ml
@@ -552,18 +551,18 @@
 - test_free_terms.ml
 - test_boundary_fuzz.ml
 - Term Logibra Step 41.2 · One signed compilation per catalog scan
-- create
-- read_string
+- poll
+- raise
 - expand
 - test_infer.ml
-- Term Logibra · Step 44.4c
+- load_project
 - Term Logibra Step 41.3 · Reuse only the completed base search
 - read_result
 - evidence.ml
 - failure_kind
-- Step 44.2 · Publication costs
-- Step 43.5 · Reading finite interpretations by rank
-- Step 44.4a · Term Logibra reliability review
+- diagnostic_of_safe
+- request
+- descriptor_target_is_open
 - Term Logibra Step 40.1 review protocol
 - FreshAssembly
 - test_embedding.ml
@@ -573,7 +572,7 @@
 - readable_orientation
 - find
 - verdict
-- library
+- build
 - error
 - Editing a TFL file
 - stop
@@ -581,88 +580,98 @@
 - rule
 - Term Logibra for Ubuntu 24.04 on x86-64
 - Term Logibra Step 41.3 · A reusable base result with an observable cost
-- Term Logibra Step 40.4 protocol
+- check
 - task
 - Term Logibra Phase 41 review
-- Step 43.6 · Pruning the optional cancellation search
+- defect
 - Term Logibra Step 41.4 · Where evidence replay spends its time
 - Term Logibra · Step 44.4d
 - Term Logibra data import
 - rule
-- Term Logibra Step 41.5 · Reuse a verified base within one check
-- query_plan.ml
-- Step 44.4 · Term Logibra final comparison
-- commitment
+- performance/README.md
+- visible_message
+- test-audit-projects.md
+- incompleteness
 - Binary facts about named individuals
-- Step 43.9 · Occurrence tracking in relevance proofs
+- canonical
 - profile
 - test_binary_scope.ml
 - Term Logibra ground-key experiment protocol
 - Inputs
 - adoption.py
 - Term Logibra Step 40.5 protocol
-- Step 43.7 · Skipping impossible donations
-- imported_records
+- refused
+- a
 - triples_report.py
 - parse
-- phase41-review-protocol.md
-- Step 43.4 · Remaining procedures and Phase 43 review
-- delimiter_scan_state
+- Term Logibra Step 42.1 · Replaying application histories
+- Step 43.2 · Finding an early model without building the whole matrix
+- index
 - What would actually change a disputed decision?
-- Step 43.5 · Direct evaluation of finite ranks
-- Step 44.3c · Term Logibra integration and stress repeat
+- claims
+- literal
 - condition
-- Term Logibra Step 44.4a · Reliability review
-- phase43-audit.md
-- Term Logibra Step 41.1 · Signed catalog protocol
+- origin
+- phase43_roles.py
+- ask
 - is_ascii_digit
 - Trace
-- Step 43.8 · Reuse within one counted expansion
-- Step 43.10 · Rejecting synthetic premise pairs
-- rule
+- reject
+- evidence
+- binary_tableau.ml
 - project.md
-- delimiter_scan
-- Building and testing Term Logibra 1.0.0
+- instantiate
+- is_candidate
 - Saving TFL evidence
 - Term Logibra operational safety
-- policy
-- compare
+- equal
+- verify
 - plan
 - Controls
 - json
-- proof
-- use
+- Phase 8 review
+- Test audit · quantities
 - individual
-- Step 44.3 · Integration and stress protocol
-- Term Logibra Phase 43 follow-up protocol
+- compile_validated
+- json_escape
 - Encoding
-- Term Logibra performance comparisons
+- project_build.ml
 - Term Logibra version 1 reference
-- Step 44.3c · Term Logibra integration and stress repeat
-- Step 44.3b · Skipping the copy of valid UTF-8
-- Step 44.3b · Valid UTF-8 in the existing JSON writer
+- extend
+- verdict
+- modal_model.mli
 - Combining and projecting named answers
-- Step 43.11 · Final Phase 43 review
+- judgment
 - Explicit finite universes
 - Signed pairs and compound terms
-- destination
+- judgment
 - named_query
 - Term Logibra changelog
 - Handling Term Logibra results and errors
-- Terms
+- state
 - synthetic.ml
-- request_line
-- statement
-- outcome
-- claim
-- proof
-- indexed_requirement
+- kind
+- scope
+- use
+- symbol
+- reason
+- world
 - escape_key
-- input
+- disposition
+- take_every_kth
+- Events
+- claim
 - dispatch
+- coverage
+- flag
+- language
+- point
+- side
 - value
 - error
-- input
+- validity
+- strength
+- has_evidence
 - meth
 - Keys
 
@@ -707,23 +716,23 @@
 - **Blinded re-audit of the historical accepted set** — docs_regulatory_reaudit_pass_1_2026_08_08_first_project_side_regulatory_re_audit, data_fidelity_real_second_annotator_packet_independent_regulatory_annotation_packet, data_fidelity_real_independent_annotation_offline_independent_regulatory_annotation_form, tfl_verify_descr_independent_annotation_task_description [INFERRED 0.95]
 - **Document order correction and historical regulatory evidence** — data_fidelity_real_correction_protocol_2026_08_11_sentence_order_correction_protocol, data_fidelity_real_protocol_normative_regulatory_sampling_protocol, data_fidelity_real_protocol_2_definitional_text_sampling_protocol, data_fidelity_real_erratum_2026_08_11_regulatory_coverage_erratum_of_august_11, docs_coverage_report_2026_08_02_historical_regulatory_coverage_report [INFERRED 0.95]
 
-## Communities (1561 total, 961 thin omitted)
+## Communities (1571 total, 977 thin omitted)
 
 ### Community 1 - "modal.ml"
-Cohesion: 0.07
-Nodes (28): analyze, atom, dual, item, Core, Marker, argument, budget (+20 more)
+Cohesion: 0.08
+Nodes (23): analyze, atom, dual, item, Core, Marker, argument, claim (+15 more)
 
 ### Community 2 - "consume_work"
-Cohesion: 0.04
-Nodes (71): consume_work, prop_work, term_work, flip, ask, assignment, binding, bindings (+63 more)
+Cohesion: 0.05
+Nodes (70): consume_work, prop_work, term_work, validate_prop, ask, assignment, binding, bindings (+62 more)
 
 ### Community 3 - "test_fidelity_set.ml"
 Cohesion: 0.07
-Nodes (18): arguments, declines, eval_ids, id, mem, must_parse, nls_of, normalise (+10 more)
+Nodes (17): arguments, declines, eval_ids, id, mem, nls_of, normalise, of_kind (+9 more)
 
 ### Community 4 - "runtime.ml"
 Cohesion: 0.03
-Nodes (85): answer_profile, answer_schema, answer_verdict_name, ask_result, cancellation, cancellation_of_internal, certificate, certificate_of_internal (+77 more)
+Nodes (71): answer_profile, answer_schema, answer_verdict_name, ask_result, cancellation, cancellation_of_internal, certificate, certificate_of_internal (+63 more)
 
 ### Community 5 - "test_real_text_audit.ml"
 Cohesion: 0.06
@@ -734,44 +743,44 @@ Cohesion: 0.08
 Nodes (3): accepted, distinct, refused
 
 ### Community 7 - "saturate"
-Cohesion: 0.08
-Nodes (14): default_max_work, derive, entry, extract, line, mentioned_terms, proof, refute_set (+6 more)
+Cohesion: 0.05
+Nodes (33): proposition_of_ast, default_max_work, derive, entry, extract, indirect_proof, line, mentioned_terms (+25 more)
 
 ### Community 8 - "Guarded parsing and inference"
-Cohesion: 0.06
-Nodes (23): check, depth_failure, failure, guard, kind_name, locate, max_argument_bytes, max_argument_premises (+15 more)
+Cohesion: 0.05
+Nodes (31): check, depth_failure, failure, failure_kind, Incomplete_search, Internal, Lexical, Name_resolution (+23 more)
 
 ### Community 9 - "test_program.ml"
 Cohesion: 0.03
-Nodes (38): has_level, signed_term_has_level, term_has_level, is_whitespace, any_level, consistency, decide_equivalence, equivalence_decision (+30 more)
+Nodes (39): has_level, signed_term_has_level, term_has_level, is_whitespace, any_level, check_program_consistency, consistency, decide_equivalence (+31 more)
 
 ### Community 10 - "test_differential.ml"
 Cohesion: 0.04
-Nodes (38): arbitrary_tally, corpus_exempted, corpus_prop_pin, corpus_prop_skips, corpus_term_pin, corpus_term_skips, display_control_boundary, display_control_divergences (+30 more)
+Nodes (45): default_path, arbitrary_tally, corpus_exempted, corpus_gate, corpus_prop_pin, corpus_prop_skips, corpus_term_pin, corpus_term_skips (+37 more)
 
 ### Community 11 - "test_schema.ml"
 Cohesion: 0.12
 Nodes (13): endpoint, abbrev, array_field, bad, confidence_field, object_at, of_string, payload (+5 more)
 
 ### Community 12 - "map"
-Cohesion: 0.10
-Nodes (25): checked, direct, display, J, legacy, output, parse, props (+17 more)
+Cohesion: 0.06
+Nodes (40): checked, direct, display, J, legacy, output, parse, props (+32 more)
 
 ### Community 13 - "verify"
 Cohesion: 0.10
-Nodes (13): term_eq, add, charge, exchange, parent, Line, Premise, position (+5 more)
+Nodes (12): add, charge, exchange, parent, Line, Premise, position, verify (+4 more)
 
 ### Community 14 - "limits.ml"
 Cohesion: 0.04
 Nodes (54): argument_bytes, argument_premises, assignments, binary_points, binary_terms, branch_depth, cancellation_nodes, describe_lines (+46 more)
 
 ### Community 15 - "series"
-Cohesion: 0.17
-Nodes (5): compare(), controls(), seal(), series(), Series
+Cohesion: 0.11
+Nodes (13): bounds(), telemetry(), summarize(), compare(), controls(), metric(), seal(), sensitivity() (+5 more)
 
 ### Community 16 - "project_probe.ml"
-Cohesion: 0.09
-Nodes (25): boundaries, certify, D, dataset, diagnostic, E, F, field (+17 more)
+Cohesion: 0.07
+Nodes (28): boundaries, certify, D, dataset, diagnostic, E, F, field (+20 more)
 
 ### Community 17 - "Translation review batches"
 Cohesion: 0.07
@@ -782,16 +791,16 @@ Cohesion: 0.07
 Nodes (8): json_escape, mode, Corrected, Legacy, out_path, per_part, sources, split
 
 ### Community 19 - "English proof rendering"
-Cohesion: 0.11
-Nodes (9): proposition_of_ast, base_name, ends_in_relation, explain_proof, lowercase, read_prop, read_term, rel_tail (+1 more)
+Cohesion: 0.07
+Nodes (12): base_name, ends_in_relation, explain_proof, lowercase, read_prop, read_term, rel_tail, proof_line_of_internal (+4 more)
 
 ### Community 20 - "Prompt example checks"
 Cohesion: 0.07
 Nodes (13): all_signed, contains, covers, every_signed, every_term, exists_signed, exists_term, form (+5 more)
 
 ### Community 21 - "Definition sampling"
-Cohesion: 0.06
-Nodes (11): take_every_kth, candidates, d1, d2, load, mode, Corrected, Legacy (+3 more)
+Cohesion: 0.07
+Nodes (10): candidates, d1, d2, load, mode, Corrected, Legacy, out_path (+2 more)
 
 ### Community 22 - "test_rule_engine.ml"
 Cohesion: 0.07
@@ -811,7 +820,7 @@ Nodes (10): all_blockers, ceiling, defs, is_ambient, is_strict, normative, pct, 
 
 ### Community 26 - "digest"
 Cohesion: 0.02
-Nodes (243): collect(), compare(), facts(), models(), predict(), schedule(), client(), controls() (+235 more)
+Nodes (231): collect(), compare(), facts(), models(), predict(), schedule(), client(), controls() (+223 more)
 
 ### Community 27 - "test_support_integrity.ml"
 Cohesion: 0.08
@@ -826,20 +835,20 @@ Cohesion: 0.06
 Nodes (34): argument, Complement_empty, Complement_inhabited, Empty, Inhabited, Unspecified, compile, evaluate (+26 more)
 
 ### Community 30 - "prepare"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (11): ask, G, Names, prepare, profile, report, resolution, row (+3 more)
 
 ### Community 31 - "explain_trace.ml"
 Cohesion: 0.09
-Nodes (32): atom, B, charge, command, emit, fact, find, list (+24 more)
+Nodes (32): atom, B, charge, emit, fact, find, list, mode (+24 more)
 
 ### Community 32 - "JavaScript term syntax"
 Cohesion: 0.08
 Nodes (45): answer(), Atom(), Compound(), contradictory(), explainProof(), findCancellation(), hasLevel(), isBareName() (+37 more)
 
 ### Community 33 - "Randomized soundness checks"
-Cohesion: 0.08
-Nodes (20): print_proposition, show_model, assignment, fail, fuzz_categorical, fuzz_indirect_proofs, fuzz_passive_equivalence, fuzz_relational_derivations (+12 more)
+Cohesion: 0.09
+Nodes (19): rel, assignment, fail, fuzz_categorical, fuzz_indirect_proofs, fuzz_passive_equivalence, fuzz_relational_derivations, fuzz_statement_model (+11 more)
 
 ### Community 34 - "test_rule_alternatives.ml"
 Cohesion: 0.06
@@ -854,24 +863,28 @@ Cohesion: 0.06
 Nodes (33): answer_profile, answer_schema, answer_verdict_name, ask_result, cancellation, certificate, check_consistency, compile (+25 more)
 
 ### Community 37 - "census"
-Cohesion: 0.10
-Nodes (19): all, census, check_overlap, E, expect, fractions, half, halves (+11 more)
+Cohesion: 0.15
+Nodes (8): census, check_overlap, expect, limits, ok, refused, region, run
 
 ### Community 38 - "test_source_file.ml"
-Cohesion: 0.06
-Nodes (6): descriptor_is_closed_on_exec, descriptor_target_is_open, executable, refuses_special_file_within, with_fifo, with_temp
+Cohesion: 0.07
+Nodes (5): descriptor_is_closed_on_exec, executable, refuses_special_file_within, with_fifo, with_temp
 
 ### Community 39 - "Term Logibra delivery archive"
-Cohesion: 0.04
-Nodes (38): runtime_schema, cli_schema, tfl-cli-0.1 one-shot JSON schema, tfl query ground support, tfl repl immutable program session, Negative and compound terms, Complete, incomplete and numerical consistency, Normative TFL core-0.1 reference (+30 more)
+Cohesion: 0.07
+Nodes (23): runtime_schema, cli_schema, tfl-cli-0.1 one-shot JSON schema, tfl query ground support, tfl repl immutable program session, Complete, incomplete and numerical consistency, Bounded term-description saturation, Line-oriented programs and quote-aware comments (+15 more)
+
+### Community 40 - "test_numerical_rules.ml"
+Cohesion: 0.03
+Nodes (7): expect, fails, name, ok, refused, region, run
 
 ### Community 41 - "test_support_facts.ml"
 Cohesion: 0.11
 Nodes (6): book, check_state, compile, denial, ok, reader
 
 ### Community 42 - "predict"
-Cohesion: 0.05
-Nodes (37): capacity(), case(), compare(), link(), main(), measure(), grid(), series() (+29 more)
+Cohesion: 0.07
+Nodes (25): anchors(), case(), atom(), binding(), binding_cost(), bounds(), distances(), fields() (+17 more)
 
 ### Community 43 - "test_ground_runtime.ml"
 Cohesion: 0.07
@@ -879,11 +892,11 @@ Nodes (12): fact, G, inspect, ok, passive, positions, program, R (+4 more)
 
 ### Community 44 - "test_szabolcsi.ml"
 Cohesion: 0.04
-Nodes (10): expect, fails, M, murphree, name, ok, q, refused (+2 more)
+Nodes (13): conflict, Literal_clash, Opposed, expect, fails, M, murphree, name (+5 more)
 
 ### Community 45 - "parse"
 Cohesion: 0.07
-Nodes (15): dotenv, fail, identity, import, message_at_source, normalize, normalize_entry, parse (+7 more)
+Nodes (11): dotenv, fail, identity, import, message_at_source, normalize, normalize_entry, parse (+3 more)
 
 ### Community 46 - "scoped.ml"
 Cohesion: 0.07
@@ -913,17 +926,17 @@ Nodes (11): decoded_width, codepoint_length, line_text, located, position, range
 Cohesion: 0.05
 Nodes (10): attempts_of, C, check, checks, is_body, is_fatal, is_retry, raises_fatal (+2 more)
 
-### Community 53 - "test_cli.ml"
-Cohesion: 0.09
-Nodes (9): checks, evidence_kinds, exe, explanation_diagnostics, explanation_identity_paths, field, fuzz_stream, occurrence (+1 more)
+### Community 53 - "to_string"
+Cohesion: 0.03
+Nodes (34): to_string, advance, index, position, span, Sparse, t, add_byte_escape (+26 more)
 
 ### Community 54 - "test_rule_boundary.ml"
-Cohesion: 0.13
-Nodes (14): B, binary, chain, conditions, edge, fact, from, G (+6 more)
+Cohesion: 0.14
+Nodes (13): B, binary, chain, conditions, edge, fact, G, names (+5 more)
 
-### Community 55 - "witness_boundary"
-Cohesion: 0.07
-Nodes (29): check_program_consistency, query_term, advisory, cancellation_to_json, certificate_to_json, consistency_to_json, decision_record_to_json, decision_to_json (+21 more)
+### Community 55 - "prop_to_json"
+Cohesion: 0.05
+Nodes (65): parse_proposition, query_term, json_equal, prop_to_json, sign_to_string, st_to_json, term_to_json, advisory (+57 more)
 
 ### Community 56 - "tfl_verify.ml"
 Cohesion: 0.08
@@ -931,7 +944,7 @@ Nodes (22): check, error_class, Incomplete_search, Internal, Lexical, Name_resol
 
 ### Community 57 - "cancel_oracle.py"
 Cohesion: 0.12
-Nodes (26): answer(), census(), compare(), damage(), altered(), cert(), changed(), decoration() (+18 more)
+Nodes (27): answer(), census(), compare(), damage(), altered(), cert(), changed(), decoration() (+19 more)
 
 ### Community 58 - "truths"
 Cohesion: 0.10
@@ -942,24 +955,24 @@ Cohesion: 0.06
 Nodes (3): compiled, coordinates, reject
 
 ### Community 60 - "dispute.py"
-Cohesion: 0.12
-Nodes (35): encode(), artifact(), validate(), detailed(), explain(), measure(), minimal(), native_batch() (+27 more)
+Cohesion: 0.11
+Nodes (36): encode(), artifact(), validate(), detailed(), explain(), measure(), minimal(), native_batch() (+28 more)
 
 ### Community 61 - "atomic_reference.ml"
 Cohesion: 0.07
 Nodes (26): add, assign, at_point, atoms, count, coverage, enumerate, fixed (+18 more)
 
 ### Community 62 - "test_tfl_command.ml"
-Cohesion: 0.03
-Nodes (47): peak_kib, peak_kib, peak, exit_code, name, protect, unexpected_failure, run (+39 more)
+Cohesion: 0.02
+Nodes (63): Differential, oracle, conformance, robustness and process tests, peak_kib, peak, phase, peak_kib, peak, exit_code, name (+55 more)
 
 ### Community 63 - "test_session_history.ml"
 Cohesion: 0.07
 Nodes (11): change, check_current, check_proof, compiled, constraints, header, I, ok (+3 more)
 
 ### Community 64 - "policy_map.py"
-Cohesion: 0.09
-Nodes (14): assignments(), catalog(), Change, points(), seed(), analyze(), dependencies(), load() (+6 more)
+Cohesion: 0.11
+Nodes (11): assignments(), catalog(), Change, points(), seed(), analyze(), load(), parse_row() (+3 more)
 
 ### Community 65 - "Verification round trips"
 Cohesion: 0.13
@@ -970,12 +983,12 @@ Cohesion: 0.10
 Nodes (20): answer, ask, check, compile, consistency, disagreement, local, Cases (+12 more)
 
 ### Community 67 - "regions.md"
-Cohesion: 0.06
-Nodes (29): Compatibility and reproduction, Larger batches, Original timing comparison, Private capacity only, Controls, Hypothesis and applicability, Step 43.2 · Lazily generating the first columns, Timing and decision (+21 more)
+Cohesion: 0.05
+Nodes (33): Controls, Hypothesis and applicability, Step 43.2 · Lazily generating the first columns, Timing and decision, Step 43.2 · One further series with larger batches, collect(), Comparing the implementations, Findings and repairs (+25 more)
 
 ### Community 68 - "northstar/test_history.py"
-Cohesion: 0.08
-Nodes (23): check_orders(), checked_answer(), compare(), read_graphs(), signs(), verify(), collect(), build() (+15 more)
+Cohesion: 0.09
+Nodes (20): check_orders(), compare(), read_graphs(), signs(), verify(), build(), changes(), check_selection() (+12 more)
 
 ### Community 69 - "Source file interface"
 Cohesion: 0.08
@@ -986,16 +999,16 @@ Cohesion: 0.08
 Nodes (13): cases, E, expect, extra, larger, models, ok, pairs (+5 more)
 
 ### Community 71 - "test_relation_census.ml"
-Cohesion: 0.14
-Nodes (11): all, bit, coverage, exists, identity, locals, plain, r (+3 more)
+Cohesion: 0.07
+Nodes (17): all, as_world, binary, bit, coverage, exists, finite, get (+9 more)
 
 ### Community 72 - "find"
 Cohesion: 0.05
 Nodes (30): verify, ask, binding, compare, decide_in, eligible, find, Groups (+22 more)
 
-### Community 73 - "prop_to_json"
-Cohesion: 0.10
-Nodes (30): json_equal, prop_to_json, sign_to_string, st_to_json, term_to_json, argument_record, compare_check_argument, compare_with_scope (+22 more)
+### Community 73 - "zen_graph.py"
+Cohesion: 0.08
+Nodes (25): assignments(), history(), jobs(), seed(), shipping(), source(), Row, edits() (+17 more)
 
 ### Community 74 - "test_data_import.ml"
 Cohesion: 0.06
@@ -1007,23 +1020,23 @@ Nodes (4): classify_one, expect, outcome_name, payload
 
 ### Community 76 - "report.py"
 Cohesion: 0.02
-Nodes (145): check_series(), grid_order(), batch(), check_child(), check_header(), check_sample(), counts(), grid() (+137 more)
+Nodes (184): check_series(), funded(), large_sample(), read(), strict(), summary(), validate(), grid_order() (+176 more)
 
 ### Community 77 - "test_filters.ml"
-Cohesion: 0.07
-Nodes (8): compile, conditions, expect, G, join, ok, R, verdicts
+Cohesion: 0.06
+Nodes (9): compile, conditions, expect, G, join, library, ok, R (+1 more)
 
 ### Community 79 - "passives"
 Cohesion: 0.09
-Nodes (13): is_fixed_ref, collect_names, orientations, passive, passives, pronominalization, pronominalize, scope_commutes (+5 more)
+Nodes (16): is_fixed_ref, collect_names, orientations, passive, passives, pronominalization, pronominalize, scope_commutes (+8 more)
 
 ### Community 80 - "rewrites"
 Cohesion: 0.09
 Nodes (8): agreement, check_countermodel, exact, examples, formulas, I, R, rewrites
 
 ### Community 81 - "load"
-Cohesion: 0.03
-Nodes (51): snapshot, solve_matrix, buffer, compile, dispatch, document, error, field (+43 more)
+Cohesion: 0.07
+Nodes (24): at, cell, csv, csv_rows, error, fail, json, json_rows (+16 more)
 
 ### Community 82 - "check"
 Cohesion: 0.16
@@ -1034,8 +1047,8 @@ Cohesion: 0.07
 Nodes (3): decide, get, reference
 
 ### Community 84 - "OCaml inference mechanics"
-Cohesion: 0.06
-Nodes (48): Term Logibra architecture, Ast signed terms and propositions, Decide.check_argument, Derive.saturate deterministic proof search, Infer canonicalization and immediate rules, Notation tokenizer, parser and printer, Program queries, consistency and equivalence, Relational passives and pronominalization (+40 more)
+Cohesion: 0.07
+Nodes (45): Term Logibra architecture, Ast signed terms and propositions, Decide.check_argument, Derive.saturate deterministic proof search, Infer canonicalization and immediate rules, Notation tokenizer, parser and printer, Program queries, consistency and equivalence, Relational passives and pronominalization (+37 more)
 
 ### Community 85 - "read"
 Cohesion: 0.13
@@ -1045,21 +1058,21 @@ Nodes (7): dir, find, key, mkdir_quietly, path, read, store
 Cohesion: 0.04
 Nodes (6): ok, policy, refused, regions, structure, with_import
 
-### Community 87 - "short_search.py"
-Cohesion: 0.17
-Nodes (22): boards(), build(), candidate(), check_exits(), check_replays(), client(), direct(), check() (+14 more)
+### Community 87 - "Term Logibra active language roadmap"
+Cohesion: 0.07
+Nodes (33): Source positions and half-open spans, Offline version 1 examples and tests, Missing-premise priority audit, Signed unknown and algebraic subtraction, Sommers and Englebretsen 2000 An Invitation to Formal Reasoning, Two omitted premises and candidate pairs, Sommers and Englebretsen term algebra, Reconstruction of philosophical arguments (+25 more)
 
-### Community 88 - "phase41_records.py"
-Cohesion: 0.02
-Nodes (54): read(), strict(), validate(), schedule(), controls(), read(), series(), timing() (+46 more)
+### Community 88 - "validate"
+Cohesion: 0.15
+Nodes (7): controls(), read(), rules(), timing(), validate(), Controls, Measurements
 
 ### Community 89 - "support.ml"
-Cohesion: 0.05
-Nodes (28): answer, application, ask, close, canonical, ids, index, inspect (+20 more)
+Cohesion: 0.13
+Nodes (15): answer, application, ask, close, ids, inspect, lookup, name (+7 more)
 
-### Community 90 - "check_challenge.py"
-Cohesion: 0.08
-Nodes (19): distinct(), fingerprint(), decide(), explain(), label(), violates(), activation(), bits() (+11 more)
+### Community 90 - "challenge_cases.py"
+Cohesion: 0.09
+Nodes (18): apply(), discovery_edits(), distinct(), extra(), fingerprint(), first_freeze(), generate(), intervals() (+10 more)
 
 ### Community 91 - "Verification case tests"
 Cohesion: 0.24
@@ -1081,9 +1094,9 @@ Nodes (11): context, expect, fails, name, ok, plain, refused, region (+3 more)
 Cohesion: 0.23
 Nodes (8): few_shots, notation, output_contract, render_declines, render_pairs, system, untranslatable_examples, user
 
-### Community 96 - "rollout.py"
-Cohesion: 0.04
-Nodes (47): cells(), clients(), earlier(), histories(), predictions(), previous(), questions(), build() (+39 more)
+### Community 96 - "reintegration_report.py"
+Cohesion: 0.12
+Nodes (11): assemble(), clients(), deterministic(), historical(), signature(), sqlite(), stages(), stops() (+3 more)
 
 ### Community 97 - "Independent annotation evidence"
 Cohesion: 0.12
@@ -1094,11 +1107,11 @@ Cohesion: 0.11
 Nodes (4): conditions, G, print_key, program
 
 ### Community 99 - "scan"
-Cohesion: 0.05
-Nodes (22): check, check_claim, check_pattern, compare, declaration, declaration_text, field, field_error (+14 more)
+Cohesion: 0.04
+Nodes (31): part, skip, slice, word, check, check_claim, check_pattern, compare (+23 more)
 
 ### Community 100 - "compare"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (13): compare(), comparison(), controls(), costs(), gate_results(), load(), load_header(), seal() (+5 more)
 
 ### Community 101 - "polyadic.ml"
@@ -1110,8 +1123,8 @@ Cohesion: 0.07
 Nodes (29): answer, ask, check, claim, Tuple, Unary, classify, classify_many (+21 more)
 
 ### Community 103 - "policy.py"
-Cohesion: 0.13
-Nodes (28): document(), fixtures(), inputs(), specification(), differential(), evaluate(), main(), property_points() (+20 more)
+Cohesion: 0.10
+Nodes (39): document(), fixtures(), inputs(), specification(), cases(), expected(), main(), differential() (+31 more)
 
 ### Community 104 - "select"
 Cohesion: 0.08
@@ -1123,7 +1136,7 @@ Nodes (11): token_kind, Tok_eof, Tok_lbracket, Tok_level, Tok_lparen, Tok_minus,
 
 ### Community 106 - "test_relevance.ml"
 Cohesion: 0.04
-Nodes (35): budget, probe, check, classes, compile, controls, extra, fresh (+27 more)
+Nodes (36): check, classes, compile, controls, extra, fresh, J, many (+28 more)
 
 ### Community 107 - "test_finite.ml"
 Cohesion: 0.07
@@ -1141,10 +1154,6 @@ Nodes (8): Construction table, Explicit OCaml operations, Ordinary TFL profiles 
 Cohesion: 0.14
 Nodes (20): Literature sweep of 2026-08-01 and synthesis, Missing-premise priority audit of 2026-08-08, GDPR Article 22 safeguards, Castro-Manzano 2019 — Tableaux for Murphree’s numerical term logic, Castro-Manzano 2020 — Modal term logic tableaux, Castro-Manzano 2024 — Syllogistic Relevance and Term Logic, Castro-Manzano, Lozano-Cobos and Reyes-Cárdenas 2018 — Programming with Term Logic, Englebretsen 1988 — Preliminary Notes on a New Modal Syllogistic (+12 more)
 
-### Community 112 - "forest"
-Cohesion: 0.11
-Nodes (3): forest, link, Names
-
 ### Community 113 - "trim"
 Cohesion: 0.07
 Nodes (23): Classes, cls, Both, Class, compare, complement, count_regions, includes (+15 more)
@@ -1155,7 +1164,7 @@ Nodes (10): a, budget, compare_case, distinct, exercised, G, opposite, parse (+2
 
 ### Community 116 - "traversal.py"
 Cohesion: 0.07
-Nodes (29): Traversal, candidate(), client(), suites(), trace(), before(), call(), check_frames() (+21 more)
+Nodes (26): Traversal, candidate(), client(), suites(), trace(), before(), call(), check_frames() (+18 more)
 
 ### Community 117 - "test_moss.ml"
 Cohesion: 0.05
@@ -1185,29 +1194,37 @@ Nodes (10): ParseError, Parser(), atEnd(), closeParen(), fail(), parseGroup(), p
 Cohesion: 0.06
 Nodes (12): candidates, check_row, claims, compile, find, G, k, ok (+4 more)
 
+### Community 124 - "compile"
+Cohesion: 0.05
+Nodes (15): combine, compile, condition, Class, Different, Equal, Relation, failure (+7 more)
+
 ### Community 125 - "Public decision methods"
 Cohesion: 0.22
 Nodes (9): operation_method, Bounded_saturation, Derivation, DNF, Indirect, Numerical, PZ, Refutation_search (+1 more)
 
 ### Community 126 - "read"
-Cohesion: 0.06
-Nodes (10): compile, deny, derive, dual, parse, read, run, search (+2 more)
+Cohesion: 0.07
+Nodes (8): compile, deny, derive, dual, parse, read, run, verify_proof
 
 ### Community 127 - "to_string"
 Cohesion: 0.03
-Nodes (94): measure, batch, audit, measure, other, refusal, select, source_of (+86 more)
+Nodes (90): cap, capacity, direct, low, measure, mix, parse, S (+82 more)
 
 ### Community 128 - "Source position interface"
 Cohesion: 0.20
 Nodes (9): codepoint_length, line_text, located, position, range, span, span_of_range, span_on_line (+1 more)
 
 ### Community 129 - "flags_report.py"
-Cohesion: 0.12
-Nodes (19): checks(), costs(), compare(), header(), initial(), live(), needs_repeat(), read() (+11 more)
+Cohesion: 0.15
+Nodes (16): checks(), costs(), compare(), header(), initial(), live(), needs_repeat(), read() (+8 more)
+
+### Community 130 - "profiles_report.py"
+Cohesion: 0.09
+Nodes (18): answers(), assess(), costs(), header(), images(), memory(), overhead(), profiles() (+10 more)
 
 ### Community 131 - "tour_numbers.ml"
 Cohesion: 0.12
-Nodes (6): comparison, counts, shares, teachers, Proportions, star
+Nodes (7): comparison, counts, shares, teachers, Proportions, missing, star
 
 ### Community 132 - "Exact monadic counting"
 Cohesion: 0.11
@@ -1231,7 +1248,7 @@ Nodes (14): accepted, alert, ban, base, checked, cycle, different, edge (+6 more
 
 ### Community 137 - "notation.ml"
 Cohesion: 0.08
-Nodes (40): advance, at_end, checked_uchar, cp_to_string, decode, fail_at, is_ascii_digit, is_ascii_letter (+32 more)
+Nodes (38): advance, at_end, checked_uchar, cp_to_string, decode, fail_at, is_ascii_letter, is_bare_name (+30 more)
 
 ### Community 138 - "Research novelty review"
 Cohesion: 0.24
@@ -1249,17 +1266,21 @@ Nodes (8): incompleteness, Bounded_refutation, Bounded_rewrite, Bounded_search, 
 Cohesion: 0.06
 Nodes (18): ada, bad, compile, E, first, first_drop, grid, ok (+10 more)
 
+### Community 143 - "parse"
+Cohesion: 0.07
+Nodes (6): bind, feedback, ground, parse, parse_body, parse_rule
+
 ### Community 144 - "signed_terms.ml"
 Cohesion: 0.04
 Nodes (39): choice, dictionary, empty, evaluate, fold_atoms, fold_term, Ids, answer (+31 more)
 
 ### Community 145 - "instantiate"
 Cohesion: 0.08
-Nodes (16): search, accepts, align, charge, find, indices, instantiate, number (+8 more)
+Nodes (16): align, charge, find, indices, instantiate, number, participation, Irrelevant (+8 more)
 
 ### Community 146 - "subprocess"
-Cohesion: 0.03
-Nodes (93): extra(), finish(), interface(), native(), patch(), prepare(), validate(), compact() (+85 more)
+Cohesion: 0.02
+Nodes (142): extra(), finish(), interface(), native(), patch(), prepare(), validate(), build() (+134 more)
 
 ### Community 147 - "Controlled natural languages"
 Cohesion: 0.25
@@ -1270,12 +1291,12 @@ Cohesion: 0.15
 Nodes (24): Blawx, OpenFisca, Alrabbaa et al. 2020 — Finding Small Proofs for Description Logic Entailments, ASPIC+ structured argumentation, Assumption-based argumentation, Baader, Brandt and Lutz 2005 — Pushing the EL Envelope, Carneades proof standards and burden of proof, CJEU C-203/22 — Dun and Bradstreet Austria (+16 more)
 
 ### Community 149 - "boundary.py"
-Cohesion: 0.12
-Nodes (26): answer_bytes(), binary(), suites(), check_search(), command(), controls(), same(), files() (+18 more)
+Cohesion: 0.10
+Nodes (28): answer_bytes(), binary(), build(), candidate(), suites(), check_search(), command(), controls() (+20 more)
 
 ### Community 150 - "rule_model.py"
 Cohesion: 0.04
-Nodes (55): holdout(), check(), fingerprint(), framed(), extra_cases(), workloads(), build(), cases() (+47 more)
+Nodes (61): holdout(), check(), compiler(), fingerprint(), framed(), collect(), record(), generated() (+53 more)
 
 ### Community 151 - "synthetic.mli"
 Cohesion: 0.11
@@ -1286,8 +1307,8 @@ Cohesion: 0.29
 Nodes (7): evidence, Closure_certificate, Numerical_decision, Proof, Rewrite_path, Singleton_refutation, Truth_table
 
 ### Community 153 - "rule_probe.ml"
-Cohesion: 0.18
-Nodes (15): atom, binding, group, int, J, key, list, optional (+7 more)
+Cohesion: 0.16
+Nodes (16): atom, binding, group, int, J, key, list, optional (+8 more)
 
 ### Community 154 - "proportions.mli"
 Cohesion: 0.05
@@ -1305,13 +1326,13 @@ Nodes (7): accepted, ask, compare_models, compile, R, Ref, refused
 Cohesion: 0.07
 Nodes (15): bound, claims, E, eq, exceptions, expect, lower, ok (+7 more)
 
-### Community 159 - "test_rule_plan.ml"
-Cohesion: 0.05
-Nodes (25): cap, capacity, direct, low, mix, parse, S, prepare (+17 more)
+### Community 159 - "raise"
+Cohesion: 0.11
+Nodes (18): buffer, capabilities, compile, dispatch, document, error, field, get (+10 more)
 
-### Community 161 - "same"
-Cohesion: 0.03
-Nodes (88): collect(), series(), schedule(), sources(), boundary(), checks(), costs(), dense() (+80 more)
+### Community 161 - "lazy_trial.py"
+Cohesion: 0.12
+Nodes (29): collect(), series(), schedule(), sources(), boundary(), checks(), limit_message(), profiles() (+21 more)
 
 ### Community 162 - "run"
 Cohesion: 0.09
@@ -1326,8 +1347,8 @@ Cohesion: 0.13
 Nodes (18): runs-on, steps, Logibra continuous integration, jobs, build-and-test, normal-install, Locked runtime dependencies, name (+10 more)
 
 ### Community 165 - "read_response"
-Cohesion: 0.05
-Nodes (21): api_key, call_once, ceiling_stop, complete, disposition, Body, Fatal, disposition_of (+13 more)
+Cohesion: 0.08
+Nodes (14): call_once, ceiling_stop, complete, disposition_of, log_usage, max_response_bytes, read_response, response (+6 more)
 
 ### Community 166 - "enumerate"
 Cohesion: 0.07
@@ -1339,7 +1360,7 @@ Nodes (9): instantiate, check, Env, get, load, lookup, parse_line, read_bindings
 
 ### Community 168 - "runtime_json.ml"
 Cohesion: 0.07
-Nodes (50): diagnostic, int_opt, answer_fields, ask_fields, cancellation_json, certificate_json, check_json, compile_fields (+42 more)
+Nodes (45): answer_fields, ask_fields, cancellation_json, certificate_json, check_json, completeness_json, consistency_fields, consistency_json (+37 more)
 
 ### Community 169 - "Public consistency results"
 Cohesion: 0.50
@@ -1363,15 +1384,15 @@ Nodes (9): add, advance, declare, empty, entries, entry, mention, next_id (+1 mo
 
 ### Community 176 - "parse"
 Cohesion: 0.05
-Nodes (6): data_files, filename, language, max_data_files, parse, schema
+Nodes (7): data_files, filename, language, max_data_files, parse, quoted, schema
 
 ### Community 177 - "test_rule_syntax.ml"
 Cohesion: 0.10
-Nodes (6): base, compile, invalid, k, ok, path
+Nodes (7): accept, base, compile, invalid, k, ok, path
 
-### Community 178 - "scale.py"
-Cohesion: 0.19
-Nodes (17): bfs(), classification(), database(), edges(), extrema(), full(), main(), prepare() (+9 more)
+### Community 178 - "require"
+Cohesion: 0.10
+Nodes (41): bfs(), classification(), database(), edges(), extrema(), answer(), full(), main() (+33 more)
 
 ### Community 179 - "Term Logibra checked answers"
 Cohesion: 0.25
@@ -1379,55 +1400,55 @@ Nodes (8): Acceptance workload, Cost and limits, Decision table, One vocabulary,
 
 ### Community 180 - "ref"
 Cohesion: 0.03
-Nodes (63): attempts, calls, cap, charges, nodes, readings, recording, reset (+55 more)
+Nodes (66): attempts, calls, cap, charges, nodes, readings, recording, reset (+58 more)
 
 ### Community 181 - "run_fidelity.ml"
-Cohesion: 0.10
-Nodes (15): abort_on_ceiling, argument, attempted, batch_size, call, decline, display, empty_tally (+7 more)
+Cohesion: 0.05
+Nodes (24): abort_on_ceiling, add, argument, attempted, batch_size, call, deal, decline (+16 more)
 
 ### Community 182 - "transitions_report.py"
-Cohesion: 0.08
-Nodes (13): Expansions, Recordings, checks(), costs(), compare(), initial(), live(), needs_repeat() (+5 more)
+Cohesion: 0.09
+Nodes (14): Expansions, Recordings, checks(), costs(), compare(), header(), initial(), live() (+6 more)
 
 ### Community 183 - "locate"
 Cohesion: 0.17
 Nodes (3): locate, position, t
 
 ### Community 185 - "run_unit_tests"
-Cohesion: 0.10
-Nodes (14): prop_eq, as_signed, atom, contains, corpus, fails_with, prop, prop_to (+6 more)
+Cohesion: 0.09
+Nodes (17): prop_eq, term_eq, print_level, print_proposition, print_term, as_signed, atom, contains (+9 more)
 
 ### Community 186 - "statements.ml"
 Cohesion: 0.07
 Nodes (22): ask, bit, claims, decide_with, domain, eligible, eval, inputs (+14 more)
 
 ### Community 187 - "Archive"
-Cohesion: 0.07
-Nodes (24): check(), collect(), series(), commands(), inputs(), link(), snapshots(), validate() (+16 more)
+Cohesion: 0.08
+Nodes (22): check(), collect(), series(), commands(), inputs(), link(), snapshots(), validate() (+14 more)
 
 ### Community 188 - "test_support_rules.ml"
-Cohesion: 0.07
-Nodes (3): compile, ok, query
+Cohesion: 0.06
+Nodes (5): position, compile, ok, query, sizes
 
 ### Community 189 - "evidence"
 Cohesion: 0.04
 Nodes (53): evidence, Argument_result, Atomic_answer, Binary_answer, Binary_rows, Binary_table, Comparison, Consistency (+45 more)
 
 ### Community 190 - "verify"
-Cohesion: 0.09
-Nodes (15): ask, branches, count_row, counts, deny, matrix, model_holds, Positions (+7 more)
+Cohesion: 0.08
+Nodes (16): ask, branches, count_row, counts, deny, matrix, model_holds, Positions (+8 more)
 
 ### Community 191 - "session_workload.ml"
 Cohesion: 0.08
 Nodes (7): cs, fact, measure, ok, prefix, rules, source
 
 ### Community 192 - "szabolcsi.ml"
-Cohesion: 0.08
-Nodes (22): check_value, bytes, impossible, intersection, ask, compile, evaluate, exact (+14 more)
+Cohesion: 0.07
+Nodes (27): check_value, engine_error, context, impossible, read, trivial, bytes, impossible (+19 more)
 
 ### Community 193 - "phase43_review.py"
 Cohesion: 0.07
-Nodes (30): answer(), jobs(), costs(), prior(), questions(), read(), stopped(), validate() (+22 more)
+Nodes (32): answer(), jobs(), costs(), header(), prior(), questions(), read(), stopped() (+24 more)
 
 ### Community 194 - "test_numerical_models.ml"
 Cohesion: 0.10
@@ -1435,7 +1456,7 @@ Nodes (5): claim, ok, refused, region, truth
 
 ### Community 195 - "execute"
 Cohesion: 0.06
-Nodes (28): answer, cell, change, Keep, Replace, D, E, edit (+20 more)
+Nodes (34): answer, cell, change, Keep, Replace, D, diagnostic, E (+26 more)
 
 ### Community 196 - "test_rule_recursion.ml"
 Cohesion: 0.06
@@ -1454,12 +1475,12 @@ Cohesion: 0.10
 Nodes (21): argument, certificate, claim, complement, deny, evaluation, line, literal (+13 more)
 
 ### Community 200 - "ranks_report.py"
-Cohesion: 0.11
-Nodes (14): series(), schedule(), sources(), checks(), costs(), compare(), header(), live() (+6 more)
+Cohesion: 0.13
+Nodes (11): checks(), costs(), compare(), header(), live(), read(), validate(), schedule() (+3 more)
 
 ### Community 201 - "module_graph.ml"
-Cohesion: 0.08
-Nodes (20): diagnostic, F, load, load_from, Names, of_safe, project_inputs, read (+12 more)
+Cohesion: 0.07
+Nodes (21): diagnostic, F, load, load_from, Names, of_safe, project_inputs, read (+13 more)
 
 ### Community 202 - "test_signed_terms.ml"
 Cohesion: 0.07
@@ -1469,9 +1490,9 @@ Nodes (7): budget, check_result, compare_answer, compile, E, example, S
 Cohesion: 0.18
 Nodes (11): A conflict created by two outputs, A cycle across the boundary, Acceptance workload, Admissible inputs, Decision, Feedback and stopping, Finite grounding and identity, Finite rules over named facts (+3 more)
 
-### Community 204 - "challenge_cases.py"
-Cohesion: 0.16
-Nodes (17): apply(), assignment(), source(), discovery_edits(), extra(), first_freeze(), generate(), intervals() (+9 more)
+### Community 204 - "encode"
+Cohesion: 0.12
+Nodes (16): assignment(), source(), orders(), collect(), execute(), collect(), attempt(), collect() (+8 more)
 
 ### Community 205 - "integrity.ml"
 Cohesion: 0.09
@@ -1482,8 +1503,8 @@ Cohesion: 0.04
 Nodes (47): request, Ask, Binary, Binary_find, Binary_statements, Counted_evaluate, Counted_finite, Counted_general (+39 more)
 
 ### Community 208 - "evaluate_using"
-Cohesion: 0.04
-Nodes (44): decode, edge, has_tuple, layout, materialize, owner, position, Class (+36 more)
+Cohesion: 0.03
+Nodes (40): measured_render, application, ask, ask_reference, ask_using, certificate, each, evaluate (+32 more)
 
 ### Community 209 - "parse_with"
 Cohesion: 0.07
@@ -1497,9 +1518,9 @@ Nodes (5): book, denial, G, ok, reader
 Cohesion: 0.07
 Nodes (5): derived, limit, ok, result, run
 
-### Community 212 - "tour_database.ml"
-Cohesion: 0.11
-Nodes (11): alternatives, club, core, dispute, family, G, linked, load (+3 more)
+### Community 212 - "test_session_integrity.ml"
+Cohesion: 0.05
+Nodes (23): keys, alternatives, books, club, core, dispute, family, G (+15 more)
 
 ### Community 214 - "Historical regulatory coverage report"
 Cohesion: 0.24
@@ -1522,32 +1543,36 @@ Cohesion: 0.18
 Nodes (11): Acceptance workload, Combining bindings, Decision, Direct checks, Identity evidence, Integrity constraints, Process interfaces, Reasoning with disputed facts (+3 more)
 
 ### Community 219 - "editor.ml"
-Cohesion: 0.12
-Nodes (19): atom_at, completion, completion_site, context, cursor, diagnostic, diagnostics, formatting (+11 more)
+Cohesion: 0.18
+Nodes (14): atom_at, cursor, diagnostic, diagnostics, formatting, hover, inspect, origin (+6 more)
 
-### Community 220 - "require"
-Cohesion: 0.11
-Nodes (25): answer(), check(), require(), samples(), validate(), inspect(), same(), signed_steps() (+17 more)
+### Community 220 - "unittest_mock"
+Cohesion: 0.19
+Nodes (4): inspect(), same(), signed_steps(), RecordedChecks
+
+### Community 221 - "grade_python.py"
+Cohesion: 0.17
+Nodes (17): check(), check_points(), check_review(), dispatch_answers(), expected_first(), grade(), hit_ids(), lines() (+9 more)
 
 ### Community 222 - "rule"
 Cohesion: 0.14
 Nodes (14): rule, Compose, Identity, Include, Lower, Members, Particular, Raise (+6 more)
 
 ### Community 223 - "compare/README.md"
-Cohesion: 0.04
-Nodes (50): Term Logibra re-audit at 6e1cef5, Selection and native facilities, Separate preparation check, Term Logibra expanded baselines, Independent Term Logibra comparison exercise, Fixed domain and oracle, Question, Registered procedures (+42 more)
+Cohesion: 0.03
+Nodes (55): Term Logibra re-audit at 6e1cef5, Selection and native facilities, Separate preparation check, Term Logibra expanded baselines, Independent Term Logibra comparison exercise, Explanation cases, Scaling series, Term Logibra follow-up cost measurements (+47 more)
 
 ### Community 224 - "test_synthetic.ml"
-Cohesion: 0.04
-Nodes (32): arguments, checked, evidence, explain, fact, fragments, name, refutation (+24 more)
+Cohesion: 0.05
+Nodes (21): solve_matrix, truth, check_counts, lattice, modal_cases, moods, ok, permutations (+13 more)
 
 ### Community 225 - "named_query.mli"
 Cohesion: 0.33
 Nodes (5): parse, parse_condition, parsed, resolve, t
 
 ### Community 226 - "test_counted_general.ml"
-Cohesion: 0.08
-Nodes (9): claims, expect, ok, one, quantities, refused, run, three (+1 more)
+Cohesion: 0.09
+Nodes (9): expect, ok, one, populations, quantities, refused, run, three (+1 more)
 
 ### Community 227 - "check"
 Cohesion: 0.08
@@ -1559,11 +1584,11 @@ Nodes (25): evaluate, L, ask, build, compiler, declaration, evidence, files (+17
 
 ### Community 229 - "check_equivalence"
 Cohesion: 0.09
-Nodes (33): check_argument, check_argument_error, check_argument_evidence, check_consistency, check_equivalence, check_focus_views, check_ground_query, check_proof_shape (+25 more)
+Nodes (34): check_eq, check_argument, check_argument_error, check_argument_evidence, check_consistency, check_equivalence, check_focus_views, check_ground_query (+26 more)
 
-### Community 230 - "traversal.md"
-Cohesion: 0.09
-Nodes (18): Correctness and limits, Inspection costs, Decision, Fixtures and budgets, Step 44.3a · Recheck the 44.1 position index, Real language-server sessions, Reproduction, Step 44.3a · Editor position index recheck (+10 more)
+### Community 230 - "Step 44.1 · Source traversal in the editor"
+Cohesion: 0.33
+Nodes (6): Correctness and scope of the evidence, Reproducing the study, Results, Step 44.1 · Source traversal in the editor, What was measured, Where the scans go
 
 ### Community 231 - "singleton_refutation"
 Cohesion: 0.67
@@ -1586,40 +1611,36 @@ Cohesion: 0.05
 Nodes (14): all_a, alter, ask, compile, joint, ok, q, R (+6 more)
 
 ### Community 236 - "call"
-Cohesion: 0.09
-Nodes (8): call, default_path, expect_json, shim_error, start, stop, t, shim
+Cohesion: 0.11
+Nodes (6): call, expect_json, shim_error, start, stop, t
 
-### Community 237 - "sort"
-Cohesion: 0.19
-Nodes (12): runtime_failure_json, runtime_success, cmd_compile, cmd_support, cmd_why, compile_program, consistency_request, member (+4 more)
+### Community 237 - "Normative TFL core-0.1 reference"
+Cohesion: 0.10
+Nodes (14): Negative and compound terms, Normative TFL core-0.1 reference, Deterministic English display readings, Complete DNF and bounded rewrite equivalence, Term-query limits table, ASCII bare names and quoted Unicode names, Proof ancestry and synthetic contradiction line, Opaque propositional terms and one-member semantics (+6 more)
 
 ### Community 238 - "test_relevance.ml"
 Cohesion: 0.03
-Nodes (38): keys, run_cell, books, check_reference, forms, item, names, population (+30 more)
+Nodes (32): check, ok, require, read, read, take, read_metrics, check (+24 more)
 
 ### Community 239 - "explain"
-Cohesion: 0.06
+Cohesion: 0.07
 Nodes (5): empty, explain, Ids, path, substitutions
 
 ### Community 240 - "test_dispatch.py"
-Cohesion: 0.09
-Nodes (12): side(), decide(), Decision, explain(), minimal(), proper_subsets(), records(), by_routes() (+4 more)
+Cohesion: 0.08
+Nodes (13): explain(), side(), decide(), Decision, explain(), minimal(), proper_subsets(), records() (+5 more)
 
 ### Community 241 - "test_session.ml"
 Cohesion: 0.08
 Nodes (9): book, compare_fresh, denial, F, ok, reader, refused, S (+1 more)
 
-### Community 242 - "support_view.ml"
-Cohesion: 0.18
-Nodes (17): binding, checks, group, I, ids, integrity, key, list (+9 more)
+### Community 242 - "decide.ml"
+Cohesion: 0.09
+Nodes (23): atom_key, cancellation, cancellation_node_budget, certificate, closure, Clash, Model, core_lit (+15 more)
 
 ### Community 243 - "os"
-Cohesion: 0.03
-Nodes (87): collect(), main(), emit(), schedule(), sources(), summarize(), collect(), launches() (+79 more)
-
-### Community 244 - "test_runtime.ml"
-Cohesion: 0.08
-Nodes (3): catalog_tests, compile_ok, has_evidence
+Cohesion: 0.04
+Nodes (65): inputs(), measure(), schedule(), sources(), collect(), prepare(), sources(), verify() (+57 more)
 
 ### Community 245 - "object_catalog.ml"
 Cohesion: 0.10
@@ -1634,108 +1655,108 @@ Cohesion: 0.13
 Nodes (16): checks(), costs(), compare(), header(), initial(), live(), needs_repeat(), read() (+8 more)
 
 ### Community 248 - "rollout.py"
-Cohesion: 0.24
-Nodes (13): applications(), observe(), clean(), images(), logical(), measure(), prepare(), record() (+5 more)
+Cohesion: 0.27
+Nodes (15): applications(), observe(), clean(), images(), logical(), measure(), packaged(), packages() (+7 more)
 
 ### Community 249 - "test_schema.ml"
 Cohesion: 0.15
 Nodes (3): full, ok, rejects
 
 ### Community 250 - "refuse_limit"
-Cohesion: 0.20
-Nodes (3): deny, parse, prepare
+Cohesion: 0.14
+Nodes (5): parse, prepare, run, verify_proof, refuse_limit
 
 ### Community 251 - "evidence_codec.ml"
-Cohesion: 0.17
-Nodes (18): apply, codec, codec_for, constructor, decoder, describe, describe_type, emit (+10 more)
+Cohesion: 0.07
+Nodes (36): atoms, blocks, classify, collisions, hits, Key_costs, large, lookup (+28 more)
 
 ### Community 252 - "replay"
-Cohesion: 0.08
-Nodes (10): classify, compile, enumerate, model, opposed, pay, repeated, replay (+2 more)
+Cohesion: 0.07
+Nodes (12): classify, compile, deny, enumerate, flip, model, opposed, pay (+4 more)
 
 ### Community 253 - "index_symbols"
-Cohesion: 0.16
-Nodes (3): holds, index_symbols, interpretation
+Cohesion: 0.15
+Nodes (4): holds, index_symbols, interpretation, pay
 
 ### Community 254 - "existence_syntax.ml"
-Cohesion: 0.07
-Nodes (23): argument, atom, base, body_holds, compile, evaluate, evaluation, existence (+15 more)
+Cohesion: 0.05
+Nodes (41): argument, atom, base, body_holds, commitment, Complement_empty, Complement_inhabited, Empty (+33 more)
 
 ### Community 255 - "program_snapshot.ml"
 Cohesion: 0.10
 Nodes (13): compare, entry, Append, Skip, Verify, export, inputs, mode (+5 more)
 
 ### Community 256 - "test_counted_finite.ml"
-Cohesion: 0.06
-Nodes (18): shared, b, bit, common, count, expect, g, model (+10 more)
+Cohesion: 0.10
+Nodes (8): common, expect, ok, one, points, refused, run, two
 
 ### Community 257 - "counted_general.ml"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (13): compare, Counts, Families, Masks, certificate, model, Edge, Members (+5 more)
 
 ### Community 258 - "test_relational.ml"
-Cohesion: 0.09
-Nodes (3): check_witness_extension, expect_work_limit, semantically_entails
+Cohesion: 0.08
+Nodes (5): arg, proof_rules, check_witness_extension, expect_work_limit, semantically_entails
 
-### Community 259 - "test_formatter.ml"
-Cohesion: 0.12
-Nodes (7): check_eq, compile, formatted, verify, reads, reads_term, t
+### Community 259 - "project_cases.py"
+Cohesion: 0.14
+Nodes (21): dataset(), expansion(), add(), expected_request(), files(), fingerprint(), imports(), job() (+13 more)
 
 ### Community 260 - "render"
 Cohesion: 0.12
 Nodes (7): check_output, comment, declaration, format, meaning, name, render
 
-### Community 261 - "scale.py"
-Cohesion: 0.07
-Nodes (27): child(), limits(), fixture(), graph(), graph_answer(), main(), run_native(), run_other() (+19 more)
+### Community 261 - "capacity.md"
+Cohesion: 0.10
+Nodes (20): Attribution and next experiment, Internal capacity, Replication decision, Reproduction, Strict v1, Term Logibra baseline at Step 40.1, Gates before timing, Measurements and rejection (+12 more)
 
-### Community 263 - "request"
-Cohesion: 0.12
-Nodes (11): array, bad, Decode, field, fields, label, request, rule (+3 more)
+### Community 263 - "support_view.ml"
+Cohesion: 0.06
+Nodes (39): array, bad, binding, checks, Decode, direct, explain, field (+31 more)
 
 ### Community 264 - "name"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (6): modal, moss, relevance, synthetic, Moss, Synthetic
 
 ### Community 265 - "rule"
 Cohesion: 0.18
 Nodes (10): parent, Line, Premise, position, rule, Add, Identity, IN (+2 more)
 
-### Community 266 - "decide.ml"
-Cohesion: 0.04
-Nodes (43): add_count, all_zero, assignment, atom_key, cancellation, cancellation_node_budget, certificate, check_argument (+35 more)
+### Community 266 - "search_closure"
+Cohesion: 0.11
+Nodes (10): assignment, check_argument, check_closure, is_atomic_categorical, joint_assignment, neg_lit, pt_add, pt_mem (+2 more)
 
 ### Community 267 - "proportions.ml"
+Cohesion: 0.04
+Nodes (61): chain, check_system, checked, compare_ratio, contrapose, decide, entry, full (+53 more)
+
+### Community 268 - "Recording"
+Cohesion: 0.12
+Nodes (12): Recording, controls(), envelope(), measured(), memory(), read(), scores(), series() (+4 more)
+
+### Community 269 - "Term Logibra security boundaries"
 Cohesion: 0.05
-Nodes (53): engine_error, chain, check_system, checked, compare_ratio, context, contrapose, decide (+45 more)
-
-### Community 268 - "utf8_trial.py"
-Cohesion: 0.06
-Nodes (39): finite(), model(), side(), general(), verify(), Recording, controls(), engine_cases() (+31 more)
-
-### Community 269 - "Engine failure taxonomy and total API"
-Cohesion: 0.07
-Nodes (21): Differential, oracle, conformance, robustness and process tests, One numbered step with $next, 604 reference strings and 2,382 checks, OCaml differential handover report, QCheck layer-specific generators, Node engine/shim.js JSON-lines comparison, Safe.check premise and conclusion attribution, test_safe contract checks and 102,000 adversarial inputs (+13 more)
+Nodes (35): Terminal escaping and stdout versus stderr, Safe.check premise and conclusion attribution, test_safe contract checks and 102,000 adversarial inputs, Incomplete_search and result completeness, Lexical tokenizer refusals, Name_resolution for an unknown checked atom, Safe.parse_located and Safe.parse_term_located, Safe.parse_program guarded line parsing (+27 more)
 
 ### Community 270 - "finish"
-Cohesion: 0.03
-Nodes (24): arg, check, check_sources, exit_code, expect_verdict, failed, finish, gate (+16 more)
+Cohesion: 0.05
+Nodes (21): check, check_sources, exit_code, expect_verdict, failed, finish, gate, p (+13 more)
 
 ### Community 271 - "cancel_report.py"
-Cohesion: 0.11
-Nodes (15): census(), checks(), costs(), compare(), evidence(), header(), initial(), live() (+7 more)
+Cohesion: 0.12
+Nodes (14): census(), checks(), costs(), compare(), evidence(), header(), initial(), live() (+6 more)
 
 ### Community 273 - "gen.ml"
 Cohesion: 0.10
-Nodes (40): arbitrary_argument_gen, atom_gen, atomic_argument_gen, bare_name, compound_sized, equivalence_pair_gen, G, level_gen (+32 more)
+Nodes (41): arbitrary_argument_gen, atom_gen, atomic_argument_gen, bare_name, compound_sized, equivalence_pair_gen, G, level_gen (+33 more)
 
-### Community 274 - "pairs_trial.py"
-Cohesion: 0.16
-Nodes (16): board(), boards(), history(), jobs(), answer(), board(), compare(), damage() (+8 more)
+### Community 274 - "boundary_memory.py"
+Cohesion: 0.13
+Nodes (10): collect(), main(), emit(), schedule(), sources(), summarize(), controls(), decision() (+2 more)
 
 ### Community 275 - "verify_tuples"
-Cohesion: 0.13
-Nodes (9): alternatives, atom, edge, consistency, pay, self, solve, verify (+1 more)
+Cohesion: 0.14
+Nodes (9): alternatives, atom, extension, compile, consistency, pay, self, solve (+1 more)
 
 ### Community 276 - "named_query.ml"
 Cohesion: 0.10
@@ -1749,17 +1770,17 @@ Nodes (13): Modal, available, charge, check, clash, closed, expand, limit (+5 mo
 Cohesion: 0.07
 Nodes (27): ask, compile, dataset, edit, error, Diagnostics, Import, Incompatible (+19 more)
 
-### Community 280 - "source_file.ml"
-Cohesion: 0.06
-Nodes (32): close_noerr, column_at, compile_validated, diagnostic_of_safe, file_failure, line_at, line_number, load_with_hooks (+24 more)
+### Community 280 - "read_descriptor"
+Cohesion: 0.19
+Nodes (8): file_failure, diagnostic, read_bytes, open_regular, operation_failure, read_descriptor, regular_file_stats, unix_failure
 
-### Community 281 - "check_zen.py"
-Cohesion: 0.12
-Nodes (21): check_node(), check_population(), check_record(), expected_cases(), reference_map(), same(), verify(), collect() (+13 more)
+### Community 281 - "check_challenge.py"
+Cohesion: 0.07
+Nodes (28): decide(), label(), violates(), activation(), bits(), check_attempts(), check_pair(), check_record() (+20 more)
 
 ### Community 283 - "tfl_cli.ml"
-Cohesion: 0.10
-Nodes (16): cmd_ask, cmd_consistency, cmd_describe, cmd_equivalence, cmd_query, cmd_signed_ask, cmd_signed_consistency, cmd_signed_equivalence (+8 more)
+Cohesion: 0.05
+Nodes (42): command, compile_fields, runtime_failure_json, runtime_success, cmd_ask, cmd_check, cmd_compile, cmd_consistency (+34 more)
 
 ### Community 284 - "data_import.mli"
 Cohesion: 0.12
@@ -1770,12 +1791,12 @@ Cohesion: 0.12
 Nodes (16): argument, claim, compile, parse, predicate, Class, Relation, prepare (+8 more)
 
 ### Community 286 - "iter"
-Cohesion: 0.05
-Nodes (42): iter, add, blank, current, debit, enabled, event, fields (+34 more)
+Cohesion: 0.04
+Nodes (51): batch, timed, profile_checks, sample, iter, add, blank, current (+43 more)
 
 ### Community 288 - "read"
-Cohesion: 0.03
-Nodes (31): admit, argument, ask, comparative, compile, domain, Allow_empty, Nonempty (+23 more)
+Cohesion: 0.07
+Nodes (8): parse, pay, read, term, Clause, Noun, translate, token
 
 ### Community 289 - "signed_replay.mli"
 Cohesion: 0.33
@@ -1785,57 +1806,57 @@ Nodes (5): answer, check, check_model, index_model, model_index
 Cohesion: 0.17
 Nodes (12): fragment, A, R, R_dagger, RC, RC_dagger, RC_tr, RC_tr_dagger (+4 more)
 
-### Community 291 - "run_fidelity.ml"
-Cohesion: 0.10
-Nodes (4): add, deal, outcome_of, run_model
+### Community 291 - "Trial"
+Cohesion: 0.11
+Nodes (10): costs(), compare(), dense(), header(), original(), pattern(), read(), sample() (+2 more)
 
-### Community 292 - "why_not_commands"
-Cohesion: 0.16
-Nodes (4): check, check_shared_proof, explanation_commands, why_not_commands
+### Community 292 - "read_frame"
+Cohesion: 0.10
+Nodes (9): embedding, read_request_line, last_checked, read_frame, state, Ready, Shutdown, Starting (+1 more)
 
 ### Community 293 - "smoke_translate.ml"
-Cohesion: 0.05
-Nodes (18): display, report, sentences, show_outcome, classify, index_by_nl, item, match_key (+10 more)
+Cohesion: 0.08
+Nodes (13): classify, index_by_nl, item, match_key, max_tokens, outcome, Absent, Declined (+5 more)
 
 ### Community 294 - "Reuse"
 Cohesion: 0.30
 Nodes (3): changes(), predict(), Reuse
 
 ### Community 295 - "read_entry"
-Cohesion: 0.11
-Nodes (5): record, append, prepare, read_entry, allowance
+Cohesion: 0.13
+Nodes (4): append, prepare, read_entry, allowance
 
 ### Community 296 - "editor_recheck.py"
-Cohesion: 0.07
-Nodes (32): bind(), checks(), fixtures(), inspect(), map_record(), maps(), measure(), mixed() (+24 more)
+Cohesion: 0.08
+Nodes (30): bind(), checks(), fixtures(), inspect(), map_record(), maps(), measure(), mixed() (+22 more)
 
 ### Community 297 - "relevance.mli"
-Cohesion: 0.03
-Nodes (59): Additional probes, Changes that passed the original suite, Checking the proof family independently, Independent review, Phase 14 review of relevance, Resource and packaging checks, Scope, Verification (+51 more)
+Cohesion: 0.17
+Nodes (11): analyze, argument, literal, origin, profile, proof, report, source (+3 more)
 
 ### Community 298 - "test_safe.ml"
-Cohesion: 0.05
-Nodes (35): process_cpu_seconds, atoms, blocks, classify, collisions, hits, Key_costs, large (+27 more)
+Cohesion: 0.08
+Nodes (21): process_cpu_seconds, check_inconsistent, cancellation_probe, cases, deep_nesting, fuzz_bytes, fuzz_check, fuzz_deep (+13 more)
 
 ### Community 299 - "step_with"
-Cohesion: 0.04
-Nodes (30): add_binder, binder, body, Object, Predicate, compare, conflict, Literal_clash (+22 more)
+Cohesion: 0.07
+Nodes (11): add_binder, body, Object, Predicate, solve, solve_with, start, step_with (+3 more)
 
 ### Community 300 - "close"
 Cohesion: 0.12
 Nodes (5): close, domain, pass, t, unchanged
 
-### Community 301 - "sprintf"
+### Community 301 - "regions_builds.py"
 Cohesion: 0.14
-Nodes (11): cmd_check, cmd_parse, cmd_render, dispatch, error, handle, render, request_too_large_json (+3 more)
+Nodes (16): capacity(), client(), finish(), modify(), prepare(), prototype(), finish(), instrument() (+8 more)
 
 ### Community 302 - "checker_meter.ml"
-Cohesion: 0.15
-Nodes (11): counters, enabled, enter, finish, first, ledger, names, payments (+3 more)
+Cohesion: 0.10
+Nodes (17): counters, enabled, enter, finish, first, ledger, names, payments (+9 more)
 
 ### Community 303 - "module_fixture.ml"
-Cohesion: 0.06
-Nodes (14): club_source, dep, F, fixture, header, import, M, main (+6 more)
+Cohesion: 0.08
+Nodes (12): club_source, dep, F, fixture, header, import, M, main (+4 more)
 
 ### Community 304 - "evidence.mli"
 Cohesion: 0.10
@@ -1854,20 +1875,20 @@ Cohesion: 0.18
 Nodes (11): Coverage and uncertainty, First calls with extra work, Independent checks, Other workloads and possible regressions, Peak memory follow-up, Phase 40 against the original, Reproduce, Term Logibra Step 40.7 · Recursive capacity and Phase 40 review (+3 more)
 
 ### Community 310 - "occurrences"
-Cohesion: 0.06
-Nodes (18): can_be_plus, canon_term, occurrences, term_key, add, direct, donate, donor_reading (+10 more)
+Cohesion: 0.07
+Nodes (17): can_be_plus, occurrences, term_key, add, direct, donate, donor_reading, donor_readings (+9 more)
 
 ### Community 311 - "finite_structure.ml"
 Cohesion: 0.07
-Nodes (22): budget, collect_symbols, compare, evaluate, evaluation, formula, Block, Dyad (+14 more)
+Nodes (21): budget, collect_symbols, compare, evaluate, evaluation, formula, Block, Dyad (+13 more)
 
 ### Community 312 - "V1"
 Cohesion: 0.10
-Nodes (22): attach, D, H, ask, compile, dataset, edit, format (+14 more)
+Nodes (23): attach, D, H, ask, compile, dataset, edit, evidence (+15 more)
 
-### Community 313 - "check"
-Cohesion: 0.08
-Nodes (12): S, check, J, limit, ok, proofs, require, check (+4 more)
+### Community 313 - "existence.ml"
+Cohesion: 0.15
+Nodes (13): negative, alternatives, conjunction, dyad, field_choices, free_claim, header, branch (+5 more)
 
 ### Community 314 - "outcome"
 Cohesion: 0.40
@@ -1878,12 +1899,12 @@ Cohesion: 0.22
 Nodes (9): profile, Alpha, Mu, Mu_rho, Nu, Nu_mu, Nu_mu_rho, Nu_rho (+1 more)
 
 ### Community 316 - "contents"
-Cohesion: 0.09
-Nodes (26): candidates_of, candidates_of_legacy_reversed, candidates_of_with, contains, decode, decode_numeric, ends_protected, entities (+18 more)
+Cohesion: 0.16
+Nodes (15): contains, decode, decode_numeric, ends_protected, entities, paragraphs, protected_abbrevs, replace_all (+7 more)
 
 ### Community 318 - "program_suite.ml"
-Cohesion: 0.13
-Nodes (15): case, consistency_states, fail, File, limit, location, method_name, Names (+7 more)
+Cohesion: 0.12
+Nodes (16): case, consistency_states, fail, File, limit, location, method_name, Names (+8 more)
 
 ### Community 319 - "trials/run.py"
 Cohesion: 0.08
@@ -1891,18 +1912,18 @@ Nodes (42): classes(), classify(), counts(), explanations(), feasible(), numeric
 
 ### Community 320 - "ast.ml"
 Cohesion: 0.08
-Nodes (21): atom_role, Individual, Other, Relation_head, iter_prop_atoms, iter_term_atoms, prop, propterm_inner (+13 more)
+Nodes (20): atom_role, Individual, Other, Relation_head, iter_term_atoms, prop, propterm_inner, Inner_prop (+12 more)
 
 ### Community 321 - "counted_rules.mli"
 Cohesion: 0.15
 Nodes (12): certificate, derive, outcome, Derived, Not_derived, report, rule, Population (+4 more)
 
 ### Community 322 - "writer"
-Cohesion: 0.08
-Nodes (19): atom, offset, part, piece, Printed, prop, proposition, put (+11 more)
+Cohesion: 0.10
+Nodes (17): atom, offset, part, piece, Printed, prop, proposition, put (+9 more)
 
 ### Community 323 - "records"
-Cohesion: 0.13
+Cohesion: 0.15
 Nodes (3): problem, read, records
 
 ### Community 325 - "search"
@@ -1910,8 +1931,8 @@ Cohesion: 0.06
 Nodes (24): aligned, apply, block, certificate, derive, exceptions, outcome, Derived (+16 more)
 
 ### Community 326 - "parse_checked_line"
-Cohesion: 0.06
-Nodes (19): base, check, diagnostic, duplicate, location, mismatch, check_prop, check_term (+11 more)
+Cohesion: 0.07
+Nodes (15): base, check, diagnostic, duplicate, location, mismatch, check_prop, check_term (+7 more)
 
 ### Community 327 - "side"
 Cohesion: 0.50
@@ -1923,15 +1944,15 @@ Nodes (18): argument, budget, claim, compile, deny, parse, power, Necessary (+10
 
 ### Community 329 - "semantics.ml"
 Cohesion: 0.05
-Nodes (20): witness, all_tuples, counter_model, entails, eval_prop, eval_rel, eval_term, exhaustive_upto (+12 more)
+Nodes (21): witness, all_tuples, counter_model, entails, eval_prop, eval_rel, eval_term, exhaustive_upto (+13 more)
 
 ### Community 330 - "test_bindings.ml"
 Cohesion: 0.12
 Nodes (8): ada, ben, cal, cases, exact, expected, library, reader
 
 ### Community 331 - "flags_cases.py"
-Cohesion: 0.17
-Nodes (12): enumerate_paths(), proof(), expected(), flag(), history(), rows(), jobs(), opposite() (+4 more)
+Cohesion: 0.27
+Nodes (9): enumerate_paths(), proof(), expected(), flag(), history(), rows(), opposite(), origin() (+1 more)
 
 ### Community 333 - "modal_tableau.mli"
 Cohesion: 0.05
@@ -1939,7 +1960,7 @@ Nodes (39): certificate, derive, entry, Dyad, Property, family, Assertoric, Barb
 
 ### Community 334 - "relevance.ml"
 Cohesion: 0.05
-Nodes (45): allowed, analyze, argument, claim, Pair, Unit, compare, context (+37 more)
+Nodes (42): allowed, analyze, argument, claim, Pair, Unit, compare, context (+34 more)
 
 ### Community 335 - "cls"
 Cohesion: 0.67
@@ -1953,25 +1974,25 @@ Nodes (3): statement, Count, Exactly
 Cohesion: 0.18
 Nodes (11): quantity, Almost_all, At_least, At_most, Every, Few, Fewer_than, Many (+3 more)
 
-### Community 338 - "withheld.py"
-Cohesion: 0.21
-Nodes (9): cases(), expected(), main(), witnesses(), accepts(), generate(), main(), oracle() (+1 more)
+### Community 338 - "Archive"
+Cohesion: 0.11
+Nodes (5): answers(), profiles(), span(), trace(), Archive
 
-### Community 339 - "boundary_probe.ml"
-Cohesion: 0.05
-Nodes (18): action, cap, control, J, path, staged, measured_render, exercise (+10 more)
+### Community 339 - "printf"
+Cohesion: 0.06
+Nodes (20): arguments, checked, evidence, explain, fact, fragments, name, refutation (+12 more)
 
 ### Community 340 - "run"
-Cohesion: 0.05
-Nodes (14): bindings, consistency, Data, evaluate, mismatch, observation, outcome_json, render (+6 more)
+Cohesion: 0.10
+Nodes (8): bindings, consistency, Data, evaluate, observation, S, verdict, verdict
 
 ### Community 341 - "ranks_oracle.py"
-Cohesion: 0.14
-Nodes (26): invoke(), check_answer(), proof(), compare(), controls(), damage(), change(), structure() (+18 more)
-
-### Community 342 - "parse_body"
 Cohesion: 0.18
-Nodes (7): bind, ground, parse_body, parse_rule, prepare, validate_fields, validate_sources
+Nodes (21): check_answer(), proof(), compare(), controls(), damage(), change(), structure(), decode() (+13 more)
+
+### Community 342 - "run"
+Cohesion: 0.10
+Nodes (3): compile, models, run
 
 ### Community 343 - "szabolcsi.mli"
 Cohesion: 0.16
@@ -1981,41 +2002,41 @@ Nodes (13): ask, compile, evaluate, Exact, exactly, more, profile, quantified (+
 Cohesion: 0.07
 Nodes (10): arm_worker, await_exit, child, close, class_name, message, run, read_frame (+2 more)
 
-### Community 346 - "is_fixed_ref"
-Cohesion: 0.13
-Nodes (16): compare_on, corpus_gate, diff_consistency_narration, diff_explain, diff_render, extract_js_strings, has_only_nested_level, is_display_control_refusal (+8 more)
+### Community 346 - "tfl/moss.ml"
+Cohesion: 0.12
+Nodes (16): admit, argument, comparative, domain, Allow_empty, Nonempty, formula, noun (+8 more)
 
 ### Community 348 - "evidence_json.ml"
-Cohesion: 0.13
-Nodes (18): expect, leave, max_depth, max_nodes, maximum, peek, read_bool, read_Ground_terms_Relations_t (+10 more)
+Cohesion: 0.18
+Nodes (12): count, depth_limit, enter, leave, max_depth, max_nodes, maximum, reader (+4 more)
 
 ### Community 349 - "tfl_command.ml"
-Cohesion: 0.06
-Nodes (55): ask_presentation, atomic_refutation, completeness_text, consistency_human, consistency_presentation, consistency_status, Data, describe_human (+47 more)
+Cohesion: 0.05
+Nodes (56): atomic_refutation, completeness_text, consistency_human, consistency_presentation, consistency_status, Data, delimiter_scan, Many_delimiters (+48 more)
 
 ### Community 350 - "length"
-Cohesion: 0.03
-Nodes (50): dispatch, field, Binary, Unary, operand, Constant, Position, prepare (+42 more)
+Cohesion: 0.05
+Nodes (30): dispatch, field, Binary, Unary, operand, Constant, Position, prepare (+22 more)
 
 ### Community 351 - "member"
-Cohesion: 0.06
-Nodes (62): benchmark, compile, J, policy, replay, request, runtime, selection (+54 more)
+Cohesion: 0.03
+Nodes (78): benchmark, compile, J, policy, replay, request, runtime, selection (+70 more)
 
 ### Community 352 - "consumer.ml"
-Cohesion: 0.13
-Nodes (18): compile, E, edge, expect, finite, G, get, named (+10 more)
+Cohesion: 0.10
+Nodes (19): compile, E, edge, expect, finite, G, get, imported_records (+11 more)
 
 ### Community 353 - "modal_tableau.ml"
-Cohesion: 0.06
-Nodes (27): branch, calculus, certificate, comparison, derive, entry, Dyad, Property (+19 more)
+Cohesion: 0.07
+Nodes (27): branch, calculus, certificate, comparison, entry, Dyad, Property, expansion (+19 more)
 
-### Community 361 - "load"
-Cohesion: 0.13
-Nodes (4): load, log_row, mem, str
+### Community 361 - "Archive"
+Cohesion: 0.12
+Nodes (9): checks(), costs(), compare(), disjoint(), read(), trace(), validate(), boundaries() (+1 more)
 
 ### Community 365 - "test_semantics.ml"
 Cohesion: 0.08
-Nodes (21): parse_proposition, anchors, cap, categorical_tally, diff_categorical, diff_eval, diff_relational, diff_vocab (+13 more)
+Nodes (20): sem_relational_prop, anchors, cap, categorical_tally, diff_categorical, diff_eval, diff_relational, diff_vocab (+12 more)
 
 ### Community 373 - "grade"
 Cohesion: 0.33
@@ -2026,11 +2047,11 @@ Cohesion: 0.25
 Nodes (8): Distributed subject, Explicit scope, Further references, One shared object, Reader argument, Scoped proterms, Source distinctions, The local diagonal
 
 ### Community 385 - "verify_tuples"
-Cohesion: 0.12
-Nodes (18): assumption, answer, ask, check, deny, known, literal, model (+10 more)
+Cohesion: 0.08
+Nodes (26): assumption, answer, ask, check, claim, Tuple, Unary, classify_many (+18 more)
 
 ### Community 402 - "columns"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (8): collect, columns, compare, group, Index, Keys, reserve, t
 
 ### Community 404 - "test_modal_tableau.ml"
@@ -2041,65 +2062,61 @@ Nodes (17): inside, aa, barbara, counterexamples, kinds, letters, members, modes
 Cohesion: 0.15
 Nodes (11): Independent checks, Phase 11 review and test audit, Scope and result, Suite health, Which faults did the tests catch?, certificate, model, proof (+3 more)
 
-### Community 406 - "fingerprint"
-Cohesion: 0.06
-Nodes (8): build, fingerprint, Hash, invisible, load_project, read_manifest, reserve_output, visible_message
-
 ### Community 415 - "Synthetic TFL"
 Cohesion: 0.20
 Nodes (10): A relation with two object positions, Checking the indices, Decision boundary, Interpreting a result, Reading a statement, Running and replaying the example, Source and profiles, Synthetic TFL (+2 more)
 
 ### Community 416 - "Trace"
-Cohesion: 0.16
-Nodes (20): add, blank, compare, counts, event, families, inc, ints (+12 more)
+Cohesion: 0.13
+Nodes (23): add, blank, compare, counts, event, families, inc, ints (+15 more)
 
 ### Community 417 - "rule_syntax.ml"
 Cohesion: 0.09
-Nodes (18): check_order, compile, context, error, get, key, pattern, plan (+10 more)
+Nodes (21): binding, check_order, compile, context, error, get, key, pattern (+13 more)
 
 ### Community 418 - "parse"
 Cohesion: 0.15
 Nodes (8): closed, local, matrix, object_, outside, parse, restriction, sign
 
-### Community 419 - "render"
-Cohesion: 0.16
-Nodes (6): binding, pay, print_key, program, render, weight
+### Community 419 - "find_cancellation"
+Cohesion: 0.12
+Nodes (5): add_count, all_zero, find_cancellation, numerical_decision, z_occurrences
 
 ### Community 422 - "Other candidates"
 Cohesion: 0.13
 Nodes (15): A sign that changes the answer, Additional leads, Defeasibility, Deontic operators, Existing profiles and access gaps, How to read the decisions, Induction and abduction, Literature decisions for Logibra version 1 (+7 more)
 
 ### Community 423 - "repl_input.ml"
-Cohesion: 0.05
-Nodes (41): append_editor_byte, create_history, create_navigation, create_output_budget, default_editing_reader, echo_byte, echo_state, edit_terminal_line (+33 more)
+Cohesion: 0.08
+Nodes (22): create_echo_state, create_navigation, default_editing_reader, echo_state, edit_terminal_line, editor_buffer, editor_contents, editor_result (+14 more)
 
 ### Community 424 - "read_rows"
-Cohesion: 0.17
-Nodes (11): bad, declaration, expectation, fields, load, members, one_of, parse (+3 more)
+Cohesion: 0.15
+Nodes (15): bad, case_name, declaration, expectation, fields, load, members, one_of (+7 more)
 
 ### Community 425 - "rollout_report.py"
-Cohesion: 0.17
-Nodes (10): compare(), grid_case(), read(), safety(), seal(), search_case(), series(), schedule() (+2 more)
+Cohesion: 0.19
+Nodes (10): compare(), controls(), grid_case(), read(), safety(), seal(), search_case(), series() (+2 more)
 
-### Community 426 - "row_text"
-Cohesion: 0.24
-Nodes (8): direct, explain, group_text, references, row_text, show_atom, show_binding, why
+### Community 426 - "replay_detailed"
+Cohesion: 0.12
+Nodes (7): envelope_size, finish_id, inspect, limits, output, replay_detailed, start_id
 
 ### Community 427 - "fragment"
-Cohesion: 0.05
-Nodes (37): Checking the result, From OCaml, Input and meaning, Limits and refusals, Moss compatibility in Term Logibra, Reading the published examples, Try an argument, What the translation covers (+29 more)
+Cohesion: 0.07
+Nodes (27): Independent comparisons, Phase 16 review of Moss translation, Reader and search findings, Scope and criteria, Verification, What the tests detect, argument, ask (+19 more)
 
 ### Community 429 - "test_anaphora.ml"
-Cohesion: 0.12
-Nodes (9): positive_name, general, validate, is_proterm_name, check, checks, entails, p (+1 more)
+Cohesion: 0.15
+Nodes (7): positive_name, is_proterm_name, check, checks, entails, p, verdict
 
 ### Community 430 - "answer_policy.ml"
 Cohesion: 0.12
 Nodes (16): answer, Compared, Inconsistent, check, Closed, Model, decide, obligation (+8 more)
 
 ### Community 431 - "checker_base.ml"
-Cohesion: 0.22
-Nodes (7): capacity, create, entry, log, Logged, matches, verify
+Cohesion: 0.18
+Nodes (8): capacity, create, entry, log, Logged, matches, record, verify
 
 ### Community 432 - "session.ml"
 Cohesion: 0.08
@@ -2109,37 +2126,33 @@ Nodes (19): apply, bounds, check_consistency, compile, edit, Add, Replace, Retra
 Cohesion: 0.06
 Nodes (25): claim, compare, compile, deny, edge, fact, Class, Edge (+17 more)
 
-### Community 434 - "existence.ml"
-Cohesion: 0.06
-Nodes (28): negative, alternatives, atoms, branches, conjunction, dyad, field_choices, free_claim (+20 more)
+### Community 434 - "satisfies"
+Cohesion: 0.10
+Nodes (8): atoms, branches, matches_path, ask, verify, replay, satisfies, solve
 
-### Community 435 - "load"
-Cohesion: 0.21
-Nodes (4): add, load, qualify, signature
-
-### Community 436 - "verify_tuples"
-Cohesion: 0.23
-Nodes (3): extension, compile, verify_tuples
+### Community 436 - "test_exact_shares.ml"
+Cohesion: 0.15
+Nodes (11): all, E, fractions, half, halves, majority, overlap, peterson (+3 more)
 
 ### Community 437 - "test_score.ml"
-Cohesion: 0.21
-Nodes (6): record, counts_as_correct, grade_name, expect, grade, p
+Cohesion: 0.18
+Nodes (8): record, counts_as_correct, exactly_equal, grade_against, grade_name, expect, grade, p
 
 ### Community 438 - "rule"
 Cohesion: 0.14
 Nodes (14): rule, Compose, Identity, Include, Lower, Members, Particular, Raise (+6 more)
 
 ### Community 439 - "regions_cases.py"
-Cohesion: 0.15
-Nodes (18): exhaustive(), historical(), lower(), member(), names(), patterns(), populations(), satisfied() (+10 more)
+Cohesion: 0.10
+Nodes (28): holdout(), count(), archived(), clients(), collect(), emit(), holdout(), reference() (+20 more)
 
 ### Community 440 - "consistent"
 Cohesion: 0.22
 Nodes (5): round, ask, batch, consistent, trace
 
-### Community 441 - "transitions_cases.py"
-Cohesion: 0.23
-Nodes (11): check_small(), history(), rows(), holds(), jobs(), matrices(), questions(), evaluate() (+3 more)
+### Community 441 - "profiles_cases.py"
+Cohesion: 0.09
+Nodes (22): jobs(), board(), boards(), history(), jobs(), Checks, Measurements, Prediction and scope (+14 more)
 
 ### Community 442 - "position"
 Cohesion: 0.40
@@ -2149,9 +2162,9 @@ Nodes (5): position, First_object, Predicate, Second_object, Subject
 Cohesion: 0.13
 Nodes (7): check_expansion, G, ground, map_assignments, slot, substitute, t
 
-### Community 444 - "bounds"
-Cohesion: 0.21
-Nodes (9): bounds(), diagnostic(), telemetry(), summarize(), metric(), sensitivity(), compare(), summarize() (+1 more)
+### Community 444 - "Baseline"
+Cohesion: 0.23
+Nodes (4): summarize(), Baseline, validate(), read()
 
 ### Community 445 - "session.mli"
 Cohesion: 0.14
@@ -2161,21 +2174,21 @@ Nodes (13): apply, check_consistency, compile, edit, Add, Replace, Retract, inte
 Cohesion: 0.20
 Nodes (9): class_name, message, run, stop, Cancelled, Invalid_limit, Result_too_large, Timed_out (+1 more)
 
-### Community 448 - "to_string"
-Cohesion: 0.04
-Nodes (18): to_string, J, M, M, n, run, advance, index (+10 more)
+### Community 448 - "project_edit.ml"
+Cohesion: 0.05
+Nodes (5): S, J, M, prepare, compare_scan
 
 ### Community 449 - "triples_oracle.py"
-Cohesion: 0.09
-Nodes (20): expected(), fixtures(), history(), rows(), jobs(), projection(), answer(), budgets() (+12 more)
+Cohesion: 0.06
+Nodes (36): expected(), fixtures(), history(), rows(), jobs(), projection(), Correctness, Measurements (+28 more)
 
 ### Community 450 - "join"
 Cohesion: 0.15
 Nodes (3): compile, join, select
 
-### Community 451 - "run"
-Cohesion: 0.23
-Nodes (3): read_lines, run, run_help
+### Community 451 - "reference"
+Cohesion: 0.14
+Nodes (10): shared, b, bit, count, g, model, reference, s (+2 more)
 
 ### Community 452 - "save"
 Cohesion: 0.39
@@ -2198,16 +2211,16 @@ Cohesion: 0.17
 Nodes (11): direct, donor_reading, donor_readings, add, apply_add, apply_don, apply_simp, donate (+3 more)
 
 ### Community 461 - "Term Logibra agent guidance"
-Cohesion: 0.02
-Nodes (91): OCaml 4.14.5 package and CI contract, Term Logibra agent guidance, Offline version 1 examples and tests, Terminal escaping and stdout versus stderr, Correctness, Coverage, Phase 7 review, Refactoring and compatibility (+83 more)
+Cohesion: 0.03
+Nodes (62): OCaml 4.14.5 package and CI contract, Term Logibra agent guidance, Correctness, Coverage, Phase 7 review, Refactoring and compatibility, Resource use and security, Test audit (+54 more)
 
-### Community 462 - "fails"
-Cohesion: 0.18
-Nodes (6): expect, fails, name, ok, refused, run
+### Community 462 - "source_file.ml"
+Cohesion: 0.15
+Nodes (13): close_noerr, load_with_hooks, For_testing, kind_name, load, loaded, path, runtime (+5 more)
 
 ### Community 464 - "escape_terminal_field"
-Cohesion: 0.08
-Nodes (8): add_byte_escape, add_code_point_escape, escape_terminal_field, hex, is_terminal_format_control, code_point_at, rendered_excerpt, staged
+Cohesion: 0.09
+Nodes (9): add_byte_escape, add_code_point_escape, escape_terminal_field, hex, is_terminal_format_control, code_point_at, read_record, rendered_excerpt (+1 more)
 
 ### Community 467 - "replace"
 Cohesion: 0.17
@@ -2222,8 +2235,8 @@ Cohesion: 0.15
 Nodes (13): Acceptance cases, Barbara as a discriminator, First proof checks, Modal TFL, Placement and denial, Proof checks, Reading a claim, Running and replaying a proof (+5 more)
 
 ### Community 482 - "signed_replay.ml"
-Cohesion: 0.16
-Nodes (18): answer, check, check_model, check_points, fixed_names, holds, Ids, index_model (+10 more)
+Cohesion: 0.13
+Nodes (21): answer, check, check_model, check_points, fixed_names, holds, Ids, index_model (+13 more)
 
 ### Community 483 - "Modules and imports in Term Logibra"
 Cohesion: 0.29
@@ -2250,8 +2263,8 @@ Cohesion: 0.29
 Nodes (7): Correctness and compatibility, Phase 41 disposition, Replay results, Reproduction, Temporary bytes and process peak, Term Logibra Step 41.6 · Evidence strings and Phase 41 review, Where the allocation went
 
 ### Community 491 - "lines"
-Cohesion: 0.17
-Nodes (3): items, lines, taught_tfl
+Cohesion: 0.12
+Nodes (4): items, lines, must_parse, taught_tfl
 
 ### Community 493 - "Quantified relations"
 Cohesion: 0.20
@@ -2265,9 +2278,9 @@ Nodes (5): empty, get, gift, model, p
 Cohesion: 0.25
 Nodes (8): A supplied structure or a supplied size, Counted positions, General decisions, Limited derivations, Numerical relations, What each step preserves, Where two-variable counting fits, Why the general procedure terminates
 
-### Community 507 - "Step 43.4 · Where the remaining procedures spend time"
-Cohesion: 0.22
-Nodes (9): Costs by operation, Cumulative review, Follow-up measurements, Reproduction, Scope of the measurements, Step 43.4 · Where the remaining procedures spend time, What did not justify a separate rewrite, Which answers were checked (+1 more)
+### Community 507 - "profiles.md"
+Cohesion: 0.06
+Nodes (26): Step 43.4 · Preflight observation and additional instrumentation, Costs by operation, Cumulative review, Follow-up measurements, Phase 43 review · Local checks, Coverage and predictions, Measurements and decisions, Review (+18 more)
 
 ### Community 508 - "reader"
 Cohesion: 0.20
@@ -2277,9 +2290,13 @@ Nodes (5): encode, header, legacy, line, reader
 Cohesion: 0.12
 Nodes (5): fact, line, mutate, ordinary, program
 
-### Community 511 - "classify"
-Cohesion: 0.27
-Nodes (4): classify, classify_many, head_roles, plain_base
+### Community 511 - "smoke_translate.ml"
+Cohesion: 0.15
+Nodes (5): display, report, sentences, show_outcome, stats
+
+### Community 512 - "problem"
+Cohesion: 0.13
+Nodes (3): verify, problem, run
 
 ### Community 513 - "test-audit-synthetic.md"
 Cohesion: 0.22
@@ -2306,8 +2323,8 @@ Cohesion: 0.50
 Nodes (4): participation, Irrelevant, Relevant, Untracked
 
 ### Community 519 - "count_prop"
-Cohesion: 0.14
-Nodes (5): count_prop, counts, coverage, reflexivity, term_reflexivity
+Cohesion: 0.07
+Nodes (8): compile, formatted, verify, count_prop, counts, coverage, reflexivity, term_reflexivity
 
 ### Community 520 - "world"
 Cohesion: 0.50
@@ -2321,9 +2338,9 @@ Nodes (10): caught_ids, judgement, max_tokens, outcome, Agrees, Disagrees, outco
 Cohesion: 0.28
 Nodes (3): census, pairs, linked
 
-### Community 527 - "B_change.py"
-Cohesion: 0.39
-Nodes (4): compare(), _coverage(), _eligible(), _ids()
+### Community 527 - "withheld.py"
+Cohesion: 0.13
+Nodes (12): compare(), _coverage(), _eligible(), _ids(), compare(), _coverage(), _eligible(), _ids() (+4 more)
 
 ### Community 529 - "Step 43.3 · Repeated successor lookups in exact counting"
 Cohesion: 0.25
@@ -2338,20 +2355,20 @@ Cohesion: 0.39
 Nodes (4): compare(), _coverage(), _matches_flags(), _matching_ids()
 
 ### Community 539 - "Step 43.8 · Reusing counter transitions in general counting"
-Cohesion: 0.25
-Nodes (8): Adverse results and retention, Reproduction, Search and automatic checking, Step 43.8 · Reusing counter transitions in general counting, What is reusable?, What survived comparison?, Where the work goes, Whole operations
+Cohesion: 0.14
+Nodes (12): Adverse results and retention, Checks, Costs and decision, Hypothesis, Step 43.8 · Reuse within one counted expansion, Reproduction, Search and automatic checking, Step 43.8 · Reusing counter transitions in general counting (+4 more)
 
 ### Community 540 - "evidence_data.ml"
 Cohesion: 0.33
 Nodes (5): argument, modules, question, rules, scan
 
 ### Community 541 - "describe"
-Cohesion: 0.24
-Nodes (8): answer, consistency, count, describe, ground_rows, legacy, lines, truth
+Cohesion: 0.33
+Nodes (7): answer, consistency, count, describe, ground_rows, legacy, lines
 
-### Community 542 - "failure_kind"
-Cohesion: 0.25
-Nodes (8): failure_kind, Incomplete_search, Internal, Lexical, Name_resolution, Outside_fragment, Resource_limit, Syntactic
+### Community 542 - "phase43_recount.py"
+Cohesion: 0.19
+Nodes (10): check(), metrics(), profiles(), recount(), regions(), regroup(), summarize(), observation() (+2 more)
 
 ### Community 562 - "Compound statements"
 Cohesion: 0.25
@@ -2381,9 +2398,9 @@ Nodes (3): strength, Ordered, Table_3
 Cohesion: 0.25
 Nodes (8): t, Conflict, Incomplete_search, Input_failure, Internal_failure, Non_entailment, Success, Test_failed
 
-### Community 571 - "Trace"
-Cohesion: 0.36
-Nodes (8): enabled, group, pay, reject, replay, slot, Trace, word
+### Community 571 - "run"
+Cohesion: 0.14
+Nodes (3): outcome_json, render, run
 
 ### Community 572 - "Term Logibra Step 41.1 · Where signed catalog scans spend their time"
 Cohesion: 0.29
@@ -2393,45 +2410,41 @@ Nodes (7): Balanced launch locations, Counts per scan, Coverage and reproduction
 Cohesion: 0.20
 Nodes (10): Larger batches, Original batches, Per-operation results, Reproduction, Search and evidence counts, Smaller inputs and adverse results, Step 43.6 · Skipping impossible cancellation branches, What happens at the limit (+2 more)
 
-### Community 574 - "tuple"
-Cohesion: 0.16
-Nodes (7): classify, count, depth_limit, enter, start, tuple, unary
-
-### Community 575 - "scale.md"
-Cohesion: 0.29
-Nodes (5): Explanation cases, Scaling series, Term Logibra follow-up cost measurements, Term Logibra scale experiment, What costs the time
+### Community 575 - "length"
+Cohesion: 0.15
+Nodes (7): erase_editor_code_point, newer, newest_entry, older, previous_utf8_boundary, remember, trim_history
 
 ### Community 576 - "Reproducible projects in Term Logibra"
 Cohesion: 0.22
 Nodes (9): Build output, Checking a saved fingerprint, Fingerprint encoding, Missing configuration, One project, one entry, Reproducibility checks, Reproducible projects in Term Logibra, Resolving and checking inputs (+1 more)
 
-### Community 577 - "length"
-Cohesion: 0.08
-Nodes (22): command_and_argument, extract_json, find_equivalence_delimiter, is_ascii_letter, is_bare_name_continuation, parse_repl_command, positive_limit, project_question (+14 more)
+### Community 577 - "dispatch"
+Cohesion: 0.10
+Nodes (16): command_and_argument, controlled, dispatch, extract_json, limit_option, main, output_failure, parse_repl_command (+8 more)
 
-### Community 578 - "Step 43.9 · Occurrence tracking in relevance proofs"
-Cohesion: 0.29
-Nodes (7): Coarse measurements inside the checker, Correctness and limits, Reproduction, Step 43.9 · Occurrence tracking in relevance proofs, What changes inside one proof?, Where the saving occurs, Whole operations
+### Community 578 - "OCaml differential handover report"
+Cohesion: 0.20
+Nodes (6): One numbered step with $next, 604 reference strings and 2,382 checks, OCaml differential handover report, QCheck layer-specific generators, Node engine/shim.js JSON-lines comparison, 884,000-input differential handover
 
 ### Community 579 - "position"
 Cohesion: 0.40
 Nodes (5): position, First_object, Predicate, Second_object, Subject
 
 ### Community 580 - "test_counted.ml"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (4): ok, parse_claim, refused, slots
 
 ### Community 581 - "Term Logibra ground-key experiment"
 Cohesion: 0.29
 Nodes (7): Allocation and scope of the result, Compatibility decision, Correctness checks, Path-8 decision, Reproduce, Term Logibra ground-key experiment, Why the shortcut is sufficient
 
-### Community 582 - "rule"
-Cohesion: 0.25
-Nodes (8): rule, Chain, Contrapose, Identity, Import, Overlap, Simplify, Source
+### Community 582 - "confirmation_cases.py"
+Cohesion: 0.24
+Nodes (11): cells(), clients(), earlier(), histories(), predictions(), previous(), questions(), applications() (+3 more)
 
-### Community 583 - "Step 43.11 · Cumulative Phase 43 review"
-Cohesion: 0.29
-Nodes (7): Diagnostic observations, Release checks and limits, Reproduce locally, Step 43.11 · Cumulative Phase 43 review, Two fresh sets, What the releases reproduced, Where the time and memory went
+### Community 583 - "phase43.md"
+Cohesion: 0.07
+Nodes (24): Correctness, Cost, Hypothesis, Step 43.6 · Pruning the optional cancellation search, Step 43.6 · Standalone safety suite, Measurement and test review, Private builds on the same inputs, Term Logibra Phase 43 follow-up protocol (+16 more)
 
 ### Community 584 - "Higher arity"
 Cohesion: 0.29
@@ -2449,25 +2462,25 @@ Nodes (34): Correctness, Follow-up verification, Independent checks, Local harde
 Cohesion: 0.25
 Nodes (8): Initial paired run, Launch, rendering and throughput, Reply integrity and recovery, Reproduce, Step 44.2 · Rendering and delivering answers, What changes inside the trial, What the measurements include, Why allocation alone would mislead
 
-### Community 588 - "names_compatible"
-Cohesion: 0.22
-Nodes (6): common_prefix, drops_one_character, is_prefix, is_subsequence, names_compatible, normalise
+### Community 588 - "profiles_meter.ml"
+Cohesion: 0.18
+Nodes (11): active, add, allocated, calls, cpu, current, events, names (+3 more)
 
 ### Community 589 - "Relevance in term logic"
 Cohesion: 0.22
 Nodes (9): Acceptance checks, Checking an argument, Flags and closure, Judgments, Language and interpretation, Relevance in term logic, Sources and choices, Which proofs count? (+1 more)
 
-### Community 596 - "verify_in"
-Cohesion: 0.16
-Nodes (4): ask, verify, run, verify_in
+### Community 596 - "invoke"
+Cohesion: 0.19
+Nodes (12): jobs(), header(), check(), collect(), series(), invoke(), measure(), sample() (+4 more)
 
 ### Community 597 - "Comparing quantity systems in Term Logibra"
 Cohesion: 0.25
 Nodes (8): Boundary, Comparing quantity systems in Term Logibra, Five quantities, Fractions, Paired disagreements, Sources, Szabolcsi's counts, The readings side by side
 
 ### Community 600 - "Term Logibra decisions and surprises"
-Cohesion: 0.05
-Nodes (50): tfl check whole-file compilation, TFL command-line reference, tfl render canonical spelling and English, Missing-premise priority audit, Signed unknown and algebraic subtraction, Sommers and Englebretsen 2000 An Invitation to Formal Reasoning, Two omitted premises and candidate pairs, Sommers and Englebretsen term algebra (+42 more)
+Cohesion: 0.10
+Nodes (12): tfl check whole-file compilation, TFL command-line reference, tfl render canonical spelling and English, Term Logibra public runtime API, Castro-Manzano et al. 2018 validity tables, Term Logibra decisions and surprises, Sommers and Englebretsen, An Invitation to Formal Reasoning (2000), 62 literature-based regression cases (+4 more)
 
 ### Community 601 - "defect"
 Cohesion: 0.22
@@ -2483,7 +2496,7 @@ Nodes (7): Answers and evidence, Choose the process boundary, Compatibility, Dia
 
 ### Community 604 - "search"
 Cohesion: 0.03
-Nodes (55): above, argument, ask, bounded, certificate, claim, compare, compared_pairs (+47 more)
+Nodes (56): above, argument, ask, bounded, certificate, claim, compare, compared_pairs (+48 more)
 
 ### Community 605 - "Term Logibra Step 40.6 · Propagating new support"
 Cohesion: 0.22
@@ -2497,9 +2510,9 @@ Nodes (7): Acceptance examples, Building a model, Direct rule replay, Independen
 Cohesion: 0.18
 Nodes (11): Acceptance workload, Asking and checking, Checking one supplied model, Existence in Term Logibra, Explicit import, Free terms, Independent checks, Proof and coverage (+3 more)
 
-### Community 608 - "Phase 29 evidence review"
-Cohesion: 0.29
-Nodes (7): Deliberate faults, Independent checks, Input and resource checks, Legacy argument timing, Phase 29 evidence review, Replay measurements, Scope and findings
+### Community 608 - "reintegration_new.py"
+Cohesion: 0.21
+Nodes (9): cells(), collect(), exercise(), histories(), images(), sources(), validate(), new_cells() (+1 more)
 
 ### Community 609 - "counted_general.mli"
 Cohesion: 0.22
@@ -2513,9 +2526,9 @@ Nodes (10): Comparisons, Deliberate faults, History, branches and proofs, Indepe
 Cohesion: 0.25
 Nodes (8): Correctness and limits of the evidence, Incremental effect on path 8, Integrated grid, Preparation and break-even, Reproduce, Term Logibra Step 40.4 · Preparing repeated bindings, What changed in the private builds, What the counters show
 
-### Community 612 - "performance/README.md"
-Cohesion: 0.08
-Nodes (11): Term Logibra · Step 44.4c integration protocol, Step 44.2 · Peak memory follow-up, Step 44.4 · Term Logibra final correctness gates, Step 44.3 · Additional memory-limit check, Step 44.3 · Follow-up control, Step 43.11 · Local phase checks, Step 43.11 · Reconfirmation after a checker correction, Step 43.4 · Preflight observation and additional instrumentation (+3 more)
+### Community 612 - "confirmation.md"
+Cohesion: 0.04
+Nodes (48): Step 44.2 · Peak memory follow-up, Checks and scope, Hypothesis, Measures, RSS preflight clarification before paired collection, Step 44.2 · Publication costs, Step 44.4 · Term Logibra final correctness gates, Cumulative correctness and untouched questions (+40 more)
 
 ### Community 613 - "Term Logibra offline examples"
 Cohesion: 0.29
@@ -2527,7 +2540,7 @@ Nodes (5): Acceptance checks, Optional single-file declarations, Source forms, S
 
 ### Community 616 - "put"
 Cohesion: 0.24
-Nodes (7): byte_limit, input, put, write_bool, write_Ground_terms_Relations_t, write_option, write_string
+Nodes (7): byte_limit, input, put, write_bool, write_int, write_string, export_detailed
 
 ### Community 618 - "counted_finite.mli"
 Cohesion: 0.33
@@ -2537,17 +2550,13 @@ Nodes (5): ask, evaluate, evaluation, report, verify
 Cohesion: 0.12
 Nodes (3): build, classes, problem
 
-### Community 621 - "vocabulary"
-Cohesion: 0.14
-Nodes (3): count_term, vocabulary, visit
+### Community 623 - "suffix.md"
+Cohesion: 0.12
+Nodes (13): Cost observations, Predictions and checks, Term Logibra Step 42.1 · Replaying application histories, Term Logibra Step 42.1 · Additional same-input control, Changed requests, Longer batches, Step 42.2 · Additional calibration, Step 42.2 · Selective reuse after changed reads (+5 more)
 
-### Community 623 - "Step 42.2 · Which rule passes survive an edit?"
-Cohesion: 0.29
-Nodes (7): Changed requests, Longer batches, Reproduce, Step 42.2 · Which rule passes survive an edit?, What a later pass needs, What actually hit, Why comparing counts failed
-
-### Community 626 - "short-search.md"
-Cohesion: 0.09
-Nodes (15): Term Logibra Step 44.4a · Accounting for nested functions, Step 44.4b · Term Logibra key cost diagnosis, Correctness and adoption, CPU measurements, Diagnostic registered before counting, Independent 40.2 reassessment, Intervention registered after counting, before timing, Step 44.4b · Term Logibra short searches (+7 more)
+### Community 626 - "reliability.md"
+Cohesion: 0.05
+Nodes (34): Correctness and approvals, Measurements and decision, Term Logibra · Step 44.4c integration protocol, Reproduction, Term Logibra · Step 44.4c, What changed, A rule the index cannot evaluate, Can the timing rule detect a known difference? (+26 more)
 
 ### Community 627 - "Term Logibra at Northstar Supply"
 Cohesion: 0.15
@@ -2557,20 +2566,20 @@ Nodes (13): Additional checks, Assigned cases, Budgets and stopping rules, Chang
 Cohesion: 0.25
 Nodes (8): Approval and graph histories, Database and scale, Live alternatives and limitations, Persistent processes, Priorities before final confirmation, Reproduction, Results on the two releases, Step 44.3 · Integration and stress
 
-### Community 629 - "Term Logibra baseline at Step 40.1"
-Cohesion: 0.33
-Nodes (6): Attribution and next experiment, Internal capacity, Replication decision, Reproduction, Strict v1, Term Logibra baseline at Step 40.1
+### Community 629 - "cps_to_string"
+Cohesion: 0.19
+Nodes (5): completion, completion_site, context, head_site, cps_to_string
 
 ### Community 636 - "Term Logibra Step 41.6 · Evidence strings and Phase 41 review"
-Cohesion: 0.33
+Cohesion: 0.40
 Nodes (5): Measurement, Phase gates, Prediction and scope, Proof obligations, Term Logibra Step 41.6 · Evidence strings and Phase 41 review
 
-### Community 637 - "Step 42.3 · Preparing and checking project questions"
-Cohesion: 0.25
-Nodes (8): Additional controls after review, Phase 42 review, Reproduction, Roster compatibility, Step 42.3 · Preparing and checking project questions, Time and memory, Where preparation repeats, Which identity changes
+### Community 637 - "run"
+Cohesion: 0.17
+Nodes (4): derive, run, start, verify
 
 ### Community 638 - "Phase 40 follow-up review protocol"
-Cohesion: 0.33
+Cohesion: 0.40
 Nodes (5): Benchmark integrity, Choosing between 40.5 and 40.6, Correctness, People 64 memory, Phase 40 follow-up review protocol
 
 ### Community 640 - "test_scoped.ml"
@@ -2581,20 +2590,16 @@ Nodes (5): ada, decide, get, refuse, together
 Cohesion: 0.08
 Nodes (5): census, compare_all, coverage, decide, get
 
-### Community 642 - "name"
-Cohesion: 0.20
-Nodes (5): case_name, name, optional_text, string, text
-
 ### Community 645 - "score.ml"
-Cohesion: 0.17
-Nodes (13): bind, empty_env, entails, env, exactly_equal, grade_against, iso_ordered, iso_prop (+5 more)
+Cohesion: 0.12
+Nodes (17): bind, common_prefix, drops_one_character, empty_env, entails, env, is_prefix, is_subsequence (+9 more)
 
-### Community 654 - "Term Logibra Phase 43 follow-up review"
-Cohesion: 0.33
-Nodes (6): Comparing the implementations, Findings and repairs, Recount of original observations, Reproduce, Scope, Term Logibra Phase 43 follow-up review
+### Community 654 - "utf8_cases.py"
+Cohesion: 0.32
+Nodes (10): controls(), engine_cases(), escaped(), example(), fresh(), inspect_names(), names(), scalar_bytes() (+2 more)
 
 ### Community 659 - "binary.ml"
-Cohesion: 0.08
+Cohesion: 0.09
 Nodes (19): ask, assertions, branch, check, checked, checked_with, Tableau, obligations (+11 more)
 
 ### Community 663 - "Named rules in Term Logibra"
@@ -2603,7 +2608,7 @@ Nodes (8): Acceptance workload, Asking and checking, Incremental evaluation, Inp
 
 ### Community 666 - "record"
 Cohesion: 0.03
-Nodes (120): record(), approval(), change(), cuts(), graph(), histories(), inspect(), invoice() (+112 more)
+Nodes (99): approval(), change(), cuts(), graph(), histories(), inspect(), invoice(), locations() (+91 more)
 
 ### Community 667 - "Step 40.3 · Checking recursive rule traversal"
 Cohesion: 0.33
@@ -2613,25 +2618,21 @@ Nodes (6): Attempts to make the checks fail, Measurement context, Observations p
 Cohesion: 0.25
 Nodes (8): Cost of the index, Existing comparison deadline, Installation and compatibility, Phase 32 review of rule plans and indexed replay, Proof integrity, Scope, Testing the tests, Verification and limits
 
-### Community 692 - "Trace"
-Cohesion: 0.24
-Nodes (9): charge, current, done_split, during, enabled, mode, pay, Trace (+1 more)
-
-### Community 704 - "Step 43.10 · Rejecting synthetic premise pairs"
-Cohesion: 0.33
-Nodes (6): Correctness, Measurements, Search and evidence, Step 43.10 · Rejecting synthetic premise pairs, Trust and reproduction, What changed in the experiment
+### Community 692 - "flags.md"
+Cohesion: 0.09
+Nodes (20): Coarse measurements inside the checker, Correctness and limits, Checks, Costs, Hypothesis, Step 43.9 · Occurrence tracking in relevance proofs, Reproduction, Step 43.9 · Occurrence tracking in relevance proofs (+12 more)
 
 ### Community 705 - "binary_query.ml"
 Cohesion: 0.22
 Nodes (6): binding, report, result, Conflict, Rows, row
 
 ### Community 706 - "canon_term"
-Cohesion: 0.08
-Nodes (9): debit, canon_prop, canon_term, head_roles, is_fixed_ref, is_proterm_name, make_head_name, st (+1 more)
+Cohesion: 0.10
+Nodes (10): debit, canon_prop, canon_term, head_roles, is_fixed_ref, is_proterm_name, make_head_name, st (+2 more)
 
-### Community 715 - "as_world"
-Cohesion: 0.25
-Nodes (4): as_world, binary, finite, get
+### Community 715 - "candidates_of_with"
+Cohesion: 0.20
+Nodes (6): candidates_of, candidates_of_legacy_reversed, candidates_of_with, first, second, source
 
 ### Community 744 - "coverage"
 Cohesion: 0.67
@@ -2645,21 +2646,21 @@ Nodes (4): main(), case(), change(), record()
 Cohesion: 0.39
 Nodes (4): compare(), _coverage(), _matches_flags(), _matching_ids()
 
-### Community 752 - "B.py"
-Cohesion: 0.39
-Nodes (4): compare(), _coverage(), _eligible(), _ids()
+### Community 752 - "validate_utf8"
+Cohesion: 0.20
+Nodes (3): read_text, read_utf8, validate_utf8
 
 ### Community 759 - "Term Logibra 1.0.0 post-release review"
 Cohesion: 0.33
 Nodes (6): Archive reproduction, Installation instructions, Released and development commands, Repeat the checks, Term Logibra 1.0.0 post-release review, Work limits
 
-### Community 760 - "Measuring database queries"
-Cohesion: 0.33
-Nodes (6): Baseline, Comparisons at the same budget, Measuring database queries, Reading the plan, Replaying a rule round, Workloads and acceptance
+### Community 760 - "echo_byte"
+Cohesion: 0.27
+Nodes (6): echo_byte, expected_utf8_width, flush_echo, refresh, refresh_text, write
 
-### Community 768 - "transitions_trial.py"
-Cohesion: 0.07
-Nodes (35): answer(), budgets(), compare(), controls(), damage(), edit(), proof(), swap() (+27 more)
+### Community 768 - "profiles_trial.py"
+Cohesion: 0.03
+Nodes (78): answer(), budgets(), compare(), controls(), damage(), edit(), proof(), swap() (+70 more)
 
 ### Community 781 - "Your first Term Logibra program"
 Cohesion: 0.33
@@ -2673,13 +2674,17 @@ Nodes (9): operation_method, Bounded_saturation, Derivation, DNF, Indirect, Nume
 Cohesion: 0.33
 Nodes (6): Allocation, Compiler compatibility, Reproduce, Term Logibra performance baseline review, Timing decisions, What the checks catch
 
-### Community 790 - "line"
-Cohesion: 0.27
-Nodes (6): line, Claim, Declaration, location, Linked, Written
+### Community 790 - "Moss compatibility in Term Logibra"
+Cohesion: 0.20
+Nodes (10): Checking the result, From OCaml, Input and meaning, Limits and refusals, Moss compatibility in Term Logibra, Reading the published examples, Try an argument, What the translation covers (+2 more)
 
-### Community 792 - "check.sh"
-Cohesion: 0.60
-Nodes (5): frame(), guide_commands(), guide_shell(), replay(), check.sh script
+### Community 791 - "test-audit-relevance.md"
+Cohesion: 0.20
+Nodes (9): Additional probes, Changes that passed the original suite, Checking the proof family independently, Independent review, Phase 14 review of relevance, Resource and packaging checks, Scope, Verification (+1 more)
+
+### Community 792 - "distribution.md"
+Cohesion: 0.21
+Nodes (10): Build from a reviewed commit, Building and testing Term Logibra 1.0.0, Release decision, Test before publication, frame(), guide_commands(), guide_shell(), replay() (+2 more)
 
 ### Community 793 - "Northstar Supply through December 2025"
 Cohesion: 0.40
@@ -2709,25 +2714,17 @@ Nodes (10): exercise, F, M, ordinary_diagnostic, ordinary_failure, projects, que
 Cohesion: 0.29
 Nodes (7): Conflict 64 timing, Correctness, Reproduction, Retention and small cases, Scope and accounting, Term Logibra Step 41.2 · One signed compilation per catalog scan, What remains private
 
-### Community 824 - "create"
-Cohesion: 0.07
-Nodes (9): create_echo_state, create_editor_buffer, buffers, components, create, pending, poll, t (+1 more)
-
-### Community 825 - "read_string"
-Cohesion: 0.20
-Nodes (3): read_int, read_string, write_int
+### Community 825 - "raise"
+Cohesion: 0.14
+Nodes (10): classify, expect, peek, read_bool, read_Ground_terms_Relations_t, read_int, read_list, read_option (+2 more)
 
 ### Community 836 - "expand"
-Cohesion: 0.12
-Nodes (5): bit, expand, model_holds, satisfies, set
+Cohesion: 0.09
+Nodes (7): bit, expand, ask, model_holds, satisfies, set, verify_in
 
 ### Community 844 - "test_infer.ml"
-Cohesion: 0.05
-Nodes (22): canon_prop, contradictory, contrapositive, flip_sign, head_roles, obverse, occ_step, Occ_at (+14 more)
-
-### Community 850 - "Term Logibra · Step 44.4c"
-Cohesion: 0.40
-Nodes (5): Correctness and approvals, Measurements and decision, Reproduction, Term Logibra · Step 44.4c, What changed
+Cohesion: 0.06
+Nodes (5): prop_eq_up_to, prop_key, D, eq_up_to, R
 
 ### Community 851 - "Term Logibra Step 41.3 · Reuse only the completed base search"
 Cohesion: 0.40
@@ -2738,24 +2735,20 @@ Cohesion: 0.33
 Nodes (6): read_result, Display_limit, End_of_input, Interrupted, Line, Line_too_long
 
 ### Community 906 - "evidence.ml"
-Cohesion: 0.06
-Nodes (29): C, compact, envelope_size, evidence_field, exhausted, finish_id, guard, H (+21 more)
+Cohesion: 0.10
+Nodes (21): C, compact, evidence_field, exhausted, guard, H, J, check (+13 more)
 
 ### Community 917 - "failure_kind"
 Cohesion: 0.22
 Nodes (9): failure_kind, File, Incomplete_search, Internal, Lexical, Name_resolution, Outside_fragment, Resource_limit (+1 more)
 
-### Community 943 - "Step 44.2 · Publication costs"
-Cohesion: 0.40
-Nodes (5): Checks and scope, Hypothesis, Measures, RSS preflight clarification before paired collection, Step 44.2 · Publication costs
+### Community 943 - "diagnostic_of_safe"
+Cohesion: 0.24
+Nodes (6): column_at, diagnostic_of_safe, line_at, line_number, compile, safe_kind
 
-### Community 954 - "Step 43.5 · Reading finite interpretations by rank"
-Cohesion: 0.40
-Nodes (5): Correctness and work, How much it cost, Reproduction, Step 43.5 · Reading finite interpretations by rank, Which work disappears
-
-### Community 955 - "Step 44.4a · Term Logibra reliability review"
-Cohesion: 0.40
-Nodes (5): A rule the index cannot evaluate, Can the timing rule detect a known difference?, Step 44.4a · Term Logibra reliability review, The CPU limit is a real outstanding failure, What to profile next
+### Community 954 - "request"
+Cohesion: 0.22
+Nodes (9): request, Ask, Describe, Explain, Query, Signed_ask, Signed_consistency, Signed_find (+1 more)
 
 ### Community 969 - "Term Logibra Step 40.1 review protocol"
 Cohesion: 0.40
@@ -2770,11 +2763,11 @@ Cohesion: 0.40
 Nodes (5): operation, Ask, Consistency, Find, Support
 
 ### Community 987 - "signed"
-Cohesion: 0.31
+Cohesion: 0.27
 Nodes (6): entries, plain, plain_term, Printed, proposition, signed
 
 ### Community 1100 - "find"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (5): find, instantiate, tail, Block, Unary
 
 ### Community 1152 - "verdict"
@@ -2809,10 +2802,6 @@ Nodes (5): Build and test from source, Optional offline checks, Term Logibra for
 Cohesion: 0.33
 Nodes (6): Performance at the original ceiling, Reproduction, Separate internal capacity, Term Logibra Step 41.3 · A reusable base result with an observable cost, What the client saw, Which work can be shared
 
-### Community 1302 - "Term Logibra Step 40.4 protocol"
-Cohesion: 0.50
-Nodes (4): Gates before timing, Measurements and rejection, Prediction and design, Term Logibra Step 40.4 protocol
-
 ### Community 1305 - "task"
 Cohesion: 0.33
 Nodes (6): task, Bind, Demand, Instance, Literal, Matrix
@@ -2821,9 +2810,9 @@ Nodes (6): task, Bind, Demand, Instance, Literal, Matrix
 Cohesion: 0.33
 Nodes (6): New cross-build comparison, Reporting defects and checks, Reproduction, Term Logibra Phase 41 review, The one-second CPU check remains open, What held up
 
-### Community 1336 - "Step 43.6 · Pruning the optional cancellation search"
-Cohesion: 0.50
-Nodes (4): Correctness, Cost, Hypothesis, Step 43.6 · Pruning the optional cancellation search
+### Community 1336 - "defect"
+Cohesion: 0.22
+Nodes (9): defect, Explosion, Missing, Particular_count, Petition, Same_origin, Too_few_premises, Unbalanced_terms (+1 more)
 
 ### Community 1337 - "Term Logibra Step 41.4 · Where evidence replay spends its time"
 Cohesion: 0.33
@@ -2841,29 +2830,25 @@ Nodes (8): Acceptance example, CSV, JSON, Mapping contract, OCaml CSV client, OC
 Cohesion: 0.40
 Nodes (5): rule, Box, Diamond, Particular, Universal
 
-### Community 1343 - "Term Logibra Step 41.5 · Reuse a verified base within one check"
-Cohesion: 0.50
-Nodes (4): Controls, Hypothesis and scope, Measurement and decision, Term Logibra Step 41.5 · Reuse a verified base within one check
+### Community 1343 - "performance/README.md"
+Cohesion: 0.09
+Nodes (22): Controls, Hypothesis and scope, Measurement and decision, Term Logibra Step 41.5 · Reuse a verified base within one check, Phase 40 · Location control, Additional correctness comparison, Recording review, Term Logibra Phase 41 follow-up · Review protocol (+14 more)
 
-### Community 1344 - "query_plan.ml"
-Cohesion: 0.12
-Nodes (13): combine, condition, Class, Different, Equal, Relation, failure, hidden (+5 more)
+### Community 1345 - "test-audit-projects.md"
+Cohesion: 0.25
+Nodes (7): Confirmed findings, Independent comparisons, Phase 27 follow-up, Project build verification, Refactor and verification, Review findings, Test strength and repeatability
 
-### Community 1345 - "Step 44.4 · Term Logibra final comparison"
-Cohesion: 0.50
-Nodes (4): Cumulative correctness and untouched questions, Final profile, Installation, Step 44.4 · Term Logibra final comparison
-
-### Community 1364 - "commitment"
-Cohesion: 0.33
-Nodes (6): commitment, Complement_empty, Complement_inhabited, Empty, Inhabited, Unspecified
+### Community 1364 - "incompleteness"
+Cohesion: 0.25
+Nodes (8): incompleteness, Bounded_refutation, Bounded_rewrite, Bounded_search, Bounded_term_saturation, Numerical_consistency_unavailable, Numerical_rule_set, Singleton_choices
 
 ### Community 1366 - "Binary facts about named individuals"
 Cohesion: 0.33
 Nodes (6): Admission and source roles, Binary facts about named individuals, Decision and acceptance checks, Evidence for fixed tuples, Reading a fact, Why the unary bound still works
 
-### Community 1374 - "Step 43.9 · Occurrence tracking in relevance proofs"
-Cohesion: 0.50
-Nodes (4): Checks, Costs, Hypothesis, Step 43.9 · Occurrence tracking in relevance proofs
+### Community 1374 - "canonical"
+Cohesion: 0.25
+Nodes (3): canonical, link, Names
 
 ### Community 1419 - "profile"
 Cohesion: 0.22
@@ -2881,77 +2866,61 @@ Nodes (17): approvals(), build(), cases(), controls(), direct(), export(), fresh
 Cohesion: 0.50
 Nodes (4): Checks before timing, Decision, Prediction and bounds, Term Logibra Step 40.5 protocol
 
-### Community 1425 - "Step 43.7 · Skipping impossible donations"
-Cohesion: 0.50
-Nodes (4): Checks, Measurements, Prediction and scope, Step 43.7 · Skipping impossible donations
+### Community 1426 - "a"
+Cohesion: 0.48
+Nodes (4): read_tuple2, read_tuple3, write_tuple2, write_tuple3
 
 ### Community 1427 - "triples_report.py"
 Cohesion: 0.09
 Nodes (17): Proofs, Recordings, checks(), costs(), compare(), header(), initial(), live() (+9 more)
 
-### Community 1429 - "phase41-review-protocol.md"
-Cohesion: 0.50
-Nodes (3): Additional correctness comparison, Recording review, Term Logibra Phase 41 follow-up · Review protocol
+### Community 1429 - "Term Logibra Step 42.1 · Replaying application histories"
+Cohesion: 0.29
+Nodes (7): Changed requests, Checks and limits, Cost of the same request, Reproduce, Term Logibra Step 42.1 · Replaying application histories, What changes when a decision stays the same, What the cache actually did
 
-### Community 1430 - "Step 43.4 · Remaining procedures and Phase 43 review"
-Cohesion: 0.50
-Nodes (4): Coverage and predictions, Measurements and decisions, Review, Step 43.4 · Remaining procedures and Phase 43 review
-
-### Community 1431 - "delimiter_scan_state"
-Cohesion: 0.50
-Nodes (4): delimiter_scan_state, Inside_bare_name, Inside_quoted_name, Outside_name
+### Community 1430 - "Step 43.2 · Finding an early model without building the whole matrix"
+Cohesion: 0.29
+Nodes (7): Compatibility and reproduction, Larger batches, Original timing comparison, Private capacity only, Step 43.2 · Finding an early model without building the whole matrix, What the checks established, Why returning early is sound here
 
 ### Community 1432 - "What would actually change a disputed decision?"
 Cohesion: 0.25
 Nodes (8): A decision that looks unchanged, Cost of a saved decision, Findings, Implications, Reproduce, Scoring key, What each reviewer can check, What would actually change a disputed decision?
 
-### Community 1433 - "Step 43.5 · Direct evaluation of finite ranks"
-Cohesion: 0.50
-Nodes (4): Correctness, Cost, Prediction and scope, Step 43.5 · Direct evaluation of finite ranks
-
-### Community 1434 - "Step 44.3c · Term Logibra integration and stress repeat"
-Cohesion: 0.50
-Nodes (4): Historical controls, History and evidence costs, Persistent clients, Step 44.3c · Term Logibra integration and stress repeat
-
 ### Community 1435 - "condition"
 Cohesion: 0.40
 Nodes (5): condition, Class, Different, Equal, Relation
 
-### Community 1436 - "Term Logibra Step 44.4a · Reliability review"
-Cohesion: 0.50
-Nodes (4): Cold review and falsification, CPU and scheduling, Term Logibra Step 44.4a · Reliability review, Timing sensitivity
+### Community 1436 - "origin"
+Cohesion: 0.29
+Nodes (7): origin, Carrier, Predicate_import, Required, Source, Subject_import, Vocabulary
 
-### Community 1437 - "phase43-audit.md"
-Cohesion: 0.04
-Nodes (50): collect(), image_check(), inputs(), prepare(), references(), compare(), header(), validate() (+42 more)
+### Community 1437 - "phase43_roles.py"
+Cohesion: 0.07
+Nodes (25): read(), prepare(), references(), compare(), header(), validate(), collect(), known() (+17 more)
 
-### Community 1438 - "Term Logibra Step 41.1 · Signed catalog protocol"
-Cohesion: 0.50
-Nodes (4): Checks and allowances, Inputs and predictions, Measurement, Term Logibra Step 41.1 · Signed catalog protocol
+### Community 1438 - "ask"
+Cohesion: 0.38
+Nodes (3): ask, policy, verify
 
-### Community 1441 - "Step 43.8 · Reuse within one counted expansion"
-Cohesion: 0.50
-Nodes (4): Checks, Costs and decision, Hypothesis, Step 43.8 · Reuse within one counted expansion
+### Community 1439 - "is_ascii_digit"
+Cohesion: 0.16
+Nodes (7): identifier, input, Data, Entry, Manifest, Module, is_ascii_digit
 
-### Community 1443 - "Step 43.10 · Rejecting synthetic premise pairs"
-Cohesion: 0.50
-Nodes (4): Checks, Measurements, Prediction and boundary, Step 43.10 · Rejecting synthetic premise pairs
+### Community 1443 - "evidence"
+Cohesion: 0.29
+Nodes (7): evidence, Closure_certificate, Numerical_decision, Proof, Rewrite_path, Singleton_refutation, Truth_table
 
-### Community 1451 - "rule"
-Cohesion: 0.40
-Nodes (5): rule, Complement, Name, Universal, Witness
+### Community 1451 - "binary_tableau.ml"
+Cohesion: 0.09
+Nodes (20): binder, compare, Demands, depth_limit, ordinary, policy, proof, Clash (+12 more)
 
 ### Community 1454 - "project.md"
-Cohesion: 0.07
-Nodes (22): Changed requests, Checks and limits, Cost of the same request, Cost observations, Predictions and checks, Term Logibra Step 42.1 · Replaying application histories, Reproduce, Term Logibra Step 42.1 · Additional same-input control (+14 more)
+Cohesion: 0.10
+Nodes (17): Additional controls after review, In-place edit check, Step 42.3 · Additional command output checks, Step 42.3 · Follow-up on the one-second check, Phase 42 review · Release controls, Phase 42 review, Jobs and controls, Measurement (+9 more)
 
-### Community 1456 - "delimiter_scan"
-Cohesion: 0.50
-Nodes (4): delimiter_scan, Many_delimiters, Missing_delimiter, Unique_delimiter
-
-### Community 1457 - "Building and testing Term Logibra 1.0.0"
-Cohesion: 0.50
-Nodes (4): Build from a reviewed commit, Building and testing Term Logibra 1.0.0, Release decision, Test before publication
+### Community 1457 - "is_candidate"
+Cohesion: 0.33
+Nodes (3): has_lower, is_candidate, words
 
 ### Community 1462 - "Saving TFL evidence"
 Cohesion: 0.50
@@ -2961,69 +2930,53 @@ Nodes (4): Replay, Saving and displaying a record, Saving TFL evidence, Version 
 Cohesion: 0.50
 Nodes (4): Execution conditions, Recovery checks, Term Logibra operational safety, Time limits and cancellation
 
-### Community 1475 - "policy"
-Cohesion: 0.50
-Nodes (4): policy, Free, Language_adaptive, Model_adaptive
+### Community 1475 - "equal"
+Cohesion: 0.33
+Nodes (3): mismatch, same_argument, equal
 
-### Community 1476 - "compare"
-Cohesion: 0.67
-Nodes (4): compare, Relations, t, Tuples
+### Community 1476 - "verify"
+Cohesion: 0.20
+Nodes (7): compare, edge, Relations, t, Tuples, verify, with_claim
 
 ### Community 1477 - "plan"
-Cohesion: 0.06
-Nodes (32): Additional checks before execution, Term Logibra · Activation controls for the Northstar reviews, Discovery, Contracts for the queried decision, Development domains, Review obligations and reservations, Selection and recording, Term Logibra · Northstar change contracts (+24 more)
+Cohesion: 0.04
+Nodes (47): Additional checks before execution, Term Logibra · Activation controls for the Northstar reviews, Discovery, Contracts for the queried decision, Development domains, Review obligations and reservations, Selection and recording, Term Logibra · Northstar change contracts (+39 more)
 
 ### Community 1479 - "json"
 Cohesion: 0.04
-Nodes (26): funded(), large_sample(), summary(), inputs(), measure(), schedule(), sources(), sample() (+18 more)
+Nodes (26): compare(), main(), batches(), arrivals(), commit(), compare(), instrument(), main() (+18 more)
 
-### Community 1480 - "proof"
-Cohesion: 0.50
-Nodes (4): proof, Close, Extend, Split
+### Community 1480 - "Phase 8 review"
+Cohesion: 0.33
+Nodes (6): Confirmed findings, Coverage, Independent comparisons and refactoring, Phase 8 review, Test audit, Verification
 
-### Community 1481 - "use"
-Cohesion: 0.50
-Nodes (4): use, Unknown, Unused, Used_in
+### Community 1481 - "Test audit · quantities"
+Cohesion: 0.33
+Nodes (6): Baseline, Findings, Health, Method, Survivors, Test audit · quantities
 
 ### Community 1482 - "individual"
 Cohesion: 0.50
 Nodes (4): individual, Member, Object_at, Tuple
 
-### Community 1483 - "Step 44.3 · Integration and stress protocol"
-Cohesion: 0.67
-Nodes (3): Budgets and disposition, Scope and predictions, Step 44.3 · Integration and stress protocol
-
-### Community 1484 - "Term Logibra Phase 43 follow-up protocol"
-Cohesion: 0.67
-Nodes (3): Measurement and test review, Private builds on the same inputs, Term Logibra Phase 43 follow-up protocol
-
-### Community 1486 - "Term Logibra performance comparisons"
-Cohesion: 0.67
-Nodes (3): Compatibility matrix, Step 40.1 protocol, Term Logibra performance comparisons
-
 ### Community 1487 - "Term Logibra version 1 reference"
 Cohesion: 0.33
 Nodes (6): Capability and limitation table, Interfaces and compatibility, Interpreting answers, Reading and writing a program, Source manifest and conformance, Term Logibra version 1 reference
 
-### Community 1488 - "Step 44.3c · Term Logibra integration and stress repeat"
-Cohesion: 0.67
-Nodes (3): Measurement scope, Predictions and acceptance, Step 44.3c · Term Logibra integration and stress repeat
+### Community 1489 - "verdict"
+Cohesion: 0.40
+Nodes (5): verdict, Contradicted, Invalid, Unknown, Valid
 
-### Community 1489 - "Step 44.3b · Skipping the copy of valid UTF-8"
-Cohesion: 0.67
-Nodes (3): Peak memory and adverse lengths, Step 44.3b · Skipping the copy of valid UTF-8, What improved
-
-### Community 1490 - "Step 44.3b · Valid UTF-8 in the existing JSON writer"
-Cohesion: 0.67
-Nodes (3): Expectations, Sessions and decisions, Step 44.3b · Valid UTF-8 in the existing JSON writer
+### Community 1490 - "modal_model.mli"
+Cohesion: 0.40
+Nodes (4): evaluate, evaluation, refutes_in, t
 
 ### Community 1491 - "Combining and projecting named answers"
 Cohesion: 0.33
 Nodes (6): Acceptance workload, Combining and projecting named answers, Coverage and projection, Host operations, Run the example, What a row establishes
 
-### Community 1492 - "Step 43.11 · Final Phase 43 review"
-Cohesion: 0.67
-Nodes (3): Cumulative comparison, Fresh questions, Step 43.11 · Final Phase 43 review
+### Community 1492 - "judgment"
+Cohesion: 0.40
+Nodes (5): judgment, Irrelevant, Non_sequitur, Relevant, Unresolved
 
 ### Community 1493 - "Explicit finite universes"
 Cohesion: 0.33
@@ -3033,9 +2986,13 @@ Nodes (6): Checking a finite decision, Contract, Evaluating a given model, Exhau
 Cohesion: 0.33
 Nodes (6): Comparison with the printed pages, Reading a pair, Signed pairs and compound terms, Source map, Two uses of normal form, What can be flattened
 
-### Community 1495 - "destination"
-Cohesion: 0.67
-Nodes (3): destination, Diagnostic, Standard
+### Community 1495 - "judgment"
+Cohesion: 0.40
+Nodes (5): judgment, Irrelevant, Non_sequitur, Relevant, Unresolved
+
+### Community 1496 - "named_query"
+Cohesion: 0.18
+Nodes (3): named_query, write_Ground_terms_Relations_t, write_option
 
 ### Community 1497 - "Term Logibra changelog"
 Cohesion: 0.67
@@ -3045,49 +3002,73 @@ Nodes (3): 1.0.0, Term Logibra changelog, Unreleased
 Cohesion: 0.67
 Nodes (3): Handling Term Logibra results and errors, Long-running processes, What to do with a refusal
 
-### Community 1499 - "Terms"
-Cohesion: 0.67
-Nodes (3): compare, t, Terms
+### Community 1499 - "state"
+Cohesion: 0.40
+Nodes (5): state, Both, Neither, Opposed_only, Supported_only
 
 ### Community 1500 - "synthetic.ml"
-Cohesion: 0.06
-Nodes (34): actual, argument, atom, claim, combine, join, meet, modal (+26 more)
+Cohesion: 0.07
+Nodes (27): actual, argument, atom, claim, combine, join, meet, modal (+19 more)
 
-### Community 1505 - "request_line"
+### Community 1505 - "kind"
 Cohesion: 0.50
-Nodes (4): request_line, End_of_input, Request, Request_too_large
+Nodes (4): kind, Object, Relation, Term
 
-### Community 1507 - "statement"
-Cohesion: 0.67
-Nodes (3): statement, Imported, Plain
+### Community 1507 - "scope"
+Cohesion: 0.50
+Nodes (4): scope, De_dicto, De_re, Plain
 
-### Community 1508 - "outcome"
-Cohesion: 0.40
-Nodes (5): outcome, Conflict, Denied, Derived, Not_derived
+### Community 1508 - "use"
+Cohesion: 0.50
+Nodes (4): use, Unknown, Unused, Used_in
 
-### Community 1509 - "claim"
-Cohesion: 0.67
-Nodes (3): claim, Tuple, Unary
+### Community 1509 - "symbol"
+Cohesion: 0.50
+Nodes (4): symbol, Class, Edge, Identity
 
-### Community 1510 - "proof"
-Cohesion: 0.67
-Nodes (3): proof, Classes, Separate
+### Community 1510 - "reason"
+Cohesion: 0.50
+Nodes (4): reason, Applied, Reflexive, Written
 
-### Community 1512 - "indexed_requirement"
-Cohesion: 0.67
-Nodes (3): indexed_requirement, Pair, Tree
+### Community 1512 - "world"
+Cohesion: 0.50
+Nodes (4): world, Actual, Common, For_member
 
 ### Community 1513 - "escape_key"
 Cohesion: 0.40
 Nodes (5): escape_key, Delete, Ignore, Newer, Older
 
-### Community 1521 - "input"
+### Community 1514 - "disposition"
+Cohesion: 0.50
+Nodes (4): disposition, Body, Fatal, Retry
+
+### Community 1521 - "claim"
 Cohesion: 0.67
-Nodes (3): input, Program, Session
+Nodes (3): claim, Pair, Unit
 
 ### Community 1522 - "dispatch"
 Cohesion: 0.07
-Nodes (42): controlled, dispatch, emit_failure, emit_result, emit_snapshot, evidence_or_fail, evidence_request, finish (+34 more)
+Nodes (42): emit_failure, emit_repl_failure, emit_repl_result, emit_result, emit_snapshot, evidence_or_fail, evidence_request, failure_json (+34 more)
+
+### Community 1526 - "coverage"
+Cohesion: 0.67
+Nodes (3): coverage, Complete, Partial
+
+### Community 1527 - "flag"
+Cohesion: 0.67
+Nodes (3): flag, Conclusion, Premise
+
+### Community 1529 - "language"
+Cohesion: 0.67
+Nodes (3): language, Classes, Statements
+
+### Community 1531 - "point"
+Cohesion: 0.67
+Nodes (3): point, Valuation, Witness
+
+### Community 1532 - "side"
+Cohesion: 0.67
+Nodes (3): side, Left, Right
 
 ### Community 1548 - "value"
 Cohesion: 0.67
@@ -3097,9 +3078,13 @@ Nodes (3): value, Fixed, Variable
 Cohesion: 0.33
 Nodes (6): error, Different_request, Failure, Incompatible, Invalid, Limit
 
-### Community 1569 - "input"
-Cohesion: 0.40
-Nodes (5): input, Data, Entry, Manifest, Module
+### Community 1566 - "validity"
+Cohesion: 0.67
+Nodes (3): validity, Countermodel, Valid
+
+### Community 1567 - "strength"
+Cohesion: 0.67
+Nodes (3): strength, Ordered, Table_3
 
 ### Community 1571 - "meth"
 Cohesion: 0.40
@@ -3127,22 +3112,22 @@ Nodes (4): compare, Keys, Symbols, t
 
 ## Knowledge Gaps
 - **1290 isolated node(s):** `argument`, `claim`, `profile`, `source`, `arbitrary_tally` (+1285 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 9457 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **961 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 9489 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **977 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `map` connect `map` to `test_modules.ml`, `consume_work`, `request`, `runtime.ml`, `saturate`, `Guarded parsing and inference`, `test_program.ml`, `project_probe.ml`, `explain_trace.ml`, `parse`, `scoped.ml`, `test_cli.ml`, `witness_boundary`, `tuple`, `test_tfl_command.ml`, `length`, `find`, `test_data_import.ml`, `load`, `support.ml`, `scan`, `polyadic.ml`, `test_relevance.ml`, `trim`, `test_moss.ml`, `read`, `to_string`, `instantiate`, `rule_probe.ml`, `test_rule_plan.ml`, `runtime_json.ml`, `ref`, `test_support_rules.ml`, `canon_term`, `execute`, `module_graph.ml`, `evaluate_using`, `parse_with`, `tour_database.ml`, `editor.ml`, `signed_commands`, `sort`, `test_relevance.ml`, `database.ml`, `replay`, `existence_syntax.ml`, `test_formatter.ml`, `render`, `request`, `decide.ml`, `verify_tuples`, `available`, `source_file.ml`, `test_lsp.ml`, `iter`, `read`, `why_not_commands`, `read_entry`, `step_with`, `sprintf`, `check`, `records`, `search`, `test_infer.ml`, `run`, `parse_body`, `tfl_command.ml`, `length`, `member`, `consumer.ml`, `modal_tableau.ml`, `fingerprint`, `Trace`, `rule_syntax.ml`, `parse`, `render`, `read_rows`, `row_text`, `binary_form.ml`, `verify_tuples`, `relation_query.ml`, `named_query`, `test_evidence.ml`, `signed_replay.ml`, `dispatch`, `mutate`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+- **Why does `map` connect `map` to `test_modules.ml`, `consume_work`, `request`, `runtime.ml`, `saturate`, `Guarded parsing and inference`, `test_program.ml`, `count_prop`, `project_probe.ml`, `explain_trace.ml`, `parse`, `scoped.ml`, `to_string`, `prop_to_json`, `run`, `tuple`, `test_tfl_command.ml`, `dispatch`, `find`, `test_data_import.ml`, `load`, `support.ml`, `scan`, `polyadic.ml`, `test_relevance.ml`, `trim`, `cps_to_string`, `test_moss.ml`, `run`, `read`, `to_string`, `parse`, `instantiate`, `rule_probe.ml`, `raise`, `runtime_json.ml`, `ref`, `test_support_rules.ml`, `canon_term`, `execute`, `module_graph.ml`, `evaluate_using`, `parse_with`, `test_session_integrity.ml`, `editor.ml`, `test_synthetic.ml`, `test_relevance.ml`, `validate_utf8`, `database.ml`, `replay`, `existence_syntax.ml`, `render`, `support_view.ml`, `search_closure`, `verify_tuples`, `available`, `tfl_cli.ml`, `test_lsp.ml`, `iter`, `read_frame`, `read_entry`, `step_with`, `records`, `search`, `test_infer.ml`, `load_project`, `run`, `run`, `tfl_command.ml`, `length`, `member`, `consumer.ml`, `modal_tableau.ml`, `index`, `literal`, `Trace`, `rule_syntax.ml`, `reject`, `find_cancellation`, `parse`, `read_rows`, `diagnostic_of_safe`, `binary_form.ml`, `relation_query.ml`, `project_edit.ml`, `verify`, `compile_validated`, `named_query`, `test_evidence.ml`, `signed_replay.ml`, `dispatch`, `mutate`?**
+  _High betweenness centrality (0.123) - this node is a cross-community bridge._
 - **Are the 247 inferred relationships involving `map` (e.g. with `request` and `solve`) actually correct?**
   _`map` has 247 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `argument`, `claim`, `profile` to the rest of the system?**
   _1290 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `test_modules.ml` be split into smaller, more focused modules?**
   _Cohesion score 0.02857142857142857 - nodes in this community are weakly interconnected._
-- **Why does `finish` connect `finish` to `test_modules.ml`, `consume_work`, `test_fidelity_set.ml`, `test_real_text_audit.ml`, `test_program.ml`, `Prompt example checks`, `test_rule_engine.ml`, `test_support_integrity.ml`, `test_rule_alternatives.ml`, `test_restricted.ml`, `census`, `test_source_file.ml`, `test_numerical_rules.ml`, `test_support_facts.ml`, `test_ground_runtime.ml`, `test_szabolcsi.ml`, `test_replay.ml`, `test_poly_ground.ml`, `test_joint.ml`, `test_rule_boundary.ml`, `test_declarations.ml`, `test_session_history.ml`, `Verification round trips`, `test_counted.ml`, `test_exact_comparisons.ml`, `test_relation_census.ml`, `Translation classification tests`, `test_filters.ml`, `rewrites`, `test_statements.ml`, `test_import.ml`, `Verification case tests`, `test_proportions.ml`, `scan`, `test_finite.ml`, `test_ground_terms.ml`, `test_existence_models.ml`, `test_relation_query.ml`, `test_scoped.ml`, `test_binary.ml`, `test_named_query.ml`, `test_projects.ml`, `test_rule_feedback.ml`, `test_signed_derivation.ml`, `test_polyadic.ml`, `test_ask.ml`, `test_exact_counts.ml`, `test_rule_plan.ml`, `test_rule_syntax.ml`, `test_numerical_models.ml`, `test_rule_recursion.ml`, `test_modal.ml`, `test_signed_terms.ml`, `test_support_query.ml`, `test_support_policy.ml`, `test_counted_rules.ml`, `test_statement_scope.ml`, `test_ground_reference.ml`, `test_atomic_reference.ml`, `test_synthetic.ml`, `test_counted_general.ml`, `check_equivalence`, `test_backcheck.ml`, `test_signed_runtime.ml`, `test_relevance.ml`, `test_session.ml`, `test_runtime.ml`, `test_schema.ml`, `test_counted_finite.ml`, `test_relational.ml`, `test_formatter.ml`, `test_free_terms.ml`, `contents`, `test_bindings.ml`, `test_program.ml`, `test_binary_scope.ml`, `test_modal_tableau.ml`, `parse`, `test_score.ml`, `test_evidence.ml`, `test_finite_structure.ml`?**
-  _High betweenness centrality (0.089) - this node is a cross-community bridge._
+- **Why does `finish` connect `finish` to `test_modules.ml`, `consume_work`, `test_fidelity_set.ml`, `test_real_text_audit.ml`, `test_program.ml`, `English proof rendering`, `Prompt example checks`, `test_rule_engine.ml`, `test_support_integrity.ml`, `test_rule_alternatives.ml`, `test_restricted.ml`, `test_source_file.ml`, `test_numerical_rules.ml`, `test_support_facts.ml`, `test_ground_runtime.ml`, `test_szabolcsi.ml`, `test_replay.ml`, `test_poly_ground.ml`, `test_joint.ml`, `test_rule_boundary.ml`, `test_declarations.ml`, `test_session_history.ml`, `Verification round trips`, `test_counted.ml`, `test_exact_comparisons.ml`, `test_relation_census.ml`, `Translation classification tests`, `test_filters.ml`, `rewrites`, `test_statements.ml`, `test_import.ml`, `Verification case tests`, `test_proportions.ml`, `scan`, `test_finite.ml`, `test_ground_terms.ml`, `test_existence_models.ml`, `test_relation_query.ml`, `test_scoped.ml`, `test_binary.ml`, `test_named_query.ml`, `test_projects.ml`, `test_rule_feedback.ml`, `test_signed_derivation.ml`, `test_polyadic.ml`, `test_ask.ml`, `test_exact_counts.ml`, `test_rule_syntax.ml`, `test_numerical_models.ml`, `test_rule_recursion.ml`, `test_modal.ml`, `test_signed_terms.ml`, `candidates_of_with`, `test_support_query.ml`, `evaluate_using`, `test_support_policy.ml`, `test_counted_rules.ml`, `test_statement_scope.ml`, `test_ground_reference.ml`, `test_atomic_reference.ml`, `test_synthetic.ml`, `test_counted_general.ml`, `check_equivalence`, `test_backcheck.ml`, `test_signed_runtime.ml`, `test_relevance.ml`, `test_session.ml`, `test_runtime.ml`, `test_schema.ml`, `test_counted_finite.ml`, `test_relational.ml`, `test_free_terms.ml`, `test_bindings.ml`, `test_program.ml`, `test_binary_scope.ml`, `test_modal_tableau.ml`, `parse`, `test_answer_policy.ml`, `test_exact_shares.ml`, `test_score.ml`, `test_evidence.ml`, `test_finite_structure.ml`?**
+  _High betweenness centrality (0.099) - this node is a cross-community bridge._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

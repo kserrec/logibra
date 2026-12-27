@@ -6,10 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.7 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Establish the Python baseline on the [change challenge](bench/northstar/challenge.md)
-and public controls. Give discovery methods only the assigned inputs.
-Keep labels and review cases separate. Follow the [registered protocol](bench/northstar/protocol.md)
+**Next up is Step 45.8 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Evaluate Logibra on the same requests and candidate orders as the
+[Python baseline](bench/northstar/python.md). Preserve the separate
+[development inputs](bench/northstar/challenge.md), [registered protocol](bench/northstar/protocol.md)
 and [additional activation checks](bench/northstar/challenge-controls.md).
 
 **Phase 7 is complete through Step 7F.9.**
@@ -2440,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.6. No competitors scored.** Use the reviewed compiler at
+**Complete through Step 45.7. Python rehearsal recorded. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2668,7 +2668,9 @@ Where practical, assign adapters and hidden cases to isolated agents
 working from the same brief. Record exposure to generator code and
 cases. Reproducible generation alone cannot guarantee blindness.
 
-**45.7 · Establish the Python baseline.** Compare fixed regression
+**45.7 · Establish the Python baseline. ✅ COMPLETE (local).**
+[Registration](bench/northstar/python-protocol.md), [results and limits](bench/northstar/python.md)
+and [checks](LOG.md#step-457). Compare fixed regression
 tests and boundary-aware property tests against direct Python evaluation
 with indexed dependencies and exact finite enumeration or a justified
 partition where feasible. Include the native ZEN trace and a small
