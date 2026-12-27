@@ -6,10 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Use a fictional distributor to test whether Logibra adds value when
-several departments share responsibility for a decision. Start with
-Step 45.1, the comparison protocol. The study has not started.
+**Next up is Step 45.2 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+The [Northstar comparison protocol](bench/northstar/protocol.md) is
+registered. Establish independent dispatch answers on all 512 orders
+per version before building the competing implementations.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2439,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Planned. No trials started.** Start with the reviewed compiler at
+**Step 45.1 complete. No trials started.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2563,8 +2563,9 @@ choice to dispatch only on support alone separate from these facts.
 
 #### Steps
 
-**45.1 · Freeze the questions and scoring.** Write
-`bench/northstar/protocol.md` and a task matrix before building
+**45.1 · Freeze the questions and scoring. ✅ COMPLETE (local).**
+[Protocol](bench/northstar/protocol.md), [task matrix](bench/northstar/tasks.csv)
+and [checks](LOG.md#step-451). Register the comparison before building
 the competitors. Define admissible inputs, sources, dates, editable
 observations, exclusions and expected outputs. Register sample sizes
 by family, seed selection, budgets for time, work and memory, repeats,

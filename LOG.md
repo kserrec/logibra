@@ -7563,3 +7563,29 @@ The release tag stays on the tested sources. Phase 38 is complete.
   review reproduced the application records, grid outcomes, search
   refusals and timing decisions. Clarified the redundant client
   digests and the busy sibling CPU at placement. Updated the graph.
+
+## 2026-12-26
+
+### Step 45.1
+
+- Registered the [Northstar protocol](bench/northstar/protocol.md)
+  and [task matrix](bench/northstar/tasks.csv) at the reviewed plan
+  in `522d0e6`, using compiler `631163e`. Step 37.12 recovered all
+  reasons with shared Python analysis. Compare replacing just the
+  review work in a ZEN workflow, then measure adding a second check
+  separately. Keep discovery and one-path explanations separate from
+  a complete review of both revisions.
+- Assigned 384 reviews and 32 discovery contracts per applicable
+  method in each of two final sets. Keep refusals and timeouts in
+  the assigned totals. Require gains on both edits of a family in
+  both sets or a calibrated time saving at full coverage. These are
+  predeclared technical criteria for a fictional distributor.
+- Checked the matrix with `python3 -IB` and the standard CSV reader.
+  All 15 rows have distinct task and split keys. The method lists
+  cover 11 methods. Counts match the family sizes and the timing
+  sample adds no reviews. Recounted the illustrative scores as 3/4
+  for answers and one proof, 2/4 for complete reviews. Checked
+  boundary examples for coverage, paired timings and noise. Verified
+  29 local links and both revision IDs. `git diff --check` passed.
+- Design only. No cases generated, trials run or runtime changes.
+  Next is the independent dispatch calculation in Step 45.2.

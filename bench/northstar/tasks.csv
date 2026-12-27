@@ -1,0 +1,16 @@
+task,split,unit,groups,units_per_group,assigned_per_method,methods,role
+dispatch,public,review,2,512,1024,python logibra zen-python zen-logibra zen-both,control
+shipping,public,contract,1,2,2,examples property python logibra z3,control
+history,public,order,11,16,176,zen python logibra,exploratory
+review,development,review,3,64,192,python logibra zen-python zen-logibra zen-both,rehearsal
+review,heldout,review,6,64,384,python logibra zen-python zen-logibra zen-both,primary
+review,confirmation,review,6,64,384,python logibra zen-python zen-logibra zen-both,primary
+discovery,development,contract,8,2,16,examples property python logibra z3,rehearsal
+discovery,heldout,contract,8,4,32,examples property python logibra z3,secondary
+discovery,confirmation,contract,8,4,32,examples property python logibra z3,secondary
+evidence,public,record,11,2,22,python logibra zen-python zen-logibra zen-both,control
+graphs,public,graph,7,5,35,python logibra sqlite logic,diagnostic
+scale,public,policy,2,5,10,python logibra zen-python zen-logibra,diagnostic
+timing,heldout,review,6,4,24,zen-python zen-logibra,paired
+timing,confirmation,review,6,4,24,zen-python zen-logibra,paired
+maintenance,reserved,requirement,1,1,1,python logibra zen-python zen-logibra zen-both,diagnostic
