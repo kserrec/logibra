@@ -8,6 +8,11 @@
  (modules support_driver)
  (libraries tfl yojson unix))
 
+(executable
+ (name review_replay)
+ (modules review_replay)
+ (libraries tfl yojson))
+
 ; Offline reference answers, authored policies and recorded ZEN traces.
 ; No engine or third-party Python packages required.
 (rule
@@ -313,6 +318,13 @@
 (alias
  (name edits)
  (deps (alias edit-records) (alias reasons)))
+
+(rule
+ (alias external-controls)
+ (deps review_source.py review_native.py check_external.py external_cases.py test_external.py
+       baseline_inputs.py policy_map.py zen_graph.py logibra_records.py logibra_bridge.py python_model.py)
+ (action
+  (run python3 -ESB test_external.py %{exe:support_driver.exe} %{exe:review_replay.exe})))
 
 (rule
  (alias verify)

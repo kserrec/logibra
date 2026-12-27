@@ -8223,3 +8223,19 @@ The release tag stays on the tested sources. Phase 38 is complete.
   and replay of old evidence against its own request after an update.
   The remaining two condition omissions and hybrid methods are in 45.15.
   Keep prior results and limits. No reserved cases or runtime changes.
+
+### Step 45.14 checker freeze
+
+- Added the [standalone table check](bench/northstar/review_source.py),
+  [proof reader](bench/northstar/review_native.py), [native replay
+  adapter](bench/northstar/review_replay.ml) and [bounded collection](bench/northstar/collect_external.py).
+  The fresh process gets original requests separately from projected
+  saved reviews. No answer tables or producer imports in the checker.
+- The first unassigned proof control failed at input comparison. The
+  reader treated the entire occurrence list as written facts. The
+  actual wire contained eight declarations followed by three written
+  facts. Check all occurrence IDs before consuming the fact suffix.
+  Added checks changing both declaration and fact IDs. Both focused
+  tests and all nine `@bench/northstar/external-controls` tests passed
+  with the copy sandbox. A fresh process also accepted the unassigned
+  example in both native modes. Freeze before the 96 assigned units.
