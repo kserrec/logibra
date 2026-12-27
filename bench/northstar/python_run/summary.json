@@ -1,0 +1,725 @@
+{
+  "discovery": [
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "approval",
+      "id": "ns-09beb7fe10788279",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "approval",
+      "id": "ns-09beb7fe10788279",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "preserved_on_grid",
+      "examples": 576,
+      "family": "approval",
+      "id": "ns-09beb7fe10788279",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "objection",
+      "id": "ns-1adc4176f9639fcb",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 5,
+      "decision": "violation",
+      "examples": 64,
+      "family": "objection",
+      "id": "ns-1adc4176f9639fcb",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 5,
+      "decision": "violation",
+      "examples": 576,
+      "family": "objection",
+      "id": "ns-1adc4176f9639fcb",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "scoped",
+      "id": "ns-2523055f0a792319",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "scoped",
+      "id": "ns-2523055f0a792319",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 2,
+      "decision": "violation",
+      "examples": 576,
+      "family": "scoped",
+      "id": "ns-2523055f0a792319",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "restriction",
+      "id": "ns-2a23eb1a00d505be",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "restriction",
+      "id": "ns-2a23eb1a00d505be",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "preserved_on_grid",
+      "examples": 576,
+      "family": "restriction",
+      "id": "ns-2a23eb1a00d505be",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 0,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "rewrite",
+      "id": "ns-47dc91280a86bb39",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 0,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "rewrite",
+      "id": "ns-47dc91280a86bb39",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 0,
+      "decision": "preserved_on_grid",
+      "examples": 576,
+      "family": "rewrite",
+      "id": "ns-47dc91280a86bb39",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "prerequisite",
+      "id": "ns-483a12ecc0378f8c",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "prerequisite",
+      "id": "ns-483a12ecc0378f8c",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "preserved_on_grid",
+      "examples": 576,
+      "family": "prerequisite",
+      "id": "ns-483a12ecc0378f8c",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "approval",
+      "id": "ns-504018de9571a1aa",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "decision": "violation",
+      "examples": 64,
+      "family": "approval",
+      "id": "ns-504018de9571a1aa",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 2,
+      "decision": "violation",
+      "examples": 576,
+      "family": "approval",
+      "id": "ns-504018de9571a1aa",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "expansion",
+      "id": "ns-7cfee4896d9f527d",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "expansion",
+      "id": "ns-7cfee4896d9f527d",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "preserved_on_grid",
+      "examples": 576,
+      "family": "expansion",
+      "id": "ns-7cfee4896d9f527d",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 1,
+      "decision": "violation",
+      "examples": 8,
+      "family": "rewrite",
+      "id": "ns-8969f04d6f268d67",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 2,
+      "decision": "violation",
+      "examples": 64,
+      "family": "rewrite",
+      "id": "ns-8969f04d6f268d67",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 2,
+      "decision": "violation",
+      "examples": 576,
+      "family": "rewrite",
+      "id": "ns-8969f04d6f268d67",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "threshold",
+      "id": "ns-8d851f2db96931c0",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 4,
+      "decision": "violation",
+      "examples": 64,
+      "family": "threshold",
+      "id": "ns-8d851f2db96931c0",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 4,
+      "decision": "violation",
+      "examples": 576,
+      "family": "threshold",
+      "id": "ns-8d851f2db96931c0",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "objection",
+      "id": "ns-961b200bd498d43f",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "objection",
+      "id": "ns-961b200bd498d43f",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 3,
+      "decision": "preserved_on_grid",
+      "examples": 576,
+      "family": "objection",
+      "id": "ns-961b200bd498d43f",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "restriction",
+      "id": "ns-9bc47e8ceaaf3d63",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "restriction",
+      "id": "ns-9bc47e8ceaaf3d63",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "decision": "violation",
+      "examples": 576,
+      "family": "restriction",
+      "id": "ns-9bc47e8ceaaf3d63",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "threshold",
+      "id": "ns-cbcf9fc45b920276",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 3,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "threshold",
+      "id": "ns-cbcf9fc45b920276",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "preserved_on_grid",
+      "examples": 576,
+      "family": "threshold",
+      "id": "ns-cbcf9fc45b920276",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "prerequisite",
+      "id": "ns-ed787cc8417fd853",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "decision": "violation",
+      "examples": 64,
+      "family": "prerequisite",
+      "id": "ns-ed787cc8417fd853",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 2,
+      "decision": "violation",
+      "examples": 576,
+      "family": "prerequisite",
+      "id": "ns-ed787cc8417fd853",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "expansion",
+      "id": "ns-f1bbf18e400857b4",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "decision": "violation",
+      "examples": 64,
+      "family": "expansion",
+      "id": "ns-f1bbf18e400857b4",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "decision": "violation",
+      "examples": 576,
+      "family": "expansion",
+      "id": "ns-f1bbf18e400857b4",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "scoped",
+      "id": "ns-f33a2945a8904efb",
+      "method": "examples",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 1,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "scoped",
+      "id": "ns-f33a2945a8904efb",
+      "method": "property",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 1,
+      "decision": "preserved_on_grid",
+      "examples": 576,
+      "family": "scoped",
+      "id": "ns-f33a2945a8904efb",
+      "method": "python",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 3,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "shipping",
+      "id": "shipping-1",
+      "method": "examples",
+      "status": "complete",
+      "task": "shipping",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "decision": "violation",
+      "examples": 64,
+      "family": "shipping",
+      "id": "shipping-1",
+      "method": "property",
+      "status": "complete",
+      "task": "shipping",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "decision": "violation",
+      "examples": 16,
+      "family": "shipping",
+      "id": "shipping-1",
+      "method": "python",
+      "status": "complete",
+      "task": "shipping",
+      "violates": true
+    },
+    {
+      "confirmations": 2,
+      "decision": "inconclusive",
+      "examples": 8,
+      "family": "shipping",
+      "id": "shipping-0",
+      "method": "examples",
+      "status": "complete",
+      "task": "shipping",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "inconclusive",
+      "examples": 64,
+      "family": "shipping",
+      "id": "shipping-0",
+      "method": "property",
+      "status": "complete",
+      "task": "shipping",
+      "violates": false
+    },
+    {
+      "confirmations": 2,
+      "decision": "preserved_on_grid",
+      "examples": 16,
+      "family": "shipping",
+      "id": "shipping-0",
+      "method": "python",
+      "status": "complete",
+      "task": "shipping",
+      "violates": false
+    }
+  ],
+  "shipping": {
+    "ship-0": {
+      "gained": 0,
+      "lost": 5001,
+      "orders": 80008,
+      "permitted": 15003
+    },
+    "ship-1": {
+      "gained": 10000,
+      "lost": 5001,
+      "orders": 80008,
+      "permitted": 25003
+    },
+    "ship-original": {
+      "gained": 0,
+      "lost": 0,
+      "orders": 80008,
+      "permitted": 20004
+    }
+  },
+  "totals": {
+    "controls/python": {
+      "assigned": 128,
+      "attempted": 128,
+      "checked": 128,
+      "orders_evaluated": 128
+    },
+    "controls/zen-python": {
+      "assigned": 128,
+      "attempted": 128,
+      "checked": 128,
+      "orders_evaluated": 128
+    },
+    "discovery/examples": {
+      "assigned": 16,
+      "attempted": 16,
+      "compliant": 8,
+      "confirmed_orders": 15,
+      "detected": 1,
+      "inconclusive": 15,
+      "misses": 7,
+      "orders_evaluated": 128,
+      "violating": 8
+    },
+    "discovery/property": {
+      "assigned": 16,
+      "attempted": 16,
+      "compliant": 8,
+      "confirmed_orders": 38,
+      "detected": 6,
+      "inconclusive": 10,
+      "misses": 2,
+      "orders_evaluated": 1024,
+      "violating": 8
+    },
+    "discovery/python": {
+      "assigned": 16,
+      "attempted": 16,
+      "compliant": 8,
+      "confirmed_orders": 37,
+      "detected": 8,
+      "orders_evaluated": 9216,
+      "preserved": 8,
+      "violating": 8
+    },
+    "dispatch/python": {
+      "assigned": 1024,
+      "attempted": 1024,
+      "checked": 1024,
+      "orders_evaluated": 512
+    },
+    "dispatch/zen-python": {
+      "assigned": 1024,
+      "attempted": 1024,
+      "checked": 1024,
+      "orders_evaluated": 512
+    },
+    "history/python": {
+      "assigned": 176,
+      "attempted": 176,
+      "checked": 176,
+      "orders_evaluated": 176
+    },
+    "review/python": {
+      "assigned": 192,
+      "attempted": 192,
+      "checked": 192,
+      "orders_evaluated": 192
+    },
+    "review/zen-python": {
+      "assigned": 192,
+      "attempted": 192,
+      "checked": 192,
+      "orders_evaluated": 192
+    },
+    "shipping/examples": {
+      "assigned": 2,
+      "attempted": 2,
+      "compliant": 1,
+      "confirmed_orders": 5,
+      "inconclusive": 2,
+      "misses": 1,
+      "orders_evaluated": 16,
+      "violating": 1
+    },
+    "shipping/property": {
+      "assigned": 2,
+      "attempted": 2,
+      "compliant": 1,
+      "confirmed_orders": 5,
+      "detected": 1,
+      "inconclusive": 1,
+      "misses": 0,
+      "orders_evaluated": 128,
+      "violating": 1
+    },
+    "shipping/python": {
+      "assigned": 2,
+      "attempted": 2,
+      "compliant": 1,
+      "confirmed_orders": 5,
+      "detected": 1,
+      "orders_evaluated": 32,
+      "preserved": 1,
+      "violating": 1
+    }
+  }
+}

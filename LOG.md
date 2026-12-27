@@ -7777,3 +7777,20 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Installed the existing ZEN 2.1.8, Hypothesis 6.178.0 and
   sortedcontainers 2.4.0 pins in a temporary Python 3.12.3 environment.
   No core dependency changes.
+
+### Step 45.7 initial recording
+
+- After `c752ba6` ran `collect_python.py` once on the pinned local
+  environment. Completed discovery before review. All 77 batches
+  finished including 154 child executions. `grade_python.py` checked
+  the [attempts](bench/northstar/python_run/attempts.jsonl), source
+  traces and [results](bench/northstar/python_run/summary.json).
+  Fixed tests found one of eight violating pairs, property tests six
+  and exact Python all eight. No false preservation or false alarms.
+- A negative probe changed only the top-level shipping verdict from
+  violation to preservation. The independent grader rejected it.
+  The standalone receipt scan checked the source rows, decision per
+  order, coverage and replayed witnesses but skipped the top-level
+  contract verdict. Preserve the run and original measurements. Extend
+  that scan and check the saved results offline. Do not retime or
+  replace attempts after seeing their labels.
