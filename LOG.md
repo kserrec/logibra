@@ -7589,3 +7589,26 @@ The release tag stays on the tested sources. Phase 38 is complete.
   29 local links and both revision IDs. `git diff --check` passed.
 - Design only. No cases generated, trials run or runtime changes.
   Next is the independent dispatch calculation in Step 45.2.
+
+### Step 45.2
+
+- Generated the [dispatch fixture](bench/northstar/fixtures/dispatch.jsonl)
+  from the [brief](PLAN.md#one-business-and-a-concrete-test) after
+  registration in `71bbe76`. Ran `python3 -ESB bench/northstar/dispatch_oracle.py`
+  under a 12-second timeout and 768 MiB address-space cap on Linux
+  x86-64, Intel i5-8350U, Python 3.12.3. Reference construction took
+  0.52 seconds and peaked at 11,540 KiB resident memory. These are
+  setup observations. No candidate ran.
+- [Results](bench/northstar/dispatch.md) cover 1,536 versioned orders
+  and 786,432 starting order and destination pairs. Counts matched
+  all predictions. Each revision changed eight states, two dispatch
+  permissions and the reasons alone for another 24 orders. A separate
+  exploratory count found 120 orders per revision with unchanged
+  states and reasons but different minimal ways to reverse the action.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  regenerated the same 326,834 bytes. Nine tests passed. A calculation
+  using explicit sufficient routes and combinations of blockers agreed
+  on every field. The checks detected a dropped signature, missing
+  alternatives on both sides and ineffective or nonminimal edits.
+  Updated the code graph. No inference or protocol changes.
+- Next is Step 45.3, the initial departmental policies.

@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798335135.0411832,
-    "seen": 1798338296.4166608,
-    "ast_hash": "3055305da6ca7a8208012148f1cd2bd7",
+    "mtime": 1798348455.397131,
+    "seen": 1798348502.3750548,
+    "ast_hash": "e3e4908bc56df00daa651d4e9002c054",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798336871.7224367,
-    "seen": 1798338296.4167926,
-    "ast_hash": "06a2cc6decf735359b8fcc5704446ae1",
+    "mtime": 1798348431.9542015,
+    "seen": 1798348502.3751373,
+    "ast_hash": "3d6f7d8699a1d779cfe58a16c64c9097",
     "semantic_hash": ""
   },
   "README.md": {
@@ -5725,9 +5725,39 @@
     "semantic_hash": ""
   },
   "bench/performance/rollout.md": {
-    "mtime": 1798338288.4748251,
-    "seen": 1798338296.4316838,
-    "ast_hash": "0613dcf19a952e3fa81017e100052e01",
+    "mtime": 1798338470.4628913,
+    "seen": 1798348416.9810922,
+    "ast_hash": "d38f2a020f20fd42793ec345f0ac8f2e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/dispatch_oracle.py": {
+    "mtime": 1798348208.6771197,
+    "seen": 1798348416.9013634,
+    "ast_hash": "b7d3396e5f7899007ea8c98b5365dd01",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_dispatch.py": {
+    "mtime": 1798348361.592546,
+    "seen": 1798348416.90137,
+    "ast_hash": "83201755a97d5bc96b4263ed1d1154ce",
+    "semantic_hash": ""
+  },
+  "bench/northstar/protocol.md": {
+    "mtime": 1798347742.9386563,
+    "seen": 1798348416.9735026,
+    "ast_hash": "9585c86cf37e03b093b094ed052f6bd6",
+    "semantic_hash": ""
+  },
+  "docs/tfl-proof-survey.html": {
+    "mtime": 1797732581.5818782,
+    "seen": 1798348416.9904742,
+    "ast_hash": "5c306446cba32a7e67fd1a642adbdb1a",
+    "semantic_hash": ""
+  },
+  "bench/northstar/dispatch.md": {
+    "mtime": 1798348431.885078,
+    "seen": 1798348502.3767583,
+    "ast_hash": "f55723d5cb5fa3c0aa199c7e28b4bda2",
     "semantic_hash": ""
   }
 }

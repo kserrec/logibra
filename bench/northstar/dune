@@ -1,0 +1,10 @@
+; Offline reference answers only. No candidate engine or optional package.
+(rule
+ (alias verify)
+ (deps dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
+ (action
+  (progn
+   (with-stdout-to dispatch.actual
+    (run python3 -ESB dispatch_oracle.py))
+   (diff fixtures/dispatch.jsonl dispatch.actual)
+   (run python3 -ESB test_dispatch.py))))

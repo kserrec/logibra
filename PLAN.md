@@ -6,10 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.2 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-The [Northstar comparison protocol](bench/northstar/protocol.md) is
-registered. Establish independent dispatch answers on all 512 orders
-per version before building the competing implementations.
+**Next up is Step 45.3 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Write Northstar's first departmental policies and trace an order
+across owners. The [protocol](bench/northstar/protocol.md) and
+[dispatch reference](bench/northstar/dispatch.md) are ready.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2439,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Step 45.1 complete. No trials started.** Use the reviewed compiler at
+**Complete through Step 45.2. No competitors scored.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2586,8 +2586,9 @@ derivation and change discovery separately. For discovery count
 each version pair and contract once regardless of witness count.
 Include a worked scoring example with a missing route and a timeout.
 
-**45.2 · Establish independent answers on the small case.** Turn the
-dispatch example into an exhaustive fixture. Write expected predicates
+**45.2 · Establish independent answers on the small case. ✅ COMPLETE (local).**
+[Reference answers](bench/northstar/dispatch.md) and [checks](LOG.md#step-452).
+Turn the dispatch example into an exhaustive fixture. Write expected predicates
 from the brief without importing any implementation's interpreter,
 translator or search code. Check the counts and examples above. Reuse
 the full truth table to compare all subsets and destinations reachable
