@@ -7637,3 +7637,15 @@ The release tag stays on the tested sources. Phase 38 is complete.
   10 policy checks and nine dispatch checks and reproduced the map
   and dispatch answers. No candidate execution or inference changes.
   Next is Step 45.4, the original GoRules ZEN execution.
+
+### Step 45.4 design
+
+- Froze [source controls](bench/northstar/zen-controls.md) after
+  `ffcebf4`. The [expected cases](bench/northstar/zen_cases.py) cover
+  all 1,536 dispatch inputs and 62 January orders, including both
+  sides of every internal cutoff. Checked the hand predictions against
+  the authored rows and the independent dispatch reference.
+- A separate three-table probe on synthetic weather flags confirmed
+  that the pinned ZEN wheel can combine earlier hit lists and accept
+  two comparisons on one numeric field. No Northstar graph executed
+  before this registration. No change to the Phase 45 scoring protocol.
