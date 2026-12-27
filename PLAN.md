@@ -6,11 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.18 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Measure the reserved maintenance change starting from the
-[45.16 freeze](bench/northstar/reserved_run/freeze.txt).
-Both primary reviewers reached full coverage. The [paired timings](bench/northstar/timing.md)
-gave no reason to switch from indexed Python. Keep the prior records intact.
+**Next up is Step 45.19 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Reproduce the full study offline and test the reader against missing,
+swapped and failed records. The [paired timings](bench/northstar/timing.md)
+and [maintenance exercise](bench/northstar/maintenance.md) give no
+reason to replace indexed Python on these policies.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2440,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.17. Both reserved sets scored. Maintenance is next.** Use the reviewed compiler at
+**Complete through Step 45.18. Reproducibility is next.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2866,7 +2866,16 @@ for each tool. Compare minimal and functionally matched implementations
 separately. Retain distributions and failed pairs. Only compare times
 for equal completed obligations. Work units are specific to each engine.
 
-**45.18 · Measure maintenance.** Reveal the same reserved requirement
+**45.18 · Measure maintenance. ✅ COMPLETE (local).**
+[Brief](bench/northstar/maintenance-protocol.md), [report](bench/northstar/maintenance.md)
+and [checks](LOG.md#step-4518). The ledger reserved a slot without
+a concrete request. Registered a new cross-owner July waiver pilot
+before implementing it. All five workflows checked 640/640 comparisons
+and replayed 64/64 old receipts. Two new rules and a shared loader
+sufficed. No per-method rule copies or new dependencies. Only five
+permissions changed while 84 orders had different minimal edits.
+
+Reveal the same reserved requirement
 change to each implementation starting at the freeze in 45.16. Recheck
 old decisions, new boundary cases and replay of pre-change records.
 Count changed files, edits, duplicated policy logic, dependencies

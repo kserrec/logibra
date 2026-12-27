@@ -551,9 +551,44 @@
    (diff timing_run/summary.json timing.actual))))
 
 (rule
+ (alias maintenance)
+ (deps grade_maintenance.py maintenance_policy.py maintenance_cases.py
+       maintenance_reference.py maintenance_replay.py collect_maintenance.py
+       test_maintenance.py test_maintenance_records.py maintenance/pilot.csv
+       grade_reserved.py reserved_cases.py reserved_search.py reserved_review.py
+       check_challenge.py challenge_reference.py challenge_cases.py dispatch_oracle.py
+       history.py history_cases.py policy_map.py zen_graph.py check_zen.py zen_cases.py
+       baseline_inputs.py check_python.py check_symbolic.py grade_symbolic.py grade_python.py
+       symbolic_cases.py grade_hybrid.py hybrid_cases.py hybrid_check.py collect_hybrid.py
+       grade_external.py check_external.py collect_external.py external_cases.py
+       history_trace.py logibra_records.py review_native.py review_source.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv reserved_run/freeze.txt
+       reserved_run/review/heldout/inputs.jsonl reserved_run/review/heldout/environment.json
+       (glob_files reserved_run/review/heldout/ns-b9050741366c42f3-old-*.jsonl)
+       maintenance_run/replay.json
+       maintenance_run/review/reserved/environment.json
+       maintenance_run/review/reserved/inputs.jsonl
+       maintenance_run/review/reserved/attempts.jsonl
+       (glob_files maintenance_run/review/reserved/ns-????????????????-*-*.jsonl)
+       maintenance_run/reference-review/reserved/environment.json
+       maintenance_run/reference-review/reserved/inputs.jsonl
+       maintenance_run/reference-review/reserved/attempts.jsonl
+       (glob_files maintenance_run/reference-review/reserved/ns-????????????????.jsonl))
+ (action
+  (progn
+   (run python3 -ESB test_maintenance.py)
+   (run python3 -ESB test_maintenance_records.py)
+   (with-stdout-to maintenance.actual
+    (run python3 -ESB grade_maintenance.py maintenance_run %{exe:review_replay.exe}))
+   (diff maintenance_run/summary.json maintenance.actual))))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias history) (alias symbolic) (alias hybrid)
-       (alias reserved-controls) (alias reserved-records) (alias timing)
+       (alias reserved-controls) (alias reserved-records) (alias timing) (alias maintenance)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

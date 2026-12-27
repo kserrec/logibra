@@ -8550,3 +8550,39 @@ The release tag stays on the tested sources. Phase 38 is complete.
   assignments, 120 review stages, the historical replay and binding
   challenges and ten independent source runs. Retain the raw files
   before reading or scoring outcomes.
+
+### Step 45.18
+
+- [Maintenance results](bench/northstar/maintenance.md) and
+  [summary](bench/northstar/maintenance_run/summary.json). Each of the
+  five frozen workflows checked 640/640 comparisons. Both graphs ran
+  separately for all 1,280 versioned inputs. All 120 production stages
+  completed. Maximum charged pair time was 4.576 seconds of 12.
+  No timeouts, refusals, disagreements or incomplete explanations.
+- Two shared source rows plus their header and a 21-line additive
+  loader sufficed. No per-method code changes or new dependencies.
+  A further 646 lines in seven files cover the study and regression
+  checks. Dune integration added 36 lines and removed one. No manual
+  translation of the pilot was needed by any method. The independent
+  business predicate restates it for testing. No productivity inference.
+- Five orders gained permission. Seven more gained support but remained
+  opposed. Another 36 changed reasons without changing signs, 36 more
+  changed possible edits without changing reasons, and 44 more changed
+  fired rows alone. Of 84 orders with different minimal edits, 55 had
+  different ways to reverse permission. Recounted the differences
+  directly from all four complete receipt streams and checked all five
+  application lists. MA19 fired 96 times, FI17 only 64.
+- Each workflow checked all 64 archived old-side records from held-out
+  dispatch index zero. Regenerated old claims matched. All ten stale
+  challenges failed the assignment check with the old labels retained.
+  Six native proofs passed embedded replay and failed expected-request
+  replay. Preserved the original inputs, recorded stops and results.
+  The common change demonstrates no maintenance advantage here.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed with caching disabled in a fresh build directory. Repeated
+  after adding the disjoint difference counts and a focused test.
+  All 192 tests in 26 suites passed in the final run. Compared the
+  maintenance, timing and four reserved summaries byte for byte.
+  Confirmed the old policies, reviewers and compiler against `136902c`
+  and the raw maintenance files against `6c0afa0`. Updated the code
+  graph. No public API or release changes. Step 45.19 is next.
