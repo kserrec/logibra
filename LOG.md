@@ -7527,3 +7527,39 @@ The release tag stays on the tested sources. Phase 38 is complete.
   timing decisions. Clarified the combined CPU range separately from
   the writer-only result. Updated the code graph and project guide.
   No new dependency, push, CI claim, release or saved pin change.
+
+### Step 44.4d
+
+- [Broadened the local check](bench/performance/rollout.md) of
+  `fcdbdfc` against `51e45c2`. Froze the protocol before collecting.
+  Built identical archives including all six packaged executables
+  from two disposable exports. The installed OCaml consumer,
+  offline Ubuntu container and host distribution comparisons passed.
+  The packaged command replayed the approved 41,322-byte proof and
+  rejected the old approval and wrong request with distinct errors.
+- Reproduced all 800 historical application rows with the integrated
+  build. Five editor sessions, five engine sessions, 240 complete
+  native cases, four partial cases, ten work refusals and 536 edit
+  histories with 8,448 observations matched. The current and old
+  builds also repeated the 53 frozen evidence checks.
+- Measured 432 grid samples. All 378 available records passed
+  cross-replay and negative request and work checks. Path 8 and
+  cycle 8 each used 30–40% less CPU in both orders. Path 4 and
+  dense 8 saved allocation but lacked repeatable CPU evidence.
+  Neither catalog size showed a material gain. Path 16 still
+  refused and the 64-person result remained partial.
+- Three safety and three resource runs passed. All 648 fixed
+  searches refused at the original limit. The largest integrated
+  observation was 665 ms CPU, compared with 968 ms across the
+  controls. With a worker on the sibling thread both hard searches
+  used 30–35% less CPU. Other conditions were noisier. Keep the
+  earlier overruns open. No new timing assertion.
+- Reused the 44.4c long gates for the exact integrated revision.
+  No production, dependency, limit or approval changes. The
+  disposable archives retain the builder's existing version label.
+  No release, promotion or remote CI claim.
+- A clean export reproduced the 44.4c and 44.4d reports byte for
+  byte. All 487 offline tests across 41 suites passed. Independent
+  review reproduced the application records, grid outcomes, search
+  refusals and timing decisions. Clarified the redundant client
+  digests and the busy sibling CPU at placement. Updated the graph.

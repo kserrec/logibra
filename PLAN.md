@@ -210,6 +210,14 @@ on the warmed eight-node path. Both long comparisons passed. Keep
 historical overruns open and require fresh approval after upgrading.
 No limits, saved approvals or published artifacts changed.
 
+**Step 44.4d is complete locally.** The [wider check](bench/performance/rollout.md)
+reproduced the integrated archive twice, all 254 application cases
+and 536 edit histories. CPU gains held on the eight-node path and
+cycle. Dense graph and catalog CPU results were inconclusive. All
+648 fixed searches stayed under one second on this host, including
+both controls. Keep earlier failures open. No further local step
+is scheduled. Promotion and publication remain separate decisions.
+
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
 or a miss. Checking the late proof allocated 63.27% less. Timing
@@ -2408,3 +2416,16 @@ work charges, first failures, proofs, order and limits. Run focused
 tests, the full suite, both long gates and independent review.
 No other candidates, push, publication or automatic replacement of
 saved approvals.
+
+**44.4d · Check the integrated build beyond the target inputs. ✅ COMPLETE (local).**
+[Results](bench/performance/rollout.md) and [checks](LOG.md#step-444d).
+Follow the [protocol](bench/performance/rollout-protocol.md).
+Build the actual 44.4c distribution twice, test installation, replay
+the earlier application grid and compare with the immediate
+pre-integration release inputs. Recheck the one-second ceiling under
+contention and measure all eight historical graph and catalog cases.
+Separate refusals, incomplete results and performance findings. Keep
+the 44.4c compiler identity decision, long checks and saved approvals.
+No changes to production code, public limits, releases or branches
+on the remote. Record adverse and inconclusive results and get an
+independent review.
