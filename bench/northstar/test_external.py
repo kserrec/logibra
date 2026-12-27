@@ -111,6 +111,25 @@ class ExternalTests(unittest.TestCase):
         with self.assertRaises(Unsupported):
             Review(self.job, 0, INTENT)
 
+    def test_valid_proof_for_wrong_unused_condition_with_same_order_tag(self):
+        # Only A supplies First. Swap the unused B condition for absent C.
+        request = dict(self.request, reports=dict(self.request["reports"], b=False))
+        expected = self.proof.query(request)
+        altered = deepcopy(expected)
+        altered["rules"][1]["body"] = ["±?x+F2"]
+        with driver(SUPPORT) as issue:
+            original, _ = issue(expected)
+            changed, wire = issue(altered)
+        self.assertEqual(original["applications"], changed["applications"])
+        self.assertEqual(original["state"], changed["state"])
+        self.assertEqual(decode(wire)["request"][1]["source"], expected["source"])
+        with replayer(REPLAY) as replay:
+            results = replay(expected, wire.decode(), True)
+            self.assertEqual(results["embedded"]["status"], "accepted")
+            self.assertEqual(results["expected"]["status"], "different_request")
+        with self.assertRaisesRegex(Rejected, "translation"):
+            self.proof.verify(dict(self.item, wire=wire.decode()), expected, 1)
+
     def test_raw_binding_and_metadata(self):
         for key, value in (("version", "other"), ("day", "2025-07-02"), ("cents", 5001),
                            ("reports", dict(self.request["reports"], a=1))):

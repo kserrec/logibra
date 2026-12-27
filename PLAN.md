@@ -6,10 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.14 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Check saved claims against a separately supplied business request.
-Challenge source identity, bindings, applicable rules and completeness,
-including alternatives that leave one cited proof intact.
+**Next up is Step 45.15 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Isolate what Logibra contributes to a ZEN review. Compare substitution
+and addition against the complete Python workflow. Check a translation
+that drops a requirement, with and without a change in permission.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2439,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.13. Minimal edits checked. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.14. External requests checked. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2773,8 +2773,15 @@ the claimed effect and every admissible proper subset of the edit.
 Compare complete lists with 45.2. Distinguish no permitted solution
 under exhaustive search from an incomplete search or a single witness.
 
-**45.14 · Check saved claims against an external request.** Build a
-separate checker of source applications and completeness for the
+**45.14 · Check saved claims against an external request. ✅ COMPLETE (local).**
+[Registration](bench/northstar/external-protocol.md), [results](bench/northstar/external.md)
+and [checks](LOG.md#step-4514). Each of the three workflows accepted
+2,176 intact reviews and all nine paired controls and rejected the
+nine challenged claims. Embedded replay accepted five valid proofs
+for other requests. Supplying the independent expected translation
+rejected all five. The remaining two challenge pairs are in 45.15.
+
+Build a separate checker of source applications and completeness for the
 bounded comparison. Keep it independent of the producer's translation
 and explanation code. Give a fresh process the serialized artifact
 and the separately retained source, version,

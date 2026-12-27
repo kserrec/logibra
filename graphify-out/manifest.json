@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798384245.0750322,
-    "seen": 1798384555.0794294,
-    "ast_hash": "7c8e2da4e0fc400597a1df20e053d348",
+    "mtime": 1798385886.0360723,
+    "seen": 1798386130.3945475,
+    "ast_hash": "61adfd2264bfaf35aba4e94768933cf8",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798360674.5907865,
-    "seen": 1798384555.0794928,
-    "ast_hash": "7c8ec58b97a2cb174e9ef08336cd4abc",
+    "mtime": 1798384695.8422673,
+    "seen": 1798386130.3946283,
+    "ast_hash": "d7eb15bc580f5f0eaf32b862525f2a0b",
     "semantic_hash": ""
   },
   "README.md": {
@@ -7780,6 +7780,84 @@
     "mtime": 1798360620.4476252,
     "seen": 1798384555.0821302,
     "ast_hash": "178c2f322c7825b39da0353b207e7a5f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/check_external.py": {
+    "mtime": 1798385657.323869,
+    "seen": 1798386130.3001683,
+    "ast_hash": "e2efe6a558b9523006d02c79f0bb7040",
+    "semantic_hash": ""
+  },
+  "bench/northstar/collect_external.py": {
+    "mtime": 1798385721.8888369,
+    "seen": 1798386130.3007698,
+    "ast_hash": "962905b9fee363397bf35145abbdd536",
+    "semantic_hash": ""
+  },
+  "bench/northstar/external_cases.py": {
+    "mtime": 1798385698.8413506,
+    "seen": 1798386130.3015847,
+    "ast_hash": "dc84737e12f2a57285fb9f334917235a",
+    "semantic_hash": ""
+  },
+  "bench/northstar/external_run/environment.json": {
+    "mtime": 1798385877.2323945,
+    "seen": 1798386130.301587,
+    "ast_hash": "78ec1c5b5feedb8de35841a3fccf3c53",
+    "semantic_hash": ""
+  },
+  "bench/northstar/external_run/summary.json": {
+    "mtime": 1798385968.5948799,
+    "seen": 1798386130.3015893,
+    "ast_hash": "257241389e08b9e46f259e3459f4f495",
+    "semantic_hash": ""
+  },
+  "bench/northstar/grade_external.py": {
+    "mtime": 1798385938.2495804,
+    "seen": 1798386130.3019004,
+    "ast_hash": "9071b2f3a16702efbc264d4f89218cee",
+    "semantic_hash": ""
+  },
+  "bench/northstar/review_native.py": {
+    "mtime": 1798385808.1673336,
+    "seen": 1798386130.3178506,
+    "ast_hash": "febe682bfd73fc17d246cabf8a326a37",
+    "semantic_hash": ""
+  },
+  "bench/northstar/review_replay.ml": {
+    "mtime": 1798385624.167328,
+    "seen": 1798386130.3178535,
+    "ast_hash": "410472ed526a908ddbff3154b43679e6",
+    "semantic_hash": ""
+  },
+  "bench/northstar/review_source.py": {
+    "mtime": 1798385558.210644,
+    "seen": 1798386130.317856,
+    "ast_hash": "0071868bf976348b1cadb018b09ab91a",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_external.py": {
+    "mtime": 1798386064.966599,
+    "seen": 1798386130.3187556,
+    "ast_hash": "1ec2872fe201ac779aaea7fbc34a6e8d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_external_score.py": {
+    "mtime": 1798386005.5033002,
+    "seen": 1798386130.3187585,
+    "ast_hash": "eb608845f5e613170721ccac8676e10d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/edits.md": {
+    "mtime": 1798384670.0334806,
+    "seen": 1798386130.3965197,
+    "ast_hash": "39beef2c9e5c15b7c93addba9d14f83d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/external-protocol.md": {
+    "mtime": 1798385473.0174005,
+    "seen": 1798386130.3965228,
+    "ast_hash": "bf6eeed96d24c6b77809d2f2d671eba0",
     "semantic_hash": ""
   }
 }

@@ -8249,3 +8249,36 @@ The release tag stays on the tested sources. Phase 38 is complete.
   before grading. The ordered schedule reconciled to 96 completed
   units with 2,195 checker responses per method. No retry. Completion
   here counts returned results, including rejections.
+
+### Step 45.14
+
+- [Report](bench/northstar/external.md) and [scores](bench/northstar/external_run/summary.json).
+  The [grader](bench/northstar/grade_external.py) regenerated inputs
+  from the original assignments, separate ZEN requests and frozen
+  artifacts. All input digests, outcomes, subset counts and available
+  native work counts reproduced. The checker imports only its two
+  readers and the Python standard library. The native verifier shares
+  Logibra's implementation. No claim about external authorization.
+- For each workflow, 2,176 intact reviews, nine control records and
+  the old original after the revision passed. All nine false claims
+  failed at their expected layers. The Python receipts have no explicit
+  proof links. Their corresponding challenges used order and row
+  claims. All five intact proofs for other requests replayed internally.
+  All five failed expected replay. The other four failed both modes.
+  Removing D01 left a valid route through D02 and D03. Both native
+  replay and the source check caught the incomplete record.
+- Total time across the 13 intact batches was 2.095 s for indexed
+  Python, 2.236 s for ZEN with Python and 12.960 s for Logibra,
+  including 4.493 s for expected replay. These are additional checks
+  of saved claims with different proof obligations. Retain the original
+  discovery timeouts and reserve the hybrid comparison for 45.15.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed 148 tests with caching disabled in a new build directory.
+  After scoring, added one unscored synthetic test substituting an
+  unused translated condition with identical assignment tag and hits.
+  The fresh proof passed embedded replay and failed the translation
+  and expected-request checks. All ten `@bench/northstar/external-controls`
+  tests and the five scoring tests passed. Rechecked the cumulative
+  target in that isolated build, now 149 tests. Refreshed the code
+  graph. No core, dependency or evidence format changes. Step 45.15
+  is next.
