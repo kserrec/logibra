@@ -8453,3 +8453,14 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Updated the code graph. JSONL recordings are verified through Dune
   directly. No changes to the compiler, package, dependencies or
   released evidence. Step 45.17 is next.
+
+## 2026-12-27
+
+### Step 45.17 registration
+
+- Registered the [one-order comparison](bench/northstar/timing-protocol.md)
+  before collection. The 45.16 timer measured batches. Use its frozen
+  components and a new private clock for individual requests. Charge
+  fresh indexed edit search to both methods and independent serialized
+  checks to each. Retain the original selection, caps, self comparisons
+  and decision thresholds. Keep earlier scores and maintenance separate.
