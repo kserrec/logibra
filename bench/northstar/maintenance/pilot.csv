@@ -1,0 +1,3 @@
+id,requires,min_cents,before_cents,from_day,before_day,conclusion,requirement
+MA19,director_credit waiver_scoped,5000,7501,2025-07-01,2025-08-01,pilot_waiver.support,Authorize an early scoped director waiver for July orders from 5000 through 7500 cents
+FI17,pilot_waiver.support coverage.support,,,,,credit.support,Accept a pilot authorization only on a covered load and preserve independent objections

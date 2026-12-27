@@ -8529,3 +8529,17 @@ The release tag stays on the tested sources. Phase 38 is complete.
   earlier results. Keep that exposure explicit. Verified the old Python
   and native source files and policy data against `136902c`. Both
   executables match the 45.16 review hashes.
+
+### Step 45.18 amendment and controls
+
+- Added a versioned two-row input and common additive source loader.
+  The old April snapshot has 100 rules. The fork has 102. All old
+  rows compare equal and the July dispatch control uses the same old
+  graph as held-out dispatch index zero. The two question domains are
+  distinct from the 97 previous assignments. Intentional repetitions
+  within each question vary only the boundary day and price.
+- `python3 -ESB test_maintenance.py` passed five design checks before
+  collection. The separate business predicates predict twelve new
+  supports, five permissions gained, 36 cases with changed reasons
+  alone relative to the signs, and no lost permissions. Retain the
+  pinned reviewers, 45.16 collection routine and deadlines.
