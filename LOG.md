@@ -7914,3 +7914,20 @@ The release tag stays on the tested sources. Phase 38 is complete.
   scope, reasons alone and the contract. Seal the recordings before
   comparing with finite reference tables. Keep the solver's replay
   separate from the independent business checks.
+
+### Step 45.9 adapter
+
+- Built the signed [formulas](bench/northstar/symbolic.py), model
+  extraction, traced confirmations, timed collector and fresh replay
+  under `bench/northstar/`. Reuse the exact source reader and ZEN
+  trace checks. Save the SMT-LIB assertions and named assumptions.
+- In a synthetic replay test the same formulas in a reused Z3 context
+  had equivalent disjunctions in a different order. Six successive
+  constructions after releasing expression objects yielded six text
+  fingerprints. Three fresh processes agreed. Isolated each translation
+  in its own Z3 context. Kept strict byte comparison. Six consecutive
+  builds now match and the two targeted replay checks passed.
+- All nine optional tests passed within the memory limit on synthetic
+  policies. A one-unit Z3 work allowance produced unknown with reason
+  `canceled`. Preserve that separately from an explicit timeout.
+  Freeze these programs before measuring any assigned pair.
