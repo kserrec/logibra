@@ -37,8 +37,8 @@ class Row:
         return self.low <= cents < self.high and self.start <= day < self.stop
 
 
-def records(filename, fields):
-    with (DIRECTORY / filename).open(encoding="utf-8", newline="") as stream:
+def records(filename, fields, *, directory=DIRECTORY):
+    with (directory / filename).open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream, strict=True)
         if reader.fieldnames != list(fields):
             raise ValueError(f"wrong columns in {filename}")
@@ -50,7 +50,7 @@ def records(filename, fields):
             yield source, record
 
 
-def parse_row(owner, source, record):
+def parse_row(owner, source, record, *, stop=STOP):
     key = record["id"]
     needs = tuple(record["requires"].split())
     result = record["conclusion"]
@@ -77,13 +77,13 @@ def parse_row(owner, source, record):
         return parsed
 
     row = Row(key, source, needs, result, cents("min_cents", 0),
-              cents("before_cents", 10001), day("from_day", START), day("before_day", STOP))
+              cents("before_cents", 10001), day("from_day", START), day("before_day", stop))
     if not (0 <= row.low < row.high <= 10001 and row.start < row.stop):
         raise ValueError(f"invalid interval at {source}")
     return row
 
 
-def load():
+def load(*, stop=STOP):
     reports = set()
     for source, r in records("reports.csv", ("report", "owner", "meaning")):
         name = r["report"]
@@ -95,7 +95,7 @@ def load():
     rows = []
     for owner in OWNERS:
         for source, r in records(owner.lower() + ".csv", FIELDS):
-            rows.append(parse_row(owner, source, r))
+            rows.append(parse_row(owner, source, r, stop=stop))
     return reports, rows
 
 
@@ -120,13 +120,13 @@ def dependencies(reports, rows):
     return list(TopologicalSorter(parents).static_order()), parents
 
 
-def analyze(reports, rows):
+def analyze(reports, rows, *, start=START, stop=STOP):
     order, parents = dependencies(reports, rows)
     by_id = {r.id: r for r in rows}
     # Guard truth is constant up to the next boundary. All reports present
     # maximizes reachability because every condition requires presence.
     prices = {0} | {v for r in rows for v in (r.low, r.high) if v <= 10000}
-    days = {START} | {d for r in rows for d in (r.start, r.stop) if START <= d < STOP}
+    days = {start} | {d for r in rows for d in (r.start, r.stop) if start <= d < stop}
     cells = set(product(prices, days))
     possible = {report: cells for report in reports}
     stages, enabled = {}, {}

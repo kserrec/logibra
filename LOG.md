@@ -7682,3 +7682,34 @@ The release tag stays on the tested sources. Phase 38 is complete.
   with Python 3.12.3. Eleven groups each have 16 distinct orders. Keep
   13 extra controls on three days separate from the registered sample.
   No fault generation, engine execution or scoring in this registration.
+
+### Step 45.5
+
+- After `8ca0472`, reconstructed [twelve monthly policies](bench/northstar/history.md)
+  from January and [15 changes](bench/northstar/policies/changes.csv).
+  The snapshots have 100–103 distinct rules and possible bindings per
+  order, 252–267 source fields and six-rule chains. Each rule has a
+  feasible path to a question within its effective month. Ran every
+  graph whole. No partitioning. Logibra translation remains in 45.8.
+- Ran `collect_history.py` once with the Step 45.4 optional GoRules
+  ZEN 2.1.8 environment under `timeout -k 1s 12s` and
+  `prlimit --as=805306368`. All 469 calls completed, peak resident
+  memory 48,480 KiB. Saved the [graphs](bench/northstar/history_run/graphs.jsonl),
+  [records](bench/northstar/history_run/records.jsonl) and
+  [environment](bench/northstar/history_run/environment.json). Checked
+  the full native JSON after factoring repeated trace values.
+- `check_history.py` matched all 16,964 hits and all seven decisions
+  against January and the separately written amendment predicates.
+  All 39 calendar selections matched explicit versions. Only the
+  February control changed when varying the day within one version.
+- Recounted the [results](bench/northstar/history_run/summary.json)
+  directly from final outputs. Matching rows changed on 25 of 176
+  sampled pairs, with no state or permission changes. The 13 separate
+  effective-day controls showed 11 permission changes, one switch of
+  freight routes and one equivalent checklist. Sampling cannot certify
+  preservation. No faults generated or competitors scored.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed, also in a fresh build directory with caching disabled. All 38
+  tests passed, including 11 new checks for date selection, guard
+  boundaries, scope, stale requests, invalid amendments and altered traces.
+  Next is Step 45.6, preparing the change challenge.

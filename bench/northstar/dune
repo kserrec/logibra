@@ -34,8 +34,25 @@
    (diff zen_run/summary.json zen.actual))))
 
 (rule
+ (alias history)
+ (deps check_history.py history.py history_cases.py history_reference.py
+       history_trace.py test_history.py check_zen.py zen_cases.py zen_graph.py policy_map.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv
+       history_run/environment.json history_run/graphs.jsonl history_run/records.jsonl)
+ (action
+  (progn
+   (run python3 -ESB test_history.py)
+   (with-stdout-to history.actual
+    (run python3 -ESB check_history.py history_run))
+   (diff history_run/summary.json history.actual))))
+
+(rule
  (alias verify)
- (deps (alias policies) (alias zen) dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
+ (deps (alias policies) (alias zen) (alias history)
+       dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn
    (with-stdout-to dispatch.actual

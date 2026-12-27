@@ -34,10 +34,13 @@ class Source:
     version: str
     reports: frozenset
     stages: tuple
+    # None for the undated dispatch example. History comparisons may
+    # explicitly select an old version outside its effective month.
+    until: date | None = None
 
     def point(self, request):
         keys = {"version", "order", "reports"}
-        if self.version == policy.VERSION:
+        if self.until is not None:
             keys.update(("cents", "day"))
         if type(request) is not dict or request.keys() != keys or request["version"] != self.version:
             raise ValueError("wrong request fields or version")
@@ -47,15 +50,15 @@ class Source:
         if (type(flags) is not dict or flags.keys() != self.reports
                 or not all(type(flag) is bool for flag in flags.values())):
             raise ValueError("expected every declared Boolean report exactly once")
-        if self.version != policy.VERSION:
+        if self.until is None:
             return dict(request)
         if type(request["cents"]) is not int or not 0 <= request["cents"] <= 10000:
             raise ValueError("expected integer cents from 0 through 10000")
         if type(request["day"]) is not str:
             raise ValueError("expected ISO calendar day")
         day = date.fromisoformat(request["day"])
-        if day.isoformat() != request["day"] or not policy.START <= day < policy.STOP:
-            raise ValueError("outside the January snapshot")
+        if day.isoformat() != request["day"] or not policy.START <= day < self.until:
+            raise ValueError("outside the evaluation window")
         return dict(request, day_number=day.toordinal())
 
 
@@ -65,7 +68,7 @@ def source(version):
         _, levels, _ = policy.analyze(reports, rows)
         stages = tuple(tuple(r for r in rows if levels[r.id] == level)
                        for level in range(1, max(levels.values()) + 1))
-        return Source(version, frozenset(reports), stages)
+        return Source(version, frozenset(reports), stages, policy.STOP)
     if version not in VERSIONS:
         raise UnsupportedGraph("unregistered policy")
 
@@ -85,7 +88,7 @@ def source(version):
     return Source(version, frozenset(reports.split()), (credit, tuple(dispatch)))
 
 
-def bounds(row):
+def bounds(row, until):
     tests = {}
     if row.low:
         tests["min_cents"] = f">= {row.low}"
@@ -93,7 +96,7 @@ def bounds(row):
         tests["before_cents"] = f"< {row.high}"
     if row.start > policy.START:
         tests["from_day"] = f">= {row.start.toordinal()}"
-    if row.stop < policy.STOP:
+    if until is not None and row.stop < until:
         tests["before_day"] = f"< {row.stop.toordinal()}"
     return tests
 
@@ -111,13 +114,13 @@ def document(model):
             else:
                 columns[key] = " or ".join(
                     f"some({stage}, #.result == '{key}')" for stage in producers[key])
-        for key in sorted({k for row in rows for k in bounds(row)}):
+        for key in sorted({k for row in rows for k in bounds(row, model.until)}):
             columns[key] = "cents" if key.endswith("cents") else "day_number"
 
         rules = []
         for row in rows:
             cells = {k: "true" if k in row.requires else "" for k in columns}
-            cells.update(bounds(row))
+            cells.update(bounds(row, model.until))
             rules.append(dict(_id=row.id, row=f"'{row.id}'", result=f"'{row.conclusion}'", **cells))
         content = dict(hitPolicy="collect", passThrough=True, outputPath=node,
                        inputs=[dict(id=k, field=v) for k, v in columns.items()],

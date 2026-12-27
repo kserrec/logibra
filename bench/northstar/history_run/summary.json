@@ -1,0 +1,454 @@
+{
+  "counts": {
+    "calendar_calls": 39,
+    "calendar_checks": 39,
+    "control_calls": 78,
+    "date_only_changes": 1,
+    "history_calls": 352,
+    "row_matches": 16964
+  },
+  "effective_day_controls": {
+    "control-02-0": {
+      "added_rows": [
+        "FI02",
+        "FI06",
+        "MA01",
+        "MA03",
+        "MA09",
+        "PR06",
+        "PR08",
+        "PR11",
+        "SA15",
+        "SH13"
+      ],
+      "changed_permissions": [
+        "discount",
+        "dispatch",
+        "payment",
+        "replenishment"
+      ],
+      "removed_rows": [],
+      "signs": [
+        "+discount",
+        "+dispatch",
+        "+payment",
+        "+replenishment"
+      ]
+    },
+    "control-03-0": {
+      "added_rows": [],
+      "changed_permissions": [
+        "free_shipping"
+      ],
+      "removed_rows": [
+        "SH08"
+      ],
+      "signs": [
+        "-free_shipping"
+      ]
+    },
+    "control-03-1": {
+      "added_rows": [
+        "MA06",
+        "SH09"
+      ],
+      "changed_permissions": [],
+      "removed_rows": [
+        "SH08"
+      ],
+      "signs": []
+    },
+    "control-04-0": {
+      "added_rows": [
+        "SA12",
+        "SA14"
+      ],
+      "changed_permissions": [
+        "discount"
+      ],
+      "removed_rows": [],
+      "signs": [
+        "+discount"
+      ]
+    },
+    "control-05-0": {
+      "added_rows": [],
+      "changed_permissions": [
+        "dispatch"
+      ],
+      "removed_rows": [
+        "CO02",
+        "SH13"
+      ],
+      "signs": [
+        "-dispatch"
+      ]
+    },
+    "control-06-0": {
+      "added_rows": [],
+      "changed_permissions": [
+        "dispatch",
+        "payment"
+      ],
+      "removed_rows": [
+        "FI02",
+        "FI06",
+        "MA01",
+        "SH13"
+      ],
+      "signs": [
+        "-dispatch",
+        "-payment"
+      ]
+    },
+    "control-06-1": {
+      "added_rows": [
+        "FI02",
+        "FI06",
+        "MA02",
+        "SH13"
+      ],
+      "changed_permissions": [
+        "dispatch",
+        "payment"
+      ],
+      "removed_rows": [],
+      "signs": [
+        "+dispatch",
+        "+payment"
+      ]
+    },
+    "control-07-0": {
+      "added_rows": [
+        "SA19"
+      ],
+      "changed_permissions": [
+        "discount"
+      ],
+      "removed_rows": [],
+      "signs": [
+        "+discount"
+      ]
+    },
+    "control-08-0": {
+      "added_rows": [
+        "PR05",
+        "PR08",
+        "PR11"
+      ],
+      "changed_permissions": [
+        "replenishment"
+      ],
+      "removed_rows": [],
+      "signs": [
+        "+replenishment"
+      ]
+    },
+    "control-09-0": {
+      "added_rows": [],
+      "changed_permissions": [
+        "dispatch",
+        "escalation",
+        "payment"
+      ],
+      "removed_rows": [
+        "FI11",
+        "MA13",
+        "MA15",
+        "SH14"
+      ],
+      "signs": [
+        "-!dispatch",
+        "-!payment",
+        "-escalation"
+      ]
+    },
+    "control-10-0": {
+      "added_rows": [
+        "CO14",
+        "MA14",
+        "MA15",
+        "SH06",
+        "SH10",
+        "SH16"
+      ],
+      "changed_permissions": [
+        "dispatch",
+        "escalation",
+        "free_shipping"
+      ],
+      "removed_rows": [],
+      "signs": [
+        "+!dispatch",
+        "+!free_shipping",
+        "+escalation"
+      ]
+    },
+    "control-11-0": {
+      "added_rows": [],
+      "changed_permissions": [],
+      "removed_rows": [],
+      "signs": []
+    },
+    "control-12-0": {
+      "added_rows": [
+        "MA18"
+      ],
+      "changed_permissions": [
+        "escalation"
+      ],
+      "removed_rows": [],
+      "signs": [
+        "+escalation"
+      ]
+    }
+  },
+  "history": {
+    "2025-02": {
+      "changed_matches": 6,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "discount",
+      "threshold": null
+    },
+    "2025-03": {
+      "changed_matches": 4,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "free_shipping",
+      "threshold": 5500
+    },
+    "2025-04": {
+      "changed_matches": 2,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "discount",
+      "threshold": 4500
+    },
+    "2025-05": {
+      "changed_matches": 1,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "dispatch",
+      "threshold": null
+    },
+    "2025-06": {
+      "changed_matches": 3,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "payment",
+      "threshold": 6501
+    },
+    "2025-07": {
+      "changed_matches": 1,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "discount",
+      "threshold": 4500
+    },
+    "2025-08": {
+      "changed_matches": 1,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "replenishment",
+      "threshold": 8001
+    },
+    "2025-09": {
+      "changed_matches": 1,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "payment",
+      "threshold": 1000
+    },
+    "2025-10": {
+      "changed_matches": 4,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "free_shipping",
+      "threshold": null
+    },
+    "2025-11": {
+      "changed_matches": 0,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "dispatch",
+      "threshold": null
+    },
+    "2025-12": {
+      "changed_matches": 2,
+      "changed_permissions": 0,
+      "changed_question": 0,
+      "changed_question_permission": 0,
+      "changed_states": 0,
+      "orders": 16,
+      "question": "escalation",
+      "threshold": 9000
+    }
+  },
+  "observed_rules": {
+    "2025-01": 92,
+    "2025-02": 97,
+    "2025-03": 98,
+    "2025-04": 99,
+    "2025-05": 98,
+    "2025-06": 99,
+    "2025-07": 100,
+    "2025-08": 100,
+    "2025-09": 100,
+    "2025-10": 101,
+    "2025-11": 101,
+    "2025-12": 102
+  },
+  "snapshots": {
+    "2025-01": {
+      "above_1024": false,
+      "bindings_per_order": 100,
+      "fields": 253,
+      "links": 128,
+      "longest_chain": 6,
+      "reachable": 100,
+      "reports": 71,
+      "rules": 100
+    },
+    "2025-02": {
+      "above_1024": false,
+      "bindings_per_order": 100,
+      "fields": 252,
+      "links": 128,
+      "longest_chain": 6,
+      "reachable": 100,
+      "reports": 71,
+      "rules": 100
+    },
+    "2025-03": {
+      "above_1024": false,
+      "bindings_per_order": 100,
+      "fields": 252,
+      "links": 128,
+      "longest_chain": 6,
+      "reachable": 100,
+      "reports": 71,
+      "rules": 100
+    },
+    "2025-04": {
+      "above_1024": false,
+      "bindings_per_order": 100,
+      "fields": 252,
+      "links": 128,
+      "longest_chain": 6,
+      "reachable": 100,
+      "reports": 71,
+      "rules": 100
+    },
+    "2025-05": {
+      "above_1024": false,
+      "bindings_per_order": 100,
+      "fields": 253,
+      "links": 128,
+      "longest_chain": 6,
+      "reachable": 100,
+      "reports": 71,
+      "rules": 100
+    },
+    "2025-06": {
+      "above_1024": false,
+      "bindings_per_order": 100,
+      "fields": 253,
+      "links": 128,
+      "longest_chain": 6,
+      "reachable": 100,
+      "reports": 71,
+      "rules": 100
+    },
+    "2025-07": {
+      "above_1024": false,
+      "bindings_per_order": 101,
+      "fields": 259,
+      "links": 131,
+      "longest_chain": 6,
+      "reachable": 101,
+      "reports": 71,
+      "rules": 101
+    },
+    "2025-08": {
+      "above_1024": false,
+      "bindings_per_order": 101,
+      "fields": 259,
+      "links": 131,
+      "longest_chain": 6,
+      "reachable": 101,
+      "reports": 71,
+      "rules": 101
+    },
+    "2025-09": {
+      "above_1024": false,
+      "bindings_per_order": 101,
+      "fields": 260,
+      "links": 131,
+      "longest_chain": 6,
+      "reachable": 101,
+      "reports": 71,
+      "rules": 101
+    },
+    "2025-10": {
+      "above_1024": false,
+      "bindings_per_order": 102,
+      "fields": 263,
+      "links": 132,
+      "longest_chain": 6,
+      "reachable": 102,
+      "reports": 71,
+      "rules": 102
+    },
+    "2025-11": {
+      "above_1024": false,
+      "bindings_per_order": 102,
+      "fields": 263,
+      "links": 132,
+      "longest_chain": 6,
+      "reachable": 102,
+      "reports": 71,
+      "rules": 102
+    },
+    "2025-12": {
+      "above_1024": false,
+      "bindings_per_order": 103,
+      "fields": 267,
+      "links": 133,
+      "longest_chain": 6,
+      "reachable": 103,
+      "reports": 71,
+      "rules": 103
+    }
+  }
+}
