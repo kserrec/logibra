@@ -8417,3 +8417,39 @@ The release tag stays on the tested sources. Phase 38 is complete.
   retained 36,864 discovery and 768 review executions each. All
   76 reference batches finished. Checked file lengths and hashes.
   Seal these original graph results before checking the predicates.
+
+### Step 45.16
+
+- [Results and reproduction](bench/northstar/reserved.md),
+  [first violating orders](bench/northstar/reserved-examples.md).
+  Ran the frozen `grade_reserved.py` offline for each task and set.
+  All five reviewers passed all 128 orders per family on each set,
+  including reasons, additions, withdrawals and reversals. No gain
+  in coverage. Single-pass costs favor Python. No paired timing
+  verdict. The maintenance change remains reserved.
+- All 64 discovery pairs and 768 reviews were supported and resolved
+  by the references. The common populations equal the full ones.
+  No invalid witnesses, false alarms or false preservation. Fixed
+  examples found 2/16 and 1/16 violations, Hypothesis 11/16 and 12/16.
+  Python and Z3 settled every grid. Logibra found 16/16 breaches per
+  set but timed out during fresh checking on 32/32 per set. The producer
+  confirmed every breach on both originals. The timed native checker
+  replayed 33,166/73,728 proofs, reaching both versions of the first
+  breach 12/16 times per set. Count partial detections and zero
+  completed preservation claims. Keep the original scores.
+- Separately recounted both signs from ZEN row IDs, checked the
+  eight contracts and recalculated every review subset and editable
+  destination. Matched 28 permission changes, 62 signed state changes
+  and 170 additional reason changes. Checked every saved review
+  application list, all 32 linked violation coordinates and 111 links.
+  The [registration](bench/northstar/reserved-protocol.md) and raw
+  sets remain intact. This synthetic test shares authorship and known
+  recipes. It cannot establish customer demand or general equivalence.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed with the isolated build directory and caching disabled.
+  The fresh run and final incremental checks covered 173 tests in 22
+  suites. All four summaries matched byte for byte. Verified the
+  Python sources against `136902c` and raw data against `55d6ade`.
+  Updated the code graph. JSONL recordings are verified through Dune
+  directly. No changes to the compiler, package, dependencies or
+  released evidence. Step 45.17 is next.

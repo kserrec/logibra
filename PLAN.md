@@ -6,10 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.16 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Rehearse and freeze the implementations before generating either
-reserved comparison set. Run discovery first and seal the outputs
-before examining labels. Follow the [selection protocol](bench/northstar/protocol.md#selection-and-independence).
+**Next up is Step 45.17 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Measure end-to-end costs using the [frozen implementations](bench/northstar/reserved_run/freeze.txt)
+and [paired timing rule](bench/northstar/protocol.md#timing-and-decision-rule).
+Both primary reviewers reached full coverage in all three families.
+Keep the maintenance change reserved for 45.18.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.15. Matched reviews checked. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.16. Both reserved sets scored. Timing decision pending.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2821,7 +2822,16 @@ List exactly what each checker validates, shared code and data,
 when the engine runs again and what the reviewer must still trust.
 A separate process alone establishes no implementation independence.
 
-**45.16 · Run the withheld comparison.** Rehearse on public examples.
+**45.16 · Run the withheld comparison. ✅ COMPLETE (local).**
+[Registration](bench/northstar/reserved-protocol.md), [results](bench/northstar/reserved.md),
+[counterexamples](bench/northstar/reserved-examples.md) and [checks](LOG.md#step-4516).
+All five reviewers achieved 384/384 on each set. Both signs stayed
+the same while reasons changed on 170 of 768 orders. Python and Z3
+settled every discovery pair. Logibra found all 32 violations but timed
+out during checking on all 64 pairs. Only 24 first counterexamples had
+both native proofs replayed in time. All original scores stand.
+
+Rehearse on public examples.
 Commit the frozen adapters, search, checkers, scoring, timers and
 dependencies before deriving the final cases. Run discovery before
 revealing individual orders. Save initial answers before examining

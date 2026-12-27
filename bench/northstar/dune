@@ -413,8 +413,117 @@
  (action (run python3 -ESB test_reserved.py)))
 
 (rule
+ (alias reserved-records)
+ (deps grade_reserved.py reserved_cases.py reserved_search.py reserved_review.py
+       check_challenge.py challenge_reference.py challenge_cases.py dispatch_oracle.py
+       history.py history_cases.py policy_map.py zen_graph.py check_zen.py zen_cases.py
+       baseline_inputs.py check_python.py check_symbolic.py grade_symbolic.py grade_python.py
+       symbolic_cases.py grade_hybrid.py hybrid_cases.py hybrid_check.py collect_hybrid.py
+       grade_external.py check_external.py collect_external.py external_cases.py
+       history_trace.py logibra_records.py review_native.py review_source.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv
+       reserved_run/freeze.txt
+       reserved_run/discovery/heldout/inputs.jsonl reserved_run/discovery/heldout/attempts.jsonl
+       reserved_run/discovery/heldout/environment.json
+       reserved_run/discovery/heldout/draws.json
+       (glob_files reserved_run/discovery/heldout/discovery-*-ns-????????????????.json)
+       (glob_files reserved_run/discovery/heldout/discovery-*-ns-????????????????.jsonl)
+       reserved_run/reference-discovery/heldout/inputs.jsonl reserved_run/reference-discovery/heldout/attempts.jsonl
+       reserved_run/reference-discovery/heldout/environment.json
+       (glob_files reserved_run/reference-discovery/heldout/ns-????????????????.jsonl))
+ (action
+  (progn
+   (with-stdout-to discovery-heldout.actual
+    (run python3 -ESB grade_reserved.py reserved_run discovery heldout %{exe:review_replay.exe}))
+   (diff reserved_run/discovery-heldout.json discovery-heldout.actual))))
+
+(rule
+ (alias reserved-records)
+ (deps grade_reserved.py reserved_cases.py reserved_search.py reserved_review.py
+       check_challenge.py challenge_reference.py challenge_cases.py dispatch_oracle.py
+       history.py history_cases.py policy_map.py zen_graph.py check_zen.py zen_cases.py
+       baseline_inputs.py check_python.py check_symbolic.py grade_symbolic.py grade_python.py
+       symbolic_cases.py grade_hybrid.py hybrid_cases.py hybrid_check.py collect_hybrid.py
+       grade_external.py check_external.py collect_external.py external_cases.py
+       history_trace.py logibra_records.py review_native.py review_source.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv
+       reserved_run/freeze.txt
+       reserved_run/review/heldout/inputs.jsonl reserved_run/review/heldout/attempts.jsonl
+       reserved_run/review/heldout/environment.json
+       (glob_files reserved_run/review/heldout/ns-????????????????-*-*.jsonl)
+       reserved_run/reference-review/heldout/inputs.jsonl reserved_run/reference-review/heldout/attempts.jsonl
+       reserved_run/reference-review/heldout/environment.json
+       (glob_files reserved_run/reference-review/heldout/ns-????????????????.jsonl))
+ (action
+  (progn
+   (with-stdout-to review-heldout.actual
+    (run python3 -ESB grade_reserved.py reserved_run review heldout %{exe:review_replay.exe}))
+   (diff reserved_run/review-heldout.json review-heldout.actual))))
+
+(rule
+ (alias reserved-records)
+ (deps grade_reserved.py reserved_cases.py reserved_search.py reserved_review.py
+       check_challenge.py challenge_reference.py challenge_cases.py dispatch_oracle.py
+       history.py history_cases.py policy_map.py zen_graph.py check_zen.py zen_cases.py
+       baseline_inputs.py check_python.py check_symbolic.py grade_symbolic.py grade_python.py
+       symbolic_cases.py grade_hybrid.py hybrid_cases.py hybrid_check.py collect_hybrid.py
+       grade_external.py check_external.py collect_external.py external_cases.py
+       history_trace.py logibra_records.py review_native.py review_source.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv
+       reserved_run/freeze.txt
+       reserved_run/discovery/confirmation/inputs.jsonl reserved_run/discovery/confirmation/attempts.jsonl
+       reserved_run/discovery/confirmation/environment.json
+       reserved_run/discovery/confirmation/draws.json
+       (glob_files reserved_run/discovery/confirmation/discovery-*-ns-????????????????.json)
+       (glob_files reserved_run/discovery/confirmation/discovery-*-ns-????????????????.jsonl)
+       reserved_run/reference-discovery/confirmation/inputs.jsonl reserved_run/reference-discovery/confirmation/attempts.jsonl
+       reserved_run/reference-discovery/confirmation/environment.json
+       (glob_files reserved_run/reference-discovery/confirmation/ns-????????????????.jsonl))
+ (action
+  (progn
+   (with-stdout-to discovery-confirmation.actual
+    (run python3 -ESB grade_reserved.py reserved_run discovery confirmation %{exe:review_replay.exe}))
+   (diff reserved_run/discovery-confirmation.json discovery-confirmation.actual))))
+
+(rule
+ (alias reserved-records)
+ (deps grade_reserved.py reserved_cases.py reserved_search.py reserved_review.py
+       check_challenge.py challenge_reference.py challenge_cases.py dispatch_oracle.py
+       history.py history_cases.py policy_map.py zen_graph.py check_zen.py zen_cases.py
+       baseline_inputs.py check_python.py check_symbolic.py grade_symbolic.py grade_python.py
+       symbolic_cases.py grade_hybrid.py hybrid_cases.py hybrid_check.py collect_hybrid.py
+       grade_external.py check_external.py collect_external.py external_cases.py
+       history_trace.py logibra_records.py review_native.py review_source.py
+       policies/changes.csv policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv
+       reserved_run/freeze.txt
+       reserved_run/review/confirmation/inputs.jsonl reserved_run/review/confirmation/attempts.jsonl
+       reserved_run/review/confirmation/environment.json
+       (glob_files reserved_run/review/confirmation/ns-????????????????-*-*.jsonl)
+       reserved_run/reference-review/confirmation/inputs.jsonl reserved_run/reference-review/confirmation/attempts.jsonl
+       reserved_run/reference-review/confirmation/environment.json
+       (glob_files reserved_run/reference-review/confirmation/ns-????????????????.jsonl))
+ (action
+  (progn
+   (with-stdout-to review-confirmation.actual
+    (run python3 -ESB grade_reserved.py reserved_run review confirmation %{exe:review_replay.exe}))
+   (diff reserved_run/review-confirmation.json review-confirmation.actual))))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias history) (alias symbolic) (alias hybrid)
+       (alias reserved-controls) (alias reserved-records)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn
