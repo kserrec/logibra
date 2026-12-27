@@ -8,7 +8,7 @@ from time import monotonic_ns
 from check_python import STATES, breaks_contract, scan, scan_plan
 from check_zen import check_record, require, same
 from history_trace import expand
-from symbolic_cases import QUESTIONS, QUERY_MS, digest, point, validate
+from symbolic_cases import QUESTIONS, QUERY_MS, digest, point, unresolved, validate
 from zen_graph import decode, encode
 
 
@@ -75,18 +75,25 @@ def witness(job, plans, entry):
 
 
 def check(job, path):
-    validate(job)
-    d = job["domain"]
     with path.open() as stream:
         header = decode(next(stream))
         rows = list(map(decode, stream))
+    return check_rows(job, header, rows)
+
+
+def check_rows(job, header, rows, *, partial=False):
+    """Only offline inspection of interrupted files may accept a proper prefix."""
+    validate(job)
+    d = job["domain"]
+    header = dict(header)
     assertions = header.pop("assertions")
     require(isinstance(assertions, str) and assertions, "missing SMT assertions")
     same(header, dict(assignment=digest(job), method="z3", task=job["task"], id=d["id"],
                       versions=[s["version"] for s in job["sources"]]), "external request")
     plans = [scan_plan(s, d["flags"] + d["fixed"], True) for s in job["sources"]]
     verified = {}
-    same([r["name"] for r in rows], list(QUESTIONS), "question order")
+    expected = QUESTIONS[:len(rows)] if partial else QUESTIONS
+    same([r["name"] for r in rows], list(expected), "question order")
     for row in rows:
         status = row["status"]
         require(status in ("sat", "unsat", "unknown", "solver_timeout"), "unexpected solver status")
@@ -96,7 +103,7 @@ def check(job, path):
             fields.add("reason")
             reason = row["reason"]
             require(isinstance(reason, str) and reason and
-                    ("timeout" in reason.lower()) == (status == "solver_timeout"), "solver reason")
+                    unresolved(reason, row["elapsed_ns"]) == status, "solver reason")
         if status == "sat":
             fields.update(("point", "fresh", "model_ns", "confirm_ns"))
             costs.extend(("model_ns", "confirm_ns"))

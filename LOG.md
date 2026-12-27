@@ -7931,3 +7931,42 @@ The release tag stays on the tested sources. Phase 38 is complete.
   policies. A one-unit Z3 work allowance produced unknown with reason
   `canceled`. Preserve that separately from an explicit timeout.
   Freeze these programs before measuring any assigned pair.
+
+### Step 45.9
+
+- Collected the [symbolic search](bench/northstar/symbolic.md) once
+  using the adapter at `9faea4c`. Committed all 20 original files
+  including [attempts](bench/northstar/symbolic_run/attempts.jsonl)
+  in `692f1f6` before grading. No rerun of candidate discovery.
+- [Exhaustive grading](bench/northstar/symbolic_run/summary.json) matched
+  154 positive and 98 negative answers over 9,216 development comparisons
+  and 160,016 shipping comparisons. ZEN confirmed 71 distinct orders
+  within pairs in both versions, including distinguishing subsets.
+  All 18 batches finished. Eight development violations and one
+  shipping violation, zero misses or false alarms. Preservation applies
+  only to the encoded obligations and finite domains.
+- Development took 14.43 s for Z3 and 6.69 s for indexed Python.
+  Direct Logibra found the same violations but all 16 discovery checks
+  stopped during replay. Different outputs and checks limit inference
+  from these single runs. Keep the simpler Python baseline for these
+  grids. The hybrid comparison and final cases remain open.
+- The first grading draft skipped interrupted batches before examining
+  confirmed orders. A simulated stop lost the director counterexample.
+  A later gain also exposed the shipping bypass after an inconclusive
+  contract query. Grade every complete confirmation in an interrupted
+  prefix. Withhold preservation. No original attempt was interrupted.
+- Independent review reproduced all 252 event counts and checked the
+  traces. On synthetic time limits of 20, 100 and 2,000 ms Z3 reported
+  `canceled`, also seen on early work exhaustion. Retain this reason
+  and distinguish a measured deadline from early cancellation. A fresh
+  review confirmed the boundary and six interrupted cases. It also
+  caught a changed attempt label overriding conclusive results. Check
+  solver stops against both recorded searches and replays. A final
+  independent review confirmed that unsupported stop labels fail and
+  genuine producer or replay stops survive the check.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed in a fresh directory with caching disabled and again after
+  the last scoring control. All 86 offline tests and nine optional
+  adapter tests passed. Replayed all 252 answers from saved assertions.
+  The final summary reproduced byte for byte. No new packages, compiler
+  changes, final cases or maintenance inputs. Step 45.10 is next.

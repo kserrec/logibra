@@ -1,0 +1,1389 @@
+{
+  "assignments": [
+    {
+      "confirmations": 3,
+      "counts": {
+        "both": 27,
+        "changed": 36,
+        "gain": 0,
+        "loss": 9,
+        "neither": 9,
+        "opposition_added": 0,
+        "opposition_only": 27,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 108,
+        "support_added": 0,
+        "support_only": 9,
+        "support_removed": 36,
+        "violation": 0
+      },
+      "family": "approval",
+      "id": "ns-09beb7fe10788279",
+      "models": {
+        "both": [
+          "2025-07-01",
+          5000,
+          54
+        ],
+        "changed": [
+          "2025-07-01",
+          5000,
+          6
+        ],
+        "loss": [
+          "2025-07-01",
+          5000,
+          6
+        ],
+        "neither": [
+          "2025-07-01",
+          5000,
+          6
+        ],
+        "opposition_only": [
+          "2025-07-01",
+          5000,
+          54
+        ],
+        "reasons_only": [
+          "2025-07-01",
+          5000,
+          62
+        ],
+        "support_only": [
+          "2025-07-01",
+          5000,
+          6
+        ],
+        "support_removed": [
+          "2025-07-01",
+          5000,
+          54
+        ]
+      },
+      "sha256": "2c785b23efab374f7803c25a655b6100fa61b47755db9b7e94d288399f1f66e7",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 6,
+      "counts": {
+        "both": 51,
+        "changed": 78,
+        "gain": 15,
+        "loss": 0,
+        "neither": 21,
+        "opposition_added": 0,
+        "opposition_only": 69,
+        "opposition_removed": 36,
+        "outside_scope": 66,
+        "reasons_only": 210,
+        "support_added": 48,
+        "support_only": 15,
+        "support_removed": 0,
+        "violation": 66
+      },
+      "family": "objection",
+      "id": "ns-1adc4176f9639fcb",
+      "models": {
+        "both": [
+          "2025-06-30",
+          1000,
+          26
+        ],
+        "changed": [
+          "2025-06-30",
+          1001,
+          22
+        ],
+        "gain": [
+          "2025-06-30",
+          1001,
+          22
+        ],
+        "neither": [
+          "2025-06-30",
+          999,
+          16
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          1000,
+          18
+        ],
+        "opposition_removed": [
+          "2025-06-30",
+          1000,
+          22
+        ],
+        "outside_scope": [
+          "2025-06-30",
+          1000,
+          22
+        ],
+        "reasons_only": [
+          "2025-06-30",
+          1000,
+          63
+        ],
+        "support_added": [
+          "2025-06-30",
+          1000,
+          26
+        ],
+        "support_only": [
+          "2025-06-30",
+          1000,
+          18
+        ],
+        "violation": [
+          "2025-06-30",
+          1001,
+          22
+        ]
+      },
+      "sha256": "230ee4e7777cfacb7491405f3b32e1801ed242a2d980cd2ac2110aee928ddbcc",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 6,
+      "counts": {
+        "both": 27,
+        "changed": 36,
+        "gain": 9,
+        "loss": 0,
+        "neither": 9,
+        "opposition_added": 0,
+        "opposition_only": 27,
+        "opposition_removed": 0,
+        "outside_scope": 12,
+        "reasons_only": 0,
+        "support_added": 36,
+        "support_only": 9,
+        "support_removed": 0,
+        "violation": 12
+      },
+      "family": "scoped",
+      "id": "ns-2523055f0a792319",
+      "models": {
+        "both": [
+          "2025-07-01",
+          4499,
+          55
+        ],
+        "changed": [
+          "2025-07-01",
+          4499,
+          19
+        ],
+        "gain": [
+          "2025-07-01",
+          4499,
+          26
+        ],
+        "neither": [
+          "2025-07-01",
+          4499,
+          27
+        ],
+        "opposition_only": [
+          "2025-07-01",
+          4499,
+          63
+        ],
+        "outside_scope": [
+          "2025-07-01",
+          4499,
+          62
+        ],
+        "support_added": [
+          "2025-07-01",
+          4499,
+          55
+        ],
+        "support_only": [
+          "2025-07-01",
+          4499,
+          19
+        ],
+        "violation": [
+          "2025-07-01",
+          4499,
+          26
+        ]
+      },
+      "sha256": "e1879c30357e95b4bf4b564996babdf1896cb3625568a4e826763243dd146181",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "counts": {
+        "both": 84,
+        "changed": 96,
+        "gain": 0,
+        "loss": 12,
+        "neither": 12,
+        "opposition_added": 0,
+        "opposition_only": 84,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 96,
+        "support_added": 0,
+        "support_only": 12,
+        "support_removed": 96,
+        "violation": 0
+      },
+      "family": "restriction",
+      "id": "ns-2a23eb1a00d505be",
+      "models": {
+        "both": [
+          "2025-06-30",
+          6501,
+          51
+        ],
+        "changed": [
+          "2025-06-30",
+          6501,
+          16
+        ],
+        "loss": [
+          "2025-06-30",
+          6501,
+          16
+        ],
+        "neither": [
+          "2025-06-30",
+          6501,
+          16
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          6501,
+          51
+        ],
+        "reasons_only": [
+          "2025-06-30",
+          6501,
+          54
+        ],
+        "support_only": [
+          "2025-06-30",
+          6501,
+          16
+        ],
+        "support_removed": [
+          "2025-06-30",
+          6501,
+          51
+        ]
+      },
+      "sha256": "7b6878ab6190fa960fb0b95d1f4067fe3b0e66f0e2fcbd838f1dd0e9d7de8b08",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 0,
+      "counts": {
+        "both": 0,
+        "changed": 0,
+        "gain": 0,
+        "loss": 0,
+        "neither": 0,
+        "opposition_added": 0,
+        "opposition_only": 0,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 0,
+        "support_added": 0,
+        "support_only": 0,
+        "support_removed": 0,
+        "violation": 0
+      },
+      "family": "rewrite",
+      "id": "ns-47dc91280a86bb39",
+      "models": {},
+      "sha256": "b092b083db67e09e09af35a96b1284189f5da64527bb01bb838f986bac06986b",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 3,
+      "counts": {
+        "both": 27,
+        "changed": 36,
+        "gain": 9,
+        "loss": 0,
+        "neither": 9,
+        "opposition_added": 0,
+        "opposition_only": 27,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 108,
+        "support_added": 36,
+        "support_only": 9,
+        "support_removed": 0,
+        "violation": 0
+      },
+      "family": "prerequisite",
+      "id": "ns-483a12ecc0378f8c",
+      "models": {
+        "both": [
+          "2025-06-30",
+          4999,
+          46
+        ],
+        "changed": [
+          "2025-06-30",
+          4999,
+          12
+        ],
+        "gain": [
+          "2025-06-30",
+          4999,
+          12
+        ],
+        "neither": [
+          "2025-06-30",
+          4999,
+          12
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          4999,
+          46
+        ],
+        "reasons_only": [
+          "2025-06-30",
+          4999,
+          47
+        ],
+        "support_added": [
+          "2025-06-30",
+          4999,
+          46
+        ],
+        "support_only": [
+          "2025-06-30",
+          4999,
+          12
+        ]
+      },
+      "sha256": "803ff8e75ab47faa812f15fe89e3c73ee213071a5ee629036f7d8dfc5f05d9fa",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 4,
+      "counts": {
+        "both": 81,
+        "changed": 108,
+        "gain": 0,
+        "loss": 27,
+        "neither": 27,
+        "opposition_added": 0,
+        "opposition_only": 81,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 108,
+        "support_added": 0,
+        "support_only": 27,
+        "support_removed": 108,
+        "violation": 72
+      },
+      "family": "approval",
+      "id": "ns-504018de9571a1aa",
+      "models": {
+        "both": [
+          "2025-07-02",
+          5001,
+          46
+        ],
+        "changed": [
+          "2025-07-02",
+          5001,
+          10
+        ],
+        "loss": [
+          "2025-07-02",
+          5001,
+          10
+        ],
+        "neither": [
+          "2025-07-02",
+          5001,
+          10
+        ],
+        "opposition_only": [
+          "2025-07-02",
+          5001,
+          46
+        ],
+        "reasons_only": [
+          "2025-07-02",
+          5001,
+          47
+        ],
+        "support_only": [
+          "2025-07-02",
+          5001,
+          10
+        ],
+        "support_removed": [
+          "2025-07-02",
+          5001,
+          46
+        ],
+        "violation": [
+          "2025-07-02",
+          5001,
+          42
+        ]
+      },
+      "sha256": "037926e9ae5039d360ed4628c1c2c995e8f1d37c31c5354eeb17671379725729",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 4,
+      "counts": {
+        "both": 27,
+        "changed": 36,
+        "gain": 9,
+        "loss": 0,
+        "neither": 9,
+        "opposition_added": 0,
+        "opposition_only": 27,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 12,
+        "support_added": 36,
+        "support_only": 9,
+        "support_removed": 0,
+        "violation": 0
+      },
+      "family": "expansion",
+      "id": "ns-7cfee4896d9f527d",
+      "models": {
+        "both": [
+          "2025-06-30",
+          4499,
+          50
+        ],
+        "changed": [
+          "2025-06-30",
+          4499,
+          58
+        ],
+        "gain": [
+          "2025-06-30",
+          4499,
+          18
+        ],
+        "neither": [
+          "2025-06-30",
+          4499,
+          18
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          4499,
+          50
+        ],
+        "reasons_only": [
+          "2025-06-30",
+          4499,
+          55
+        ],
+        "support_added": [
+          "2025-06-30",
+          4499,
+          50
+        ],
+        "support_only": [
+          "2025-06-30",
+          4499,
+          18
+        ]
+      },
+      "sha256": "c93a0715f18b830b995c9d7983334f097cb3c130bd350f5cdf20357c2845ef6a",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 3,
+      "counts": {
+        "both": 27,
+        "changed": 36,
+        "gain": 0,
+        "loss": 9,
+        "neither": 9,
+        "opposition_added": 0,
+        "opposition_only": 27,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 108,
+        "support_added": 0,
+        "support_only": 9,
+        "support_removed": 36,
+        "violation": 144
+      },
+      "family": "rewrite",
+      "id": "ns-8969f04d6f268d67",
+      "models": {
+        "both": [
+          "2025-06-30",
+          4999,
+          54
+        ],
+        "changed": [
+          "2025-06-30",
+          4999,
+          18
+        ],
+        "loss": [
+          "2025-06-30",
+          4999,
+          18
+        ],
+        "neither": [
+          "2025-06-30",
+          4999,
+          18
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          4999,
+          54
+        ],
+        "reasons_only": [
+          "2025-06-30",
+          4999,
+          55
+        ],
+        "support_only": [
+          "2025-06-30",
+          4999,
+          18
+        ],
+        "support_removed": [
+          "2025-06-30",
+          4999,
+          54
+        ],
+        "violation": [
+          "2025-06-30",
+          4999,
+          18
+        ]
+      },
+      "sha256": "9230d4f4c681a1b1e0cb675fb4dd84a08c51416f686b50a859db3197e9e01b5d",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 5,
+      "counts": {
+        "both": 84,
+        "changed": 96,
+        "gain": 9,
+        "loss": 3,
+        "neither": 12,
+        "opposition_added": 0,
+        "opposition_only": 84,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 24,
+        "support_added": 72,
+        "support_only": 12,
+        "support_removed": 24,
+        "violation": 96
+      },
+      "family": "threshold",
+      "id": "ns-8d851f2db96931c0",
+      "models": {
+        "both": [
+          "2025-06-30",
+          5000,
+          63
+        ],
+        "changed": [
+          "2025-06-30",
+          5000,
+          26
+        ],
+        "gain": [
+          "2025-06-30",
+          5001,
+          16
+        ],
+        "loss": [
+          "2025-06-30",
+          5000,
+          26
+        ],
+        "neither": [
+          "2025-06-30",
+          5000,
+          26
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          5000,
+          63
+        ],
+        "reasons_only": [
+          "2025-06-30",
+          5001,
+          63
+        ],
+        "support_added": [
+          "2025-06-30",
+          5001,
+          53
+        ],
+        "support_only": [
+          "2025-06-30",
+          5000,
+          26
+        ],
+        "support_removed": [
+          "2025-06-30",
+          5000,
+          63
+        ],
+        "violation": [
+          "2025-06-30",
+          5000,
+          26
+        ]
+      },
+      "sha256": "66df858678364d057485859bf7d57e1340b07eac83954fcb48b3cb5110b38a93",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 4,
+      "counts": {
+        "both": 3,
+        "changed": 12,
+        "gain": 3,
+        "loss": 0,
+        "neither": 9,
+        "opposition_added": 0,
+        "opposition_only": 9,
+        "opposition_removed": 12,
+        "outside_scope": 0,
+        "reasons_only": 84,
+        "support_added": 0,
+        "support_only": 3,
+        "support_removed": 0,
+        "violation": 0
+      },
+      "family": "objection",
+      "id": "ns-961b200bd498d43f",
+      "models": {
+        "both": [
+          "2025-07-01",
+          999,
+          25
+        ],
+        "changed": [
+          "2025-07-01",
+          999,
+          1
+        ],
+        "gain": [
+          "2025-07-01",
+          999,
+          25
+        ],
+        "neither": [
+          "2025-07-01",
+          999,
+          1
+        ],
+        "opposition_only": [
+          "2025-07-01",
+          999,
+          9
+        ],
+        "opposition_removed": [
+          "2025-07-01",
+          999,
+          1
+        ],
+        "reasons_only": [
+          "2025-07-01",
+          999,
+          3
+        ],
+        "support_only": [
+          "2025-07-01",
+          999,
+          25
+        ]
+      },
+      "sha256": "f3f8176bcd93f08b057d33889eccd8d538f37004fee3ae1b78683e5cb98408e3",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 6,
+      "counts": {
+        "both": 84,
+        "changed": 96,
+        "gain": 6,
+        "loss": 6,
+        "neither": 12,
+        "opposition_added": 0,
+        "opposition_only": 84,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 192,
+        "support_added": 48,
+        "support_only": 12,
+        "support_removed": 48,
+        "violation": 6
+      },
+      "family": "restriction",
+      "id": "ns-9bc47e8ceaaf3d63",
+      "models": {
+        "both": [
+          "2025-06-30",
+          6501,
+          46
+        ],
+        "changed": [
+          "2025-06-30",
+          6501,
+          8
+        ],
+        "gain": [
+          "2025-06-30",
+          6501,
+          1
+        ],
+        "loss": [
+          "2025-06-30",
+          6501,
+          8
+        ],
+        "neither": [
+          "2025-06-30",
+          6501,
+          8
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          6501,
+          46
+        ],
+        "reasons_only": [
+          "2025-07-02",
+          6501,
+          55
+        ],
+        "support_added": [
+          "2025-06-30",
+          6501,
+          39
+        ],
+        "support_only": [
+          "2025-06-30",
+          6501,
+          8
+        ],
+        "support_removed": [
+          "2025-06-30",
+          6501,
+          46
+        ],
+        "violation": [
+          "2025-06-30",
+          6501,
+          1
+        ]
+      },
+      "sha256": "ee7583f1d16d462b4486e961c0dc77f5c65c9a3c564bc4a01cfad62e56c52234",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 4,
+      "counts": {
+        "both": 126,
+        "changed": 144,
+        "gain": 18,
+        "loss": 0,
+        "neither": 18,
+        "opposition_added": 0,
+        "opposition_only": 126,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 48,
+        "support_added": 144,
+        "support_only": 18,
+        "support_removed": 0,
+        "violation": 0
+      },
+      "family": "threshold",
+      "id": "ns-cbcf9fc45b920276",
+      "models": {
+        "both": [
+          "2025-07-02",
+          5000,
+          20
+        ],
+        "changed": [
+          "2025-07-02",
+          5000,
+          53
+        ],
+        "gain": [
+          "2025-07-02",
+          5000,
+          16
+        ],
+        "neither": [
+          "2025-07-02",
+          5000,
+          16
+        ],
+        "opposition_only": [
+          "2025-07-02",
+          5000,
+          20
+        ],
+        "reasons_only": [
+          "2025-07-02",
+          5000,
+          26
+        ],
+        "support_added": [
+          "2025-07-02",
+          5000,
+          20
+        ],
+        "support_only": [
+          "2025-07-02",
+          5000,
+          16
+        ]
+      },
+      "sha256": "d8d645189360e7c4b649c295d3cacea7d974297f39e1e959330469dac38630ec",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 3,
+      "counts": {
+        "both": 27,
+        "changed": 36,
+        "gain": 9,
+        "loss": 0,
+        "neither": 9,
+        "opposition_added": 0,
+        "opposition_only": 27,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 108,
+        "support_added": 36,
+        "support_only": 9,
+        "support_removed": 0,
+        "violation": 36
+      },
+      "family": "prerequisite",
+      "id": "ns-ed787cc8417fd853",
+      "models": {
+        "both": [
+          "2025-06-30",
+          4999,
+          58
+        ],
+        "changed": [
+          "2025-06-30",
+          4999,
+          18
+        ],
+        "gain": [
+          "2025-06-30",
+          4999,
+          18
+        ],
+        "neither": [
+          "2025-06-30",
+          4999,
+          18
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          4999,
+          58
+        ],
+        "reasons_only": [
+          "2025-06-30",
+          4999,
+          59
+        ],
+        "support_added": [
+          "2025-06-30",
+          4999,
+          58
+        ],
+        "support_only": [
+          "2025-06-30",
+          4999,
+          18
+        ],
+        "violation": [
+          "2025-06-30",
+          4999,
+          18
+        ]
+      },
+      "sha256": "5afc43af8e0a92abf81d7a22fb4d3dfce572e7c16394f99cf9e5c348b898061a",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 5,
+      "counts": {
+        "both": 81,
+        "changed": 108,
+        "gain": 9,
+        "loss": 18,
+        "neither": 27,
+        "opposition_added": 0,
+        "opposition_only": 81,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 36,
+        "support_added": 36,
+        "support_only": 27,
+        "support_removed": 72,
+        "violation": 18
+      },
+      "family": "expansion",
+      "id": "ns-f1bbf18e400857b4",
+      "models": {
+        "both": [
+          "2025-07-01",
+          4500,
+          51
+        ],
+        "changed": [
+          "2025-07-01",
+          4500,
+          18
+        ],
+        "gain": [
+          "2025-07-01",
+          4499,
+          18
+        ],
+        "loss": [
+          "2025-07-01",
+          4500,
+          18
+        ],
+        "neither": [
+          "2025-07-01",
+          4500,
+          18
+        ],
+        "opposition_only": [
+          "2025-07-01",
+          4500,
+          51
+        ],
+        "reasons_only": [
+          "2025-07-01",
+          4500,
+          30
+        ],
+        "support_added": [
+          "2025-07-01",
+          4499,
+          51
+        ],
+        "support_only": [
+          "2025-07-01",
+          4500,
+          18
+        ],
+        "support_removed": [
+          "2025-07-01",
+          4500,
+          18
+        ],
+        "violation": [
+          "2025-07-01",
+          4500,
+          18
+        ]
+      },
+      "sha256": "f77cc6eef532f7ba9a6a7eb82336ab1f9a13b76221ec78d9617e73ae9908bec0",
+      "status": "complete",
+      "task": "discovery",
+      "violates": true
+    },
+    {
+      "confirmations": 4,
+      "counts": {
+        "both": 18,
+        "changed": 24,
+        "gain": 6,
+        "loss": 0,
+        "neither": 6,
+        "opposition_added": 0,
+        "opposition_only": 18,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 0,
+        "support_added": 24,
+        "support_only": 6,
+        "support_removed": 0,
+        "violation": 0
+      },
+      "family": "scoped",
+      "id": "ns-f33a2945a8904efb",
+      "models": {
+        "both": [
+          "2025-06-30",
+          4499,
+          31
+        ],
+        "changed": [
+          "2025-06-30",
+          4499,
+          61
+        ],
+        "gain": [
+          "2025-06-30",
+          4499,
+          13
+        ],
+        "neither": [
+          "2025-06-30",
+          4499,
+          15
+        ],
+        "opposition_only": [
+          "2025-06-30",
+          4499,
+          31
+        ],
+        "support_added": [
+          "2025-06-30",
+          4499,
+          31
+        ],
+        "support_only": [
+          "2025-06-30",
+          4499,
+          13
+        ]
+      },
+      "sha256": "a1f6cbe8f4c7bb7629ed3c662e35453e6b1c39925e52f89dc2a17cdae06fa63c",
+      "status": "complete",
+      "task": "discovery",
+      "violates": false
+    },
+    {
+      "confirmations": 5,
+      "counts": {
+        "both": 15001,
+        "changed": 30002,
+        "gain": 10000,
+        "loss": 5001,
+        "neither": 15001,
+        "opposition_added": 0,
+        "opposition_only": 15001,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 30006,
+        "support_added": 20000,
+        "support_only": 15001,
+        "support_removed": 10002,
+        "violation": 10000
+      },
+      "family": "shipping",
+      "id": "shipping-1",
+      "models": {
+        "both": [
+          "2025-07-01",
+          4999,
+          6
+        ],
+        "changed": [
+          "2025-07-01",
+          5000,
+          0
+        ],
+        "gain": [
+          "2025-07-01",
+          0,
+          2
+        ],
+        "loss": [
+          "2025-07-01",
+          5000,
+          0
+        ],
+        "neither": [
+          "2025-07-01",
+          5000,
+          0
+        ],
+        "opposition_only": [
+          "2025-07-01",
+          4999,
+          6
+        ],
+        "reasons_only": [
+          "2025-07-01",
+          5000,
+          1
+        ],
+        "support_added": [
+          "2025-07-01",
+          4999,
+          6
+        ],
+        "support_only": [
+          "2025-07-01",
+          5000,
+          0
+        ],
+        "support_removed": [
+          "2025-07-01",
+          5000,
+          4
+        ],
+        "violation": [
+          "2025-07-01",
+          0,
+          2
+        ]
+      },
+      "sha256": "787fc8f00ed64911d0f2b24afa652eda67a52f5359dc4330e8abda9c8a1f089a",
+      "status": "complete",
+      "task": "shipping",
+      "violates": true
+    },
+    {
+      "confirmations": 3,
+      "counts": {
+        "both": 5001,
+        "changed": 10002,
+        "gain": 0,
+        "loss": 5001,
+        "neither": 5001,
+        "opposition_added": 0,
+        "opposition_only": 5001,
+        "opposition_removed": 0,
+        "outside_scope": 0,
+        "reasons_only": 30006,
+        "support_added": 0,
+        "support_only": 5001,
+        "support_removed": 10002,
+        "violation": 0
+      },
+      "family": "shipping",
+      "id": "shipping-0",
+      "models": {
+        "both": [
+          "2025-07-01",
+          5000,
+          4
+        ],
+        "changed": [
+          "2025-07-01",
+          5000,
+          0
+        ],
+        "loss": [
+          "2025-07-01",
+          5000,
+          0
+        ],
+        "neither": [
+          "2025-07-01",
+          5000,
+          0
+        ],
+        "opposition_only": [
+          "2025-07-01",
+          5000,
+          4
+        ],
+        "reasons_only": [
+          "2025-07-01",
+          5000,
+          2
+        ],
+        "support_only": [
+          "2025-07-01",
+          5000,
+          0
+        ],
+        "support_removed": [
+          "2025-07-01",
+          5000,
+          4
+        ]
+      },
+      "sha256": "7ab8d8d956d07b2e79339fb08e5e0799bf7ac9f506ca8cd137f0cac5f2f226b8",
+      "status": "complete",
+      "task": "shipping",
+      "violates": false
+    }
+  ],
+  "pairs_with_event": {
+    "discovery": {
+      "both": 15,
+      "changed": 15,
+      "gain": 11,
+      "loss": 7,
+      "neither": 15,
+      "opposition_added": 0,
+      "opposition_only": 15,
+      "opposition_removed": 2,
+      "outside_scope": 2,
+      "reasons_only": 13,
+      "support_added": 10,
+      "support_only": 15,
+      "support_removed": 7,
+      "violation": 8
+    },
+    "shipping": {
+      "both": 2,
+      "changed": 2,
+      "gain": 1,
+      "loss": 2,
+      "neither": 2,
+      "opposition_added": 0,
+      "opposition_only": 2,
+      "opposition_removed": 0,
+      "outside_scope": 0,
+      "reasons_only": 2,
+      "support_added": 1,
+      "support_only": 2,
+      "support_removed": 2,
+      "violation": 1
+    }
+  },
+  "totals": {
+    "discovery": {
+      "assertion_bytes": 305808,
+      "assigned": 16,
+      "attempted": 16,
+      "cells": 9216,
+      "check_ns": 6592337365,
+      "complete": 16,
+      "compliant": 8,
+      "confirmation_ns": 485528111,
+      "confirmed_orders": 63,
+      "detected": 8,
+      "elapsed_ns": 14430134181,
+      "evidence_bytes": 3862159,
+      "false_alarms": 0,
+      "false_preservation": 0,
+      "incomplete": 0,
+      "inconclusive": 0,
+      "incorrect": 0,
+      "invalid_input": 0,
+      "invalid_models": 0,
+      "memory_limit": 0,
+      "misses": 0,
+      "missing_tool": 0,
+      "model_ns": 814535810,
+      "partial_detections": 0,
+      "prepare_ns": 4776093303,
+      "preserved_on_grid": 8,
+      "process_failure": 0,
+      "producer_ns": 7767032587,
+      "reason_subsets": 13,
+      "rejected": 0,
+      "replay_ns": 4763257702,
+      "sat": 135,
+      "scan_ns": 388534418,
+      "solve_ns": 70339458,
+      "solve_work": 63444,
+      "solver_timeout": 0,
+      "source_bytes": 3780794,
+      "timeout": 0,
+      "unattempted": 0,
+      "unknown": 0,
+      "unsat": 89,
+      "unsupported": 0,
+      "valid_models": 135,
+      "violating": 8,
+      "work_refusal": 0
+    },
+    "shipping": {
+      "assertion_bytes": 21353,
+      "assigned": 2,
+      "attempted": 2,
+      "cells": 160016,
+      "check_ns": 668255326,
+      "complete": 2,
+      "compliant": 1,
+      "confirmation_ns": 14631542,
+      "confirmed_orders": 8,
+      "detected": 1,
+      "elapsed_ns": 1356285026,
+      "evidence_bytes": 42371,
+      "false_alarms": 0,
+      "false_preservation": 0,
+      "incomplete": 0,
+      "inconclusive": 0,
+      "incorrect": 0,
+      "invalid_input": 0,
+      "invalid_models": 0,
+      "memory_limit": 0,
+      "misses": 0,
+      "missing_tool": 0,
+      "model_ns": 12661672,
+      "partial_detections": 0,
+      "prepare_ns": 474275135,
+      "preserved_on_grid": 1,
+      "process_failure": 0,
+      "producer_ns": 687121682,
+      "reason_subsets": 2,
+      "rejected": 0,
+      "replay_ns": 479920736,
+      "sat": 19,
+      "scan_ns": 5253882,
+      "solve_ns": 6586058,
+      "solve_work": 4491,
+      "solver_timeout": 0,
+      "source_bytes": 4014,
+      "timeout": 0,
+      "unattempted": 0,
+      "unknown": 0,
+      "unsat": 9,
+      "unsupported": 0,
+      "valid_models": 19,
+      "violating": 1,
+      "work_refusal": 0
+    }
+  }
+}

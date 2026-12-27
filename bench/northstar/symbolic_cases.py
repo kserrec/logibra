@@ -32,6 +32,15 @@ def digest(value):
     return sha256(encode(value).encode()).hexdigest()
 
 
+def unresolved(reason, elapsed_ns):
+    # Z3 5.5.0 reports "canceled" both for a work stop and for some
+    # check-with-assumption timeouts. Preserve the literal reason too.
+    expired = elapsed_ns >= QUERY_MS * 1_000_000
+    if "timeout" in reason.lower() or (reason.lower() == "canceled" and expired):
+        return "solver_timeout"
+    return "unknown"
+
+
 def ordinal(text):
     day = date.fromisoformat(text)
     if day.year != 2025 or day.isoformat() != text:

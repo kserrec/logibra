@@ -159,9 +159,27 @@
    (diff logibra_run/summary.json logibra.actual))))
 
 (rule
+ (alias symbolic)
+ (deps symbolic_cases.py check_symbolic.py grade_symbolic.py test_symbolic_records.py
+       baseline_inputs.py grade_python.py check_python.py check_zen.py history_trace.py
+       zen_cases.py zen_graph.py policy_map.py dispatch_oracle.py
+       challenge_run/answers.jsonl challenge_run/summary.json challenge_run/controls/answers.jsonl
+       challenge_run/discovery/inputs.jsonl (glob_files challenge_run/discovery/ns-????????????????.jsonl)
+       python_run/shipping-source.jsonl
+       symbolic_run/attempts.jsonl symbolic_run/environment.json
+       (glob_files symbolic_run/discovery-z3-ns-????????????????.jsonl)
+       (glob_files symbolic_run/shipping-z3-shipping-?.jsonl))
+ (action
+  (progn
+   (run python3 -ESB test_symbolic_records.py)
+   (with-stdout-to symbolic.actual
+    (run python3 -ESB grade_symbolic.py symbolic_run))
+   (diff symbolic_run/summary.json symbolic.actual))))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias zen) (alias history) (alias challenge) (alias python-baseline)
-       (alias logibra)
+       (alias logibra) (alias symbolic)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

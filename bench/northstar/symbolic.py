@@ -6,7 +6,7 @@ from time import monotonic_ns
 import z3 as z
 
 from python_model import read
-from symbolic_cases import QUESTIONS, QUERY_MS, ordinal, point, validate
+from symbolic_cases import QUESTIONS, QUERY_MS, ordinal, point, unresolved, validate
 from zen_graph import UnsupportedGraph
 
 
@@ -151,10 +151,6 @@ def assumption(name, solver):
     return z.Bool("q_" + name, solver.ctx)
 
 
-def unresolved(reason):
-    return "solver_timeout" if "timeout" in reason.lower() else "unknown"
-
-
 def solve(solver, name, bindings=()):
     work = solver.statistics().get_key_value("rlimit count")
     start = monotonic_ns()
@@ -164,5 +160,5 @@ def solve(solver, name, bindings=()):
     if answer == z.unknown:
         reason = solver.reason_unknown()
         data["reason"] = reason
-        data["status"] = unresolved(reason)
+        data["status"] = unresolved(reason, data["elapsed_ns"])
     return data

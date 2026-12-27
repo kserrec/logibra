@@ -6,11 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.9 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Compare symbolic change search with Z3 on the [development cases](bench/northstar/challenge.md).
-Keep the [registered protocol](bench/northstar/protocol.md),
-[Python baseline](bench/northstar/python.md) and [direct Logibra results](bench/northstar/logibra.md)
-separate from the later withheld comparison.
+**Next up is Step 45.10 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Compare Logibra and indexed Python on the [registered graph workloads](bench/northstar/protocol.md#additional-checks).
+Keep these recursive cases separate from the [Z3 change search](bench/northstar/symbolic.md)
+and the ZEN comparisons.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2440,7 +2439,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.8. Direct Logibra rehearsal recorded. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.9. Symbolic search recorded. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2697,7 +2696,12 @@ losses and unsupported cases. Use the same candidate orders and
 search procedure as Python when comparing evaluators. Charge the host
 work to each approach.
 
-**45.9 · Compare symbolic change search.** Use Z3 on the explicitly
+**45.9 · Compare symbolic change search. ✅ COMPLETE (local).**
+[Registration](bench/northstar/symbolic-protocol.md), [results and limits](bench/northstar/symbolic.md)
+and [checks](LOG.md#step-459). All 252 solver answers agreed with
+exhaustive checks. Z3 found all eight violations and completed all
+16 development pairs. Indexed Python also did so in less elapsed time.
+Use Z3 on the explicitly
 shared fragment to search for a violating input without an example.
 Represent the two signs independently. Check both inclusion directions,
 scoped edits and preservation of all four states. Compare against

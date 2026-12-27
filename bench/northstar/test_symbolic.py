@@ -11,8 +11,8 @@ import z3 as z
 
 from check_symbolic import check, replay
 from policy_map import Row, START
-from symbolic import Search, assumption, solve, unresolved
-from symbolic_cases import QUESTIONS
+from symbolic import Search, assumption, solve
+from symbolic_cases import QUESTIONS, QUERY_MS, unresolved
 from symbolic_worker import run
 from zen_graph import Source, UnsupportedGraph, decode, document, encode
 
@@ -103,8 +103,11 @@ class SolverTests(unittest.TestCase):
         row = solve(s.solver, "violation")
         self.assertEqual(row["status"], "unknown")
         self.assertTrue(row["reason"])
-        self.assertEqual(unresolved("timeout"), "solver_timeout")
-        self.assertEqual(unresolved("canceled"), "unknown")
+        cap = QUERY_MS * 1_000_000
+        self.assertEqual(unresolved("timeout", 1), "solver_timeout")
+        self.assertEqual(unresolved("canceled", cap - 1), "unknown")
+        self.assertEqual(unresolved("canceled", cap), "solver_timeout")
+        self.assertEqual(unresolved("incomplete", cap + 1), "unknown")
 
     def test_timed_fresh_process_checks(self):
         from collect_symbolic import attempt
