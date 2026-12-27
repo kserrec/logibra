@@ -110,6 +110,75 @@ def scan(model, domain, point):
     return request, hits, state
 
 
+def breaks_contract(domain, point, old, new, subset_changed):
+    """Check the obligation from the verified signs, independent of the search."""
+    _, day, cents, mask = point
+    facts = set(domain["fixed"]) | {k for i, k in enumerate(domain["flags"]) if mask >> i & 1}
+    if day not in domain["active_days"]:
+        return old != new
+    rule = domain["contract"]
+    if rule == "same_states_and_reasons":
+        return subset_changed()
+    if rule == "retain_permissions":
+        return old == 1 and new != 1
+    if rule == "no_new_permissions":
+        return new == 1 and old != 1
+    if rule == "outside_framework_campaign_below_4500":
+        campaign = {"case_pack", "campaign_approved", "framework_calloff"} <= facts
+        return old != new and not (cents < 4500 and campaign)
+    if rule == "require_bond_for_new_support":
+        return new in (1, 3) and old in (0, 2) and "bond_verified" not in facts
+    if rule == "only_disputes_below_1000":
+        if cents < 1000 and "invoice_disputed" in facts:
+            return old % 2 != new % 2
+        return old != new
+    if rule == "mainland_freight_5000":
+        if not 5000 <= cents < 5500 and old != new:
+            return True
+        required = "mainland_route" in facts
+        if cents < 5000:
+            required &= {"freight_signed", "freight_scoped"} <= facts
+    elif rule == "director_on_delegation_only":
+        authority = "standing_mandate" in facts or {"buyer_delegated", "director_purchase"} <= facts
+        required = authority and "supplier_listed" in facts
+    else:
+        raise ValueError("unknown contract")
+    return (new in (1, 3)) != required or old // 2 != new // 2
+
+
+def check_verdict(job, result, models):
+    domain = job["domain"]
+    differences = {}
+
+    def subset_changed():
+        # Signed support is monotone in report presence. The two sets of
+        # minimal reasons coincide iff both signs coincide on every subset.
+        # Only check the claimed rewrite on this order, never add candidates.
+        name, day, cents, mask = point
+        for subset in range(mask + 1):
+            if subset & mask != subset:
+                continue
+            key = day, cents, subset
+            if key not in differences:
+                a, b = (scan(model, domain, (name, day, cents, subset))[2] for model in models)
+                differences[key] = a != b
+            if differences[key]:
+                return True
+        return False
+
+    first = None
+    for i, record in enumerate(result["records"]):
+        point = record["point"]
+        old, new = (item["state"] for item in record["outcomes"])
+        if breaks_contract(domain, point, old, new, subset_changed):
+            first = i
+            break
+    same(result["first"].get("violation"), first, "first violating order")
+    expected = ("violation" if first is not None else
+                "preserved_on_grid" if job["method"] == "python" else "inconclusive")
+    same(result["decision"], expected, "contract verdict")
+
+
 def check(job, result):
     require("failure" not in result, "unfinished method")
     d = job["domain"]
@@ -138,6 +207,10 @@ def check(job, result):
                 entry = expand(confirmed[index][side], result["guards"][side])
                 check_record(model, job["sources"][side]["graph"], entry, req, set(hits),
                              {d["question"]: STATES[state]})
+    if job["task"] in ("discovery", "shipping"):
+        check_verdict(job, result, models)
+    else:
+        require("decision" not in result and not result["first"], "unexpected discovery claim")
 
 
 if __name__ == "__main__":

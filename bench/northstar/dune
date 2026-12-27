@@ -76,8 +76,37 @@
    (diff challenge_run/controls/summary.json controls.actual))))
 
 (rule
+ (alias python-baseline)
+ (deps baseline_inputs.py python_model.py python_search.py check_python.py
+       grade_python.py test_python.py dispatch_oracle.py check_zen.py zen_cases.py
+       zen_graph.py policy_map.py history_cases.py history_trace.py
+       policies/2025-01/reports.csv fixtures/dispatch.jsonl
+       zen_run/original.json zen_run/director.json zen_run/bypass.json
+       zen_run/original.jsonl zen_run/director.jsonl zen_run/bypass.jsonl
+       history_run/graphs.jsonl history_run/records.jsonl
+       challenge_run/answers.jsonl challenge_run/summary.json
+       challenge_run/discovery/inputs.jsonl challenge_run/review/inputs.jsonl
+       challenge_run/controls/inputs.jsonl challenge_run/controls/answers.jsonl
+       (glob_files challenge_run/discovery/ns-????????????????.jsonl)
+       (glob_files challenge_run/review/ns-????????????????.jsonl)
+       (glob_files challenge_run/controls/ns-????????????????.jsonl)
+       python_run/attempts.jsonl python_run/environment.json python_run/shipping-source.jsonl
+       (glob_files python_run/discovery-*-ns-????????????????.json)
+       (glob_files python_run/shipping-*-shipping-?.json)
+       (glob_files python_run/review-*-ns-????????????????.json)
+       (glob_files python_run/controls-*-ns-????????????????.json)
+       (glob_files python_run/history-python-history-??.json)
+       python_run/dispatch-python-dispatch.json python_run/dispatch-zen-python-dispatch.json)
+ (action
+  (progn
+   (run python3 -ESB test_python.py)
+   (with-stdout-to baseline.actual
+    (run python3 -ESB grade_python.py python_run))
+   (diff python_run/summary.json baseline.actual))))
+
+(rule
  (alias verify)
- (deps (alias policies) (alias zen) (alias history) (alias challenge)
+ (deps (alias policies) (alias zen) (alias history) (alias challenge) (alias python-baseline)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

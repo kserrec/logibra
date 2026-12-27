@@ -171,8 +171,8 @@ def check_review(task, name, version, mask, side, item):
         ref = reference()[1][name][mask][("old", "new")[side]]
     same(STATES[item["state"]], ref["state"], "review state")
     same(item["reverse"], ref["reverse"], "all minimal reversals")
-    for index, key in enumerate(("support", "opposition")):
-        same({k: item[k][index] for k in ("reasons", "add", "withdraw")}, ref[key], key)
+    for key in ("reasons", "add", "withdraw"):
+        same(item[key], [ref[side][key] for side in ("support", "opposition")], key)
 
 
 def grade(job, output, truth):

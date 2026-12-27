@@ -7794,3 +7794,25 @@ The release tag stays on the tested sources. Phase 38 is complete.
   contract verdict. Preserve the run and original measurements. Extend
   that scan and check the saved results offline. Do not retime or
   replace attempts after seeing their labels.
+
+### Step 45.7 receipt review
+
+- After `86c1687`, recomputed the first violating position and verdict
+  independently from checked signs, using all subsets for the rewrite
+  obligation. A separate negative test exposed an ignored third entry
+  in the grader's arrays for reasons, additions and withdrawals. Compare
+  complete arrays. Rechecked the original results. All 62 Northstar
+  tests passed in a fresh build directory with caching disabled.
+- Independent review confirmed these checks and found that an in-memory
+  one-draw replacement could pass as an inconclusive property run.
+  The check allowed 1–64 draws without checking their exact sequence.
+  All 18 saved runs contain 64 draws.
+- The [first draw-only replay](bench/northstar/property-replay-initial.json)
+  matched 13 of 18 recorded sequences. It batched draws in one process
+  and read explicit guards only. In isolated probes the three mismatched
+  development seeds reproduced. Both shipping strategies in the actual
+  trial include 1 cent beside the implicit zero floor. The initial replay
+  omitted it. Freeze this diagnostic before matching the original
+  one-process-per-pair isolation and implicit bounds in the verifier.
+  Require exact draw order and multiplicity. Keep the original candidate
+  results and do not run any policy again for this check.
