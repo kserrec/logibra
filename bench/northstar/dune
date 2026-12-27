@@ -242,9 +242,48 @@
  (action (run python3 -ESB test_reasons.py %{exe:support_driver.exe} %{exe:graph_driver.exe})))
 
 (rule
+ (alias reason-records)
+ (deps (alias reason-controls) reasons.py reason_tables.py reason_graphs.py collect_reasons.py
+       grade_reasons.py test_reason_score.py graph_cases.py graph_receipts.py graph_reference.py
+       collect_graphs.py logibra_bridge.py logibra_records.py baseline_inputs.py check_python.py
+       check_zen.py history_trace.py python_model.py policy_map.py zen_graph.py zen_cases.py
+       fixtures/dispatch.jsonl zen_run/original.json zen_run/director.json zen_run/bypass.json
+       zen_run/original.jsonl zen_run/director.jsonl zen_run/bypass.jsonl
+       challenge_run/answers.jsonl challenge_run/controls/answers.jsonl
+       challenge_run/review/inputs.jsonl challenge_run/controls/inputs.jsonl
+       (glob_files challenge_run/review/ns-????????????????.jsonl)
+       (glob_files challenge_run/controls/ns-????????????????.jsonl)
+       python_run/dispatch-python-dispatch.json python_run/dispatch-zen-python-dispatch.json
+       (glob_files python_run/review-*-ns-????????????????.json)
+       (glob_files python_run/controls-*-ns-????????????????.json)
+       logibra_run/dispatch-logibra-dispatch.jsonl
+       (glob_files logibra_run/review-logibra-ns-????????????????.jsonl)
+       (glob_files logibra_run/controls-logibra-ns-????????????????.jsonl)
+       graph-inputs.jsonl graph_run/attempts.jsonl graph_run/summary.json
+       alternatives_run/attempts.jsonl alternatives_run/summary.json
+       (glob_files graph_run/logibra-*.json)
+       (glob_files graph_run/python-*.json)
+       (glob_files alternatives_run/sqlite-*.json)
+       (glob_files alternatives_run/logic-*.json)
+       reason_run/environment.json reason_run/records.jsonl)
+ (action
+  (progn
+   (run python3 -ESB test_reason_score.py)
+   (with-stdout-to readings.actual
+    (run python3 -ESB collect_reasons.py))
+   (diff reason_run/records.jsonl readings.actual)
+   (with-stdout-to reasons.actual
+    (run python3 -ESB grade_reasons.py reason_run))
+   (diff reason_run/summary.json reasons.actual))))
+
+(alias
+ (name reasons)
+ (deps (alias reason-records) (alias zen) (alias challenge) (alias python-baseline)
+       (alias logibra) (alias alternatives)))
+
+(rule
  (alias verify)
- (deps (alias policies) (alias zen) (alias history) (alias challenge) (alias python-baseline)
-       (alias logibra) (alias symbolic) (alias alternatives)
+ (deps (alias policies) (alias history) (alias symbolic) (alias reasons)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

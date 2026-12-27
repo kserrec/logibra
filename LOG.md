@@ -8112,3 +8112,34 @@ The release tag stays on the tested sources. Phase 38 is complete.
   duplicate occurrences, invalid references, blocked requirements,
   late alternatives, shared conjuncts, context alone, a cycle and
   work exhaustion. Freeze before processing the recorded population.
+
+### Step 45.12
+
+- Ran `python3 -ESB collect_reasons.py reason_run` in `bench/northstar`
+  with `cd9cc9d` and sealed the [2,211 readings](bench/northstar/reason_run/records.jsonl)
+  and [measurements](bench/northstar/reason_run/environment.json) in
+  `4cb3295` before grading. The extraction timers summed to 3.545 s.
+  These are additional offline costs. Kept every prior outcome intact.
+- [Results](bench/northstar/reasons.md) and [scores](bench/northstar/reason_run/summary.json).
+  One proof per present sign recovered 1,296 of 1,744 dispatch reasons.
+  Following all final native roots via their cited IDs recovered 1,704.
+  All applications together recovered 1,744 from each policy method.
+  The indexed row rename preserved all 512 results. With 35 graphs,
+  Python, SQLite and SWI-Prolog recovered all 1,045 reasons each.
+  Logibra recovered all 541 available across its 27 completions. Eight
+  work refusals remain unscored for reasons. Citations alone missed
+  171 on those 27, including downstream duplicates of both signs.
+- All 528 development reasons and 352 control reasons were available
+  through the shared calculation. Native citations alone hid eight of
+  the 24 development changes to reasons with the same signed state.
+  For replenishment order 21 the mandate no longer cleared 5,000 cents.
+  The cited delegation still did. Keep all grounded instances for review.
+  No demonstrated gain in recovery over the other completed records.
+- A separate recursive walk of the policy IDs reproduced the cited
+  sets. Every full policy family matched the previous indexed outputs.
+  Direct traversal per start agreed on all available graph reasons.
+  `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed in a fresh directory with caching disabled. All 121 tests
+  passed, including 12 new controls. The readings and scores reproduced
+  byte for byte. Updated the code graph. No core or dependency change.
+  Step 45.13 is next.

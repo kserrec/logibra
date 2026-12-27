@@ -6,11 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.12 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Compare a single proof, every applicable rule instance and all minimal
-sets of reports sufficient for each sign. The [graph trials](bench/northstar/alternatives.md)
-checked immediate grounds. The next question is which alternatives
-survive reconstruction.
+**Next up is Step 45.13 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Verify which permitted report changes eliminate a sign, establish
+a sign or reverse the action. Check every inclusion-minimal alternative
+against the [dispatch subsets](bench/northstar/dispatch.md).
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2440,7 +2439,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.11. Four graph methods compared. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.12. Alternative reasons checked. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2736,7 +2735,13 @@ Check agreement on both signs before comparing cost. Distinguish
 reachability from a complete account of alternative causes. Record
 any tool or feature that cannot participate and why.
 
-**45.12 · Recover alternative reasons.** For each sign compare one
+**45.12 · Recover alternative reasons. ✅ COMPLETE (local).**
+[Registration](bench/northstar/reasons-protocol.md), [results](bench/northstar/reasons.md)
+and [checks](LOG.md#step-4512). The cited parents of all final Logibra
+proofs missed 40 of 1,744 public dispatch reasons. Shared reconstruction
+from all applicable instances recovered every expected reason from
+each completed record. Retain the eight prior graph refusals.
+For each sign compare one
 proof, all applicable rule instances and all inclusion-minimal sets of
 observations sufficient for that sign. No proper subset of such a set
 suffices. The [support record](docs/support.md#rules-in-support-mode)
