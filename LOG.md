@@ -8409,3 +8409,11 @@ The release tag stays on the tested sources. Phase 38 is complete.
   first freeze and local binaries. Six pairs and 72 stage attempts
   per set, 75 files each. Retain all 144 stages. Both initial review
   sets precede reference execution and scoring. No retries.
+
+### Step 45.16 reference recordings
+
+- After `6049da3` ran `collect_reserved.py reference`. All 97
+  fingerprints distinct including the 21 earlier pairs. Both sets
+  retained 36,864 discovery and 768 review executions each. All
+  76 reference batches finished. Checked file lengths and hashes.
+  Seal these original graph results before checking the predicates.
