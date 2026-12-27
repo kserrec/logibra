@@ -287,8 +287,36 @@
  (action (run python3 -ESB test_edits.py)))
 
 (rule
+ (alias edit-records)
+ (deps (alias edit-controls) collect_edits.py edits.py check_edits.py grade_edits.py
+       test_edit_score.py baseline_inputs.py check_python.py check_zen.py history_trace.py
+       logibra_records.py python_model.py python_search.py policy_map.py zen_graph.py zen_cases.py
+       fixtures/dispatch.jsonl zen_run/original.json zen_run/director.json zen_run/bypass.json
+       challenge_run/answers.jsonl challenge_run/controls/answers.jsonl
+       challenge_run/review/inputs.jsonl challenge_run/controls/inputs.jsonl
+       python_run/dispatch-python-dispatch.json python_run/dispatch-zen-python-dispatch.json
+       (glob_files python_run/review-*-ns-????????????????.json)
+       (glob_files python_run/controls-*-ns-????????????????.json)
+       logibra_run/dispatch-logibra-dispatch.jsonl
+       (glob_files logibra_run/review-logibra-ns-????????????????.jsonl)
+       (glob_files logibra_run/controls-logibra-ns-????????????????.jsonl)
+       reason_run/records.jsonl edit_run/environment.json edit_run/attempts.jsonl
+       edit_run/original.jsonl edit_run/director.jsonl edit_run/bypass.jsonl
+       (glob_files edit_run/ns-????????????????-???.jsonl))
+ (action
+  (progn
+   (run python3 -ESB test_edit_score.py)
+   (with-stdout-to edits.actual
+    (run python3 -ESB grade_edits.py edit_run))
+   (diff edit_run/summary.json edits.actual))))
+
+(alias
+ (name edits)
+ (deps (alias edit-records) (alias reasons)))
+
+(rule
  (alias verify)
- (deps (alias policies) (alias history) (alias symbolic) (alias reasons)
+ (deps (alias policies) (alias history) (alias symbolic) (alias edits)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

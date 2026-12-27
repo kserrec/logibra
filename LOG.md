@@ -8181,3 +8181,34 @@ The release tag stays on the tested sources. Phase 38 is complete.
   peak resident memory. No retries or limit changes.
 - Checked assignment digests, file sizes and record counts. Seal the
   2,176 requests and responses and 2,176 searches before grading.
+
+### Step 45.13
+
+- [Results](bench/northstar/edits.md) and [scores](bench/northstar/edit_run/summary.json).
+  [Checked](bench/northstar/check_edits.py) each source request,
+  intermediate hit list and signed output. Verified admissibility,
+  effect, all proper subsets and coverage of every successful
+  destination. All 806,912 candidates and 2,410,776 subset comparisons
+  were within budget. All five lists agreed with the independent
+  answers and the saved Python, ZEN with Python and Logibra reviews.
+  Those reviews shared their earlier Python edit search.
+- Reversal required mixed edits on 1,044 public inputs, 66 development
+  inputs and 45 activation controls. The fixed sixth report prevented
+  any reversal on 192 development and 128 control inputs. A separate
+  enumeration by combinations of report IDs reproduced every list
+  and checked both explanations for these counts.
+- Blocking every cited proof would still leave support on 48 of 592
+  proposed public withdrawals across 40 inputs. For development the
+  corresponding count was 24 of 256, for controls 12 of 176. Using all
+  grounded applications recovered the exact withdrawals in every case.
+  These proposals simulate reviewer choices. No held-out comparison
+  or independently authorized business request was tested.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed 133 tests in a fresh build directory with caching disabled.
+  Added an explicit expected collector revision for fresh reproductions
+  and a rejection test, keeping the archived default pinned. The
+  `@bench/northstar/edit-records` target passed all 13 new controls.
+  Rechecked `@bench/northstar/verify` in the same isolated build,
+  now 134 tests in total. The summary reproduced byte for byte.
+  Updated the code graph. No core or dependency changes. Step 45.14
+  is next.

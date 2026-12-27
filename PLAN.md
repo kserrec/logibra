@@ -6,10 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.13 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Verify which permitted report changes eliminate a sign, establish
-a sign or reverse the action. Check every inclusion-minimal alternative
-against the [dispatch subsets](bench/northstar/dispatch.md).
+**Next up is Step 45.14 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Check saved claims against a separately supplied business request.
+Challenge source identity, bindings, applicable rules and completeness,
+including alternatives that leave one cited proof intact.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2439,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.12. Alternative reasons checked. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.13. Minimal edits checked. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2754,8 +2754,16 @@ argument cannot supply a missing starting fact. Show source locations
 for a dispute, an absence, an unintended change and a change to reasons
 alone. Identify unmet conditions on each blocked route.
 
-**45.13 · Verify what would change the decision.** Find minimal
-withdrawals eliminating a sign and additions supplying a missing one.
+**45.13 · Verify what would change the decision. ✅ COMPLETE (local).**
+[Registration](bench/northstar/edits-protocol.md), [results](bench/northstar/edits.md)
+and [checks](LOG.md#step-4513). Fresh ZEN execution confirmed every
+minimal edit list on all 2,176 versioned inputs for all three workflows.
+In 1,044 public inputs, reversal required both adding and withdrawing
+reports. In 192 development inputs the fixed objection prevented any
+reversal. Following cited proofs alone could leave support intact.
+
+Find minimal withdrawals eliminating a sign and additions supplying
+a missing one.
 Separately find minimal permitted edits reversing the action. Getting
 from opposition alone to dispatch can require both adding support and
 removing opposition. Only change editable source observations. A
