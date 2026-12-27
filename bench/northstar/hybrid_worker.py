@@ -53,7 +53,7 @@ def execute_zen(job, side, stream):
 
 def produce(job, side, stage, directory, stream, exe):
     tick = monotonic_ns()
-    indexed, extra = stage.endswith("index"), stage == "extra"
+    indexed, extra = stage.endswith("index") or stage == "python", stage == "extra"
     component = dict(job, method="python" if indexed else "logibra")
     assignment = digest(component)
     d = job["domain"]
@@ -75,7 +75,7 @@ def produce(job, side, stage, directory, stream, exe):
     ready = monotonic_ns()
     write(stream, **header)
     evidence = Archive()
-    stored = None if extra or shadow else traces(directory, model.version)[0]
+    stored = None if extra or shadow or stage in ("python", "logibra") else traces(directory, model.version)[0]
     extracted = monotonic_ns()
     claims = []
     with nullcontext() if indexed else driver(exe) as call:

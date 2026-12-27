@@ -49,7 +49,7 @@ def scan_plan(source, flags, dated):
     return Source(source["version"], frozenset(roster), tuple(stages), date(2026, 1, 1) if dated else None)
 
 
-def check_points(job, records):
+def check_points(job, records, schedules=None):
     d, task, method = job["domain"], job["task"], job["method"]
     points = [r["point"] for r in records]
     if task == "history":
@@ -69,7 +69,8 @@ def check_points(job, records):
         require(1 <= len(points) <= 64, "property sample size")
         # Validate order and repetitions against the separately replayed
         # schedule. Neither shortened nor substituted samples are valid.
-        schedules = decode(Path(__file__).with_name("property-draws.json").read_bytes())
+        if schedules is None:
+            schedules = decode(Path(__file__).with_name("property-draws.json").read_bytes())
         draws = [p[1:] for p in points]
         same(dict(count=len(draws), seed=job["seed"],
                   digest=sha256(encode(draws).encode()).hexdigest()),
@@ -186,7 +187,7 @@ def check_verdict(job, result, models):
     same(result["decision"], expected, "contract verdict")
 
 
-def check(job, result):
+def check(job, result, schedules=None):
     require("failure" not in result, "unfinished method")
     d = job["domain"]
     same(result["assignment"], sha256(encode(job).encode()).hexdigest(), "assignment")
@@ -196,7 +197,7 @@ def check(job, result):
     models = [scan_plan(s, d["flags"] + d["fixed"], job["task"] != "dispatch") for s in job["sources"]]
     same(result["versions"], [m.version for m in models], "source versions")
     records = result["records"]
-    check_points(job, records)
+    check_points(job, records, schedules)
     indices = sorted(set(result["first"].values()))
     require(all(type(i) is int and 0 <= i < len(records) for i in indices), "witness index")
     same([r["index"] for r in result["replays"]], indices, "missing or duplicated confirmation")
@@ -221,4 +222,5 @@ def check(job, result):
 
 
 if __name__ == "__main__":
-    check(decode(sys.stdin.buffer.read()), decode(Path(sys.argv[1]).read_bytes()))
+    draws = decode(Path(sys.argv[2]).read_bytes()) if len(sys.argv) == 3 else None
+    check(decode(sys.stdin.buffer.read()), decode(Path(sys.argv[1]).read_bytes()), draws)

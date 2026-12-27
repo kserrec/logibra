@@ -63,12 +63,12 @@ def arm(job, side, stage, directory, support, replay, prior):
     filename = path(directory, version_id, stage)
     cmd = [sys.executable, "-EB", ROOT / "hybrid_worker.py", stage, filename, support]
     produced = run_child(cmd, data, deadline)
-    native = stage in ("replace", "extra", "drop-replace")
+    native = stage in ("replace", "extra", "drop-replace", "logibra")
     info.update(input_bytes=len(data), input_sha256=sha256(data).hexdigest(),
                 producer=produced, children=count_children(produced),
                 artifact_bytes=filename.stat().st_size if produced["elapsed_ns"] and filename.exists() else 0)
     status = produced["status"]
-    if status == "complete" and stage in ("index", "replace", "extra"):
+    if status == "complete" and stage in ("index", "replace", "extra", "python", "logibra"):
         cmd = [sys.executable, "-ESB", ROOT / "hybrid_check.py", stage, directory, replay]
         check = run_child(cmd, data, deadline)
         info["children"] += count_children(check)

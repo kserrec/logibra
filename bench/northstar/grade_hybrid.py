@@ -142,9 +142,10 @@ def worker_count(child, native, charged):
     return 1 + int(nested > 0)
 
 
-def accounting(entry, done):
+def accounting(entry, done, *, prior_stages=None):
     stage, version = entry["stage"], entry["version"]
-    previous = [done[version, k] for k in prerequisites(stage)]
+    previous = ([done[version, k] for k in prerequisites(stage)]
+                if prior_stages is None else prior_stages)
     if any(p["status"] != "complete" for p in previous):
         same(entry, dict(stage=stage, version=version, children=0, status="unattempted"),
              "missing prerequisite")
@@ -154,12 +155,12 @@ def accounting(entry, done):
     same(entry["charged_ns"], entry["elapsed_ns"] + sum(p["elapsed_ns"] for p in previous),
          "shared cost")
     charged, producer = entry["charged_ns"], entry["producer"]
-    native = stage in ("replace", "extra", "drop-replace")
+    native = stage in ("replace", "extra", "drop-replace", "logibra")
     children = worker_count(producer, native, charged)
     elapsed, status = producer["elapsed_ns"], producer["status"]
     if elapsed == 0:
         same(entry["artifact_bytes"], 0, "unlaunched artifact")
-    checking = status == "complete" and stage in FINAL.values()
+    checking = status == "complete" and stage in (*FINAL.values(), "python", "logibra")
     same("check" in entry, checking, "checker launch")
     if checking:
         check = entry["check"]

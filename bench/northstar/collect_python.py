@@ -15,7 +15,7 @@ from baseline_inputs import DESIGN, ROOT, TASKS, assignments, shipping
 from zen_graph import decode, encode
 
 
-def attempt(job, target, budget):
+def attempt(job, target, budget, draws=None):
     timer = monotonic_ns()
     raw = encode(job).encode()
     record = dict(task=job["task"], method=job["method"], id=job["domain"]["id"],
@@ -31,7 +31,8 @@ def attempt(job, target, budget):
             start = monotonic_ns()
             record["children"] += 1
             try:
-                child = subprocess.run([sys.executable, "-EB", str(ROOT / script), str(output)],
+                extra = [draws] if step == "check" and draws is not None else []
+                child = subprocess.run([sys.executable, "-EB", str(ROOT / script), str(output), *extra],
                                        cwd=cwd, input=raw, capture_output=True,
                                        timeout=max(0, (deadline - start) / 1e9))
             except subprocess.TimeoutExpired:

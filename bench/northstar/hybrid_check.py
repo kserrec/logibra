@@ -49,7 +49,8 @@ def manifest(review):
 
 
 def verify_batch(job, side, stage, directory, exe):
-    indexed = stage == "index"
+    indexed = stage in ("index", "python")
+    direct = stage in ("python", "logibra")
     review = original(job, side, indexed)
     version = review.version
     header, records = archive(directory, version, stage)
@@ -62,7 +63,7 @@ def verify_batch(job, side, stage, directory, exe):
         baseline, checked = archive(directory, version, "index")
         same(baseline["assignment"], digest(dict(job, method="python")), "prior baseline")
         same(len(checked), len(records), "baseline length")
-    else:
+    elif not direct:
         stored, guards = traces(directory, version)
         same(len(stored), len(records), "trace length")
         model = model_for(review)
@@ -80,7 +81,8 @@ def verify_batch(job, side, stage, directory, exe):
                 same(item["claim"], {k: old["claim"][k] for k in ("rows", "state")}, "extra derivation")
                 work = 0
             else:
-                trace_check(review, model, req, expand(stored[mask], guards))
+                if not direct:
+                    trace_check(review, model, req, expand(stored[mask], guards))
                 work = review.check(item, point)
             verified = monotonic_ns()
             result = dict(mask=mask, common_ns=verified-start, comparisons=work)

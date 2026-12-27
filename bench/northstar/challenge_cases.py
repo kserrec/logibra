@@ -194,6 +194,11 @@ def model(version, reports, rows):
 
 
 def generate(task, split="development"):
+    return regenerate(task, split, PUBLIC if split == "development" else first_freeze())
+
+
+def regenerate(task, split, revision):
+    """Reproduce a sealed selection offline, including in a sandbox without Git."""
     controls = task == "controls"
     if controls:
         if split != "development":
@@ -201,7 +206,8 @@ def generate(task, split="development"):
         task = "review"
     if task not in ("discovery", "review") or split not in SCHEDULES:
         raise ValueError("unknown task or split")
-    revision = PUBLIC if split == "development" else first_freeze()
+    if split == "development":
+        revision = PUBLIC
     pairs = []
     for family in (DISCOVERY if task == "discovery" else REVIEW):
         base = snapshots()[5 if family == "prerequisite" else 4]
@@ -261,9 +267,9 @@ def generate(task, split="development"):
         for earlier in ("development", "heldout"):
             if earlier == split:
                 break
-            prior.extend(generate(task, earlier))
+            prior.extend(regenerate(task, earlier, revision))
     if task == "review":
-        prior.extend(generate("discovery", split))
+        prior.extend(regenerate("discovery", split, revision))
         if controls:
             prior.extend(generate("review"))
         elif split != "development":

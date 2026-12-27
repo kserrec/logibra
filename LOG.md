@@ -8374,3 +8374,23 @@ The release tag stays on the tested sources. Phase 38 is complete.
   local benchmark environment. No new dependency. Preserve the two
   discovery sets before generating reviews, and both review sets
   before reference collection. Rehearse on disclosed pairs first.
+
+### Step 45.16 rehearsal
+
+- Extended the existing workers to accept independently reproduced
+  draw schedules and run both direct reviewers without ZEN traces.
+  Existing defaults and stored results remain intact. Use the first
+  freeze for live selection and replay its saved revision offline.
+  Both versions share a deadline. Keep raw costs of prerequisites
+  separate to avoid double charging. Record even stopped prefixes.
+- Ran `collect_reserved.py rehearse` and `grade_reserved.py` on
+  the first development discovery and review pairs. All five reviewers
+  completed 64/64. Python and Z3 checked the compliant contract.
+  Both samples abstained. Logibra timed out during checking after
+  103/1,152 replays, with no preservation credit. Independently
+  reconstructed all four other methods on 16 development searches,
+  plus the native rewrite breach with both witness orders replayed.
+- The earlier cumulative `@bench/northstar/verify` passed all 165
+  tests in a fresh copy sandbox with caching disabled. All eight new
+  `@bench/northstar/reserved-controls` tests passed. Regraded both
+  rehearsal tasks. No final selection or maintenance case generated.
