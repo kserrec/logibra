@@ -8543,3 +8543,10 @@ The release tag stays on the tested sources. Phase 38 is complete.
   supports, five permissions gained, 36 cases with changed reasons
   alone relative to the signs, and no lost permissions. Retain the
   pinned reviewers, 45.16 collection routine and deadlines.
+
+### Step 45.18 recordings
+
+- Collected the common amendment once at `c4ecf0c`. Recorded all ten
+  assignments, 120 review stages, the historical replay and binding
+  challenges and ten independent source runs. Retain the raw files
+  before reading or scoring outcomes.
