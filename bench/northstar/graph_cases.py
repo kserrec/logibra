@@ -35,8 +35,7 @@ def cases():
                   key=lambda case: case["order"])
 
 
-def assignments():
-    methods = ("python", "logibra")
+def assignments(methods=("python", "logibra")):
     for i, case in enumerate(cases()):
         for method in methods[::-1] if i % 2 else methods:
             yield method, case["graph"]

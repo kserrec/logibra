@@ -33,8 +33,12 @@ def run(graph, method, stage, path, exe):
         elif reading:
             receipt = timed("inspect", decode, wire)
         else:
-            outgoing = timed("prepare", index, graph)
-            receipt = timed("answer", propagate, graph, outgoing)
+            if method == "python":
+                outgoing = timed("prepare", index, graph)
+                receipt = timed("answer", propagate, graph, outgoing)
+            else:
+                from graph_alternatives import produce
+                receipt = produce(method, graph, exe, timed, info)
             wire = timed("export", lambda: encode(dict(receipt, request=digest(graph))).encode())
         if reading:
             timed("verify", check, graph, receipt)

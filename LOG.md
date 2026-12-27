@@ -8039,3 +8039,20 @@ The release tag stays on the tested sources. Phase 38 is complete.
   the archive checksum and unpacked it in a temporary directory. The
   executable needs the unpacked library directory on the loader path.
   Confirmed version 9.0.4 and the trace library there. No system install.
+
+### Step 45.11 adapters
+
+- Added a [recursive SQL query and shared conversion](bench/northstar/graph_alternatives.py)
+  and a [tabled predicate](bench/northstar/delegation.pl). Reused the
+  cold process harness, graph order, certificate checker and matrix
+  calculation. Keep each engine's returned rows in the raw log.
+- The unpacked core lacks the library-wide autoload index. An initial
+  synthetic run could not resolve `maplist/2`. Loading `library(apply)`
+  explicitly demonstrated the expected five facts and six applications.
+  Added the explicit import. Both the traced query and ordinary worker
+  succeeded on that control.
+- Five tests passed with both engines, including empty and opposed
+  cycles, a duplicate report and deliberately incorrect relations.
+  `opam exec -- dune build @bench/northstar/alternative-controls @bench/northstar/graphs --sandbox=copy --force`
+  passed all 19 offline controls and reproduced the previous graph
+  summary. Freeze these adapters before collection.

@@ -210,6 +210,13 @@
    (diff graph_run/summary.json graphs.actual))))
 
 (rule
+ (alias alternative-controls)
+ (deps graph_cases.py graph_methods.py graph_receipts.py graph_worker.py graph_reference.py
+       graph_alternatives.py collect_graphs.py test_alternatives.py
+       logibra_bridge.py baseline_inputs.py python_model.py policy_map.py zen_graph.py)
+ (action (run python3 -ESB test_alternatives.py)))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias zen) (alias history) (alias challenge) (alias python-baseline)
        (alias logibra) (alias symbolic) (alias graphs)
