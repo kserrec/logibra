@@ -8143,3 +8143,15 @@ The release tag stays on the tested sources. Phase 38 is complete.
   passed, including 12 new controls. The readings and scores reproduced
   byte for byte. Updated the code graph. No core or dependency change.
   Step 45.13 is next.
+
+### Step 45.13 registration
+
+- [Registered the edit check](bench/northstar/edits-protocol.md) before
+  new execution. Keep the three public versions, three development
+  pairs and two activation controls separate. Re-execute all 2,176
+  distinct versioned inputs in ZEN and compare every permitted minimal
+  change with the earlier references and saved reviews.
+- Also check what happens if a reviewer tries to eliminate a sign
+  by blocking only the paths cited in the native evidence. Preserve
+  the distinction between changing one sign and reversing permission.
+  No new release behavior, reserved inputs or comparative timing.
