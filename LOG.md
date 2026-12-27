@@ -7845,3 +7845,11 @@ The release tag stays on the tested sources. Phase 38 is complete.
   All 63 tests passed. Rechecked the original artifacts from `86c1687`.
   The original timing excludes subsequent checker improvements. No
   kernel changes, final cases or Logibra results. Step 45.8 is next.
+
+### Step 45.8 registration
+
+- Registered [direct Logibra evaluation](bench/northstar/logibra-protocol.md)
+  before candidate runs. Checked the public named support, evidence
+  and replay operations and the exact 45.7 search. The compiler sources
+  and Dune project match `631163e`. The 35 public and development
+  batches use the original limits. No hybrid or reserved inputs.
