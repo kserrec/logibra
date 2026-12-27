@@ -1,4 +1,5 @@
-; Offline reference answers and authored policy checks. No candidate engines.
+; Offline reference answers, authored policies and recorded ZEN traces.
+; No engine or third-party Python packages required.
 (rule
  (alias policies)
  (deps policy_map.py test_policy_map.py
@@ -15,8 +16,26 @@
    (run python3 -ESB test_policy_map.py))))
 
 (rule
+ (alias zen)
+ (deps check_zen.py test_zen.py zen_cases.py zen_graph.py policy_map.py
+       fixtures/dispatch.jsonl fixtures/order_1042.json fixtures/order_1042_expected.json
+       policies/2025-01/reports.csv policies/2025-01/sales.csv
+       policies/2025-01/finance.csv policies/2025-01/shipping.csv
+       policies/2025-01/procurement.csv policies/2025-01/compliance.csv
+       policies/2025-01/management.csv
+       zen_run/environment.json zen_run/2025-01.json zen_run/2025-01.jsonl
+       zen_run/original.json zen_run/original.jsonl zen_run/director.json
+       zen_run/director.jsonl zen_run/bypass.json zen_run/bypass.jsonl)
+ (action
+  (progn
+   (run python3 -ESB test_zen.py)
+   (with-stdout-to zen.actual
+    (run python3 -ESB check_zen.py zen_run))
+   (diff zen_run/summary.json zen.actual))))
+
+(rule
  (alias verify)
- (deps (alias policies) dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
+ (deps (alias policies) (alias zen) dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn
    (with-stdout-to dispatch.actual

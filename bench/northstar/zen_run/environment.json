@@ -1,0 +1,1 @@
+{"address_bytes":805306368,"children":0,"cpu":"Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz","deadline_seconds":12,"load":[1.27099609375,1.48193359375,1.611328125],"peak_kib":30220,"python":"3.12.3","system":"Linux-6.17.0-35-generic-x86_64-with-glibc2.39","trace":true,"zen":"2.1.8"}

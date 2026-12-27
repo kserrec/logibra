@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798349112.109936,
-    "seen": 1798349154.9587858,
-    "ast_hash": "62191bffd6484252c43c4a0e7f310471",
+    "mtime": 1798350412.901212,
+    "seen": 1798350462.1745708,
+    "ast_hash": "25db6043c48ef386da142bede033ebbb",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798349075.4625301,
-    "seen": 1798349154.958858,
-    "ast_hash": "70d9fdf4c1984422c2868febeb94972f",
+    "mtime": 1798350412.8232093,
+    "seen": 1798350462.1746433,
+    "ast_hash": "4b7decb6381879946df6e4a94444db3e",
     "semantic_hash": ""
   },
   "README.md": {
@@ -5788,6 +5788,84 @@
     "mtime": 1798349075.3972197,
     "seen": 1798349154.960456,
     "ast_hash": "2f700a2e1a8ead72505643322f28ee69",
+    "semantic_hash": ""
+  },
+  "bench/northstar/check_zen.py": {
+    "mtime": 1798350253.6309667,
+    "seen": 1798350462.116117,
+    "ast_hash": "7ce5793d1e692177cbb60b3c6b345877",
+    "semantic_hash": ""
+  },
+  "bench/northstar/collect_zen.py": {
+    "mtime": 1798350116.3360422,
+    "seen": 1798350462.1161206,
+    "ast_hash": "394665d1933fe9fc382a0fb30b4a2414",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_zen.py": {
+    "mtime": 1798350300.9552972,
+    "seen": 1798350462.1167073,
+    "ast_hash": "adc2355b1bb0acd183229465533bbad5",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen_cases.py": {
+    "mtime": 1798350019.7737188,
+    "seen": 1798350462.116711,
+    "ast_hash": "db51eb08f1e591e97741e46a8ab3093f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen_graph.py": {
+    "mtime": 1798350253.5689642,
+    "seen": 1798350462.1167142,
+    "ast_hash": "63398a9aeacce767d99bc986178df8e0",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen_run/2025-01.json": {
+    "mtime": 1798350131.5324798,
+    "seen": 1798350462.116717,
+    "ast_hash": "79ca94dfad0d80328ffe33b371ab1824",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen_run/bypass.json": {
+    "mtime": 1798350131.1036386,
+    "seen": 1798350462.1167202,
+    "ast_hash": "7ec5628baff05891da2a79e8fdfd75d0",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen_run/director.json": {
+    "mtime": 1798350130.6988118,
+    "seen": 1798350462.1167226,
+    "ast_hash": "68e15504a020b2bf694749abed951c75",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen_run/environment.json": {
+    "mtime": 1798350131.9593682,
+    "seen": 1798350462.1167247,
+    "ast_hash": "927f4e0b6850eaadf434c13e18e34860",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen_run/original.json": {
+    "mtime": 1798350130.298559,
+    "seen": 1798350462.1167274,
+    "ast_hash": "b4e1de2348fa4637b803e731d7ecd825",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen_run/summary.json": {
+    "mtime": 1798350306.634154,
+    "seen": 1798350462.11673,
+    "ast_hash": "6395808bcd277ef2c3abcf18b2004c9e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen-controls.md": {
+    "mtime": 1798349988.4573917,
+    "seen": 1798350462.1764703,
+    "ast_hash": "c13c00469ee9d85d2478a9976b39d549",
+    "semantic_hash": ""
+  },
+  "bench/northstar/zen.md": {
+    "mtime": 1798350412.7571378,
+    "seen": 1798350462.1764736,
+    "ast_hash": "cd1e83fb6c5b28e14d166f12764c30cb",
     "semantic_hash": ""
   }
 }

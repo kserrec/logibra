@@ -6,10 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.4 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Execute the [January policies](bench/northstar/policies/2025-01/README.md)
-in GoRules ZEN. Check the traces against the hand calculation and
-[dispatch reference](bench/northstar/dispatch.md) under the
+**Next up is Step 45.5 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Build the twelve-month revision history from the [January policies](bench/northstar/policies/2025-01/README.md).
+The [ZEN source checks](bench/northstar/zen.md) are complete.
+Record the intended changes before introducing faults under the
 [registered protocol](bench/northstar/protocol.md).
 
 **Phase 7 is complete through Step 7F.9.**
@@ -2440,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.3. No competitors scored.** Use the reviewed compiler at
+**Complete through Step 45.4. No competitors scored.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2609,7 +2609,9 @@ generated scale fixtures. Map each requirement to source rows.
 Trace one order across owners by hand and check the
 dependency map for missing inputs, cycles and unreachable rules.
 
-**45.4 · Execute the original policies.** Use GoRules ZEN and a
+**45.4 · Execute the original policies. ✅ COMPLETE (local).**
+[Source execution](bench/northstar/zen.md), [recorded counts](bench/northstar/zen_run/summary.json)
+and [checks](LOG.md#step-454). Use GoRules ZEN and a
 documented subset of its decision graphs as the source of execution
 for the departmental tables. Start with the [collect-table
 subset](bench/compare/policy_protocol.md). Document and test each

@@ -7649,3 +7649,25 @@ The release tag stays on the tested sources. Phase 38 is complete.
   that the pinned ZEN wheel can combine earlier hit lists and accept
   two comparisons on one numeric field. No Northstar graph executed
   before this registration. No change to the Phase 45 scoring protocol.
+
+### Step 45.4
+
+- After `0d23f29`, ran the four [ZEN graphs](bench/northstar/zen.md)
+  against 1,598 registered requests using the pinned optional
+  `zen-engine==2.1.8` in an isolated Python 3.12.3 environment.
+  The wheel was absent from the local cache. Installed it in a
+  temporary directory. No project dependencies changed.
+- `collect_zen.py` ran once under `timeout -k 1s 12s` and
+  `prlimit --as=805306368`. All requests finished. Saved the exact
+  graph documents, requests, native traces and [environment](bench/northstar/zen_run/environment.json).
+  Peak resident memory was 30,220 KiB. These are source checks only.
+- All [4,457 hits](bench/northstar/zen_run/summary.json) agreed with
+  the predeclared cases. Checked credit and dispatch on every public
+  mask. The 62 January orders covered all 100 rows, the hand trace,
+  lifting the hold and both sides of the amount and date cutoffs.
+  January remains a sample. No competitive or timing verdict.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed in a fresh build directory with caching disabled. All 27 tests
+  passed, including eight new controls for graph, request and trace
+  integrity. Recounted every hit from the final native outputs.
+  Next is Step 45.5, the monthly revision history.
