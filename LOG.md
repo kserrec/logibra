@@ -8028,3 +8028,14 @@ The release tag stays on the tested sources. Phase 38 is complete.
   The graph inputs and summary reproduced byte for byte. Checked the
   report links, refreshed the code graph and kept previous observations
   intact. No new packages. Step 45.11 is next.
+
+### Step 45.11 registration
+
+- Registered [recursive SQLite and SWI-Prolog](bench/northstar/alternatives-protocol.md)
+  against the frozen Step 45.10 inputs, signed predictions and evidence
+  checks. Keep diagnostic tracing off the measured path.
+- CPython 3.12.3 supplies SQLite 3.45.1. Neither Prolog nor Soufflé was
+  on the search path. Verified the Ubuntu SWI-Prolog core package against
+  the archive checksum and unpacked it in a temporary directory. The
+  executable needs the unpacked library directory on the loader path.
+  Confirmed version 9.0.4 and the trace library there. No system install.
