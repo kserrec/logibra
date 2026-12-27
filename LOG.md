@@ -7995,3 +7995,36 @@ The release tag stays on the tested sources. Phase 38 is complete.
   opposition alone, missing applications, changed signs, bindings and
   requests, a short work limit and cold subprocess checks. Freeze before
   measuring the registered assignments.
+
+### Step 45.10
+
+- Ran [delegation](bench/northstar/graphs.md) once with the adapters
+  at `c793597`. Committed the [70 attempts](bench/northstar/graph_run/attempts.jsonl),
+  environment and 62 receipts in `52a70a8` before grading. All
+  [registered predictions](bench/northstar/graph-protocol.md) matched
+  the separate finite closure. No change to the compiler or limits.
+- [Grading](bench/northstar/graph_run/summary.json) checked both signs
+  for 15,729 pairs and 799 immediate delegations in Python. Logibra
+  matched 2,443 pairs and 221 delegations across 27 graphs. It reached
+  the work limit during selection on depth, branching, shared paths and
+  started rings at sizes 16 and 32. No answer for those eight. All five
+  rings without a starting fact produced neither sign in both methods.
+- On the matched 27, cold elapsed time was 4.893 s for Python and
+  5.555 s for Logibra. The receipts used 13,658 and 1,418,699 bytes
+  respectively. Keep Python for this finite workload. The native
+  artifact includes more proof detail. No test here of minimal report
+  sets, steady-state throughput or ZEN policies.
+- A changed stop label caused a missing-field exception in the draft
+  grader. Validate the stop stage first. Independent review confirmed
+  all 70 real outcomes and found that changing both labels together
+  could mask a native work refusal. Reproduced on copies. Derive stops
+  from the driver diagnostic, phase timings and work, host exceptions
+  or child exits. Added controls for substitutions, internal errors,
+  process exits and deadlines. A fresh review rejected all 902 paired
+  relabelings tested and confirmed the eight original refusals.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed after the final controls in a fresh build directory with caching
+  disabled. All 100 offline tests passed, including 14 new controls.
+  The graph inputs and summary reproduced byte for byte. Checked the
+  report links, refreshed the code graph and kept previous observations
+  intact. No new packages. Step 45.11 is next.

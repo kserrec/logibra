@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798357463.9952984,
-    "seen": 1798357466.489438,
-    "ast_hash": "0451b5beaa56b14a3e0738a938e6709a",
+    "mtime": 1798358496.2095757,
+    "seen": 1798358507.1009085,
+    "ast_hash": "e0e7700215f9e04b8ebdd5343741d0d6",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798357262.8413694,
-    "seen": 1798357320.961136,
-    "ast_hash": "a686d08e3110cdd876e519caaf84aa0c",
+    "mtime": 1798358450.370613,
+    "seen": 1798358507.1009843,
+    "ast_hash": "dcb4db42d2fee06feea64fb3e71d6d9e",
     "semantic_hash": ""
   },
   "README.md": {
@@ -6724,6 +6724,462 @@
     "mtime": 1798357262.7623696,
     "seen": 1798357320.9636977,
     "ast_hash": "6dd1d39fced8380684247e0db68a92dc",
+    "semantic_hash": ""
+  },
+  "bench/northstar/collect_graphs.py": {
+    "mtime": 1798357995.9081585,
+    "seen": 1798358507.01101,
+    "ast_hash": "ba504f49d14f9f1c100ae128532c3609",
+    "semantic_hash": ""
+  },
+  "bench/northstar/grade_graphs.py": {
+    "mtime": 1798358392.753716,
+    "seen": 1798358507.0118406,
+    "ast_hash": "587eff3c7bc0899f4ded13469d74910a",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_cases.py": {
+    "mtime": 1798358070.1682324,
+    "seen": 1798358507.0121033,
+    "ast_hash": "51cdaf9c34c828957523333992b94d10",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_driver.ml": {
+    "mtime": 1798357874.384067,
+    "seen": 1798358507.0121064,
+    "ast_hash": "9dba3001ad7161c43b54c9e24ab7ad7c",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_methods.py": {
+    "mtime": 1798357925.1993163,
+    "seen": 1798358507.012109,
+    "ast_hash": "eee4404e0ff09be047d591913da38e5b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_receipts.py": {
+    "mtime": 1798357952.7277348,
+    "seen": 1798358507.0121117,
+    "ast_hash": "c601029fde31b250a59bae39b93b5945",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_reference.py": {
+    "mtime": 1798358013.9449835,
+    "seen": 1798358507.0121136,
+    "ast_hash": "33edacd34a92de4de48ee46041fb16b7",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/environment.json": {
+    "mtime": 1798358122.0599978,
+    "seen": 1798358507.012116,
+    "ast_hash": "b49886ae344729d610e0d1a009b9f6a4",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-branch-2.json": {
+    "mtime": 1798358115.4835598,
+    "seen": 1798358507.0121179,
+    "ast_hash": "46d07088cf6bef3ac8e0d70e3cc8306e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-branch-4.json": {
+    "mtime": 1798358117.623544,
+    "seen": 1798358507.0121195,
+    "ast_hash": "b6f7e13519a56dde2b2eed2db33b50fa",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-branch-8.json": {
+    "mtime": 1798358112.7086055,
+    "seen": 1798358507.0121217,
+    "ast_hash": "21e5db4a0de2e4898b244faf4892c9f6",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-depth-2.json": {
+    "mtime": 1798358113.4671438,
+    "seen": 1798358507.0121233,
+    "ast_hash": "dae1411e1ed776b06a7fc83d2d102559",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-depth-4.json": {
+    "mtime": 1798358120.3473823,
+    "seen": 1798358507.012126,
+    "ast_hash": "db10c2bcb5a82853f86282e539f42a72",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-depth-8.json": {
+    "mtime": 1798358116.87684,
+    "seen": 1798358507.012129,
+    "ast_hash": "613b73cb386701a0438037b079c7dfbf",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-duplicates-16.json": {
+    "mtime": 1798358115.6768525,
+    "seen": 1798358507.0121312,
+    "ast_hash": "ec7665288db4acc520d15e667d59dfa6",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-duplicates-2.json": {
+    "mtime": 1798358114.6937852,
+    "seen": 1798358507.0121338,
+    "ast_hash": "cc2777f0a0b772c26236b8fa70a5188d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-duplicates-32.json": {
+    "mtime": 1798358119.7300606,
+    "seen": 1798358507.0121357,
+    "ast_hash": "ebc35d644f25648e416f719ab2fba0f6",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-duplicates-4.json": {
+    "mtime": 1798358110.1887834,
+    "seen": 1798358507.0121377,
+    "ast_hash": "8f6f2e95bdf132e4a46ea127f65ddc81",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-duplicates-8.json": {
+    "mtime": 1798358112.4689116,
+    "seen": 1798358507.0121398,
+    "ast_hash": "2ed66e47c75fcce9b40fa04fd8bad232",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-empty-16.json": {
+    "mtime": 1798358117.101006,
+    "seen": 1798358507.012142,
+    "ast_hash": "3fa364087174f334556ac8afe5533811",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-empty-2.json": {
+    "mtime": 1798358121.9474692,
+    "seen": 1798358507.0121439,
+    "ast_hash": "9fc34814ecb39c6ea147484c760fa825",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-empty-32.json": {
+    "mtime": 1798358118.9120111,
+    "seen": 1798358507.0121462,
+    "ast_hash": "236edbc2c7b0783eae592a4073d31bdd",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-empty-4.json": {
+    "mtime": 1798358121.3780012,
+    "seen": 1798358507.012148,
+    "ast_hash": "5fd6dc4d88f3cb9445cc4922a118e779",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-empty-8.json": {
+    "mtime": 1798358114.9114928,
+    "seen": 1798358507.0121505,
+    "ast_hash": "335bb1e4b23b777105dbebcbf14cd3f0",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-irrelevant-16.json": {
+    "mtime": 1798358111.0915368,
+    "seen": 1798358507.0121527,
+    "ast_hash": "c47cf91206899bd69b78226e06239606",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-irrelevant-2.json": {
+    "mtime": 1798358110.374028,
+    "seen": 1798358507.0121546,
+    "ast_hash": "b98c872d6df3382fe805c7163dadc420",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-irrelevant-32.json": {
+    "mtime": 1798358114.0016553,
+    "seen": 1798358507.0121572,
+    "ast_hash": "2639a92977192386876bfa2682e12a55",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-irrelevant-4.json": {
+    "mtime": 1798358110.9030552,
+    "seen": 1798358507.0121596,
+    "ast_hash": "90b7303674324b3d1db411fa8a4985eb",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-irrelevant-8.json": {
+    "mtime": 1798358118.2209344,
+    "seen": 1798358507.0121615,
+    "ast_hash": "90d79da63d769ebf590cc4558bcd0f17",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-shared-2.json": {
+    "mtime": 1798358111.6678627,
+    "seen": 1798358507.0121636,
+    "ast_hash": "9e8d84ef6149e3f9311f06f7a919b6c5",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-shared-4.json": {
+    "mtime": 1798358116.3024268,
+    "seen": 1798358507.0121653,
+    "ast_hash": "c07a106ba42a8dab2bc2bf49377cf354",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-shared-8.json": {
+    "mtime": 1798358121.1350684,
+    "seen": 1798358507.0121677,
+    "ast_hash": "d3d95385391ea3b62cb64987896cb1eb",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-started-2.json": {
+    "mtime": 1798358109.565281,
+    "seen": 1798358507.01217,
+    "ast_hash": "8392221326e445b4652145ab2575e3de",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-started-4.json": {
+    "mtime": 1798358114.1818695,
+    "seen": 1798358507.012172,
+    "ast_hash": "930147f17dc6fab09fd00990a40507c4",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/logibra-started-8.json": {
+    "mtime": 1798358111.8920407,
+    "seen": 1798358507.0121741,
+    "ast_hash": "a4d7fe526894261ad2301b759a03a512",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-branch-16.json": {
+    "mtime": 1798358117.8933024,
+    "seen": 1798358507.0121758,
+    "ast_hash": "9adf01dff75cf5d96da529489b321638",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-branch-2.json": {
+    "mtime": 1798358115.288312,
+    "seen": 1798358507.0121782,
+    "ast_hash": "c8c70faaa449d42f3633d173eecd2903",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-branch-32.json": {
+    "mtime": 1798358109.84689,
+    "seen": 1798358507.0121803,
+    "ast_hash": "7abe1ce67c5514e573f0f6b3a21cb15b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-branch-4.json": {
+    "mtime": 1798358117.4546556,
+    "seen": 1798358507.0121825,
+    "ast_hash": "c40c3d99164da6c5ef3e6e1c543aecee",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-branch-8.json": {
+    "mtime": 1798358112.9446335,
+    "seen": 1798358507.0121844,
+    "ast_hash": "ebf5222c046e3f56134c11f17e38cbff",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-depth-16.json": {
+    "mtime": 1798358120.670748,
+    "seen": 1798358507.0121865,
+    "ast_hash": "27440fdc0a163ed1582cc826840f8ca8",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-depth-2.json": {
+    "mtime": 1798358113.6391993,
+    "seen": 1798358507.012189,
+    "ast_hash": "ea3c056a6083e5605e784b4db17ccad8",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-depth-32.json": {
+    "mtime": 1798358119.4176967,
+    "seen": 1798358507.0121908,
+    "ast_hash": "6d291b0f74d8043c22e8e3f3608f307f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-depth-4.json": {
+    "mtime": 1798358120.143922,
+    "seen": 1798358507.0121925,
+    "ast_hash": "0f06b23565dd8b5690217b9655e4e6ae",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-depth-8.json": {
+    "mtime": 1798358116.6754944,
+    "seen": 1798358507.0121944,
+    "ast_hash": "aa289be24b5db89b0ec5c019366fa935",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-duplicates-16.json": {
+    "mtime": 1798358115.8525825,
+    "seen": 1798358507.0121963,
+    "ast_hash": "575749daefd465b2c3913d5c219cbefb",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-duplicates-2.json": {
+    "mtime": 1798358114.519773,
+    "seen": 1798358507.0121984,
+    "ast_hash": "bdf9a8533a18d8fd22e9d4539cbc58bf",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-duplicates-32.json": {
+    "mtime": 1798358119.9419868,
+    "seen": 1798358507.0121999,
+    "ast_hash": "3f91b5e34a01596e46a04b600f47a2d9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-duplicates-4.json": {
+    "mtime": 1798358110.0180883,
+    "seen": 1798358507.012202,
+    "ast_hash": "48238dbd58a740512715f38f8093a2d6",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-duplicates-8.json": {
+    "mtime": 1798358112.2665362,
+    "seen": 1798358507.0122037,
+    "ast_hash": "389c143e392e4e2b1775835584d99648",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-empty-16.json": {
+    "mtime": 1798358117.2919652,
+    "seen": 1798358507.012206,
+    "ast_hash": "25d78d8c62c2c47fbf9725b36cfe3b98",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-empty-2.json": {
+    "mtime": 1798358121.761679,
+    "seen": 1798358507.0122087,
+    "ast_hash": "d831170822d0bfb4eced69817928e27e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-empty-32.json": {
+    "mtime": 1798358118.6677475,
+    "seen": 1798358507.0122106,
+    "ast_hash": "fa3e7a811755f57ae72e2c77d6543f9d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-empty-4.json": {
+    "mtime": 1798358121.5750656,
+    "seen": 1798358507.0122128,
+    "ast_hash": "042a495941676284c682172f6e456677",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-empty-8.json": {
+    "mtime": 1798358115.1109066,
+    "seen": 1798358507.0122144,
+    "ast_hash": "86e8b9372eb60c85ae7dfa1b0c7e027c",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-irrelevant-16.json": {
+    "mtime": 1798358111.2816446,
+    "seen": 1798358507.0122163,
+    "ast_hash": "af343c447b10f22d5a9af4982012a5b9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-irrelevant-2.json": {
+    "mtime": 1798358110.550429,
+    "seen": 1798358507.012218,
+    "ast_hash": "ac1f3bd870fa544f1bf201572be4f87a",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-irrelevant-32.json": {
+    "mtime": 1798358113.8094466,
+    "seen": 1798358507.01222,
+    "ast_hash": "3872cbeb9339f3995a5e1ff8d13908fe",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-irrelevant-4.json": {
+    "mtime": 1798358110.7179146,
+    "seen": 1798358507.012236,
+    "ast_hash": "703c75a9b3e8694c37161f40af0f697f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-irrelevant-8.json": {
+    "mtime": 1798358118.053824,
+    "seen": 1798358507.0122397,
+    "ast_hash": "d623e06b8854d619533dd0f4cb0b0c47",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-shared-16.json": {
+    "mtime": 1798358116.024322,
+    "seen": 1798358507.0122416,
+    "ast_hash": "dacdd3d6d22ee217c8fd72bac058513b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-shared-2.json": {
+    "mtime": 1798358111.4744859,
+    "seen": 1798358507.0122435,
+    "ast_hash": "b3a0b7a59bad5424d9867e30cf239011",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-shared-32.json": {
+    "mtime": 1798358118.5001612,
+    "seen": 1798358507.0122454,
+    "ast_hash": "38ae7e99d01b088f5be9fb0a13bcd8dc",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-shared-4.json": {
+    "mtime": 1798358116.4964216,
+    "seen": 1798358507.0122478,
+    "ast_hash": "2f481f9c3fb5aa48f7c9e2802902577d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-shared-8.json": {
+    "mtime": 1798358120.8803852,
+    "seen": 1798358507.01225,
+    "ast_hash": "8a7a08562931a6c3b6ac422c5a0cc1be",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-started-16.json": {
+    "mtime": 1798358119.2448153,
+    "seen": 1798358507.0122519,
+    "ast_hash": "7b98d3fd05b0889c82c2d2f44070c5a7",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-started-2.json": {
+    "mtime": 1798358109.374515,
+    "seen": 1798358507.0122542,
+    "ast_hash": "cc7269a346ce14d2f97c8fb617464d1e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-started-32.json": {
+    "mtime": 1798358113.1527138,
+    "seen": 1798358507.0122566,
+    "ast_hash": "c418a479674a1a975b042aa72af883af",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-started-4.json": {
+    "mtime": 1798358114.353658,
+    "seen": 1798358507.0122585,
+    "ast_hash": "8440d087a9d4dd09dc65298b076ef956",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/python-started-8.json": {
+    "mtime": 1798358112.0901906,
+    "seen": 1798358507.0122604,
+    "ast_hash": "63b12936bfeca7fc8fd6658a07664c57",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_run/summary.json": {
+    "mtime": 1798358190.8771243,
+    "seen": 1798358507.012262,
+    "ast_hash": "30920a3551ea415f9742ce279fe65a59",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_worker.py": {
+    "mtime": 1798357995.8253548,
+    "seen": 1798358507.012264,
+    "ast_hash": "c1ff72c5ffef45c10d93ad095326e7b2",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_graph_score.py": {
+    "mtime": 1798358408.4996812,
+    "seen": 1798358507.023253,
+    "ast_hash": "b514cffa0b4d69fb8004d44cd1eb6c77",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_graphs.py": {
+    "mtime": 1798358070.231233,
+    "seen": 1798358507.023258,
+    "ast_hash": "a84a5466655497edd3f0b02148d5a643",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph-protocol.md": {
+    "mtime": 1798357833.7458827,
+    "seen": 1798358507.104449,
+    "ast_hash": "6006ddabea7997db618612ee33601a53",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graphs.md": {
+    "mtime": 1798358321.249577,
+    "seen": 1798358507.1044528,
+    "ast_hash": "bf413b861115cbe2299634677f4b6384",
     "semantic_hash": ""
   }
 }

@@ -6,10 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.10 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Compare Logibra and indexed Python on the [registered graph workloads](bench/northstar/protocol.md#additional-checks).
-Keep these recursive cases separate from the [Z3 change search](bench/northstar/symbolic.md)
-and the ZEN comparisons.
+**Next up is Step 45.11 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Run recursive SQLite and an available logic system on the same
+[35 delegation graphs](bench/northstar/graphs.md). Check both signs
+before comparing costs and explanation features.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2439,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.9. Symbolic search recorded. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.10. Signed graph results recorded. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2710,7 +2710,12 @@ engine and identify the assumptions behind each unsatisfiable result.
 Keep unknown and timeout separate. Never infer equivalence of the
 original documents solely from their encodings.
 
-**45.10 · Challenge deeper dependencies.** Vary depth, branching,
+**45.10 · Challenge deeper dependencies. ✅ COMPLETE (local).**
+[Registration](bench/northstar/graph-protocol.md), [report](bench/northstar/graphs.md)
+and [checks](LOG.md#step-4510). Indexed Python matched all 35 graphs.
+Logibra matched 27 and reached the work limit on eight. All five
+unstarted rings gave neither sign for every pair in both methods.
+Vary depth, branching,
 shared paths, duplicated evidence and the number of irrelevant rules
 independently. Include delegated authority with and without a starting
 fact in a cycle. Compare Logibra and indexed Python to an independent

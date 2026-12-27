@@ -194,9 +194,25 @@
    (run python3 -ESB test_graphs.py %{exe:graph_driver.exe}))))
 
 (rule
+ (alias graphs)
+ (deps (alias graph-controls)
+       graph_cases.py graph_methods.py graph_receipts.py graph_reference.py collect_graphs.py
+       grade_graphs.py test_graph_score.py logibra_bridge.py baseline_inputs.py
+       python_model.py policy_map.py zen_graph.py
+       graph_run/attempts.jsonl graph_run/environment.json
+       (glob_files graph_run/logibra-*.json)
+       (glob_files graph_run/python-*.json))
+ (action
+  (progn
+   (run python3 -ESB test_graph_score.py graph_run/attempts.jsonl)
+   (with-stdout-to graphs.actual
+    (run python3 -ESB grade_graphs.py graph_run %{exe:graph_driver.exe}))
+   (diff graph_run/summary.json graphs.actual))))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias zen) (alias history) (alias challenge) (alias python-baseline)
-       (alias logibra) (alias symbolic)
+       (alias logibra) (alias symbolic) (alias graphs)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn
