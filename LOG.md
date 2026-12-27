@@ -8086,3 +8086,15 @@ The release tag stays on the tested sources. Phase 38 is complete.
   tests passed. Both graph summaries reproduced byte for byte. Checked
   local report links and command syntax and refreshed the code graph.
   No new core dependencies or inference changes. Step 45.12 is next.
+
+### Step 45.12 registration
+
+- Registered the [reason comparison](bench/northstar/reasons-protocol.md).
+  Use all dispatch masks, the three development reviews, two separate
+  controls and the 35 graph assignments. Compare one proof, actual
+  native links from all roots and reconstruction from every application
+  against independently established report sets. Retain prior stops.
+- The existing evidence stores parent IDs. The Python, ZEN, SQLite
+  and Prolog receipts identify matching rules or edges. Construct
+  their single witness in host code. No new engine run for scoring,
+  policy edits, final cases or intervention analysis.
