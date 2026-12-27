@@ -8519,3 +8519,13 @@ The release tag stays on the tested sources. Phase 38 is complete.
   reserved data and compiler match `bd2a37c`. Updated the code graph.
   No change to public behavior, dependencies or release artifacts.
   Step 45.18 is next. The maintenance change remains reserved.
+
+### Step 45.18 registration
+
+- The ledger reserved a cross-owner slot. The freeze contains no
+  concrete maintenance request or generator for that slot. Registered
+  [one new July pilot](bench/northstar/maintenance-protocol.md) before
+  making the policy change or measuring it. The same author knows the
+  earlier results. Keep that exposure explicit. Verified the old Python
+  and native source files and policy data against `136902c`. Both
+  executables match the 45.16 review hashes.
