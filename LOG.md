@@ -8056,3 +8056,33 @@ The release tag stays on the tested sources. Phase 38 is complete.
   `opam exec -- dune build @bench/northstar/alternative-controls @bench/northstar/graphs --sandbox=copy --force`
   passed all 19 offline controls and reproduced the previous graph
   summary. Freeze these adapters before collection.
+
+### Step 45.11
+
+- Collected [SQLite and SWI-Prolog](bench/northstar/alternatives.md)
+  on the same 35 graphs with `c406a12`. Committed all 70 original
+  [attempts](bench/northstar/alternatives_run/attempts.jsonl), certificates,
+  environment and [trace control](bench/northstar/alternatives_run/trace.json)
+  in `3cd95d9` before grading. No reruns or changes to Step 45.10 data.
+- [Both methods](bench/northstar/alternatives_run/summary.json) matched
+  every signed result on 15,729 pairs, 799 immediate applications,
+  194 reports and 62 auxiliary outputs. Each produced the same compact
+  certificates as indexed Python after conversion. All 35 graphs took
+  7.436 s for SQLite and 7.868 s for Prolog. On the 27 shared completions
+  the totals were 5.745 s and 6.066 s, against 4.893 s for Python and
+  5.555 s for Logibra in the earlier collection. Cold process costs
+  limit inference. Keep indexed Python for these inputs.
+- The first trace reader cleared a parent after one edge exit. The
+  control has two consecutive outgoing edges under one authority.
+  Retain the parent for that run of exits. Recovered all six immediate
+  applications. The trace format alone supplies no general certificate.
+  A simulated timeout also exposed timing aggregation reading a missing
+  producer. Sum internal stages over completions, retain stops in total
+  costs and exclude unattempted units from medians. Added regression
+  controls. Independent review confirmed both fixes, the signed results
+  and costs. Full reconstruction of minimal reasons remains open.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed in a fresh directory with caching disabled. All 109 offline
+  tests passed. Both graph summaries reproduced byte for byte. Checked
+  local report links and command syntax and refreshed the code graph.
+  No new core dependencies or inference changes. Step 45.12 is next.

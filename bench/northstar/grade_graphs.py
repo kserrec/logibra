@@ -75,9 +75,10 @@ def validate_stop(row, limit):
     require(row["status"] == expected, "stop disagrees with diagnostic")
 
 
-def reconcile(records):
-    left = dict.fromkeys(METHODS, ROW)
-    for (method, graph), row in zip(assignments(), records, strict=True):
+def reconcile(records, methods=METHODS):
+    left = dict.fromkeys(methods, ROW)
+    children = {"python": 2, "logibra": 4, "sqlite": 2, "logic": 3}
+    for (method, graph), row in zip(assignments(methods), records, strict=True):
         require((row["task"], row["method"], row["id"], row["source_bytes"]) ==
                 ("graphs", method, graph["id"], len(encode(graph).encode())), "assignment mismatch")
         status = row["status"]
@@ -93,7 +94,7 @@ def reconcile(records):
             require(elapsed <= limit and "stopped" not in row and "code" not in row
                     and row["check"]["verify_ns"] > 0
                     and all(worker_status(method, k, row[k]) is None for k in ("producer", "check"))
-                    and row["children"] == (4 if method == "logibra" else 2)
+                    and row["children"] == children[method]
                     and row["file"] == filename(method, graph), "missing or late check")
         else:
             validate_stop(row, limit)

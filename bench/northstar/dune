@@ -217,9 +217,26 @@
  (action (run python3 -ESB test_alternatives.py)))
 
 (rule
+ (alias alternatives)
+ (deps (alias alternative-controls) (alias graphs)
+       graph_cases.py graph_methods.py graph_receipts.py graph_reference.py
+       collect_graphs.py grade_graphs.py graph_alternatives.py collect_alternatives.py
+       grade_alternatives.py test_alternative_score.py logibra_bridge.py baseline_inputs.py
+       python_model.py policy_map.py zen_graph.py graph_run/summary.json
+       alternatives_run/attempts.jsonl alternatives_run/environment.json alternatives_run/trace.json
+       (glob_files alternatives_run/sqlite-*.json)
+       (glob_files alternatives_run/logic-*.json))
+ (action
+  (progn
+   (run python3 -ESB test_alternative_score.py alternatives_run)
+   (with-stdout-to alternatives.actual
+    (run python3 -ESB grade_alternatives.py alternatives_run graph_run/summary.json))
+   (diff alternatives_run/summary.json alternatives.actual))))
+
+(rule
  (alias verify)
  (deps (alias policies) (alias zen) (alias history) (alias challenge) (alias python-baseline)
-       (alias logibra) (alias symbolic) (alias graphs)
+       (alias logibra) (alias symbolic) (alias alternatives)
        dispatch_oracle.py test_dispatch.py fixtures/dispatch.jsonl)
  (action
   (progn

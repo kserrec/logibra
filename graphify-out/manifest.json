@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798358496.2095757,
-    "seen": 1798358507.1009085,
-    "ast_hash": "e0e7700215f9e04b8ebdd5343741d0d6",
+    "mtime": 1798359131.372668,
+    "seen": 1798359384.9152737,
+    "ast_hash": "b092996f42be0d0db38589fdf96b1b95",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -6733,15 +6733,15 @@
     "semantic_hash": ""
   },
   "bench/northstar/grade_graphs.py": {
-    "mtime": 1798358392.753716,
-    "seen": 1798358507.0118406,
-    "ast_hash": "587eff3c7bc0899f4ded13469d74910a",
+    "mtime": 1798359216.8001769,
+    "seen": 1798359384.7591588,
+    "ast_hash": "74d844b9d2e3e063851a5ea0103a6803",
     "semantic_hash": ""
   },
   "bench/northstar/graph_cases.py": {
-    "mtime": 1798358070.1682324,
-    "seen": 1798358507.0121033,
-    "ast_hash": "51cdaf9c34c828957523333992b94d10",
+    "mtime": 1798359041.405171,
+    "seen": 1798359384.7596824,
+    "ast_hash": "0ede0399848509bbb7cf15e76db0af8d",
     "semantic_hash": ""
   },
   "bench/northstar/graph_driver.ml": {
@@ -7153,9 +7153,9 @@
     "semantic_hash": ""
   },
   "bench/northstar/graph_worker.py": {
-    "mtime": 1798357995.8253548,
-    "seen": 1798358507.012264,
-    "ast_hash": "c1ff72c5ffef45c10d93ad095326e7b2",
+    "mtime": 1798359041.4751713,
+    "seen": 1798359384.772051,
+    "ast_hash": "5a634c1229c050c89425b8f6a4f69719",
     "semantic_hash": ""
   },
   "bench/northstar/test_graph_score.py": {
@@ -7180,6 +7180,480 @@
     "mtime": 1798358321.249577,
     "seen": 1798358507.1044528,
     "ast_hash": "bf413b861115cbe2299634677f4b6384",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/environment.json": {
+    "mtime": 1798359154.4187324,
+    "seen": 1798359384.7548852,
+    "ast_hash": "0299c03ae0108c77d4d6c90205a3af3b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-branch-16.json": {
+    "mtime": 1798359149.0927708,
+    "seen": 1798359384.754892,
+    "ast_hash": "9adf01dff75cf5d96da529489b321638",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-branch-2.json": {
+    "mtime": 1798359146.236187,
+    "seen": 1798359384.7548962,
+    "ast_hash": "c8c70faaa449d42f3633d173eecd2903",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-branch-32.json": {
+    "mtime": 1798359139.6619146,
+    "seen": 1798359384.7549,
+    "ast_hash": "7abe1ce67c5514e573f0f6b3a21cb15b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-branch-4.json": {
+    "mtime": 1798359148.8608248,
+    "seen": 1798359384.7549036,
+    "ast_hash": "c40c3d99164da6c5ef3e6e1c543aecee",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-branch-8.json": {
+    "mtime": 1798359143.067882,
+    "seen": 1798359384.754907,
+    "ast_hash": "ebf5222c046e3f56134c11f17e38cbff",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-depth-16.json": {
+    "mtime": 1798359152.4652042,
+    "seen": 1798359384.7549102,
+    "ast_hash": "27440fdc0a163ed1582cc826840f8ca8",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-depth-2.json": {
+    "mtime": 1798359143.8833113,
+    "seen": 1798359384.754913,
+    "ast_hash": "ea3c056a6083e5605e784b4db17ccad8",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-depth-32.json": {
+    "mtime": 1798359151.381079,
+    "seen": 1798359384.7549167,
+    "ast_hash": "6d291b0f74d8043c22e8e3f3608f307f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-depth-4.json": {
+    "mtime": 1798359152.264529,
+    "seen": 1798359384.7549195,
+    "ast_hash": "0f06b23565dd8b5690217b9655e4e6ae",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-depth-8.json": {
+    "mtime": 1798359147.9961932,
+    "seen": 1798359384.7549229,
+    "ast_hash": "aa289be24b5db89b0ec5c019366fa935",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-duplicates-16.json": {
+    "mtime": 1798359146.4663937,
+    "seen": 1798359384.754928,
+    "ast_hash": "575749daefd465b2c3913d5c219cbefb",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-duplicates-2.json": {
+    "mtime": 1798359145.3928697,
+    "seen": 1798359384.7549334,
+    "ast_hash": "bdf9a8533a18d8fd22e9d4539cbc58bf",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-duplicates-32.json": {
+    "mtime": 1798359151.6246085,
+    "seen": 1798359384.754937,
+    "ast_hash": "3f91b5e34a01596e46a04b600f47a2d9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-duplicates-4.json": {
+    "mtime": 1798359140.2883751,
+    "seen": 1798359384.7549405,
+    "ast_hash": "48238dbd58a740512715f38f8093a2d6",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-duplicates-8.json": {
+    "mtime": 1798359142.8329217,
+    "seen": 1798359384.7549458,
+    "ast_hash": "389c143e392e4e2b1775835584d99648",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-empty-16.json": {
+    "mtime": 1798359148.212304,
+    "seen": 1798359384.7549503,
+    "ast_hash": "25d78d8c62c2c47fbf9725b36cfe3b98",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-empty-2.json": {
+    "mtime": 1798359154.3061733,
+    "seen": 1798359384.7549546,
+    "ast_hash": "d831170822d0bfb4eced69817928e27e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-empty-32.json": {
+    "mtime": 1798359150.5497622,
+    "seen": 1798359384.7549598,
+    "ast_hash": "fa3e7a811755f57ae72e2c77d6543f9d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-empty-4.json": {
+    "mtime": 1798359153.5248268,
+    "seen": 1798359384.7549636,
+    "ast_hash": "042a495941676284c682172f6e456677",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-empty-8.json": {
+    "mtime": 1798359145.604429,
+    "seen": 1798359384.754967,
+    "ast_hash": "86e8b9372eb60c85ae7dfa1b0c7e027c",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-irrelevant-16.json": {
+    "mtime": 1798359141.3200521,
+    "seen": 1798359384.7549732,
+    "ast_hash": "af343c447b10f22d5a9af4982012a5b9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-irrelevant-2.json": {
+    "mtime": 1798359140.472188,
+    "seen": 1798359384.7549767,
+    "ast_hash": "ac1f3bd870fa544f1bf201572be4f87a",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-irrelevant-32.json": {
+    "mtime": 1798359144.5140777,
+    "seen": 1798359384.75498,
+    "ast_hash": "3872cbeb9339f3995a5e1ff8d13908fe",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-irrelevant-4.json": {
+    "mtime": 1798359141.1069226,
+    "seen": 1798359384.754983,
+    "ast_hash": "703c75a9b3e8694c37161f40af0f697f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-irrelevant-8.json": {
+    "mtime": 1798359149.7029204,
+    "seen": 1798359384.7549863,
+    "ast_hash": "d623e06b8854d619533dd0f4cb0b0c47",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-shared-16.json": {
+    "mtime": 1798359147.1325412,
+    "seen": 1798359384.754991,
+    "ast_hash": "dacdd3d6d22ee217c8fd72bac058513b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-shared-2.json": {
+    "mtime": 1798359141.9223993,
+    "seen": 1798359384.7549982,
+    "ast_hash": "b3a0b7a59bad5424d9867e30cf239011",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-shared-32.json": {
+    "mtime": 1798359149.909466,
+    "seen": 1798359384.7550056,
+    "ast_hash": "38ae7e99d01b088f5be9fb0a13bcd8dc",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-shared-4.json": {
+    "mtime": 1798359147.378721,
+    "seen": 1798359384.7550116,
+    "ast_hash": "2f481f9c3fb5aa48f7c9e2802902577d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-shared-8.json": {
+    "mtime": 1798359153.2837574,
+    "seen": 1798359384.7550185,
+    "ast_hash": "8a7a08562931a6c3b6ac422c5a0cc1be",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-started-16.json": {
+    "mtime": 1798359150.7656252,
+    "seen": 1798359384.755026,
+    "ast_hash": "7b98d3fd05b0889c82c2d2f44070c5a7",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-started-2.json": {
+    "mtime": 1798359139.4530158,
+    "seen": 1798359384.7550297,
+    "ast_hash": "cc7269a346ce14d2f97c8fb617464d1e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-started-32.json": {
+    "mtime": 1798359143.6665595,
+    "seen": 1798359384.755033,
+    "ast_hash": "c418a479674a1a975b042aa72af883af",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-started-4.json": {
+    "mtime": 1798359144.7486577,
+    "seen": 1798359384.7550364,
+    "ast_hash": "8440d087a9d4dd09dc65298b076ef956",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/logic-started-8.json": {
+    "mtime": 1798359142.1471548,
+    "seen": 1798359384.755041,
+    "ast_hash": "63b12936bfeca7fc8fd6658a07664c57",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-branch-16.json": {
+    "mtime": 1798359149.297173,
+    "seen": 1798359384.7550447,
+    "ast_hash": "9adf01dff75cf5d96da529489b321638",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-branch-2.json": {
+    "mtime": 1798359146.005362,
+    "seen": 1798359384.7550492,
+    "ast_hash": "c8c70faaa449d42f3633d173eecd2903",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-branch-32.json": {
+    "mtime": 1798359139.876835,
+    "seen": 1798359384.7550666,
+    "ast_hash": "7abe1ce67c5514e573f0f6b3a21cb15b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-branch-4.json": {
+    "mtime": 1798359148.626661,
+    "seen": 1798359384.7550704,
+    "ast_hash": "c40c3d99164da6c5ef3e6e1c543aecee",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-branch-8.json": {
+    "mtime": 1798359143.2587368,
+    "seen": 1798359384.7550733,
+    "ast_hash": "ebf5222c046e3f56134c11f17e38cbff",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-depth-16.json": {
+    "mtime": 1798359152.7087846,
+    "seen": 1798359384.7550783,
+    "ast_hash": "27440fdc0a163ed1582cc826840f8ca8",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-depth-2.json": {
+    "mtime": 1798359144.0895233,
+    "seen": 1798359384.7550821,
+    "ast_hash": "ea3c056a6083e5605e784b4db17ccad8",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-depth-32.json": {
+    "mtime": 1798359151.1517363,
+    "seen": 1798359384.7550867,
+    "ast_hash": "6d291b0f74d8043c22e8e3f3608f307f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-depth-4.json": {
+    "mtime": 1798359152.0575576,
+    "seen": 1798359384.7550907,
+    "ast_hash": "0f06b23565dd8b5690217b9655e4e6ae",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-depth-8.json": {
+    "mtime": 1798359147.7766027,
+    "seen": 1798359384.7550938,
+    "ast_hash": "aa289be24b5db89b0ec5c019366fa935",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-duplicates-16.json": {
+    "mtime": 1798359146.6817405,
+    "seen": 1798359384.7550986,
+    "ast_hash": "575749daefd465b2c3913d5c219cbefb",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-duplicates-2.json": {
+    "mtime": 1798359145.1743515,
+    "seen": 1798359384.755102,
+    "ast_hash": "bdf9a8533a18d8fd22e9d4539cbc58bf",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-duplicates-32.json": {
+    "mtime": 1798359151.8416307,
+    "seen": 1798359384.755106,
+    "ast_hash": "3f91b5e34a01596e46a04b600f47a2d9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-duplicates-4.json": {
+    "mtime": 1798359140.064671,
+    "seen": 1798359384.7551093,
+    "ast_hash": "48238dbd58a740512715f38f8093a2d6",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-duplicates-8.json": {
+    "mtime": 1798359142.5796251,
+    "seen": 1798359384.7551131,
+    "ast_hash": "389c143e392e4e2b1775835584d99648",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-empty-16.json": {
+    "mtime": 1798359148.42038,
+    "seen": 1798359384.7551177,
+    "ast_hash": "25d78d8c62c2c47fbf9725b36cfe3b98",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-empty-2.json": {
+    "mtime": 1798359154.032053,
+    "seen": 1798359384.7551217,
+    "ast_hash": "d831170822d0bfb4eced69817928e27e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-empty-32.json": {
+    "mtime": 1798359150.3255606,
+    "seen": 1798359384.7551265,
+    "ast_hash": "fa3e7a811755f57ae72e2c77d6543f9d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-empty-4.json": {
+    "mtime": 1798359153.7873318,
+    "seen": 1798359384.755147,
+    "ast_hash": "042a495941676284c682172f6e456677",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-empty-8.json": {
+    "mtime": 1798359145.8109796,
+    "seen": 1798359384.755151,
+    "ast_hash": "86e8b9372eb60c85ae7dfa1b0c7e027c",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-irrelevant-16.json": {
+    "mtime": 1798359141.5209281,
+    "seen": 1798359384.7551556,
+    "ast_hash": "af343c447b10f22d5a9af4982012a5b9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-irrelevant-2.json": {
+    "mtime": 1798359140.6674516,
+    "seen": 1798359384.75516,
+    "ast_hash": "ac1f3bd870fa544f1bf201572be4f87a",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-irrelevant-32.json": {
+    "mtime": 1798359144.290453,
+    "seen": 1798359384.7551641,
+    "ast_hash": "3872cbeb9339f3995a5e1ff8d13908fe",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-irrelevant-4.json": {
+    "mtime": 1798359140.8713987,
+    "seen": 1798359384.7551687,
+    "ast_hash": "703c75a9b3e8694c37161f40af0f697f",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-irrelevant-8.json": {
+    "mtime": 1798359149.491517,
+    "seen": 1798359384.7551732,
+    "ast_hash": "d623e06b8854d619533dd0f4cb0b0c47",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-shared-16.json": {
+    "mtime": 1798359146.901437,
+    "seen": 1798359384.7551777,
+    "ast_hash": "dacdd3d6d22ee217c8fd72bac058513b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-shared-2.json": {
+    "mtime": 1798359141.7113576,
+    "seen": 1798359384.7551806,
+    "ast_hash": "b3a0b7a59bad5424d9867e30cf239011",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-shared-32.json": {
+    "mtime": 1798359150.109585,
+    "seen": 1798359384.7551854,
+    "ast_hash": "38ae7e99d01b088f5be9fb0a13bcd8dc",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-shared-4.json": {
+    "mtime": 1798359147.579546,
+    "seen": 1798359384.7551882,
+    "ast_hash": "2f481f9c3fb5aa48f7c9e2802902577d",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-shared-8.json": {
+    "mtime": 1798359153.0337174,
+    "seen": 1798359384.7551916,
+    "ast_hash": "8a7a08562931a6c3b6ac422c5a0cc1be",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-started-16.json": {
+    "mtime": 1798359150.9566853,
+    "seen": 1798359384.7551944,
+    "ast_hash": "7b98d3fd05b0889c82c2d2f44070c5a7",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-started-2.json": {
+    "mtime": 1798359139.2298849,
+    "seen": 1798359384.755199,
+    "ast_hash": "cc7269a346ce14d2f97c8fb617464d1e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-started-32.json": {
+    "mtime": 1798359143.449396,
+    "seen": 1798359384.755205,
+    "ast_hash": "c418a479674a1a975b042aa72af883af",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-started-4.json": {
+    "mtime": 1798359144.965441,
+    "seen": 1798359384.75521,
+    "ast_hash": "8440d087a9d4dd09dc65298b076ef956",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/sqlite-started-8.json": {
+    "mtime": 1798359142.3675873,
+    "seen": 1798359384.7552133,
+    "ast_hash": "63b12936bfeca7fc8fd6658a07664c57",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/summary.json": {
+    "mtime": 1798359255.3104165,
+    "seen": 1798359384.7552168,
+    "ast_hash": "cb5cdd711b410acdd6a0ffe4fdf50a99",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives_run/trace.json": {
+    "mtime": 1798359139.096998,
+    "seen": 1798359384.755221,
+    "ast_hash": "fd400d284a65fd6ab5bbc0229e8b7fe9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/collect_alternatives.py": {
+    "mtime": 1798359073.069793,
+    "seen": 1798359384.757609,
+    "ast_hash": "042f0f8deacec343a976c2981b69b48e",
+    "semantic_hash": ""
+  },
+  "bench/northstar/grade_alternatives.py": {
+    "mtime": 1798359247.1663654,
+    "seen": 1798359384.7591527,
+    "ast_hash": "7cc2362d24b3b807c6ecf890c5b49eb0",
+    "semantic_hash": ""
+  },
+  "bench/northstar/graph_alternatives.py": {
+    "mtime": 1798359072.9853404,
+    "seen": 1798359384.7596757,
+    "ast_hash": "05e250d5ab1c2afd43c6b3606fb5c535",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_alternative_score.py": {
+    "mtime": 1798359290.2868786,
+    "seen": 1798359384.7899225,
+    "ast_hash": "3cc116a9ffb20cb0027d6caf88d827ae",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_alternatives.py": {
+    "mtime": 1798359100.2133431,
+    "seen": 1798359384.789936,
+    "ast_hash": "2ad6438fb17819105c7a9de224210821",
+    "semantic_hash": ""
+  },
+  "bench/northstar/alternatives-protocol.md": {
+    "mtime": 1798358960.1267624,
+    "seen": 1798359384.9188647,
+    "ast_hash": "7297c7f6785b4d2495364a93257f2db2",
     "semantic_hash": ""
   }
 }

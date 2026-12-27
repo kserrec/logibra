@@ -6,10 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.11 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Run recursive SQLite and an available logic system on the same
-[35 delegation graphs](bench/northstar/graphs.md). Check both signs
-before comparing costs and explanation features.
+**Next up is Step 45.12 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Compare a single proof, every applicable rule instance and all minimal
+sets of reports sufficient for each sign. The [graph trials](bench/northstar/alternatives.md)
+checked immediate grounds. The next question is which alternatives
+survive reconstruction.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2439,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.10. Signed graph results recorded. No final comparisons.** Use the reviewed compiler at
+**Complete through Step 45.11. Four graph methods compared. No final comparisons.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2723,7 +2724,12 @@ finite closure on small graphs. Require both signed results. Removing
 the only starting fact must leave no support from the cycle alone.
 Keep these tests separate from claims about the ZEN graphs.
 
-**45.11 · Check graph alternatives.** Run recursive SQLite queries and
+**45.11 · Check graph alternatives. ✅ COMPLETE (local).**
+[Registration](bench/northstar/alternatives-protocol.md), [results](bench/northstar/alternatives.md)
+and [checks](LOG.md#step-4511). SQLite and SWI-Prolog matched both
+signs and every immediate application on all 35 graphs. The shared
+host produced the same compact certificates as indexed Python.
+Run recursive SQLite queries and
 either Soufflé or SWI-Prolog where available on the same finite
 relations. Document the choice and inspect native explanation features.
 Check agreement on both signs before comparing cost. Distinguish
