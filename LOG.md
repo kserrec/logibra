@@ -8282,3 +8282,14 @@ The release tag stays on the tested sources. Phase 38 is complete.
   target in that isolated build, now 149 tests. Refreshed the code
   graph. No core, dependency or evidence format changes. Step 45.15
   is next.
+
+### Step 45.15 registration
+
+- [Registered the matched ZEN comparison](bench/northstar/hybrid-protocol.md).
+  Give both reviewers identical fresh trace bytes. Substitute signed
+  Logibra applications for indexed derivation, then separately add a
+  fresh proof check to the completed baseline. Charge shared work once.
+- Complete the remaining evidence pairs by dropping Director on the
+  waiver route in translation only. Predict unchanged behavior on
+  order 15 and unintended permission on 23. Check even unused rows.
+  Keep earlier results and do not derive withheld cases.
