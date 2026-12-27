@@ -8310,3 +8310,16 @@ The release tag stays on the tested sources. Phase 38 is complete.
 - All six stages ran on a separate 64-order synthetic graph. Both
   focused controls and all four tests in `@bench/northstar/hybrid-controls`
   passed with the copy sandbox. Freeze before the assigned runs.
+
+### Step 45.15 recordings
+
+- Built `support_driver.exe` and `review_replay.exe` with Dune and
+  ran `collect_hybrid.py` in the optional ZEN 2.1.8 environment
+  at `92d323a`. [Host and limits](bench/northstar/hybrid_run/environment.json).
+  Recorded the [ordered stages](bench/northstar/hybrid_run/attempts.jsonl)
+  and [evidence checks](bench/northstar/hybrid_run/evidence.jsonl)
+  before scoring.
+- Reconciled 52 scheduled stages on 13 versions, two altered-model
+  fixture builds and 56 evidence units. All returned results, with
+  no repeated executions or raised limits. The 54 trace and review
+  files total 17,605,417 bytes. Retain them with individual measures.
