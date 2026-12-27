@@ -8365,3 +8365,12 @@ The release tag stays on the tested sources. Phase 38 is complete.
   Checked all 24 report and protocol links and updated the code graph.
   No changes to the runtime, dependencies or released formats.
   Step 45.16 is next. Neither reserved set has been generated here.
+
+### Step 45.16 registration
+
+- [Execution and scoring](bench/northstar/reserved-protocol.md) before
+  observations. No exact freeze subject found. The compiler sources
+  match `631163e`. Verified all four optional pins in an existing
+  local benchmark environment. No new dependency. Preserve the two
+  discovery sets before generating reviews, and both review sets
+  before reference collection. Rehearse on disclosed pairs first.
