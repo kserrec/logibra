@@ -7477,3 +7477,53 @@ The release tag stays on the tested sources. Phase 38 is complete.
   No changes to the installed implementation, maintained OCaml
   tests, thresholds, older results or dependencies. No push or
   publication. Integration and new compiler IDs remain separate.
+
+### Step 44.4c
+
+- With approval for new compiler fingerprints and fresh project
+  review, [integrated two changes](bench/performance/adoption.md)
+  from `51e45c2`. All 118 former stamp inputs remain, with four
+  new ones. The stamp algorithm, approval checks and evidence
+  schema remain the same. No automatic approval or migration.
+- First moved the shared canonicalization and binary rule bodies
+  into private modules. The writer reuses immutable atom spellings
+  during saturation. Checked the writer alone before adding the
+  Step 40.2 bound in `Support.instantiate`. The original printer
+  remains the fallback for uncertain sizes, work and diagnostics.
+  Neither rejected join nor the structural cache was integrated.
+- Added two inference tests and one support test. Both stages matched
+  the original four public signatures and 1,655,816 trace bytes.
+  Each writer passed 35,168 spelling comparisons. Each build passed
+  27,660 direct rendering comparisons. The installed consumer passed.
+  All eight workloads and 53 frozen records per build agreed.
+  In 902 rule cases the original and intermediate builds each agreed
+  with the final one, including all 12,868,914 evidence bytes.
+- Corrected two mistakes in the new collector before timing. The
+  spelling and grounding counts shared a field name. Reran both
+  clients with distinct fields. Human replay includes a verified
+  record length and fingerprint. Check the entire line. Compared
+  full project responses and counted 18 accepted pins, 36 refusals
+  for foreign compilers and 18 for the other project. Repeated the
+  controls on fresh builds. The binary hashes of the release probes
+  varied with build paths. Their machine code sections matched.
+- Locked clean exports passed Dune in 409 s, the seven oracle groups
+  in 1,424 s and all 884,000 differential cases in 881 s. Same
+  coverage, exclusions and normalization counts as the fixed-seed
+  reference. Dune truncated the standing differential output.
+  Captured all 18 groups separately with seed 205133555 in 122 s.
+  The writer-only safety test and the full suite each passed the
+  original ceiling and all 102,000 generated safety inputs.
+- The combined build reduced paired median CPU by 29.36–30.11%
+  on the two hardest searches and allocated 37.68% fewer bytes.
+  The additional grounding check cut warmed path 8 CPU by
+  27.55–28.14% against the writer alone and allocation by 47.59%.
+  All 288 searches refused at the original work limit. No build
+  exceeded one second here. Keep the earlier failures open.
+  Peak search memory was inconclusive. Capacity limits still apply.
+- A clean export reproduced the 44.4b and 44.4c reports byte for
+  byte and passed 482 offline tests across 40 suites, including five
+  new recording checks. Independent review matched all 11 source and
+  test hashes, the compiler stamp, 61 rule-model batches and the
+  timing decisions. Clarified the combined CPU range separately from
+  the writer-only result. Updated the code graph and project guide.
+  No new dependency, push, CI claim, release or saved pin change.

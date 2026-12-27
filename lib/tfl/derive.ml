@@ -100,19 +100,21 @@ let saturate ?(max_lines = Limits.search_lines) ?(max_work = default_max_work) ?
   in
   let lines = ref (Array.make 64 None) in
   let count = ref 0 in
+  let signed, proposition = Search_keys.create count in
+  let canon = Canonical.canon_prop signed in
   let get i = match !lines.(i) with Some l -> l | None -> assert false in
   (* Never retain more than 400 small lines' comparison data, even
      for callers raising max_lines. The work charge stays per pair. *)
   let prepare line = function
     | Some cached -> cached
-    | None -> Rules.direct line.s_prop
+    | None -> Mediate.direct line.s_prop
   in
   let seen : (string, int) Hashtbl.t = Hashtbl.create 64 in
   let hit = ref None in
   let push prop rule parents =
     let weight = prop_work prop in
     consume_work work weight;
-    let key = Notation.print_proposition prop in
+    let key = proposition prop in
     match Hashtbl.find_opt seen key with
     | Some idx -> Some idx
     | None ->
@@ -127,7 +129,7 @@ let saturate ?(max_lines = Limits.search_lines) ?(max_work = default_max_work) ?
           let l = { s_prop = prop; key; rule; parents } in
           let cached =
             if idx < 400 && nodes <= 32 && String.length key <= 512 then
-              Some (Rules.prepare ~cache_targets:true prop)
+              Some (Mediate.prepare ~cache_targets:true prop)
             else None
           in
           !lines.(idx) <- Some (l, weight, cached);
@@ -179,19 +181,19 @@ let saturate ?(max_lines = Limits.search_lines) ?(max_work = default_max_work) ?
            let () = consume_work work pair_work in
            List.map
              (fun p -> (p, "DON", [ !i; !j ]))
-             (Rules.donate left right)
+             (Mediate.donate canon left right)
            @
            let () = consume_work work pair_work in
            List.map
              (fun p -> (p, "DON", [ !j; !i ]))
-             (Rules.donate right left)
+             (Mediate.donate canon right left)
          else [])
         @
         if allow "Add" then
           let () = consume_work work pair_work in
           List.map
             (fun p -> (p, "Add", [ !i; !j ]))
-            (Rules.add left right)
+            (Mediate.add canon left right)
         else []
       in
       List.iter

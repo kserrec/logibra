@@ -84,9 +84,25 @@ let index budget program =
   db
 
 let instantiate budget p assignment =
+  (* Rendering here only validates the source limit. For these shapes
+     the names are copied verbatim and the 64 extra bytes in weight
+     cover signs (7), parentheses (2), quotes (6) and stars (2).
+     Preserve the original charge even when no string is allocated.
+     Fall back for uncertain lengths, errors and their exact ordering. *)
+  let check k a b c =
+    let size = weight k in
+    if size <= Safe.max_source_bytes && 4 * size <= budget.Derive.remaining
+       && String.is_valid_utf_8 a && String.is_valid_utf_8 b && String.is_valid_utf_8 c
+    then pay budget (4 * size)
+    else ignore (render budget k)
+  in
   within p (fun () ->
       let k = ground p assignment in
-      ignore (render budget k);
+      (match k.symbol, k.names with
+       | Class n, [(a,_)] -> check k a n ""
+       | Identity, [(a,_); (b,_)] -> check k a b ""
+       | Edge n, [(a,_); (b,_)] -> check k a n b
+       | _ -> ignore (render budget k));
       k)
 
 (* An instance reads only the newest parent for each signed key. Observe

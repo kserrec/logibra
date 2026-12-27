@@ -126,4 +126,36 @@ let () =
       stop 952 both "rule 1 head";
       stop 1215 both "rule 1 head";
       check (attempt 1216=(both,Ok 0) && attempt 1217=(both,Ok 1)) "wrong recovery work");
+  test "ground validation preserves rendering limits, first errors and exact cost" (fun () ->
+      let open Tfl.Rule_syntax in
+      let text = "±?x−(R±?y)" in
+      let position = Tfl.Source.span_of_range text (Tfl.Source.range ~start_offset:0 ~end_offset:3) in
+      let fixed name = {value=Tfl.Relation_query.Fixed (name,true);span=position} in
+      let compare_case predicate names =
+        let p = {text;position;where="rule 2 head";sign=false;reverse=true;predicate;
+                 slots=List.map fixed names} in
+        let key = ground p [] in
+        let direct budget = within p (fun () -> ignore (render budget key); key) in
+        let observe f limit =
+          let b = Tfl.Derive.create_work_budget ~limit () in
+          let outcome = try Ok (f b) with
+            | (Reject _ | Tfl.Notation.Parse_error _ | Invalid_argument _) as e -> Error e in
+          outcome,b.remaining in
+        let cost = 4 * weight key in
+        List.iter (fun limit ->
+            check (observe direct limit = observe (fun b -> instantiate b p []) limit)
+              "ground key or work changed") [cost-1;cost;cost+1] in
+      compare_case Identity ["a b";"名"];
+      compare_case (Class "A") ["🙂"];
+      compare_case (Edge "R") ["Ada";"Bea"];
+      compare_case (Edge "R") ["Ada"];
+      compare_case (Edge "x\xff") ["a\xff";"bbb\xff"];
+      compare_case Identity ["a";"b\xff"];
+      compare_case (Class "\xff") ["a"];
+      let single n = String.make n 'A' in
+      let limit = Tfl.Safe.max_source_bytes in
+      let overhead = String.length (print_key {positive=false;symbol=Class "B";names=["A",true]}) - 1 in
+      List.iter (fun delta ->
+          compare_case (Class "B") [single (limit - overhead + delta)];
+          compare_case (Class "B") [single (limit - 65 + delta)]) [-1;0;1]);
   finish "support rules"

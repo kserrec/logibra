@@ -202,6 +202,14 @@ control reproduced the earlier overruns. Step 40.2 separately
 matched all 72 new rule cases. Keep the installed code. Integration
 requires allowing new compiler IDs and fresh project approvals.
 
+**Step 44.4c is complete locally.** The user approved new compiler
+identities while keeping project approval checks mandatory for
+saved pins. The [integrated changes](bench/performance/adoption.md)
+cut CPU by 29–30% on the two hardest fixed searches and about 30%
+on the warmed eight-node path. Both long comparisons passed. Keep
+historical overruns open and require fresh approval after upgrading.
+No limits, saved approvals or published artifacts changed.
+
 **Step 43.10 is complete locally.** The [synthetic trial](bench/performance/triples.md)
 skipped over 96% of attempts with 24 distractions before a proof
 or a miss. Checking the late proof allocated 63.27% less. Timing
@@ -2382,3 +2390,21 @@ Keep the existing test, search order, charges, limits and compiler
 approval rules. Keep changed
 compiler IDs private. Separately recheck 40.2 against the missed
 join shapes before recommending any next step. No push or release.
+
+## Local integration after Milestone XI
+
+**44.4c · Integrate the two reviewed optimizations. ✅ COMPLETE (local).**
+[Results](bench/performance/adoption.md) and [checks](LOG.md#step-444c).
+The user approved accurate new compiler fingerprints with fresh
+approvals for these changes. The historical strict-ID evaluations
+stand. Keep the same stamp algorithm and reject mismatched approvals.
+Follow the [integration protocol](bench/performance/adoption-protocol.md).
+First share the canonicalization and rule implementations with a
+bounded per-search writer. Validate that build alone. Then integrate
+only the Step 40.2 grounding bound, independently checking its
+behavior against direct rendering and the first build. Compare
+the final build with both predecessors. Preserve public signatures,
+work charges, first failures, proofs, order and limits. Run focused
+tests, the full suite, both long gates and independent review.
+No other candidates, push, publication or automatic replacement of
+saved approvals.

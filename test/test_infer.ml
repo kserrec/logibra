@@ -206,6 +206,50 @@ let () =
       | exception D.Work_limit_exceeded 23 -> ()
       | () -> failwith "duplicate candidate went uncharged");
 
+  test "saturation keys survive slot collisions, overflow and competing printer errors" (fun () ->
+      let open Tfl.Ast in
+      let module D = Tfl.Derive in
+      let atom name = Atom {name;singular=false} in
+      let a = atom "A" and b = atom "B" in
+      let setup push =
+        let insert prop = push prop "premise" [] in
+        for i = 1 to 16 do
+          ignore (insert (p (Printf.sprintf "−Pad%d+Dummy" i)))
+        done;
+        let pair x y = {subject=st Minus x; predicate=st Plus y} in
+        let first = insert (pair a a) in
+        check (first = Some 16 && insert (pair b a) = Some 17) "merged distinct atoms";
+        List.iter (fun n ->
+            let t = atom (String.make n 'y') in
+            ignore (insert (pair a (Rel {head=b; objects=[st Minus t]}))))
+          [244;245;246;257;4096];
+        let bad = pair (atom "x\xff") (atom "zzz\xff") in
+        let failure f =
+          match f () with
+          | exception Parse_error {message;pos;end_pos} -> message,pos,end_pos
+          | _ -> failwith "malformed atom accepted" in
+        check (failure (fun () -> insert bad) =
+               failure (fun () -> print_proposition bad)) "wrong first printer error";
+        check (insert (pair a a) = first) "lost original key" in
+      let lines, _ = D.saturate ~max_lines:1 ~size_cap:16 setup (fun _ _ _ -> None) in
+      check (Array.length lines = 23) "missing or extra lines";
+      Array.iter (fun (l:D.sat_line) ->
+          check_eq l.key (print_proposition l.s_prop)) lines);
+  test "binary rules keep signed compound order on a populated board" (fun () ->
+      let module D = Tfl.Derive in
+      let run rule left right expected =
+        let setup push =
+          for i = 1 to 16 do
+            ignore (push (p (Printf.sprintf "−Pad%d+Other%d" i i)) "premise" [])
+          done;
+          List.iter (fun text -> ignore (push (canon_prop (p text)) "premise" [])) [left;right] in
+        let lines,_ = D.saturate ~rules:[rule] ~max_lines:19 ~size_cap:32 setup
+            (fun _ _ _ -> None) in
+        check (Array.length lines = 19 && lines.(18).parents = [17;16]) "binary parents";
+        check_eq lines.(18).key expected in
+      run "Add" "−S+(+Z−B)" "−S+(+A+A)" "−S+(+A+A+Z−B)";
+      run "DON" "−S+(+M−B)" "−M+(+Z+A)" "−S+(+A+Z−B)");
+
   (* Engine guards *)
   test "wild quantity requires a singular term" (fun () ->
       match validate_prop (p "±Dog+Pet") with

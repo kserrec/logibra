@@ -2,6 +2,7 @@
  (name tfl)
  (public_name logibra.tfl)
  (private_modules region_automaton counting_decision module_graph module_link
+  canonical mediate search_keys
   project_manifest project_build compiler_id session_rules
   evidence_codec evidence_json evidence_check evidence_display)
  (foreign_stubs (language c) (names module_open monotonic))
@@ -16,6 +17,7 @@
    dune ../../tools/compiler_stamp.ml ../../tools/evidence_codec.ml
    evidence_data.ml evidence_check.ml evidence_json.ml evidence_display.ml evidence.ml evidence.mli
    answer_policy.ml ast.ml atomic.ml atomic_replay.ml binary.ml binary_form.ml
+   canonical.ml mediate.ml search_keys.ml rules.mli
    binary_query.ml binary_tableau.ml binding_space.ml class_terms.ml counted.ml
    counted.mli counted_finite.ml counted_finite.mli counted_general.ml
    counted_general.mli counted_rules.ml counted_rules.mli counting_decision.ml

@@ -115,15 +115,15 @@
     "semantic_hash": ""
   },
   "lib/tfl/derive.ml": {
-    "mtime": 1798121695.4887972,
-    "seen": 1798122100.0686703,
-    "ast_hash": "751027b5374f3d621facabcd74213dd0",
+    "mtime": 1798333283.1460712,
+    "seen": 1798334397.780141,
+    "ast_hash": "1dd99c80107fc945098391b9e83df0d8",
     "semantic_hash": ""
   },
   "lib/tfl/infer.ml": {
-    "mtime": 1798081438.3047297,
-    "seen": 1798087450.5902855,
-    "ast_hash": "ad39f56c276febb328b584754a327c20",
+    "mtime": 1798333243.0374925,
+    "seen": 1798334397.7814577,
+    "ast_hash": "e98b3a0aafa7ebe914f623336d5c5d0e",
     "semantic_hash": ""
   },
   "lib/tfl/notation.ml": {
@@ -151,9 +151,9 @@
     "semantic_hash": "f683b9c3fbbb5567e4b5be3cb3174265"
   },
   "lib/tfl/rules.ml": {
-    "mtime": 1797782316.7436488,
-    "seen": 1797782629.0850654,
-    "ast_hash": "69098354b43d87a3c6ef4a85948bcfc3",
+    "mtime": 1798333243.0378914,
+    "seen": 1798334397.7847052,
+    "ast_hash": "0d204e43efef1b0d32b967444b7d6acb",
     "semantic_hash": ""
   },
   "lib/tfl/runtime.ml": {
@@ -301,9 +301,9 @@
     "semantic_hash": "0fc3ac7b4f5be9165951d1092f5640c7"
   },
   "test/test_infer.ml": {
-    "mtime": 1798081438.3072312,
-    "seen": 1798087450.60219,
-    "ast_hash": "977ba1b291c8cf321d8ad3121f88f025",
+    "mtime": 1798333414.7633488,
+    "seen": 1798334397.790535,
+    "ast_hash": "2e5978eede5b9a4c8d70c6c417bcbdf1",
     "semantic_hash": ""
   },
   "test/test_llm_client.ml": {
@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798318682.6545002,
-    "seen": 1798319010.8255785,
-    "ast_hash": "9bb53d701d0017b1791985911ab8f229",
+    "mtime": 1798319081.3812406,
+    "seen": 1798334397.796442,
+    "ast_hash": "f3f4b628a0acb4d3e6c138a626fd67bc",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798319003.6206505,
-    "seen": 1798319010.825651,
-    "ast_hash": "d0660a3a42eb39d2347870f1e79d3639",
+    "mtime": 1798334952.7281396,
+    "seen": 1798334989.1170936,
+    "ast_hash": "e3f4418e46d31f31bf4ae43279f58928",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1375,9 +1375,9 @@
     "semantic_hash": ""
   },
   "lib/tfl/support.ml": {
-    "mtime": 1798071364.82592,
-    "seen": 1798072709.3965957,
-    "ast_hash": "7c815ac9144f72657a9c2898911ae213",
+    "mtime": 1798333360.1398122,
+    "seen": 1798334397.7860608,
+    "ast_hash": "4b0b60b945365596c45b25e95703c3a5",
     "semantic_hash": ""
   },
   "test/test_support_facts.ml": {
@@ -1393,9 +1393,9 @@
     "semantic_hash": ""
   },
   "test/test_support_rules.ml": {
-    "mtime": 1798175831.642072,
-    "seen": 1798176419.2249677,
-    "ast_hash": "77fe42f4c0abdc9558880ea93d3150d8",
+    "mtime": 1798333414.8203495,
+    "seen": 1798334397.7944713,
+    "ast_hash": "b308f0e2f53c92116586ea2c60953804",
     "semantic_hash": ""
   },
   "lib/tfl/support_query.ml": {
@@ -1951,9 +1951,9 @@
     "semantic_hash": ""
   },
   "docs/projects.md": {
-    "mtime": 1798167914.0778804,
-    "seen": 1798167995.7367823,
-    "ast_hash": "073ed25f9f714fec8575ee2d07f2423f",
+    "mtime": 1798333648.6677284,
+    "seen": 1798334397.809926,
+    "ast_hash": "5be86151dc8b9ff3a9b87175d2b9478a",
     "semantic_hash": ""
   },
   "docs/test-audit-projects.md": {
@@ -5041,8 +5041,8 @@
     "semantic_hash": ""
   },
   "bench/performance/integration-protocol.md": {
-    "mtime": 1798264998.9387186,
-    "seen": 1798266830.5939748,
+    "mtime": 1798333303.2826195,
+    "seen": 1798334397.8004484,
     "ast_hash": "a0b337af5b31602698d18890425f445d",
     "semantic_hash": ""
   },
@@ -5608,6 +5608,90 @@
     "mtime": 1798319003.6836503,
     "seen": 1798319010.8352404,
     "ast_hash": "dbb5903440f3ac1831d56a36fe0c5ede",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption.py": {
+    "mtime": 1798334284.0516682,
+    "seen": 1798334397.745299,
+    "ast_hash": "30aaad7dad5b13831216e97e0df0df30",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption/builds.json": {
+    "mtime": 1798334168.7815938,
+    "seen": 1798334397.7453022,
+    "ast_hash": "02109e29bcd5eeca9807d1f95c008b45",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption/controls.json": {
+    "mtime": 1798334298.6747606,
+    "seen": 1798334397.7453053,
+    "ast_hash": "6fe88552805360a615a447aa6b42d96c",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption/installed.json": {
+    "mtime": 1798334168.7817013,
+    "seen": 1798334397.745308,
+    "ast_hash": "5084c680dcc237bb9b17e444ba9581b4",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption_report.py": {
+    "mtime": 1798334916.7847369,
+    "seen": 1798334989.0701354,
+    "ast_hash": "0f24c452e0e6feafc6b52e2718491e71",
+    "semantic_hash": ""
+  },
+  "bench/performance/test_adoption.py": {
+    "mtime": 1798334213.9468887,
+    "seen": 1798334397.7688558,
+    "ast_hash": "34798c2ccdd7a3221477529a7020574f",
+    "semantic_hash": ""
+  },
+  "lib/tfl/canonical.ml": {
+    "mtime": 1798333243.036551,
+    "seen": 1798334397.7788343,
+    "ast_hash": "c77aa3e8574c39b245714573ae29665f",
+    "semantic_hash": ""
+  },
+  "lib/tfl/mediate.ml": {
+    "mtime": 1798333243.037791,
+    "seen": 1798334397.78168,
+    "ast_hash": "eb820e57b2302b047dedab3a093732c9",
+    "semantic_hash": ""
+  },
+  "lib/tfl/rules.mli": {
+    "mtime": 1798333283.2630725,
+    "seen": 1798334397.7847085,
+    "ast_hash": "22926e55761b0b8793bfe2e0c3700452",
+    "semantic_hash": ""
+  },
+  "lib/tfl/search_keys.ml": {
+    "mtime": 1798333283.0890708,
+    "seen": 1798334397.7849958,
+    "ast_hash": "e0ebe1122767dee063161000ae91b47a",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption-protocol.md": {
+    "mtime": 1798333739.9286852,
+    "seen": 1798334397.7979038,
+    "ast_hash": "baca9d5af1c3027954a8feb5a4553975",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption.md": {
+    "mtime": 1798334952.6451387,
+    "seen": 1798334989.1185064,
+    "ast_hash": "138298e9508b3bb6e46ba823bebbeb2c",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption/gates.json": {
+    "mtime": 1798334806.299095,
+    "seen": 1798334989.0700455,
+    "ast_hash": "2e4c472ce2e9088df06c41a2b75e6825",
+    "semantic_hash": ""
+  },
+  "bench/performance/adoption/report.json": {
+    "mtime": 1798334917.5197818,
+    "seen": 1798334989.0701315,
+    "ast_hash": "90ca1ab969430232b2382f616e644ff2",
     "semantic_hash": ""
   }
 }
