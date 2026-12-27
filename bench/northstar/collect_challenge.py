@@ -10,7 +10,7 @@ import subprocess
 import sys
 from time import monotonic_ns
 
-from challenge_cases import DESIGN, assignment, generate, orders
+from challenge_cases import ADDENDUM, DESIGN, assignment, generate, orders
 from history import END
 from policy_map import load
 from zen_graph import Source, decode, encode
@@ -69,6 +69,8 @@ def collect(directory, task):
         raise ValueError("expected zen-engine 2.1.8")
     if task == "review" and not (directory / "discovery/environment.json").is_file():
         raise ValueError("record discovery first")
+    if task == "controls" and not (directory / "review/environment.json").is_file():
+        raise ValueError("record the initial review before separate diagnostics")
     target = directory / task
     target.mkdir(parents=True, exist_ok=False)
     pairs = generate(task)
@@ -77,7 +79,8 @@ def collect(directory, task):
             stream.write(encode(assignment(pair)) + "\n")
     cpu = next(line.split(":", 1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
                if line.startswith("model name"))
-    info = dict(design=DESIGN, task=task, split="development", zen=version("zen-engine"),
+    info = dict(design=ADDENDUM if task == "controls" else DESIGN,
+                task=task, split="development", zen=version("zen-engine"),
                 python=platform.python_version(), system=platform.platform(), cpu=cpu,
                 load=os.getloadavg(), deadline_seconds=12, row_seconds=1800,
                 address_bytes=resource.getrlimit(resource.RLIMIT_AS)[0],
@@ -113,7 +116,7 @@ if __name__ == "__main__":
     resource.setrlimit(resource.RLIMIT_AS, (768 * 1024**2,) * 2)
     if len(sys.argv) == 4 and sys.argv[1] == "one":
         execute(Path(sys.argv[2]), int(sys.argv[3]))
-    elif len(sys.argv) == 3 and sys.argv[1] in ("discovery", "review"):
+    elif len(sys.argv) == 3 and sys.argv[1] in ("discovery", "review", "controls"):
         collect(Path(sys.argv[2]), sys.argv[1])
     else:
-        raise SystemExit("usage: collect_challenge.py discovery|review OUTPUT_ROOT")
+        raise SystemExit("usage: collect_challenge.py discovery|review|controls OUTPUT_ROOT")

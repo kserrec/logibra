@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sys
 
-from challenge_cases import DESIGN, assignment, distinct, fingerprint, generate
+from challenge_cases import ADDENDUM, DESIGN, assignment, distinct, fingerprint, generate
 from challenge_reference import decide, explain, label, violates
 from check_zen import require, same
 from zen_graph import decode, encode
@@ -33,6 +33,26 @@ def check_record(record, model, domain, day, cents, mask, present):
     return (q + ".support" in known, q + ".opposition" in known)
 
 
+def activation(model, question, matches):
+    """At the maximal mask every feasible positive route is active."""
+    fired = {key for stage in matches for key in stage}
+    consumers, paths, depths = {}, {}, {}
+    for stage in model.stages:
+        for row in stage:
+            if row.id not in fired:
+                continue
+            deps = [k for k in row.requires if k not in model.reports]
+            paths.setdefault(row.conclusion, set()).update(deps)
+            for need in deps:
+                consumers.setdefault(need, set()).add(row.id[:2])
+                paths[row.conclusion].update(paths[need])
+            length = 1 + max((depths[k] for k in deps), default=0)
+            depths[row.conclusion] = max(depths.get(row.conclusion, 0), length)
+    target = question + ".support"
+    shared = sorted(k for k in paths[target] if len(consumers[k]) >= 2)
+    return dict(depth=depths[target], shared=shared)
+
+
 def read_tables(pair, stream, day, cents):
     d = pair.domain
     # Derive the active day independently of the generator's interval slicing.
@@ -40,7 +60,7 @@ def read_tables(pair, stream, day, cents):
               "on": day == "2025-07-01", "flanks": day != "2025-07-01"}[pair.schedule]
     require(active == (day in d["active_days"]), "incorrect schedule")
     tables, reports = ([], []), []
-    hits = 0
+    hits, paths = 0, []
     for mask in range(64):
         present = set(d["fixed"]) | {key for i, key in enumerate(d["flags"]) if mask >> i & 1}
         reports.append(present)
@@ -54,7 +74,9 @@ def read_tables(pair, stream, day, cents):
             same(signs, predicted, f'unresolved predicate for {record["order"]} {model.version}')
             tables[side].append(signs)
             hits += sum(map(len, record["matches"]))
-    return tables, reports, hits
+            if pair.task == "review" and mask == 63:
+                paths.append(activation(model, d["question"], record["matches"]))
+    return tables, reports, hits, paths
 
 
 def bits(indices):
@@ -71,12 +93,21 @@ def check_pair(pair, stream):
     violations = 0
     for day in d["days"]:
         for cents in d["prices"]:
-            tables, reports, hits = read_tables(pair, stream, day, cents)
+            tables, reports, hits, paths = read_tables(pair, stream, day, cents)
             result["matches"] += hits
             if review:
-                require(len(set(tables[0])) == 4, "missing original state")
-                require(len(explain(tables[0], 63)["support"]["reasons"]) >= 2,
-                        "missing independent positive route")
+                initial = pair.split == "development" and pair.index == 0
+                strict = not initial or pair.family == "dispatch"
+                for side, table in enumerate(tables):
+                    if not side or strict:
+                        require(len(set(table)) == 4, "missing decision state")
+                        require(len(explain(table, 63)["support"]["reasons"]) >= 2,
+                                "missing independent positive route")
+                    if strict:
+                        require(paths[side]["depth"] >= 3 and paths[side]["shared"],
+                                "no active cross-department route")
+                if not initial:
+                    result["paths"] = paths
             failed = []
             for mask, (old, new) in enumerate(zip(*tables, strict=True)):
                 a, b = (explain(table, mask) for table in tables)
@@ -108,7 +139,8 @@ def check_pair(pair, stream):
 
 
 def check_attempts(info, task, pairs):
-    for key, value in dict(design=DESIGN, split="development", task=task, zen="2.1.8",
+    design = ADDENDUM if task == "controls" else DESIGN
+    for key, value in dict(design=design, split="development", task=task, zen="2.1.8",
                            deadline_seconds=12, row_seconds=1800, address_bytes=768 * 1024**2,
                            children=len(pairs)).items():
         same(info[key], value, key)
@@ -119,9 +151,11 @@ def check_attempts(info, task, pairs):
                 "pair timeout")
 
 
-def verify(root, answers):
-    groups = {t: generate(t) for t in ("discovery", "review")}
-    require(len(distinct(groups["discovery"] + groups["review"])) == 19, "missing pair")
+def verify(root, answers, controls=False):
+    tasks = ("controls",) if controls else ("discovery", "review")
+    groups = {t: generate(t) for t in tasks}
+    count = len(distinct(p for group in groups.values() for p in group))
+    require(count == (2 if controls else 19), "missing pair")
     summary = {}
     for task, pairs in groups.items():
         directory = root / task
@@ -138,15 +172,20 @@ def verify(root, answers):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
-        raise SystemExit("usage: check_challenge.py RECORDING [NEW_ANSWER_FILE]")
-    root = Path(sys.argv[1])
+    args = sys.argv[1:]
+    controls = args[:1] == ["--controls"]
+    if controls:
+        args = args[1:]
+    if len(args) not in (1, 2):
+        raise SystemExit("usage: check_challenge.py [--controls] RECORDING [NEW_ANSWER_FILE]")
+    root = Path(args[0])
     output = StringIO()
-    summary = verify(root, output)
-    if len(sys.argv) == 3:
-        with Path(sys.argv[2]).open("x") as stream:
+    summary = verify(root, output, controls)
+    if len(args) == 2:
+        with Path(args[1]).open("x") as stream:
             stream.write(output.getvalue())
     else:
-        require((root / "answers.jsonl").read_bytes() == output.getvalue().encode(),
+        target = root / "controls" if controls else root
+        require((target / "answers.jsonl").read_bytes() == output.getvalue().encode(),
                 "saved answer tables differ")
     print(json.dumps(summary, indent=2, sort_keys=True))

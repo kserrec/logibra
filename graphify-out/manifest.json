@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798351314.3790288,
-    "seen": 1798351359.8021314,
-    "ast_hash": "7995095e5feb5b3b9e03fde43cb434f4",
+    "mtime": 1798353254.318872,
+    "seen": 1798353305.8861518,
+    "ast_hash": "c348de1ebb60dca7d41311377843e26d",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798351314.3060272,
-    "seen": 1798351359.8022087,
-    "ast_hash": "65756aa7cb22bb663558adee4950e4fe",
+    "mtime": 1798353254.2458713,
+    "seen": 1798353305.886315,
+    "ast_hash": "08a906602b856da7c5ee9445e7a9e457",
     "semantic_hash": ""
   },
   "README.md": {
@@ -5932,6 +5932,84 @@
     "mtime": 1798351314.2330256,
     "seen": 1798351359.8038116,
     "ast_hash": "31154bbc1c589caa0636804833a5c9ac",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge_cases.py": {
+    "mtime": 1798353079.704459,
+    "seen": 1798353305.8218493,
+    "ast_hash": "f2de3200c74a908cd83da839d1629982",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge_reference.py": {
+    "mtime": 1798353079.8204598,
+    "seen": 1798353305.8218532,
+    "ast_hash": "5877cbf2e05b73a18f359e0b107647e9",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge_run/controls/environment.json": {
+    "mtime": 1798353114.2078729,
+    "seen": 1798353305.8218563,
+    "ast_hash": "118e1d83600dd7f2dfc25581efdd6750",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge_run/controls/summary.json": {
+    "mtime": 1798353114.5066106,
+    "seen": 1798353305.821859,
+    "ast_hash": "f11ae9e0907a585d8b55c3b7f604ab44",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge_run/discovery/environment.json": {
+    "mtime": 1798352669.0738328,
+    "seen": 1798353305.8218617,
+    "ast_hash": "c6d62bfeaac753d2d7fc42512456b884",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge_run/review/environment.json": {
+    "mtime": 1798352670.4679153,
+    "seen": 1798353305.8218641,
+    "ast_hash": "dc49c70b991c7f67a1a9494157f9116b",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge_run/summary.json": {
+    "mtime": 1798352763.674684,
+    "seen": 1798353305.8218672,
+    "ast_hash": "928743fec938d548a342a3a5ed03c50c",
+    "semantic_hash": ""
+  },
+  "bench/northstar/check_challenge.py": {
+    "mtime": 1798353107.8086586,
+    "seen": 1798353305.82187,
+    "ast_hash": "d8f7ac3bfaeff9cda88cceaefcc9d979",
+    "semantic_hash": ""
+  },
+  "bench/northstar/collect_challenge.py": {
+    "mtime": 1798353079.7644594,
+    "seen": 1798353305.8220508,
+    "ast_hash": "b77b83f2d747c4d0d6b296d3d0bd1056",
+    "semantic_hash": ""
+  },
+  "bench/northstar/test_challenge.py": {
+    "mtime": 1798353147.2539582,
+    "seen": 1798353305.8231285,
+    "ast_hash": "d3dfd13be3d4a92abd3f9f947db0e162",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge-controls.md": {
+    "mtime": 1798353040.3283422,
+    "seen": 1798353305.8881602,
+    "ast_hash": "87b95489c10ffbc74352359f643ad7e1",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge-ledger.md": {
+    "mtime": 1798352480.9531586,
+    "seen": 1798353305.8881643,
+    "ast_hash": "a549b646be216c8ab38931a0a52dba52",
+    "semantic_hash": ""
+  },
+  "bench/northstar/challenge.md": {
+    "mtime": 1798353254.1866472,
+    "seen": 1798353305.888168,
+    "ast_hash": "fb592ac87d649eba1065f884e579705e",
     "semantic_hash": ""
   }
 }

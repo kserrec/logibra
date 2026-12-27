@@ -60,6 +60,9 @@
        policies/2025-01/management.csv challenge_run/answers.jsonl
        challenge_run/discovery/inputs.jsonl challenge_run/discovery/environment.json
        challenge_run/review/inputs.jsonl challenge_run/review/environment.json
+       challenge_run/controls/inputs.jsonl challenge_run/controls/environment.json
+       challenge_run/controls/answers.jsonl
+       (glob_files challenge_run/controls/ns-????????????????.jsonl)
        (glob_files challenge_run/discovery/ns-????????????????.jsonl)
        (glob_files challenge_run/review/ns-????????????????.jsonl))
  (action
@@ -67,7 +70,10 @@
    (run python3 -ESB test_challenge.py)
    (with-stdout-to challenge.actual
     (run python3 -ESB check_challenge.py challenge_run))
-   (diff challenge_run/summary.json challenge.actual))))
+   (diff challenge_run/summary.json challenge.actual)
+   (with-stdout-to controls.actual
+    (run python3 -ESB check_challenge.py --controls challenge_run))
+   (diff challenge_run/controls/summary.json controls.actual))))
 
 (rule
  (alias verify)

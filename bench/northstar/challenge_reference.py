@@ -15,14 +15,16 @@ def decide(family, split, variant, revised, cents, present):
         quote = signed or has("framework_calloff")
         volume = case and cents >= 4500
         promotion = code and campaign
-        objection = has("below_margin") or has("fixed_price")
+        objection = has("below_margin") or has("fixed_price") or has("catalog_stop")
         if revised and family == "expansion":
             volume = case and cents >= 4000 and (not variant or cents < 4500)
         if revised and family == "scoped":
             promotion |= bool(case and campaign and cents < 4500
                               and (variant or has("framework_calloff")))
         if revised and family == "discount":
-            if variant:
+            if variant == 2:
+                volume &= code
+            elif variant:
                 objection |= code if split == "heldout" else promotion and quote
             elif split == "development":
                 promotion = False
@@ -40,7 +42,9 @@ def decide(family, split, variant, revised, cents, present):
         if revised and family == "approval":
             authority = authority and director if variant else standing or (delegated and director)
         if revised and family == "replenishment":
-            if variant:
+            if variant == 2:
+                authority = delegated or (standing and director)
+            elif variant:
                 objection |= delegated if split == "heldout" else delegated and supplier
             elif split == "development":
                 authority = delegated

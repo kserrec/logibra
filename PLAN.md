@@ -6,12 +6,11 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 45.6 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
-Prepare the change challenge from the [intent ledger](bench/northstar/history-ledger.md).
-In the [monthly history](bench/northstar/history.md), permissions stayed
-fixed on all 176 sampled orders and changed on 11 of 13 targeted controls.
-Keep the [registered protocol](bench/northstar/protocol.md) and label edits
-by their observed effects on the specified domains.
+**Next up is Step 45.7 of [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+Establish the Python baseline on the [change challenge](bench/northstar/challenge.md)
+and public controls. Give discovery methods only the assigned inputs.
+Keep labels and review cases separate. Follow the [registered protocol](bench/northstar/protocol.md)
+and [additional activation checks](bench/northstar/challenge-controls.md).
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2441,7 +2440,7 @@ independent review.
 
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
-**Complete through Step 45.5. No competitors scored.** Use the reviewed compiler at
+**Complete through Step 45.6. No competitors scored.** Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
 on both sides and what would change the action? Does adding Logibra
@@ -2639,7 +2638,10 @@ heads and body conditions together against the [1,024-field
 limit](lib/tfl/limits.ml). Try each whole policy first. Report any
 partitioning and its cost separately.
 
-**45.6 · Prepare the change challenge.** Generate correct and faulty
+**45.6 · Prepare the change challenge. ✅ COMPLETE (local).**
+[Contracts](bench/northstar/challenge-ledger.md), [development results](bench/northstar/challenge.md),
+[additional controls](bench/northstar/challenge-controls.md) and
+[checks](LOG.md#step-456). Generate correct and faulty
 development edits from the intent ledger. Include equivalent rewrites,
 expansion, restriction, scoped exceptions, threshold shifts, missing
 prerequisites, changed signs, extra approvals and cross-department

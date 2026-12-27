@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import challenge_cases as cases
 from challenge_reference import label, violates
-from check_challenge import check_attempts, check_pair
+from check_challenge import activation, check_attempts, check_pair
 from zen_graph import decode, encode
 
 
@@ -83,6 +83,24 @@ class Generation(unittest.TestCase):
             cases.distinct([pair, other])
         self.assertNotEqual(cases.fingerprint(pair),
                             cases.fingerprint(replace(other, models=other.models[::-1])))
+
+    def test_shared_intermediate_must_reach_matching_consumers(self):
+        controls = cases.generate("controls")
+        self.assertEqual(len(cases.distinct(controls + self.review + self.discovery)), 21)
+        for pair in controls + self.review:
+            name = pair.domain["id"]
+            directory = RUN / ("controls" if pair.index else "review")
+            old, new = list(saved(directory / (name + ".jsonl")))[-2:]
+            for record, model in zip((old, new), pair.models):
+                paths = activation(model, pair.family, record["matches"])
+                self.assertGreaterEqual(paths["depth"], 3)
+                if pair.family == "dispatch":
+                    self.assertIn("payment.support", paths["shared"])
+                elif pair.index:
+                    self.assertEqual(paths["shared"], ["sale.support" if pair.family == "replenishment"
+                                                       else "quote.support"])
+                else:
+                    self.assertEqual(paths["shared"], [])
 
     def test_cannot_choose_a_later_freeze(self):
         with patch.object(cases.subprocess, "check_output", return_value=""):
@@ -180,8 +198,55 @@ class Reference(unittest.TestCase):
                 for a, b in zip(*versions.values()):
                     totals["states"] += a != b
                     totals["actions"] += (a == (True, False)) != (b == (True, False))
+                bad, reasons_only = self.by_sets(item["domain"], pair["family"],
+                                                cell["cents"], *versions.values())
+                self.assertEqual(int(cell["violations"], 16), sum(1 << m for m in bad))
+                totals["reasons_only"] += len(reasons_only)
             self.assertEqual(violations, pair["violations"])
-        self.assertEqual(totals, {"states": 978, "actions": 186})
+        self.assertEqual(totals, {"states": 978, "actions": 186, "reasons_only": 1242})
+
+    @staticmethod
+    def by_sets(domain, family, cents, old, new):
+        """Compute counterexamples as set differences over whole development cells."""
+        masks = set(range(64))
+
+        def present(name):
+            weight = 1 << domain["flags"].index(name)
+            return {m for m in masks if m & weight}
+
+        def side(table, index):
+            return {m for m in masks if table[m][index]}
+
+        a, b = side(old, 0), side(new, 0)
+        x, y = side(old, 1), side(new, 1)
+        changed = (a ^ b) | (x ^ y)
+        # For presence-only derivations a different sign on any subset
+        # implies different minimal reasons on every superset and conversely.
+        reasons = {m for m in masks if any(t | m == m for t in changed)}
+        if family == "rewrite":
+            bad = reasons
+        elif family == "expansion":
+            bad = (a - x) - (b - y)
+        elif family == "restriction":
+            bad = (b - y) - (a - x)
+        elif family == "scoped":
+            scope = present("framework_calloff") & present("case_pack") & present("campaign_approved")
+            bad = changed - scope if cents < 4500 else changed
+        elif family == "threshold":
+            target = present("mainland_route")
+            if cents < 5000:
+                target &= present("freight_signed") & present("freight_scoped")
+            bad = (target ^ b) | (x ^ y)
+        elif family == "prerequisite":
+            bad = b - a - present("bond_verified")
+        elif family == "objection":
+            bad = changed if cents >= 1000 else (a ^ b) | ((x ^ y) - present("invoice_disputed"))
+        elif family == "approval":
+            permitted = present("standing_mandate") | (present("director_purchase") & present("buyer_delegated"))
+            bad = (b ^ (permitted & present("supplier_listed"))) | (x ^ y)
+        else:
+            raise AssertionError(family)
+        return bad, reasons - changed
 
     def test_all_review_subsets_and_edit_destinations(self):
         root = RUN / "review"

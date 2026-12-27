@@ -7742,3 +7742,27 @@ The release tag stays on the tested sources. Phase 38 is complete.
   tables for an already empty result. Corrected the test to add a
   spurious match and require each substitution to change the record.
   No original execution or expected result changed.
+
+### Step 45.6
+
+- Completed the [change challenge](bench/northstar/challenge.md) and
+  two separately registered checks after `16aae58`. Preserved the
+  original [answer tables](bench/northstar/challenge_run/answers.jsonl)
+  and all initial attempts. No duplicate among 21 normalized pairs.
+- Ran `collect_challenge.py` with the pinned optional ZEN 2.1.8 wheel,
+  `timeout -k 1s 1800s` and `prlimit --as=805306368`. All pairs
+  completed under their individual 12-second deadlines. Checked whole
+  graphs, every table result and separately written business predicates.
+  The 18,816 initial calls had 162,332 matches. The 256 additional
+  calls had 2,265 matches.
+- Recounted 450 violating orders across eight of the 16 discovery
+  pairs by independent set operations on native outcomes. One pair
+  gained six permissions and lost six. The other eight contracts held
+  only on their grids. The [diagnostics](bench/northstar/challenge_run/controls/summary.json)
+  confirmed active sharing of sale and quote results in both versions,
+  outside the original 192 reviews. Keep these criteria for final
+  cases. No held-out or maintenance inputs generated.
+- `opam exec -- dune build @bench/northstar/verify --sandbox=copy --force`
+  passed, also in a fresh build directory with caching disabled. All 50
+  tests passed, including 12 challenge tests. No core behavior or
+  dependency changes. Next is Step 45.7, the Python baseline.

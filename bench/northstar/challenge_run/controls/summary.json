@@ -1,0 +1,58 @@
+{
+  "controls": [
+    {
+      "changed_reasons": 16,
+      "changed_states": 4,
+      "family": "replenishment",
+      "fingerprint": "194eaaa595bd986e970797d5b2eff951ab400159d1e60348dd3868cf3a5de969",
+      "gained": 0,
+      "id": "ns-491cdb2c0953eaa7",
+      "index": 1,
+      "lost": 1,
+      "matches": 1705,
+      "orders": 64,
+      "paths": [
+        {
+          "depth": 5,
+          "shared": [
+            "sale.support"
+          ]
+        },
+        {
+          "depth": 5,
+          "shared": [
+            "sale.support"
+          ]
+        }
+      ],
+      "reasons_only": 12
+    },
+    {
+      "changed_reasons": 16,
+      "changed_states": 8,
+      "family": "discount",
+      "fingerprint": "a01b8858da6491a1404c99daa7b17abffe36c3d4c716df2e6c6052e319a28e11",
+      "gained": 0,
+      "id": "ns-fdeebb704f15af07",
+      "index": 1,
+      "lost": 2,
+      "matches": 560,
+      "orders": 64,
+      "paths": [
+        {
+          "depth": 3,
+          "shared": [
+            "quote.support"
+          ]
+        },
+        {
+          "depth": 3,
+          "shared": [
+            "quote.support"
+          ]
+        }
+      ],
+      "reasons_only": 8
+    }
+  ]
+}

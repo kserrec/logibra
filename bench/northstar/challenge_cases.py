@@ -13,6 +13,7 @@ from zen_graph import Source, document, encode
 
 
 DESIGN = "28b9a01b564226fad903f099db7121511ccbceee"
+ADDENDUM = "16aae58204d5dfb032db74ae203893e484ca7582"
 PUBLIC = "522d0e6b1317aca3f50d9ab889c14e81c6ecafa3"
 FREEZE = "Step 45.16 — Freeze Northstar implementations"
 DAYS = ("2025-06-30", "2025-07-01", "2025-07-02")
@@ -126,6 +127,10 @@ def discovery_edits(rows, family, variant):
 
 
 def review_edits(rows, family, split, variant):
+    if variant == 2:
+        key, gate = {"replenishment": ("PR05", "director_purchase"),
+                     "discount": ("SA12", "promotion_code")}[family]
+        return [replace(rows[key], requires=rows[key].requires + (gate,))]
     if variant:
         return [{
             "heldout": {
@@ -189,6 +194,11 @@ def model(version, reports, rows):
 
 
 def generate(task, split="development"):
+    controls = task == "controls"
+    if controls:
+        if split != "development":
+            raise ValueError("no final activation controls")
+        task = "review"
     if task not in ("discovery", "review") or split not in SCHEDULES:
         raise ValueError("unknown task or split")
     revision = PUBLIC if split == "development" else first_freeze()
@@ -204,6 +214,15 @@ def generate(task, split="development"):
             fixed, reports = REVIEW[family]
             question, contract = family, "complete_review"
             variants = [("all", 0)] if split == "development" else [("all", 0), ("all", 1)]
+            if controls:
+                if family == "dispatch":
+                    continue
+                variants = [("all", 2)]
+            if controls or split != "development":
+                if family == "replenishment":
+                    fixed += " account_current"
+                if family == "discount":
+                    reports = reports.replace("fixed_price", "catalog_stop")
             days, prices = DAYS[1:2], (5000,)
         present = set(fixed.split())
         if split == "heldout":
@@ -215,7 +234,7 @@ def generate(task, split="development"):
                          "all")
         prefix = (revision, split, task, family)
         Random(seed(*prefix, 0, "cases")).shuffle(variants)
-        for index, (schedule, variant) in enumerate(variants):
+        for index, (schedule, variant) in enumerate(variants, start=int(controls)):
             order = seed(*prefix, index, "order")
             name = f"ns-{order:016x}"
             flags = reports.split()
@@ -245,6 +264,10 @@ def generate(task, split="development"):
             prior.extend(generate(task, earlier))
     if task == "review":
         prior.extend(generate("discovery", split))
+        if controls:
+            prior.extend(generate("review"))
+        elif split != "development":
+            prior.extend(generate("controls"))
     distinct(prior + pairs)
     return sorted(pairs, key=lambda p: (p.order, p.family, p.index))
 
