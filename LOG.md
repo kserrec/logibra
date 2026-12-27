@@ -8402,3 +8402,10 @@ The release tag stays on the tested sources. Phase 38 is complete.
   optional environment. Counted 32 inputs and 160 attempt records
   per set, 164 files each. Seal both sets before drawing reviews.
   No label construction, grading or retry.
+
+### Step 45.16 review recordings
+
+- After `c2bfa2c` ran `collect_reserved.py review` using the same
+  first freeze and local binaries. Six pairs and 72 stage attempts
+  per set, 75 files each. Retain all 144 stages. Both initial review
+  sets precede reference execution and scoring. No retries.
