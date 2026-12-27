@@ -1,4 +1,9 @@
 (executable
+ (name graph_driver)
+ (modules graph_driver)
+ (libraries tfl yojson))
+
+(executable
  (name support_driver)
  (modules support_driver)
  (libraries tfl yojson unix))
@@ -175,6 +180,18 @@
    (with-stdout-to symbolic.actual
     (run python3 -ESB grade_symbolic.py symbolic_run))
    (diff symbolic_run/summary.json symbolic.actual))))
+
+(rule
+ (alias graph-controls)
+ (deps graph_cases.py graph-inputs.jsonl graph_methods.py graph_receipts.py graph_worker.py
+       graph_reference.py collect_graphs.py test_graphs.py
+       logibra_bridge.py baseline_inputs.py python_model.py policy_map.py zen_graph.py)
+ (action
+  (progn
+   (with-stdout-to graph-inputs.actual
+    (run python3 -ESB graph_cases.py))
+   (diff graph-inputs.jsonl graph-inputs.actual)
+   (run python3 -ESB test_graphs.py %{exe:graph_driver.exe}))))
 
 (rule
  (alias verify)

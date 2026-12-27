@@ -7980,3 +7980,18 @@ The release tag stays on the tested sources. Phase 38 is complete.
 - Compare indexed Python with native named support under the existing
   budgets. No ZEN execution or claim about ZEN. Reserve the same inputs
   for the additional systems in Step 45.11.
+
+### Step 45.10 adapters
+
+- Added [35 frozen assignments](bench/northstar/graph-inputs.jsonl),
+  an indexed worklist with a finite certificate, a private native
+  selection driver and independent Boolean matrix reference. Retain
+  one pair of signs per binding, stable report IDs, every enabled
+  delegation and every unrelated application. Always replay against
+  the supplied graph. The collector has no reference import.
+- `opam exec -- dune build @bench/northstar/graph-controls --sandbox=copy --force`
+  reproduced the inputs and passed seven tests on unassigned controls.
+  These include a disputed return path, a closed but unfounded cycle,
+  opposition alone, missing applications, changed signs, bindings and
+  requests, a short work limit and cold subprocess checks. Freeze before
+  measuring the registered assignments.
