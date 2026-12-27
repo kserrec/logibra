@@ -8394,3 +8394,11 @@ The release tag stays on the tested sources. Phase 38 is complete.
   tests in a fresh copy sandbox with caching disabled. All eight new
   `@bench/northstar/reserved-controls` tests passed. Regraded both
   rehearsal tasks. No final selection or maintenance case generated.
+
+### Step 45.16 discovery recordings
+
+- Recorded the first implementation freeze `136902c1792679f455734e4c8e71b93bc541268a`
+  before selection. Ran `collect_reserved.py discovery` in the pinned
+  optional environment. Counted 32 inputs and 160 attempt records
+  per set, 164 files each. Seal both sets before drawing reviews.
+  No label construction, grading or retry.
