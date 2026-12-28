@@ -124,8 +124,9 @@ about other compilers, operating systems or signatures.
 
 Use a [test switch](../README.md#build-and-test-from-source) for the source
 tests. See the [distribution procedure](distribution.md#test-before-publication)
-for the two archive checks. When checking the published archive with
-the current script, supply the commit from `git rev-parse 'v1.0.0^{commit}'`.
+for the two archive checks. When checking the 1.0.0 archive with the
+[reviewed script](https://github.com/kserrec/logibra/blob/2a9baf2fa74bde46e05a217c278b80f341008fe5/release/check.sh),
+supply the commit from `git rev-parse 'v1.0.0^{commit}'`.
 A development archive built at a later commit has a different build
 record and digest even if the executables are identical.
 

@@ -221,7 +221,7 @@ and matches the normalized entry, exact reachable files and question.
 This checks the logical request. Data files contribute no premises.
 The replay work option also caps the fresh build separately.
 
-**Development feature after 1.0.0.** Supply `--expect-fingerprint ID` before
+**Since 1.1.0.** Supply `--expect-fingerprint ID` before
 the manifest path on any of the three project question commands to require
 a [specific build](projects.md#checking-a-saved-fingerprint). Use the
 `fingerprint` from a trusted `check --json` or `build --json` response.

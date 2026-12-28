@@ -12,7 +12,8 @@ import sys
 import tarfile
 import tempfile
 
-NAME = "logibra-1.0.0-linux-x86_64"
+VERSION = "1.1.0"
+NAME = f"logibra-{VERSION}-linux-x86_64"
 EXCLUDE = [":(exclude,glob)**/" + pattern for pattern in
            (".env", "*.env", ".env.*", "*.env.*", "tfl-proof-survey.html")]
 INPUTS = ["LICENSE", "CHANGELOG.md", "dune", "dune-project", "logibra.opam",
@@ -37,7 +38,7 @@ def output(*cmd):
 def check_versions(src):
     locked = (src / "logibra.opam.locked").read_text()
     for filename in ["logibra.opam", "logibra.opam.locked"]:
-        if '\nversion: "1.0.0"\n' not in (src / filename).read_text():
+        if f'\nversion: "{VERSION}"\n' not in (src / filename).read_text():
             raise ValueError("release version mismatch in " + filename)
     required = dict(re.findall(r'^  "([^"]+)" \{= "([^"]+)"\}$', locked, re.M))
     installed = dict(line.split() for line in output(
@@ -148,7 +149,7 @@ def package(src, files, commit, versions):
     for pkg in ("ocaml", "yojson", "digestif", "eqaf"):
         license_file = doc / pkg / ("LICENSE" if pkg == "ocaml" else "LICENSE.md")
         content["licenses/" + pkg + ".txt"] = license_file.read_bytes()
-    meta = {"product": "Term Logibra", "version": "1.0.0", "commit": commit,
+    meta = {"product": "Term Logibra", "version": VERSION, "commit": commit,
             "platform": "Ubuntu 24.04 x86-64", "locked_build_packages": versions,
             "dynamic_libraries": libraries}
     content["BUILD.json"] = (json.dumps(meta, indent=2, sort_keys=True) + "\n").encode()

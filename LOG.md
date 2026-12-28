@@ -8875,3 +8875,30 @@ The local `opam exec -- dune build` and `opam exec -- dune test --force`
 passed. The `@examples/offline`, `@bench/trials/recorded` and
 `@bench/compare/verify` builds also passed separately with
 `--sandbox=copy --force`. Checked local links and updated the code graph.
+
+### Release 1.1.0
+
+- Prepared the requested Ubuntu 24.04 x86-64 release on `next` from
+  `90f96fb` after both branches passed CI. The last runtime change is
+  `fcdbdfc`. Its [long checks](bench/performance/adoption/gates.json)
+  cover the same inference and test sources. This release changes the
+  package version, guides, builder and installation checks. No language,
+  proof format or dependency changes.
+- Verified the published 1.0.0 archive against its recorded SHA-256.
+  The family example has a different fingerprint with the current
+  compiler. The [upgrade guide](release/README.md#upgrading-from-100)
+  explains why old project approvals must be reviewed individually.
+- Built the pre-release source at `90f96fb`. Its installation check
+  passed. On the same family project, reducing the work limit from
+  8,000,000 to 7,999,999 left the unguarded proof identical. The new
+  installed-command checks require the original fingerprint to work
+  with its matching budget and reject the changed budget before any
+  output. In isolated trials, dropping the guard from question, export
+  or replay separately failed the check each time. The intact controls
+  passed between trials. Both opam files passed lint.
+- Independent review showed that comparing command output inside
+  `test` discarded a failing exit status. A wrapper printed the real
+  `yes` and returned 2. Both the guarded and unguarded checks had
+  accepted that response. Capturing each answer separately now makes
+  the script fail with status 2 in both trials. Intact commands still
+  passed. All 74 pinned package versions matched the release switch.

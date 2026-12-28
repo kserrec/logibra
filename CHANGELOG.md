@@ -1,11 +1,28 @@
 # Term Logibra changelog
 
-## Unreleased
+## 1.1.0
+
+[Download Term Logibra 1.1.0](https://github.com/kserrec/logibra/releases/tag/v1.1.0)
+for Ubuntu 24.04 on x86-64. The three commands still run offline without
+an OCaml toolchain.
 
 - Optionally require a [saved build fingerprint](docs/projects.md#checking-a-saved-fingerprint)
   when asking a project question, exporting its evidence or replaying
-  the record. Project export also accepts a work limit. The version 1
-  evidence format is unchanged.
+  the record. Use `--expect-fingerprint ID` to reject a different build
+  even if its answer and proof are identical. Project evidence export
+  also accepts `--max-work N`. See the [command syntax](docs/command-line.md#project-ask).
+- Reduced repeated work during proof search and rule validation. In the
+  [integration trials](bench/performance/adoption.md), two demanding
+  searches used 29–30% less CPU time than the pre-integration build.
+  Results on dense graphs and catalogs were [inconclusive](bench/performance/rollout.md).
+  These measurements do not predict the speedup for a particular project.
+
+**Upgrading from 1.0.0.** The compiler identity changed. Keep the old
+build and any approved fingerprints together. Review the new compiler,
+project files, declared data and work limit before approving a new
+fingerprint. A mismatch stops the guarded operation with `different_build`.
+Never automatically replace the saved value on failure. Existing commands
+without this option still work. The version 1 evidence format is unchanged.
 
 ## 1.0.0
 

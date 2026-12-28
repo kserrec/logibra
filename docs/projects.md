@@ -201,14 +201,15 @@ inputs. A fingerprint supplies no signature or guarantee of authorship.
 
 ## Checking a saved fingerprint
 
-**Development feature after 1.0.0.** Suppose a reviewer approved a
+**Since 1.1.0.** Suppose a reviewer approved a
 project that declares a roster. Editing one row changes the project's
 build fingerprint. The roster supplies no logical premises, so replay
 of a proof about the same source files and question can still succeed.
 Use `--expect-fingerprint` to require both checks in the same operation.
 
-Changing compiler sources can change the fingerprint of every project,
-even when project files, answers and evidence bytes stay identical.
+The move from 1.0.0 to 1.1.0 changes the compiler identity and therefore
+the project fingerprint, even when project files, answers and evidence
+bytes stay identical.
 After a compiler upgrade, a saved pin for a different build will fail
 with `different_build`. Review the new compiler and project inputs,
 run `tfl check --json` with the project path and save the new fingerprint

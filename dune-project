@@ -1,7 +1,7 @@
 (lang dune 3.6)
 
 (name logibra)
-(version 1.0.0)
+(version 1.1.0)
 
 (authors "Kyle Serrecchia <kserrec@gmail.com>")
 (maintainers "Kyle Serrecchia <kserrec@gmail.com>")

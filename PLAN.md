@@ -6,6 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
+**[Release 1.1.0](#release-110)** packages the reviewed project fingerprint
+checks and performance changes for Ubuntu 24.04 on x86-64. See the
+[changelog](CHANGELOG.md) and [upgrade instructions](release/README.md#upgrading-from-100).
+
 **[Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine) is complete.**
 The [decision](bench/certificates/decision.md) is to check this finite
 graph by direct traversal. No further phase is scheduled. Reopen the
@@ -3023,3 +3027,20 @@ obtain independent review before the usual phase completion checks.
 this case. Both ordinary approaches met the registered requirements.
 The [decision](bench/certificates/decision.md) records the evidence,
 scope and conditions for reconsideration. See the [review](LOG.md#step-463).
+
+## Release 1.1.0
+
+Use the [distribution procedure](docs/distribution.md#release-decision)
+for the reviewed code on `90f96fb`. Keep the 1.0.0 tag and downloads
+intact. Change only packaging, its validation and the release documents.
+Preserve the language, evidence schemas, work limits and dependency lock.
+Explain the compiler identity change and require a fresh review of
+saved project fingerprints.
+
+Check the locked build, installed library, project controls, two
+independent archive builds, offline installation and replay with the
+published 1.0.0 binaries. Require passing CI on `next` before promoting
+the exact candidate. Verify `main` and the annotated tag, publish the
+archive and checksum, then repeat verification from the download.
+Record the [release checks](LOG.md#release-110) separately from the
+historical 1.0.0 results.

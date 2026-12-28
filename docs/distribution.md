@@ -1,6 +1,6 @@
-# Building and testing Term Logibra 1.0.0
+# Building and testing Term Logibra 1.1.0
 
-Version 1.0.0 targets Ubuntu 24.04 on x86-64. Other operating systems,
+Version 1.1.0 targets Ubuntu 24.04 on x86-64. Other operating systems,
 architectures, older C libraries and musl are unverified. The
 [installation guide](../release/README.md) covers the portable directory
 layout, local installation, checks and removal. The [locked source
@@ -80,7 +80,9 @@ processes without the checker's variables. The check compares all
 three installed commands with the verified originals and resolves
 their bare names from another directory. It starts the engine and
 editor protocol, runs the tutorial and checks both family questions. An edit to an
-import must invalidate a supplied-request replay. The script restores
+import must invalidate a supplied-request replay. A different work
+limit must stop guarded questions, export and replay even when the
+logical request stays fixed. The script restores
 the disposable example, checks 96 tour records and 52 frozen records,
 rechecks file hashes and runs the guide's uninstall commands.
 The installed directory must be gone.
@@ -92,6 +94,9 @@ are separate. Published timings belong to their recorded environments.
 [CI](../.github/workflows/ci.yml) checks the locked installation, an
 external OCaml consumer and the Python-enabled archive test. It does
 not publish artifacts or tags.
+
+For the historical 1.0.0 archive, use the [1.0.0 checker](https://github.com/kserrec/logibra/blob/2a9baf2fa74bde46e05a217c278b80f341008fe5/release/check.sh)
+with its matching release commit. The current checker requires 1.1.0.
 
 ## Release decision
 
