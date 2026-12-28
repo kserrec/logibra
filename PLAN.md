@@ -6,9 +6,9 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 46.1 of [Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine).**
-Identify a documented use for independently checked evidence and
-test the simplest sufficient alternative first.
+**Next up is Step 46.2 of [Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine).**
+Register the [small comparison](bench/certificates/README.md#next-decision)
+of direct traversal and checking a supplied list of reachable procedures.
 
 **[Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply) is complete.**
 The [Northstar decision](bench/northstar/decision.md) is to keep
@@ -2986,6 +2986,12 @@ check. A one-unit verification budget must refuse an intact proof.
 Use the existing eight-million-unit ceiling otherwise and a ten-second
 process limit. Preserve unexpected results. This tests request binding,
 without measuring performance or awarding adoption credit.
+
+**Complete.** The [case and controls](bench/certificates/README.md)
+show that replay can reject a changed request even with the same answer.
+Direct support still reruns the same reasoning code. The case justifies
+one test of ordinary methods. No unmet customer need or advantage for
+Logibra has been established. See the [record](LOG.md#step-461).
 
 **46.2 · Test whether an ordinary checker already suffices.**
 Only if 46.1 identifies a case, register the smallest comparison before

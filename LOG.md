@@ -8784,3 +8784,27 @@ builds were running on this host. These times describe test cost only.
 | timing_records | 3 | 0.340 | maintenance | 5 | 8.749 |
 | maintenance_records | 5 | 2.405 | dispatch | 9 | 0.599 |
 | study | 17 | 8.346 | replicate | 14 | 1.109 |
+
+### Step 46.1
+
+- On 2026-12-27 pushed the Phase 45 review at `257c8cb` to `next`.
+  Verified the remote revision and both [CI jobs](https://github.com/kserrec/logibra/actions/runs/52193481017).
+  The nine reserved controls and fourteen replication tests passed
+  locally. The regenerated review matched the recorded digest.
+  Started `feature/phase-46-certificate-review` from that revision.
+- Registered [Phase 46](PLAN.md#phase-46--checking-a-complete-answer-from-another-rule-engine)
+  at `eea0935` before the probe. Compared published requirements,
+  a proposed application, provenance tools and existing verified
+  Datalog checking. The [case and sources](bench/certificates/README.md)
+  distinguish a recipient's retained request from an independently
+  implemented check of a complete answer. No external engine was run.
+- Built the existing `bench/northstar/support_driver.exe` and
+  `bench/northstar/review_replay.exe` with `opam exec -- dune build`.
+  Three runs of `python3 -ESB bench/certificates/request_probe.py`
+  agreed on all six controls. C retained positive support, X had
+  neither sign, and replay against the original request rejected
+  both edited inputs and the other question. A one-unit limit left
+  both modes unfinished. No language, package or driver changes.
+- Step 46.2 will test whether ordinary traversal or a separately
+  checked derivation and closure already suffice for the finite
+  graph. There is no adoption recommendation from this example.
