@@ -8808,3 +8808,26 @@ builds were running on this host. These times describe test cost only.
 - Step 46.2 will test whether ordinary traversal or a separately
   checked derivation and closure already suffice for the finite
   graph. There is no adoption recommendation from this example.
+
+### Step 46.2
+
+- Recorded the [protocol](bench/certificates/protocol.md) at `ad72024`
+  before running either ordinary solution. Kept the implementation,
+  tests, [counts](bench/certificates/results.json) and [six timed
+  passes](bench/certificates/timings.json) in `bench/certificates/`.
+  No new dependencies or changes to Logibra or the earlier controls.
+- [Both recipients](bench/certificates/comparison.md) matched the
+  simple-path reference on all 12,288 candidate sets and all actual
+  producer outputs. The parent checker agreed on each of 75,264
+  individual proofs. All 65 fixed controls and 1,250 smaller work
+  allowances behaved as expected. The direct format saved 32,256
+  bytes across 1,536 records. Batch timing ranges overlapped.
+- Ran `python3 -ESB bench/certificates/compare.py`. The shell wrapper
+  tried to assign zsh's read-only `status` after saving the first
+  complete report. Kept that report. A separate run exited successfully
+  and matched the file byte for byte. Ran `compare.py --time` separately.
+  All six `test_compare.py` cross-checks passed. Rebuilt the two
+  Northstar drivers and repeated the six `request_probe.py` controls.
+- Take direct traversal to the Step 46.3 decision and independent review.
+  This checks one graph rule on a retained finite input. No customer
+  demand or need for a Logibra integration was established.

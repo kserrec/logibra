@@ -517,9 +517,9 @@
     "semantic_hash": ""
   },
   "LOG.md": {
-    "mtime": 1798417452.2259665,
-    "seen": 1798417496.389208,
-    "ast_hash": "ba26f2f12ea96ede79e41d16d8602204",
+    "mtime": 1798425523.8812938,
+    "seen": 1798425568.9882014,
+    "ast_hash": "f801f8e988db9e55d66e2a39f0aa5f9c",
     "semantic_hash": ""
   },
   "PLAN-ARCHIVE.md": {
@@ -529,9 +529,9 @@
     "semantic_hash": "eea95acbe4ecd77576438284d64310aa"
   },
   "PLAN.md": {
-    "mtime": 1798417452.1579661,
-    "seen": 1798417496.389264,
-    "ast_hash": "20e699324c86ef1095d28aa47017a2d5",
+    "mtime": 1798425523.7502918,
+    "seen": 1798425568.9882717,
+    "ast_hash": "85ac30a83670eddf9317f3e1042d777f",
     "semantic_hash": ""
   },
   "README.md": {
@@ -12103,9 +12103,57 @@
     "semantic_hash": ""
   },
   "bench/certificates/README.md": {
-    "mtime": 1798417429.0441978,
-    "seen": 1798417496.389362,
-    "ast_hash": "b9e4befe8fe6c1e5b564ecff50a2dec0",
+    "mtime": 1798425523.8062928,
+    "seen": 1798425568.9883833,
+    "ast_hash": "b401cf51e4e3ff50afca099719adc1a8",
+    "semantic_hash": ""
+  },
+  "bench/certificates/compare.py": {
+    "mtime": 1798425303.5482993,
+    "seen": 1798425568.843878,
+    "ast_hash": "08a19e410742806073899d897d4f322a",
+    "semantic_hash": ""
+  },
+  "bench/certificates/controls.py": {
+    "mtime": 1798425342.4510214,
+    "seen": 1798425568.8438833,
+    "ast_hash": "ea2f33f7a1ff9270f8fed130a26d1d03",
+    "semantic_hash": ""
+  },
+  "bench/certificates/ordinary.py": {
+    "mtime": 1798425257.4991114,
+    "seen": 1798425568.843887,
+    "ast_hash": "dc02953edd9a0d0b0a3882723ebbe158",
+    "semantic_hash": ""
+  },
+  "bench/certificates/results.json": {
+    "mtime": 1798425363.6327543,
+    "seen": 1798425568.844002,
+    "ast_hash": "75fd12239b0043cfeb3eea4392cd439f",
+    "semantic_hash": ""
+  },
+  "bench/certificates/test_compare.py": {
+    "mtime": 1798425436.1000035,
+    "seen": 1798425568.8440058,
+    "ast_hash": "38e0b28aacd167dfcfd650ef1a153b10",
+    "semantic_hash": ""
+  },
+  "bench/certificates/timings.json": {
+    "mtime": 1798425384.012099,
+    "seen": 1798425568.8440082,
+    "ast_hash": "6bd73a958154a441ad1e9f604586eb3c",
+    "semantic_hash": ""
+  },
+  "bench/certificates/comparison.md": {
+    "mtime": 1798425496.0460773,
+    "seen": 1798425568.9883864,
+    "ast_hash": "bcfb868b5eb5772fe57dd5d2a9bc47f9",
+    "semantic_hash": ""
+  },
+  "bench/certificates/protocol.md": {
+    "mtime": 1798425207.6944516,
+    "seen": 1798425568.988389,
+    "ast_hash": "a3e95aa5d120b060c97c69b3592ae26d",
     "semantic_hash": ""
   }
 }

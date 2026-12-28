@@ -6,9 +6,9 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 46.2 of [Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine).**
-Register the [small comparison](bench/certificates/README.md#next-decision)
-of direct traversal and checking a supplied list of reachable procedures.
+**Next up is Step 46.3 of [Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine).**
+Review the [ordinary methods](bench/certificates/comparison.md) and the
+recommendation to use direct traversal for this finite graph.
 
 **[Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply) is complete.**
 The [Northstar decision](bench/northstar/decision.md) is to keep
@@ -3003,6 +3003,11 @@ unreachable cycles, multiple paths, stale inputs and interrupted checks.
 Require identical obligations and separately retained requests. Count
 work to build and check the record, including any translation. No proof
 of absence outside the given finite input.
+
+**Complete.** Both methods matched the independent reference on all
+12,288 candidate sets. Direct traversal required smaller records and
+no supplied parent links. See the [protocol](bench/certificates/protocol.md),
+[results and limits](bench/certificates/comparison.md) and [record](LOG.md#step-462).
 
 **46.3 · Decide whether any gap remains.**
 If either ordinary method meets the documented need, recommend it and

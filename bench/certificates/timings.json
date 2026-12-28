@@ -1,0 +1,68 @@
+{
+  "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+  "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+  "requests": 1536,
+  "clock": "perf_counter_ns",
+  "batches": [
+    {
+      "mode": "direct",
+      "build_ns": 52626957,
+      "check_ns": 79895079
+    },
+    {
+      "mode": "parent",
+      "build_ns": 54500331,
+      "check_ns": 86415120
+    },
+    {
+      "mode": "parent",
+      "build_ns": 58398263,
+      "check_ns": 95096593
+    },
+    {
+      "mode": "direct",
+      "build_ns": 54280565,
+      "check_ns": 90609064
+    },
+    {
+      "mode": "direct",
+      "build_ns": 55921307,
+      "check_ns": 83143964
+    },
+    {
+      "mode": "parent",
+      "build_ns": 64350652,
+      "check_ns": 94394797
+    },
+    {
+      "mode": "parent",
+      "build_ns": 56763343,
+      "check_ns": 88250794
+    },
+    {
+      "mode": "direct",
+      "build_ns": 54681935,
+      "check_ns": 85850137
+    },
+    {
+      "mode": "direct",
+      "build_ns": 51513184,
+      "check_ns": 81018936
+    },
+    {
+      "mode": "parent",
+      "build_ns": 56108096,
+      "check_ns": 86439210
+    },
+    {
+      "mode": "parent",
+      "build_ns": 55681155,
+      "check_ns": 87059630
+    },
+    {
+      "mode": "direct",
+      "build_ns": 51320482,
+      "check_ns": 81131928
+    }
+  ]
+}

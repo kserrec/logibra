@@ -127,15 +127,15 @@ unfinished. These two ground questions exercise request comparison and
 replay only. They do not test a complete list, attest to the producer's
 identity, measure speed or certify any actual program's behavior.
 
+## Step 46.2 comparison
+
+Both ordinary solutions passed the [registered comparison](protocol.md)
+on 12,288 sets per method and the separate request, proof and interruption
+controls. See the [results and reproduction commands](comparison.md).
+
 ## Next decision
 
-[Step 46.2](../../PLAN.md#phase-46--checking-a-complete-answer-from-another-rule-engine)
-should first register a small test against an independent finite reference.
-Three labeled vertices with loops allow 512 graphs, three roots and eight
-candidate sets per graph and root, or 12,288 comparisons per method.
-Keep the five-vertex example and separate wrong-request and interrupted
-checks. Count construction and verification work for comparable outputs.
-These are proposed cases, with no measurements yet. If direct traversal
-or the parent and closure check meets the obligation, recommend that
-method and close the investigation in Step 46.3. A stronger requirement
-would need its own evidence before motivating a Logibra adapter.
+[Step 46.3](../../PLAN.md#phase-46--checking-a-complete-answer-from-another-rule-engine)
+will review the recommendation to use direct traversal and close the
+investigation. A stronger requirement would need its own evidence before
+motivating a Logibra adapter.

@@ -1,0 +1,208 @@
+{
+  "direct": {
+    "build": {
+      "answer": 3456,
+      "edge": 5184,
+      "record_bytes": 208515,
+      "request_bytes": 197379,
+      "scan": 6912,
+      "visit": 3456
+    },
+    "check": {
+      "answer": 3456,
+      "edge": 5184,
+      "record_bytes": 208515,
+      "request_bytes": 197379,
+      "scan": 6912,
+      "visit": 3456
+    },
+    "controls": {
+      "build": {
+        "required": 300,
+        "smaller": {
+          "limit": 300
+        }
+      },
+      "cases": {
+        "changed entry": "different_request",
+        "changed operation": "different_request",
+        "changed question": "different_request",
+        "changed rule": "different_request",
+        "changed version": "different_request",
+        "changed vertices": "different_request",
+        "cycle": "rejected",
+        "duplicate key": "malformed",
+        "edited": "accepted",
+        "empty": "rejected",
+        "extra field": "malformed",
+        "invalid AAC": "malformed",
+        "invalid ABZ": "malformed",
+        "invalid ACB": "malformed",
+        "invalid version": "malformed",
+        "no entry": "rejected",
+        "omitted": "rejected",
+        "original": "accepted",
+        "oversize": "limit",
+        "stale": "different_request",
+        "substituted": "different_request",
+        "truncated": "malformed",
+        "unsupported operation": "unsupported",
+        "unsupported question": "unsupported",
+        "unsupported rule": "unsupported",
+        "unsupported version": "unsupported"
+      },
+      "check": {
+        "required": 300,
+        "smaller": {
+          "limit": 300
+        }
+      }
+    },
+    "discrepancies": [],
+    "record_size_histogram": {
+      "113": 3,
+      "117": 21,
+      "118": 6,
+      "122": 63,
+      "123": 36,
+      "124": 9,
+      "127": 105,
+      "128": 90,
+      "129": 57,
+      "132": 105,
+      "133": 120,
+      "134": 153,
+      "137": 63,
+      "138": 90,
+      "139": 225,
+      "142": 21,
+      "143": 36,
+      "144": 195,
+      "147": 3,
+      "148": 6,
+      "149": 99,
+      "154": 27,
+      "159": 3
+    },
+    "records": {
+      "accepted": 1536,
+      "rejected": 10752
+    },
+    "roundtrips": {
+      "accepted": 1536
+    },
+    "sets": {
+      "accepted": 1536,
+      "rejected": 10752
+    }
+  },
+  "parent": {
+    "build": {
+      "answer": 3456,
+      "edge": 5184,
+      "record_bytes": 240771,
+      "request_bytes": 197379,
+      "scan": 6912,
+      "visit": 3456
+    },
+    "check": {
+      "answer": 3456,
+      "record_bytes": 240771,
+      "request_bytes": 197379,
+      "scan": 6912,
+      "visit": 3456
+    },
+    "controls": {
+      "build": {
+        "required": 327,
+        "smaller": {
+          "limit": 327
+        }
+      },
+      "cases": {
+        "boolean": "malformed",
+        "broken row": "malformed",
+        "changed entry": "different_request",
+        "changed operation": "different_request",
+        "changed question": "different_request",
+        "changed rule": "different_request",
+        "changed version": "different_request",
+        "changed vertices": "different_request",
+        "circular": "rejected",
+        "cycle": "rejected",
+        "duplicate key": "malformed",
+        "edited": "accepted",
+        "empty": "rejected",
+        "extra field": "malformed",
+        "invalid AAC": "malformed",
+        "invalid ABZ": "malformed",
+        "invalid ACB": "malformed",
+        "invalid version": "malformed",
+        "longer": "accepted",
+        "missing edge": "rejected",
+        "missing parent": "rejected",
+        "missing row": "malformed",
+        "negative": "rejected",
+        "no entry": "rejected",
+        "nonminimal rank": "accepted",
+        "omitted": "rejected",
+        "original": "accepted",
+        "oversize": "limit",
+        "root rank": "rejected",
+        "stale": "different_request",
+        "substituted": "different_request",
+        "tied ranks": "rejected",
+        "too deep": "rejected",
+        "truncated": "malformed",
+        "unsupported operation": "unsupported",
+        "unsupported question": "unsupported",
+        "unsupported rule": "unsupported",
+        "unsupported version": "unsupported",
+        "wrong root": "rejected"
+      },
+      "check": {
+        "required": 323,
+        "smaller": {
+          "limit": 323
+        }
+      }
+    },
+    "discrepancies": [],
+    "record_size_histogram": {
+      "124": 3,
+      "128": 21,
+      "133": 63,
+      "137": 6,
+      "138": 105,
+      "142": 36,
+      "143": 105,
+      "147": 90,
+      "148": 63,
+      "151": 9,
+      "152": 120,
+      "153": 21,
+      "156": 57,
+      "157": 90,
+      "158": 3,
+      "161": 153,
+      "162": 36,
+      "166": 225,
+      "167": 6,
+      "171": 195,
+      "176": 99,
+      "181": 27,
+      "186": 3
+    },
+    "records": {
+      "accepted": 3456,
+      "rejected": 71808
+    },
+    "roundtrips": {
+      "accepted": 1536
+    },
+    "sets": {
+      "accepted": 1536,
+      "rejected": 10752
+    }
+  }
+}
