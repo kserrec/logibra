@@ -8902,3 +8902,38 @@ passed. The `@examples/offline`, `@bench/trials/recorded` and
   accepted that response. Capturing each answer separately now makes
   the script fail with status 2 in both trials. Intact commands still
   passed. All 74 pinned package versions matched the release switch.
+
+### Release 1.1.0 publication
+
+- Published [Term Logibra 1.1.0](https://github.com/kserrec/logibra/releases/tag/v1.1.0)
+  on 28 December 2026. The tested revision on `next` was promoted to
+  `main` and tagged `v1.1.0` at `22d735c9fed669ee241704894923f22dd82ab98b`.
+  Both CI jobs passed on [next](https://github.com/kserrec/logibra/actions/runs/52341074553),
+  [main](https://github.com/kserrec/logibra/actions/runs/52342502772)
+  and [the tag](https://github.com/kserrec/logibra/actions/runs/52342503426).
+- Verified the independent review correction to both exit checks.
+  A clean source export passed opam lint, the locked version check,
+  `dune build`, `dune test --force`, the offline examples, recorded
+  trials and comparative evidence checks. An external OCaml project
+  linked against a temporary installation and passed. All eleven source
+  hashes in the Step 44.4c gate record matched. The long oracle and
+  differential results were reused for the identical inference and
+  test sources.
+- Each of two local builds and the two builds in each of the three
+  CI runs produced the same Ubuntu 24.04 x86-64 archive. Its SHA-256 is
+  `db135e07346928a3fb34cdb6e3fcc0889de4396ca69b5a5e47ea851fcb3116b5`.
+  The six packaged executables matched the build of `90f96fb` byte
+  for byte. Confirmed the release notes and the 1.0.0 archive digest.
+- The published 1.0.0 and new 1.1.0 commands each replayed 96 tour
+  records and 52 frozen records from the other version. Both accepted
+  the same 41,322-byte project proof. The new guarded commands rejected
+  the old fingerprint. Changing only a declared roster row retained
+  the proof but stopped all three guarded operations. Restoring the
+  original bytes restored the match. The packaged guide example passed.
+- Downloaded the public archive and checksum and compared both with
+  the tested files byte for byte. Verified `BUILD.json` and all 165
+  internal hashes. Before and after publication, a disposable offline
+  Ubuntu container without the toolchain passed installation, command
+  discovery, engine and editor startup, the tutorial, project controls,
+  all 148 replays and uninstall. The host check additionally passed
+  the recorded comparisons. This publication record stays on `next`.

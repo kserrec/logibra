@@ -6,8 +6,9 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**[Release 1.1.0](#release-110)** packages the reviewed project fingerprint
-checks and performance changes for Ubuntu 24.04 on x86-64. See the
+**[Release 1.1.0](#release-110) is published.** It includes the reviewed
+project fingerprint checks and performance changes for Ubuntu 24.04
+on x86-64. See the
 [changelog](CHANGELOG.md) and [upgrade instructions](release/README.md#upgrading-from-100).
 
 **[Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine) is complete.**
@@ -3029,6 +3030,10 @@ The [decision](bench/certificates/decision.md) records the evidence,
 scope and conditions for reconsideration. See the [review](LOG.md#step-463).
 
 ## Release 1.1.0
+
+**Complete, 2026-12-28.** [Term Logibra 1.1.0](https://github.com/kserrec/logibra/releases/tag/v1.1.0)
+ships commit `22d735c`. The [download verification](LOG.md#release-110-publication)
+passed for both the archive and the checksum. The 1.0.0 files remain available.
 
 Use the [distribution procedure](docs/distribution.md#release-decision)
 for the reviewed code on `90f96fb`. Keep the 1.0.0 tag and downloads
