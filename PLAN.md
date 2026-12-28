@@ -2441,6 +2441,12 @@ independent review.
 ### Phase 45 — Applied business-rule verification at Northstar Supply
 
 **Complete through Step 45.20.** [Decision and limits](bench/northstar/decision.md).
+The [post-phase review](bench/northstar/phase-review.md) confirms the
+decision. The single-order timing sample omitted orders with multiple
+minimal reasons for original support and orders with the sixth report
+present. Both groups were covered by the complete review batches.
+See the [review checks](LOG.md#phase-45-review).
+
 Use the reviewed compiler at
 `631163e83052d3238acaf9b11c6273553bd9491b`. Given a saved dispute
 and the original request, can a fresh process verify every reason
@@ -2899,7 +2905,7 @@ missing cases, mismatched versions, swapped implementations and
 failed runs. Rebuild the summary from the retained data and require
 the same classifications, counts and decisions.
 
-**45.20 · Decide whether to continue. ✅ COMPLETE (local).**
+**45.20 · Decide whether to continue. ✅ COMPLETE on `next` at `092ef02`.**
 [Registration](bench/northstar/replication-protocol.md),
 [reproduction](bench/northstar/replication.md),
 [repeat results](bench/northstar/replication.json),

@@ -3,6 +3,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from challenge_cases import PUBLIC, generate
 from check_python import check_points
@@ -10,7 +11,7 @@ from grade_hybrid import accounting
 from grade_reserved import aggregate, roster
 from reserved_cases import SEARCH, SECOND, digest, file_record, job_for, order, stages
 from reserved_review import obligations
-from reserved_search import attempt, enumerate_claims, grid, score
+from reserved_search import adjudicate, attempt, enumerate_claims, grid, score
 from zen_graph import decode, encode
 
 
@@ -51,7 +52,12 @@ class Reserved(unittest.TestCase):
             accounting(stop, {}, prior_stages=[entry])
 
     def test_timeout_preserves_only_confirmed_discovery(self):
-        self.assertEqual(score(True, "violation", "timeout")["partial_detections"], 1)
+        for status in ("timeout", "process_failure", "memory_limit", "solver_timeout", "complete"):
+            with self.subTest(status=status):
+                result = score(True, "violation", status)
+                self.assertEqual((result["correct"], result["detected"]), (1, 1))
+                self.assertEqual((result["partial_detections"], result["correct_complete"]),
+                                 (0, 1) if status == "complete" else (1, 0))
         for status in ("timeout", "unknown", "process_failure", "unattempted"):
             result = score(False, "preserved_on_grid", status)
             self.assertEqual((result["correct"], result["inconclusive_compliant"]), (0, 1))
@@ -59,6 +65,29 @@ class Reserved(unittest.TestCase):
         self.assertEqual(score(True, "violation", "complete", valid=False)["misses"], 1)
         self.assertEqual(score(False, "violation", "complete")["false_alarms"], 1)
         self.assertEqual(score(True, "preserved_on_grid", "complete")["false_preservation"], 1)
+
+    def test_first_breach_needs_both_version_replays(self):
+        # Isolate the reserved grader's replay accounting after the proof and
+        # source checks. Other confirmed events can precede the first breach.
+        records = [dict(point=[str(i), "2025-07-01", 5000, i]) for i in range(4)]
+        job = dict(self.job, method="logibra")
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / "proofs.jsonl"
+            path.write_bytes(b'{"summary":{}}\n')
+            for index, needed in ((0, 2), (2, 6)):
+                first = {"gain": 0, "violation": index}
+                output = dict(records=records, decision="violation",
+                              replays=[dict(index=i) for i in sorted(set(first.values()))])
+                for count, expected in ((needed - 1, 0), (needed, 1), (needed + 1, 1)):
+                    batch = output, dict(timed_replays=count)
+                    with (
+                        self.subTest(index=index, count=count),
+                        patch("reserved_search.native", return_value=batch),
+                        patch("reserved_search.enumerate_claims", return_value=first),
+                    ):
+                        _, _, _, totals = adjudicate(job, path, {"status": "timeout"},
+                                                     None, None, None, None)
+                        self.assertEqual(totals["breach_replayed_in_time"], expected)
 
     def test_common_subset_keeps_timeouts_and_unresolved(self):
         def example(status):

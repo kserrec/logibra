@@ -7,7 +7,8 @@ found no extra violations and cost more time. The evidence does
 not justify an external trial or an optimization project for this use.
 
 [Registration](protocol.md) · [Original results](study.md) ·
-[Repeat](replication.json) · [Reproduce both](replication.md)
+[Repeat](replication.json) · [Reproduce both](replication.md) ·
+[Phase review](phase-review.md)
 
 ## Disputed orders
 
@@ -34,6 +35,11 @@ indexed Python, calculated within each paired round. Nine rounds
 cover eight orders each. The 48 orders are reused across runs.
 [Original measurements](timing.md) and [repeated observations](replication/timing/)
 are separate. Both have all 5,184 measured calls and 2,592 warm-ups.
+The [sample review](phase-review.md#which-orders-were-timed) found
+that none of the 48 had the fixed report present or multiple minimal
+support reasons under the old policy. The complete review batches
+included both groups. Their timings cannot establish single-order
+latency for either group.
 
 | Set and family | Original cold | Repeat cold | Original warm | Repeat warm | Repeat warm margin |
 |---|---:|---:|---:|---:|---:|
@@ -103,10 +109,12 @@ two established preservation on their grids. The other 61 timed out
 during checking, with 31 partial detections and 30 inconclusive cases.
 
 All 32 Logibra counterexamples had source confirmation in each run.
-The native checker reached both proofs for the first breach in time
-on 24 originally and all 32 on repeat. It replayed 33,166 and 58,456
-of 73,728 versioned proofs respectively. The three completions and
-eight gains in timely breach replay show sensitivity to conditions.
+The native checker's recorded progress included both proofs for the
+first breach on 24 originally and all 32 on repeat. It reported
+33,166 and 58,456 of 73,728 versioned proofs respectively. The three
+completions and eight gains in replay coverage show sensitivity to
+conditions. Progress was [collected without a clock reading for each
+proof](phase-review.md#what-the-deadline-establishes).
 There was no change in the methods or budgets. Replaying a single
 witness does not establish the absence of other differences.
 

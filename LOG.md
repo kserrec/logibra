@@ -8705,3 +8705,82 @@ The release tag stays on the tested sources. Phase 38 is complete.
   finite grids. Stop this adoption effort. No human or customer
   outcome follows from synthetic cases. No further planned step,
   promotion to `main` or release.
+
+### Phase 45 review
+
+- Reviewed the Northstar comparison at `092ef02` on `next` after both
+  [CI jobs](https://github.com/kserrec/logibra/actions/runs/52184014518)
+  passed. The [review](bench/northstar/phase-review.md) gives the
+  scope, results and limitations. No new live collections, package
+  dependencies, inference changes or alterations to archived results.
+- `python3 -ESB bench/northstar/phase_review.py` rebuilt both signed
+  states from ZEN hits and source conclusions, enumerated minimal
+  reasons and applied all eight change contracts without importing
+  the generators or graders. Confirmed all 64 labels, counts and
+  first breaches. The twelve review pairs had eight distinct state
+  patterns up to permutation of editable reports. Four scheduled
+  rewrites gave the same states. Kept every assignment.
+- The timing sample contained no orders with the sixth report present
+  and none of the 80 with alternative support reasons before the edit.
+  Checked the sample separately against the claims in the four direct
+  and matched receipt streams. After observing those omissions,
+  recounted the full batches. ZEN with Python took less time in all
+  12 per run. The single-order comparison kept its direction by run
+  order and also for warm production alone. On each discovery grid
+  native production alone exceeded the full Python cost.
+- The historical replay field uses the progress captured as the
+  checker stopped. The collector records CPU time without individual
+  wall timestamps. Clarified the decision and reproduction notes.
+  Checked both archives and matched inputs three more times, including
+  all 1,100 repeat files and 24 repeat environment records. The
+  progress covered both proofs for 24 and 32 first breaches.
+- [Targeted changes](bench/northstar/phase-review.md#what-the-tests-caught)
+  to the checks in memory confirmed that source, proof, grade and
+  timing tests detected the selected faults. Two gaps concerned the
+  [reserved search](bench/northstar/reserved_search.py). A confirmed
+  breach could receive full completion credit after a stopped check
+  in a simulated regression. Moving the two-proof cutoff by one
+  either way also escaped. No archived breach sits at either boundary.
+  The existing grader was correct.
+- Three baseline runs of `python3 -ESB bench/northstar/reproduce.py`
+  each passed 209 tests in 27 suites with identical original grades and
+  reports (271.34 s, 266.25 s, 269.52 s). The separate command
+  `python3 -ESB bench/northstar/test_replicate.py` passed 14 tests
+  in each pass. The [expanded tests](bench/northstar/test_reserved.py)
+  caught false completion credit and both replay boundary changes.
+  Confirmed the clean controls after each change. All nine passed
+  under `opam exec -- dune build @bench/northstar/reserved-controls --sandbox=copy --force`.
+- A fresh reviewer independently confirmed the tests and identified
+  pooling across sets in a draft sensitivity table. The original
+  timing protocol requires separation. Split the audit by collection,
+  set, family and first workflow. Checked all 72 resulting medians
+  and the reported ranges against a second calculation using exact
+  ratios. Three runs of the revised review produced identical output.
+  The original grading and timing decision remain intact.
+- The final clean reconstruction passed 210 tests in 27 suites,
+  including the new replay boundary test, and the 14 repeat tests
+  passed separately. All 19 historical grades and both study reports
+  matched. The fresh reviewer checked the revised tables, confirmed
+  the decision and reported no remaining material findings. Updated
+  the code graph and checked the local report links.
+
+The following separate pre-change run timed each test process including
+startup. The names omit `test_` and `.py`. All 223 tests passed. Other
+builds were running on this host. These times describe test cost only.
+
+| Suite | Tests | Seconds | Suite | Tests | Seconds |
+|---|---:|---:|---|---:|---:|
+| policy_map | 10 | 0.208 | zen | 8 | 0.713 |
+| history | 11 | 1.333 | challenge | 12 | 2.571 |
+| python | 13 | 1.334 | logibra | 11 | 1.007 |
+| logibra_score | 4 | 0.439 | symbolic_records | 8 | 3.162 |
+| graphs | 7 | 1.337 | graph_score | 7 | 0.487 |
+| alternatives | 5 | 1.386 | alternative_score | 4 | 0.268 |
+| reasons | 8 | 0.307 | reason_score | 4 | 0.274 |
+| edits | 6 | 0.292 | edit_score | 7 | 0.456 |
+| external | 10 | 0.388 | external_score | 5 | 2.010 |
+| hybrid | 4 | 0.773 | hybrid_score | 12 | 0.805 |
+| reserved | 8 | 1.512 | timing | 6 | 0.381 |
+| timing_records | 3 | 0.340 | maintenance | 5 | 8.749 |
+| maintenance_records | 5 | 2.405 | dispatch | 9 | 0.599 |
+| study | 17 | 8.346 | replicate | 14 | 1.109 |

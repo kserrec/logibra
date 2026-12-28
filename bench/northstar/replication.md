@@ -35,8 +35,11 @@ witness counts. Read it alongside `tasks`, which includes timing,
 bytes and partial replay counts where available. Different valid
 models and different numbers of replays before a deadline can yield
 the same discovery classification. `breach_replay_changes` lists
-each contract where the checker gained or lost a timely replay of
-both proofs for the first breach. Opposite changes do not cancel.
+each contract where the recorded replay progress gained or lost
+coverage of both proofs for the first breach. The frozen
+`breach_replayed_in_time` field uses that progress count. Individual
+proofs have [no elapsed timestamp](phase-review.md#what-the-deadline-establishes).
+Opposite changes do not cancel.
 No additional orders enter the original denominators.
 
 The [hybrid grader](grade_hybrid.py) combines two new evidence pairs
