@@ -6,11 +6,15 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**The last planned step is complete in [Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply).**
+**Next up is Step 46.1 of [Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine).**
+Identify a documented use for independently checked evidence and
+test the simplest sufficient alternative first.
+
+**[Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply) is complete.**
 The [Northstar decision](bench/northstar/decision.md) is to keep
 GoRules ZEN with indexed Python for these reviews and to stop this
 adoption effort. The [independent review and repeat](LOG.md#step-4520)
-found no qualifying gain. No further phase is scheduled.
+found no qualifying gain.
 
 **Phase 7 is complete through Step 7F.9.**
 The [operation table](docs/ordinary-tfl.md#explicit-ocaml-operations)
@@ -2946,3 +2950,59 @@ reviewer exercise measuring correct diagnoses, missed conflicts, time
 and successful verification by a second person. Synthetic cases cannot
 establish reviewer preference, production reliability or willingness
 to pay.
+
+### Phase 46 — Checking a complete answer from another rule engine
+
+**Question.** When an evaluator sends a result to a second project,
+can the recipient check that it includes every supported answer and
+no invented answers for the intended facts and rules? Establish a
+specific need and a shortcoming of an existing method before spending
+time on a Logibra integration. A negative assessment completes the
+investigation.
+
+Keep this separate from Northstar. Work under `bench/certificates/`
+with local, public or synthetic inputs. Preserve existing recordings,
+language semantics, limits and interfaces. No new service, customer
+contact, mandatory dependencies or performance work. Distinguish an
+independently supplied request from an independently implemented
+checker. A second process running the same verifier supplies only
+the former when given the right request.
+
+**46.1 · Identify an obligation and a credible alternative.**
+Compare public requirements for checked results, the closest available
+tools and the current [evidence boundary](docs/evidence.md#replay).
+Separate deployed requirements, research examples and proposed designs.
+Choose at most one narrowly matched case. Give a worked example, a
+nearby failure, explicit exclusions, a way to falsify the advantage
+and a decision about further work. Stop if there is no grounded case.
+
+For a concrete feasibility check, use the existing private Northstar
+drivers without modifying them. Start with A reached and edges A→B,
+A→C, B→C, C→B, X→Y and Y→X. Propagate positive reachability only.
+Expect C supported and neither sign for X. Remove A→C. Expect the same
+answers, valid embedded replay and rejection when the original request
+is supplied. Changing only the question must also fail the request
+check. A one-unit verification budget must refuse an intact proof.
+Use the existing eight-million-unit ceiling otherwise and a ten-second
+process limit. Preserve unexpected results. This tests request binding,
+without measuring performance or awarding adoption credit.
+
+**46.2 · Test whether an ordinary checker already suffices.**
+Only if 46.1 identifies a case, register the smallest comparison before
+running it. Start with a recipient holding the original directed edges,
+start vertex and rule. Compare direct traversal with checking a supplied
+derivation for every reported vertex plus closure over all edges from
+reported vertices. Use an independent finite reference, include
+unreachable cycles, multiple paths, stale inputs and interrupted checks.
+Require identical obligations and separately retained requests. Count
+work to build and check the record, including any translation. No proof
+of absence outside the given finite input.
+
+**46.3 · Decide whether any gap remains.**
+If either ordinary method meets the documented need, recommend it and
+close the phase. Otherwise name the exact missed requirement and
+reproduce it against the strongest applicable alternative, including
+existing Datalog certificate checking where applicable. Propose a
+separate engineering experiment only if the gap survives and Logibra
+could meet it without relaxing the obligation. Record uncertainty and
+obtain independent review before the usual phase completion checks.
