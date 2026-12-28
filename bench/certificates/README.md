@@ -133,9 +133,8 @@ Both ordinary solutions passed the [registered comparison](protocol.md)
 on 12,288 sets per method and the separate request, proof and interruption
 controls. See the [results and reproduction commands](comparison.md).
 
-## Next decision
+## Step 46.3 decision
 
-[Step 46.3](../../PLAN.md#phase-46--checking-a-complete-answer-from-another-rule-engine)
-will review the recommendation to use direct traversal and close the
-investigation. A stronger requirement would need its own evidence before
-motivating a Logibra adapter.
+The [decision and review](decision.md) favor direct traversal with an
+independently retained request. The tested case gives no reason to build
+a Logibra adapter.

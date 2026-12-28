@@ -82,6 +82,21 @@ class Comparison(unittest.TestCase):
             with self.assertRaisesRegex(ordinary.Stop, "^different_request$"):
                 ordinary.check(original, wire, mode, ordinary.Work())
 
+    def test_real_edge_from_unlisted_parent(self):
+        # X and Y can call a reachable procedure without being reachable.
+        for outside in "XY":
+            for target in "BC":
+                with self.subTest(edge=outside + target):
+                    edges = sorted(controls.ORIGINAL["edges"] + [outside + target])
+                    graph = dict(controls.ORIGINAL, edges=edges)
+                    request = ordinary.encode(graph)
+                    for source, expected in (("A", "accepted"), (outside, "rejected")):
+                        rows = list(controls.SHORT)
+                        rows["ABC".index(target)] = [source, 2]
+                        data = ordinary.encode([graph, "ABC", rows])
+                        self.assertEqual(ordinary.check(request, data, "parent", ordinary.Work()),
+                                         expected)
+
     def test_reject_invalid_trusted_graph_before_use(self):
         for changes in (dict(edges=["AZ"]), dict(edges=["AB", "AB"]),
                         dict(entry=""), dict(vertices="ABCXYZ"), dict(version=True)):

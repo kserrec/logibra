@@ -6,9 +6,10 @@ Keep the richer published calculi on the roadmap with their own meanings and gua
 Success is a user being able to write a real argument, ask for all supported bindings, and
 check *why* each follows, including when the inputs disagree or the search stops.
 
-**Next up is Step 46.3 of [Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine).**
-Review the [ordinary methods](bench/certificates/comparison.md) and the
-recommendation to use direct traversal for this finite graph.
+**[Phase 46](#phase-46--checking-a-complete-answer-from-another-rule-engine) is complete.**
+The [decision](bench/certificates/decision.md) is to check this finite
+graph by direct traversal. No further phase is scheduled. Reopen the
+question only for a documented requirement that ordinary tools miss.
 
 **[Phase 45](#phase-45--applied-business-rule-verification-at-northstar-supply) is complete.**
 The [Northstar decision](bench/northstar/decision.md) is to keep
@@ -3017,3 +3018,8 @@ existing Datalog certificate checking where applicable. Propose a
 separate engineering experiment only if the gap survives and Logibra
 could meet it without relaxing the obligation. Record uncertainty and
 obtain independent review before the usual phase completion checks.
+
+**Complete.** Use direct traversal against the retained request for
+this case. Both ordinary approaches met the registered requirements.
+The [decision](bench/certificates/decision.md) records the evidence,
+scope and conditions for reconsideration. See the [review](LOG.md#step-463).

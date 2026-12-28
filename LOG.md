@@ -8831,3 +8831,47 @@ builds were running on this host. These times describe test cost only.
 - Take direct traversal to the Step 46.3 decision and independent review.
   This checks one graph rule on a retained finite input. No customer
   demand or need for a Logibra integration was established.
+
+### Step 46.3
+
+- Applied the stop rule from `ad72024` to the [Phase 46 decision](bench/certificates/decision.md).
+  Both ordinary methods sufficed. Prefer direct traversal for this
+  finite graph. No adapter, new dependency, language change or new
+  phase. Preserved the Step 46.1 probe, protocol, recipients and
+  original Step 46.2 measurements.
+- Independently recomputed the reachable sets as intersections of
+  closed sets and enumerated valid parent records by depth. Confirmed
+  the aggregate counts, size histograms and work totals. Checked
+  [batch timings](bench/certificates/timings.json) against the report.
+- The original missing-parent case also used an absent edge. In an
+  isolated copy, omitting `p in links` still passed six tests and
+  reproduced every parent result but raised `KeyError` for an unlisted
+  parent with a real edge. Added one paired [regression test](bench/certificates/test_compare.py)
+  for four such edges. It caught all four failures in the altered
+  copy. Nine other isolated changes were caught by existing checks.
+  The unmodified checker passed after each trial.
+- Ran the [reproduction checks](bench/certificates/comparison.md#reproduce)
+  before and after adding the test. Elapsed seconds include startup.
+  Both comparison runs in each round matched `results.json` byte for
+  byte. Rebuilt the two private drivers before each round and verified
+  the six [ground controls](bench/certificates/request_probe.py) three
+  times per round. No new timing samples were added.
+
+| Check | Before | After |
+|---|---|---|
+| `test_compare.py` | 6 passed in 0.107, 0.112 | 7 passed in 0.104, 0.111 |
+| `compare.py` | 6.825, 6.649 | 6.813, 6.800 |
+| `request_probe.py` | 0.105, 0.091, 0.094 | 0.088, 0.087, 0.092 |
+
+A fresh reviewer independently confirmed the recommendation and found
+no material issues. They repeated the tests and comparisons twice and
+the probe three times. Their transitive closure and rank counts agreed
+with the archived results. In separate trials the new test detected
+exceptions, incorrect acceptance and incorrect rejection for all four
+pairs. Neither review executed external tools or collected new speed
+measurements for the decision.
+
+The local `opam exec -- dune build` and `opam exec -- dune test --force`
+passed. The `@examples/offline`, `@bench/trials/recorded` and
+`@bench/compare/verify` builds also passed separately with
+`--sandbox=copy --force`. Checked local links and updated the code graph.
